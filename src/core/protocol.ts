@@ -286,8 +286,9 @@ export function command(
 export function redact(s: string) {
   return s
     .replace(/(?:https?|wss?):\/\/[^\s]+/gi, '[link]')
+    .replace(/\b(?:authorization|cookie)\b\s*[:=]\s*[^\r\n]*/gi, '[private]')
     .replace(
-      /(?:bearer|authorization|cookie|secret|token|password|ticket|pin|key|ssid)\b\s*[:=]?\s*[^,\s]+/gi,
+      /(?:bearer|authorization|cookie|secret|token|password|ticket|pin|key|ssid)\b["']?\s*[:=]?\s*(?:"[^"\r\n]*"|'[^'\r\n]*'|[^,\s]+)/gi,
       '[private]',
     )
     .replace(
@@ -328,14 +329,27 @@ export function diagnostics(
       online: d.online,
       firmware: redact(d.firmware),
       app: redact(d.app),
-      bridge: d.bridge,
+      bridge: redact(d.bridge),
       hz: d.hz,
       volts: d.volts,
       hottest: d.hottest,
-      alert: d.fault,
-      controller: d.external || (d.owner ? 'Farm' : 'None'),
-      joints: d.joints,
-      events: d.logs.slice(-1000).map((e) => ({ ...e, text: redact(e.text) })),
+      alert: redact(d.fault),
+      controller: redact(d.external) || (d.owner ? 'Farm' : 'None'),
+      joints: d.joints.map(({ id, actual, target, temp, volt, at, torque }) => ({
+        id,
+        actual,
+        target,
+        temp,
+        volt,
+        at,
+        torque,
+      })),
+      events: d.logs.slice(-1000).map(({ time, source, level, text }) => ({
+        time,
+        source,
+        level,
+        text: redact(text),
+      })),
     },
     null,
     2,

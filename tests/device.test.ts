@@ -320,7 +320,18 @@ test('12 redact diagnostics before export', () => {
     level: 'info',
     text: 'https://localhost/link#abc 192.168.0.1 token=ExampleSecret 12345678 fe80::43:b5',
   })
-  assert.doesNotMatch(diagnostics(r.d), /localhost|192\.168|ExampleSecret|12345678|fe80/)
+  r.d.logs.push({
+    time: 1,
+    source: 'network',
+    level: 'warning',
+    text: 'Authorization: Bearer short.value.1\nCookie: first=one; second=two\nssid="My home"',
+  })
+  Object.assign(r.d.logs[0], { debug: 'privateExtra' })
+  Object.assign(r.d.joints[0], { raw: 'privateExtra' })
+  r.d.bridge = 'token=privateBridge'
+  const report = diagnostics(r.d)
+  assert.doesNotMatch(report, /localhost|192\.168|ExampleSecret|12345678|fe80/)
+  assert.doesNotMatch(report, /short\.value|second=two|home|privateExtra|privateBridge/)
 })
 test('8.2 virtual clock 20 independent repetitions per failure class', () => {
   const counts = { switch: 0, claim: 0, lock: 0, disconnect: 0, process: 0 }
