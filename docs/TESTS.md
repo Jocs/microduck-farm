@@ -28,7 +28,11 @@
 
 [首次推送的构建](https://github.com/Jocs/microduck-farm/actions/runs/51124574290)对应 `5c08466`。Windows MSVC 生成 x64 NSIS 安装包，Android 生成 ARM64 调试 APK。下载的两个 ZIP 均通过完整性检查，SHA-256 与 GitHub 一致。[校验记录](evidence/github-artifacts.json)区分了归档和包内文件的摘要。Android 的 APK v2 签名通过 apksig 检查，包名为 `dev.microduckfarm.app`，最低 API 26，包含 ARM64 原生库和 FarmVaultPlugin。合并后的清单关闭了备份和明文流量。两端仍需安装和运行验收。
 
+[Apple 任务](https://github.com/Jocs/microduck-farm/actions/runs/51124574290/job/157878809905)生成 macOS 应用、iOS 模拟器包与未签名设备包。下载后已核对三份文件的摘要、ARM64 架构、目标平台、版本和应用标识，并验证 macOS 临时签名。在 iPhone 17、iOS 26.5 模拟器上，两项 UI 测试通过，20 次后台切回均恢复只读，生成 12 张截图。
+
 首次软件任务在 WebKit 批准访问后等不到模拟遥测。原用例在本地连过三次，限制直连并且没有中继时重现了相同超时。首次 CI 日志不足以确认运行器的网络条件。[独立设备用例](../tests/browser/standalone.spec.ts)现在让 Chromium 直连，让 WebKit 强制走仅监听回环地址的独立 TURN 进程。两者都经过真实的授权、信令和视频传输。WebKit 只在创建连接时使用本机中继配置。连接后、打开视频和断线重连时均从实际 WebRTC 统计核对路径。修改后在本地各通过两轮，均未重试。公网 TURN 仍待实测。
+
+[第二次软件任务](https://github.com/Jocs/microduck-farm/actions/runs/51129676276/job/157896787130)通过了两种浏览器的独立设备用例，但 Chromium 轮询未采到仅持续 510 毫秒的 Chirp。让测试端在点击后延迟 850 毫秒读取，复现了已收到完成回执但当前动作为空的情形。[动作测试](../tests/browser/control.spec.ts)改为在点击前监听另一个按钮，锁定时记录设备的动作名称和禁用状态，之后检查完成回执、动作清空和按钮解锁。没有延长模拟动作。Chromium 与 WebKit 各运行常规和延迟采样两种情况各两轮，8 次均通过，未重试。
 
 ## 单行标题与页脚
 

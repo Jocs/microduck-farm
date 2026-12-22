@@ -31,6 +31,31 @@
       "runtimeTested": false,
       "format": "PE / NSIS",
       "target": "x64"
+    },
+    {
+      "name": "apple-local-only",
+      "artifactId": 17577057855,
+      "zipSha256": "20c032fda94855ec822b2b1d1ebf2159637b534a75744a924fbb794d74a729bd",
+      "fileSha256ByName": {
+        "MicroDuck-Farm-local.zip": "3f4fdb87b6bfdd6436329caee025de432e375114d720aa3d9c740ad699c9053a",
+        "Farm-simulator.zip": "855d7dc6714cb897d52c0ede7612d9fe950ddf36e790eecb003614c2b0e6f689",
+        "Farm-unsigned.zip": "149386e70e1402005089744ec2b8cd730d5d1c1beb3e6b25eafd80fca558ba95"
+      },
+      "macOSAdHocSignatureVerified": true,
+      "deviceSigned": false,
+      "iosSimulator": {
+        "devices": [
+          {
+            "model": "iPhone 17",
+            "platform": "iOS Simulator",
+            "os": "26.5"
+          }
+        ],
+        "passedTests": 2,
+        "failedTests": 0,
+        "viewOnlyReturns": 20,
+        "screenshots": 12
+      }
     }
   ]
 }
