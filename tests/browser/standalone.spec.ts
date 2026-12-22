@@ -1,0 +1,162 @@
+import { fork } from 'node:child_process'
+import { once } from 'node:events'
+import { test, expect, click, buttons, tab, take, dialog, origin, stage, shot } from './helpers'
+
+type State = {
+  type: 'stats'
+  driving: boolean
+  gen: number
+  vel: { y: number }
+  active: number
+  peers: number
+  encoded: number
+}
+type Init = { type: 'ready'; id: string; admin: string }
+
+// The device fixture is never registered against a public service.
+if (stage === 'local')
+  test('10 full Web console, native-confirmed invite, peer video, low-speed motion, freeze, reconnect and revoke', async ({
+    page,
+  }, info) => {
+    test.setTimeout(125000)
+    const child = fork('./src/simulator/index.ts', ['Pip'], {
+      execArgv: ['--import', 'tsx'],
+      env: { ...process.env, FARM_ORIGIN: origin },
+    })
+    let last: State | undefined
+    try {
+      const { admin, id } = await new Promise<Init>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('No simulator handshake')), 15000)
+        child.on('message', (m: State | Init) => {
+          if (m.type === 'ready') {
+            clearTimeout(timer)
+            resolve(m)
+          } else last = m
+        })
+        child.once('error', reject)
+        child.once('exit', () => {
+          clearTimeout(timer)
+          reject(new Error('Simulator quit'))
+        })
+      })
+      const manager = async (op: string, body = {}) => {
+        const r = await fetch(origin + '/api/v1/d/' + id + '/' + op, {
+          method: 'POST',
+          headers: {
+            'X-Farm-Native': '1',
+            Authorization: 'Bearer ' + admin,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(body),
+        })
+        expect(r.status, op).toBe(200)
+        return r.json() as Promise<{
+          code: string
+          pending: { claim: string } | null
+          terminals: { id: string; manager: boolean }[]
+        }>
+      }
+      await page.goto('/app/add')
+      const { code } = await manager('issue')
+      await dialog(page).getByRole('textbox', { name: 'Pairing code' }).fill(code)
+      await click(page, 'Check invitation')
+      await expect(dialog(page).getByRole('heading', { name: 'Pip' })).toBeVisible()
+      await click(page, 'Request access')
+      await expect.poll(async () => !!(await manager('terminals')).pending).toBe(true)
+      const { pending } = await manager('terminals')
+      if (!pending) throw new Error('Request disappeared')
+      await manager('confirm', { claim: pending.claim })
+      await expect(page.locator('.health-head')).toContainText('Simulated telemetry', { timeout: 30000 })
+      await expect(page.locator('.duck-title .status')).toHaveText('Simulated')
+      await expect.poll(() => last?.active).toBe(1)
+      expect(last?.peers).toBe(0)
+      await expect(page.locator('video')).toHaveCount(0)
+      await expect(page.locator('.demo-banner')).toHaveCount(0)
+      await tab(page, 'Control')
+      await expect(buttons(page, 'Take control')).toBeDisabled()
+      await click(page, 'Open camera')
+      const video = page.locator('.camera video')
+      await expect
+        .poll(
+          async () =>
+            video.evaluateAll((all) =>
+              all.some(
+                (el) =>
+                  (el as HTMLVideoElement).videoWidth === 480 &&
+                  (el as HTMLVideoElement).currentTime > 0.15,
+              ),
+            ),
+          { timeout: 30000 },
+        )
+        .toBe(true)
+      await expect(buttons(page, 'Take control')).toBeEnabled()
+      await expect(page.locator('.camera .view-label')).toContainText('WebRTC · simulated')
+      await take(page)
+      await page.locator('.screens').focus()
+      await page.keyboard.down('w')
+      await expect.poll(() => last?.vel.y).toBe(0.36)
+      expect(last?.driving).toBe(true)
+      await shot(page, info, 'standalone')
+      await page.keyboard.up('w')
+      await expect.poll(() => last?.vel.y).toBe(0)
+      await click(page, 'Stop')
+      await expect.poll(() => last?.driving).toBe(false)
+      await take(page)
+      await page.locator('.screens').focus()
+      await page.keyboard.down('w')
+      await expect.poll(() => last?.vel.y).toBe(0.36)
+      child.send({ type: 'fault', value: 'Frozen video' })
+      await expect.poll(() => last?.driving).toBe(false)
+      expect(last?.vel.y).toBe(0)
+      await expect(page.locator('.camera .stale')).toContainText('Frozen video')
+      await page.keyboard.up('w')
+      child.send({ type: 'fault' })
+      await expect(buttons(page, 'Take control')).toBeEnabled()
+      expect(last?.driving).toBe(false)
+      // Decode a continuously updating VP8 stream of buffered, older captures.
+      // Telemetry and the control path stay live. A render callback alone must
+      // never turn those captures into fresh video.
+      await take(page)
+      await page.locator('.screens').focus()
+      await page.keyboard.down('w')
+      await expect.poll(() => last?.vel.y).toBe(0.36)
+      child.send({ type: 'delay-video' })
+      await expect(page.locator('.camera .stale')).toContainText('Delayed video')
+      const videoAt = await video.first().evaluate((el) => (el as HTMLVideoElement).currentTime)
+      await expect.poll(() => last?.driving).toBe(false)
+      expect(last?.vel.y).toBe(0)
+      await expect
+        .poll(() => video.first().evaluate((el) => (el as HTMLVideoElement).currentTime))
+        .toBeGreaterThan(videoAt + 0.2)
+      await expect(buttons(page, 'Take control')).toBeDisabled()
+      await shot(page, info, 'delayed-video')
+      await page.keyboard.up('w')
+      child.send({ type: 'live-video' })
+      await expect(buttons(page, 'Take control')).toBeEnabled()
+      expect(last?.driving).toBe(false)
+      const previous = last?.gen
+      child.send({ type: 'disconnect' })
+      await expect(page.locator('.status.offline')).toBeVisible()
+      await expect(buttons(page, 'Take control')).toBeEnabled({ timeout: 32000 })
+      await expect.poll(() => last?.active).toBe(1)
+      expect(last?.gen).toBeGreaterThanOrEqual(previous || 0)
+      expect(last?.driving).toBe(false)
+      await click(page, 'Close video')
+      await expect(video).toHaveCount(0)
+      await expect.poll(() => last?.peers).toBe(0)
+      await expect(buttons(page, 'Take control')).toBeDisabled()
+      const { terminals } = await manager('terminals')
+      const guest = terminals.find((t) => !t.manager)
+      if (!guest) throw new Error('Guest not found')
+      await manager('revoke', { terminal: guest.id })
+      await expect(page.getByText(/authorization ended/)).toBeVisible()
+      await expect.poll(() => last?.active).toBe(0)
+      await expect(page.locator('.duck-card')).toHaveCount(0)
+    } finally {
+      if (child.exitCode === null && child.signalCode === null) {
+        const done = once(child, 'exit')
+        child.send({ type: 'close' })
+        await done
+      }
+    }
+  })

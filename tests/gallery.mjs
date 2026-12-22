@@ -1,0 +1,101 @@
+/** The reviewer can open docs/SCREENS.html directly, even with the network off. */
+import { chromium, webkit, expect } from '@playwright/test'
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+import { resolve } from 'node:path'
+import { strict as assert } from 'node:assert'
+import sharp from 'sharp'
+const root = 'docs/evidence/'
+const origin = pathToFileURL(resolve('docs/SCREENS.html')).href
+const report = { started: new Date().toISOString(), files: {}, runs: [] }
+const sites = ['production', 'preview', 'local', 'ios']
+const index = readFileSync(root + 'screen-index.js', 'utf8').split('const farmCaptures = ')[1]
+const list = JSON.parse(index)
+for (const site of sites) {
+  const files = readdirSync(root + site)
+    .filter((f) => /\.(?:webp|jpg)$/.test(f))
+    .sort()
+  assert.deepEqual(list[site], files)
+  for (const file of files) {
+    const info = await sharp(root + site + '/' + file, { failOn: 'warning' }).metadata()
+    const size = file.match(/^(?:chromium|webkit)-(?:tour-)?(\d+)-/)
+    if (size) {
+      assert.equal(info.width, Number(size[1]))
+      assert.equal(info.height, { 390: 844, 844: 390, 768: 1024, 1440: 900, 1920: 1080 }[size[1]])
+    }
+    assert.ok(info.width > 0 && info.height > 0)
+  }
+  report.files[site] = files.length
+}
+for (const [name, engine] of Object.entries({ chromium, webkit })) {
+  const browser = await engine.launch()
+  try {
+    for (const [width, height] of [
+      [390, 844],
+      [844, 390],
+      [1440, 900],
+    ]) {
+      const page = await browser.newPage({ viewport: { width, height }, locale: 'zh-CN' })
+      const errors = []
+      page.on('pageerror', (e) => errors.push(e.name))
+      page.on('request', (r) => {
+        if (!r.url().startsWith('file:')) errors.push('unexpected-network')
+      })
+      await page.goto(origin)
+      await page.evaluate(() => document.fonts.ready)
+      const l = (id) => page.locator('#' + id)
+      const cards = page.locator('.capture')
+      const verify = async () => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+          true,
+        )
+        await cards
+          .first()
+          .locator('img')
+          .evaluate((img) => img.decode())
+        await cards.first().click()
+        await expect(l('lightbox')).toBeVisible()
+        await l('large').evaluate((img) => img.decode())
+        const first = await l('raw').getAttribute('href')
+        await page.keyboard.press('ArrowRight')
+        await expect(l('raw')).not.toHaveAttribute('href', first)
+        await page.keyboard.press('ArrowLeft')
+        await expect(l('raw')).toHaveAttribute('href', first)
+        await page.keyboard.press('Escape')
+        await expect(l('lightbox')).toBeHidden()
+      }
+      for (const stage of sites) {
+        await l('stage').selectOption(stage)
+        if (stage !== 'ios') {
+          await l('engine').selectOption('')
+          await l('size').selectOption('')
+          await l('scene').selectOption('home')
+          await expect(cards).toHaveCount(10)
+          await l('scene').selectOption('soccer-goal')
+          await expect(cards).toHaveCount(2)
+          await verify()
+          await l('scene').selectOption('')
+        }
+        await expect(cards).toHaveCount(list[stage].length)
+        await verify()
+      }
+      await l('reset').click()
+      await expect(l('stage')).toHaveValue('production')
+      await expect(l('size')).toHaveValue(width < 700 ? '390' : height <= 480 ? '844' : '1440')
+      await expect(l('engine')).toBeEnabled()
+      for (const select of await page.locator('select').all())
+        assert.ok((await select.boundingBox()).height >= 44)
+      assert.deepEqual(errors, [])
+      report.runs.push({ engine: name, width, height, resources: 'file only', sources: sites.length })
+      await page.close()
+    }
+  } finally {
+    await browser.close()
+  }
+}
+report.ended = new Date().toISOString()
+writeFileSync(root + 'gallery.json', JSON.stringify(report, null, 2) + '\n')
+console.log(
+  'Verified screenshot files, sizes, local-only access, filters, dialog and navigation',
+  report.files,
+)
