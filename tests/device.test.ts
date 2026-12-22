@@ -78,8 +78,11 @@ test('04 target, generation, chronology, action receipt query and deduplication'
   assert.equal(a.unit.command({ ...repeat, seq: 699 }, pilot).reason, 'Out of order')
   assert.equal(a.unit.command({ ...repeat, seq: 701, at: -100 }, pilot).reason, 'Expired input')
   assert.equal(a.d.action, '')
+  const original = a.unit.command(command(a.d, pilot.session, 702, 'query', { value: kick.id }), pilot)
+  assert.equal(original.stage, 'executed')
+  assert.equal(original.reason, 'Kick left complete')
   assert.equal(
-    a.unit.command(command(a.d, pilot.session, 702, 'query', { value: 'unseen' }), pilot).stage,
+    a.unit.command(command(a.d, pilot.session, 703, 'query', { value: 'unseen' }), pilot).stage,
     'unknown',
   )
 })
@@ -166,6 +169,20 @@ test('07 pair, HID and virtual fault, repair, reconnect, priority, forget', () =
   next('forget')
   assert.equal(r.d.address, '')
 })
+test('07 controller maintenance cannot clear a safety fault or displace another controller', () => {
+  for (const issue of ['Original console', 'Low voltage', 'Joint offline', 'Stale telemetry']) {
+    const r = rig()
+    r.ok('relax', { confirm: true })
+    r.ok('fault', { value: 'GameSir' })
+    r.ok('fault', { value: issue })
+    for (const value of ['reconnect', 'repair', 'forget']) {
+      assert.equal(r.send('pad', { value, confirm: true }).stage, 'rejected')
+      assert.equal(r.d.fault, issue)
+      assert.equal(r.d.pad, 'Saved')
+    }
+    assert.equal(r.send('claim', { confirm: true }).stage, 'rejected')
+  }
+})
 test('08 behaviors progress, pause, recover, track and stop with loss of heartbeat', () => {
   for (const mode of modes)
     for (const scenario of ['Network loss', 'Bridge crash', 'client exit', 'timeout']) {
@@ -214,6 +231,17 @@ test('08 behaviors progress, pause, recover, track and stop with loss of heartbe
       assert.equal(r.d.owner, '')
       assert.ok(r.d.lastExit >= last && r.d.lastExit - last <= 1000)
     }
+})
+test('07/09 first-time setup requires torque feedback from every joint', () => {
+  const r = rig()
+  r.ok('relax', { confirm: true })
+  const missing = r.d.joints.pop()
+  assert.ok(missing)
+  assert.equal(r.send('prepare', { confirm: true }).stage, 'rejected')
+  assert.equal(r.send('pad', { confirm: true, value: 'Fast flash' }).stage, 'rejected')
+  assert.equal(r.d.prepared, false)
+  r.d.joints.push(missing)
+  r.ok('prepare', { confirm: true })
 })
 test('09 simulated BLE preparation, missing audio, split parts, shared beat, wait and leave', () => {
   const a = rig(),

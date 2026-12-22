@@ -140,6 +140,8 @@ const external = new Set<Failure>([
   'Maintenance',
   'Unknown owner',
 ])
+const torqueOff = (d: Duck) =>
+  !d.torque && jointIds.every((id) => d.joints.some((j) => j.id === id && j.torque === false))
 const moving = (d: Duck) => Object.values(d.vel).some((n) => n !== 0)
 export function blocker(d: Duck) {
   if (!d.online) return 'Duck offline'
@@ -333,11 +335,13 @@ export class Device {
     if (!valid(c) || !s.session || c.duck !== d.id || c.session !== s.session)
       return no('Invalid session or duck', true)
     const { op, data: a } = c
+    // A rejected retry must not replace the result that a later query will read.
+    const duplicate = this.receipts.has(c.id)
     if (c.at > d.now + limits.grace || d.now - c.at > Math.min(c.ttl, op === 'drive' ? 245 : 1000))
-      return no('Expired input')
-    if (c.gen !== d.gen) return no('Old control generation')
+      return no('Expired input', duplicate)
+    if (c.gen !== d.gen) return no('Old control generation', duplicate)
     const seq = this.sequences.get(s.session) || 0
-    if (c.seq <= seq) return no('Out of order')
+    if (c.seq <= seq) return no('Out of order', duplicate)
     this.sequences.set(s.session, c.seq)
     if (op === 'query') {
       const found = this.receipts.get(a.value || '')
@@ -345,7 +349,7 @@ export class Device {
         ? { ...found, replyTo: c.id }
         : ack('unknown', 'No receipt. Check before repeating.', true)
     }
-    if (this.receipts.has(c.id)) return no('Duplicate action', true)
+    if (duplicate) return no('Duplicate action', true)
     if (op === 'fault' || op === 'recover' || op === 'restart') {
       if (!s.sandbox || !s.manager) return no('Simulator manager only')
       if (op === 'fault' && !failures.includes(a.value as Failure)) return no('Unknown fault')
@@ -406,6 +410,13 @@ export class Device {
     if (op === 'pad') {
       if (!s.manager || !s.near) return no('Use the nearby native manager')
       if (d.choir || d.mode || d.owner) return no('Stop Farm activity first')
+      // A controller reset may clear controller faults only. Preserve interlocks
+      // and other input owners until the simulator explicitly clears them.
+      if (
+        d.fault &&
+        !['GameSir', 'Scan timeout', 'HID failure', 'Virtual input failure'].includes(d.fault)
+      )
+        return no(d.fault)
       if (a.value === 'disconnect' && d.pad === 'Ready') {
         this.applyFault('')
         return ok('Controller disconnected')
@@ -416,11 +427,12 @@ export class Device {
         d.address = ''
         return ok('Selected binding removed')
       }
-      if (a.value === 'reconnect' && d.address && d.pad === 'Saved' && !d.external) {
+      if (a.value === 'reconnect' && d.address && d.pad === 'Saved' && !d.fault && !d.external) {
         this.applyFault('GameSir')
         return ok('Reconnected')
       }
-      if (d.torque || !a.confirm || d.external) return no('Support this duck and verify torque is off')
+      if (!torqueOff(d) || !a.confirm || d.external)
+        return no('Support this duck and verify torque is off')
       if (a.value === 'Found' && d.fault === 'Scan timeout')
         return no('Scan timed out. Check fast flash and scan again.')
       if (a.value === 'HID' && d.fault === 'HID failure')
@@ -461,7 +473,7 @@ export class Device {
         return ok('Torque off · keep supported')
       }
       if (op === 'prepare') {
-        if (d.torque) return no('Verify torque off first')
+        if (!torqueOff(d)) return no('Verify torque off first')
         d.prepared = true
         this.log('bridge', 'BLE and audio checked · simulated robotd restarted')
         return ok('Chorus ready · no motion')
