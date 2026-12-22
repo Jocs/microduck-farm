@@ -1,0 +1,35 @@
+[Unit]
+Description=MicroDuck Farm read-only local adapter
+After=network.target duck-farm-guard.service
+Requires=duck-farm-guard.service
+
+[Service]
+Type=simple
+DynamicUser=yes
+User=duckfarm
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectClock=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+MemoryDenyWriteExecute=yes
+UMask=0077
+TasksMax=64
+Restart=always
+RestartSec=2
+TimeoutStopSec=5
+LoadCredential=identity:/var/lib/microduck-farm/identity
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+ExecStart=/opt/microduck-farm/current/duck-bridge serve
+
+[Install]
+WantedBy=multi-user.target

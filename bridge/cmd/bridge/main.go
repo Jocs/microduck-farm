@@ -1,0 +1,230 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"crypto/tls"
+	"crypto/x509"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/grandcat/zeroconf"
+	"io"
+	"microduckfarm.dev/bridge/internal/farm"
+	"microduckfarm.dev/bridge/internal/guard"
+	"microduckfarm.dev/bridge/internal/install"
+	"microduckfarm.dev/bridge/internal/zero"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"os/signal"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	"syscall"
+	"time"
+)
+
+func main() {
+	if len(os.Args) != 2 {
+		fmt.Fprintln(os.Stderr, "Choose probe, status, serve, watch, install, upgrade, repair, rollback, recover, bind or uninstall")
+		os.Exit(2)
+	}
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	if err := run(ctx, os.Args[1]); err != nil {
+		// Never include an upstream response, auth header or device address here.
+		fmt.Fprintln(os.Stderr, err.Error())
+		os.Exit(1)
+	}
+}
+func run(ctx context.Context, op string) error {
+	switch op {
+	case "watch":
+		return guard.Run(ctx, install.Socket, func(v guard.Request) { json.NewEncoder(os.Stdout).Encode(v) })
+	case "serve":
+		return serve(ctx)
+	case "probe", "status":
+		return probe(ctx)
+	}
+	if os.Geteuid() != 0 {
+		return errors.New("installation permission required")
+	}
+	if runtime.GOOS != "linux" || runtime.GOARCH != "arm64" {
+		return errors.New("expected Linux ARM64")
+	}
+	syscall.Umask(022)
+	manager := install.Installer{Systemctl: install.Systemctl, Check: healthy, Unregister: func(id farm.Identity) error { return farm.NewCloud(id).Unregister(ctx) }}
+	if op == "bind" {
+		if isTerminal() {
+			return errors.New("binding requires an encrypted noninteractive session")
+		}
+		id, err := install.ReadIdentity(install.Identity)
+		if err != nil || healthy(id) != nil {
+			return errors.New("check installation health before binding")
+		}
+		return json.NewEncoder(os.Stdout).Encode(farm.Object{"id": id.ID(), "root": id.Root, "credential": id.Admin})
+	}
+	if op != "install" && op != "upgrade" && op != "repair" && op != "recover" && op != "rollback" && op != "uninstall" {
+		return errors.New("operation unsupported")
+	}
+	snapshot := sample(ctx, zero.New())
+	if snapshot.Controlled != nil && *snapshot.Controlled || snapshot.External() == "AI control" || snapshot.External() == "GameSir" {
+		return errors.New("release original input before maintenance")
+	}
+	self, err := os.Open("/proc/self/exe")
+	if err != nil {
+		return errors.New("package unavailable")
+	}
+	defer self.Close()
+	h := sha256.New()
+	if _, err = io.Copy(h, self); err != nil {
+		return errors.New("unable to read package")
+	}
+	if _, err = self.Seek(0, 0); err != nil {
+		return err
+	}
+	result, err := manager.Apply(op, self, hex.EncodeToString(h.Sum(nil)))
+	if err != nil {
+		return err
+	}
+	return json.NewEncoder(os.Stdout).Encode(farm.Object{"message": result})
+}
+func isTerminal() bool {
+	info, e := os.Stdout.Stat()
+	return e != nil || info.Mode()&os.ModeCharDevice != 0
+}
+func sample(parent context.Context, p *zero.Probe) zero.Snapshot {
+	ctx, done := context.WithTimeout(parent, 2200*time.Millisecond)
+	defer done()
+	return p.Sample(ctx)
+}
+func probe(ctx context.Context) error {
+	s := sample(ctx, zero.New())
+	i := install.Installer{}
+	v := i.Version()
+	active := v != "" && install.Systemctl("is-active", "--quiet", "duck-farm-bridge.service") == nil && install.Systemctl("is-active", "--quiet", "duck-farm-guard.service") == nil
+	var disk syscall.Statfs_t
+	syscall.Statfs("/", &disk)
+	mb := float64(disk.Bavail) * float64(disk.Bsize) / (1 << 20)
+	sudo := os.Geteuid() == 0 || exec.CommandContext(ctx, "/usr/bin/sudo", "-n", "-v").Run() == nil
+	sysd := 0
+	if out, err := exec.CommandContext(ctx, "/usr/bin/systemctl", "--version").Output(); err == nil {
+		fields := strings.Fields(string(out))
+		if len(fields) > 1 {
+			sysd, _ = strconv.Atoi(fields[1])
+		}
+	}
+	return json.NewEncoder(os.Stdout).Encode(farm.Object{
+		"os": runtime.GOOS, "arch": runtime.GOARCH, "firmware": s.Firmware, "app": s.Version, "bridge": v, "active": active, "previous": i.Previous(), "freeMB": int64(mb), "systemd": sysd,
+		"motion": s.Online, "phase": s.Phase, "owner": s.External(), "diagnostic": s.Problem, "privileged": sudo, "target": farm.Version, "supported": sysd >= 247 && runtime.GOARCH == "arm64" && runtime.GOOS == "linux" && mb > 64,
+	})
+}
+func healthy(id farm.Identity) error {
+	roots := x509.NewCertPool()
+	if !roots.AppendCertsFromPEM([]byte(id.Root)) {
+		return errors.New("invalid root")
+	}
+	client := &http.Client{Timeout: 1100 * time.Millisecond, Transport: &http.Transport{TLSClientConfig: &tls.Config{RootCAs: roots, ServerName: id.Name(), MinVersion: tls.VersionTLS13}}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	defer client.CloseIdleConnections()
+	post := func(path, sid string, out any) bool {
+		r, _ := http.NewRequest("POST", fmt.Sprintf("https://127.0.0.1:%d/%s", farm.Port, path), bytes.NewBufferString("{}"))
+		r.Header.Set("Authorization", "Bearer "+id.Admin)
+		r.Header.Set("X-Farm-Session", sid)
+		resp, err := client.Do(r)
+		if err != nil {
+			return false
+		}
+		defer resp.Body.Close()
+		return resp.StatusCode == 200 && json.NewDecoder(io.LimitReader(resp.Body, 65536)).Decode(out) == nil
+	}
+	for tries := 0; tries < 14; tries++ {
+		var hello struct{ ID, Session string }
+		if post("open", "", &hello) && hello.ID == id.ID() {
+			var packet struct{ Duck struct{ ID, Bridge string } }
+			valid := post("state", hello.Session, &packet) && packet.Duck.ID == id.ID() && packet.Duck.Bridge == (install.Installer{}).Version()
+			var close farm.Object
+			if valid && post("close", hello.Session, &close) {
+				return nil
+			}
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
+	return errors.New("local health check failed")
+}
+
+// Type=simple can report active a few milliseconds before the socket exists.
+// Allow a bounded wait only at boot. Losing a live monitor always ends this
+// instance, including its sessions, instead of reconnecting in place.
+func connectMonitor(ctx context.Context, path string) (net.Conn, error) {
+	startup, cancel := context.WithTimeout(ctx, 1500*time.Millisecond)
+	defer cancel()
+	var d net.Dialer
+	for {
+		c, err := d.DialContext(startup, "unix", path)
+		if err == nil || !(errors.Is(err, syscall.ENOENT) || errors.Is(err, syscall.ECONNREFUSED)) {
+			return c, err
+		}
+		select {
+		case <-startup.Done():
+			return nil, startup.Err()
+		case <-time.After(25 * time.Millisecond):
+		}
+	}
+}
+
+func serve(ctx context.Context) error {
+	path := os.Getenv("CREDENTIALS_DIRECTORY")
+	if !filepath.IsAbs(path) {
+		return errors.New("missing service credentials")
+	}
+	id, err := install.ReadIdentity(filepath.Join(path, "identity"))
+	if err != nil {
+		return errors.New("invalid service credentials")
+	}
+	conn, err := connectMonitor(ctx, install.Socket)
+	if err != nil {
+		return errors.New("independent monitor unavailable")
+	}
+	defer conn.Close()
+	child, stop := context.WithCancel(ctx)
+	defer stop()
+	go func() {
+		for child.Err() == nil {
+			conn.SetWriteDeadline(time.Now().Add(time.Second))
+			if _, err := conn.Write([]byte{'p'}); err != nil {
+				stop()
+				return
+			}
+			time.Sleep(800 * time.Millisecond)
+		}
+	}()
+	state := farm.NewState(id.ID())
+	grants := farm.NewGrants(id)
+	server, err := farm.LAN(id, state, grants)
+	if err != nil {
+		return errors.New("LAN credential failed")
+	}
+	ln, err := net.Listen("tcp4", fmt.Sprintf(":%d", farm.Port))
+	if err != nil {
+		return errors.New("LAN listener unavailable")
+	}
+	defer ln.Close()
+	go func() {
+		p := zero.New()
+		for child.Err() == nil {
+			state.Update(sample(child, p))
+			time.Sleep(650 * time.Millisecond)
+		}
+	}()
+	go farm.NewCloud(id).Serve(child, state, grants)
+	host := "MicroDuck-" + strings.ToUpper(id.ID()[26:])
+	if service, e := zeroconf.Register(host, "_duckfarm._tcp", "local.", farm.Port, []string{"id=" + id.ID(), "protocol=1"}, nil); e == nil {
+		defer service.Shutdown()
+	}
+	return farm.Listen(child, ln, server)
+}
