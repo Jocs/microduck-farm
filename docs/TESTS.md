@@ -49,7 +49,7 @@
 - [自主踢球](https://microduckfarm.dev/app/demo?panel=football)只允许在隔离模拟器中显式接管后开始。三个[设备用例](../tests/device.test.ts)核对实时球位、脚的选择、完整越线、射偏、射高、中止与实机拒绝。浏览器另查设备态、进球计数、下一球和 STOP。[监护](evidence/guard.json)共 50 轮，包含 10 轮踢球进程超时或被强杀。每个环境的 20 轮三方抢控中有 5 轮踢球。
 - Chromium 与 WebKit 合计[本地 59/59](evidence/browser-local.json)、[预览 57/57](evidence/browser-preview.json)、[生产 57/57](evidence/browser-production.json)。生产两次真实过期用例用时 310.309 秒和 308.610 秒。三个环境各核对 60 种页面状态，每个环境自动无障碍检查通过 1370 次，未报告违规。生产另用 [40 个全新浏览器上下文](evidence/loading-production.json)检查默认动效和加载，五种视口的首页就绪范围分别为 845–1143 ms 和 938–1860 ms。最终分组内无跳过或重试，此前遇到的错误和复测见下文。
 - 最新汇总见[实测表](RESULTS.md)。本轮复验 Web、原生启动、模拟足球、独立控制权争抢和进程监护。独立 WebRTC、三鸭三终端连续 30 分钟、Linux VM 与 Android 编译验证保留同日早先结果，未为页面更新重复执行。这些记录不能推断实体鸭的执行效果。
-- [部署手册](DEPLOY.md)分别记录预加载与正式切换。预览与正式域名的版本、配置和备份见[发布核查](evidence/release-check.json)。生产服额外关闭本地服务实测，11 个[站点端口](evidence/production-no-dev-server.json)在前后均无监听。按 [README 快速检查](../README.md#只想快速检查一次)从网页接管、命中、回正、重试、换鸭、离线拒绝、打开完整控制台、退出并核对空列表。[两次独立复验](evidence/browser-offline-site.json)单列。
+- [部署手册](DEPLOY.md)分别记录预加载与正式切换。预览与正式域名的版本、配置和备份见[发布核查](evidence/release-check.json)。生产服额外关闭本地服务实测，11 个[站点端口](evidence/production-no-dev-server.json)在前后均无监听。按 [README 快速检查](../README.md#quick-demo-check)从网页接管、命中、回正、重试、换鸭、离线拒绝、打开完整控制台、退出并核对空列表。[两次独立复验](evidence/browser-offline-site.json)单列。
 
 ## 08:49 与 11:07 UTC 历史基线
 
