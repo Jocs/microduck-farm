@@ -1,0 +1,26 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "MicroDuck Farm",
+  "identifier": "dev.microduckfarm.app",
+  "version": "0.1.0",
+  "build": {
+    "beforeDevCommand": "pnpm build:native",
+    "beforeBuildCommand": "pnpm build:native",
+    "frontendDist": "../dist-native"
+  },
+  "app": {
+    "windows": [{"title":"MicroDuck Farm","label":"main","width":1320,"height":850,"minWidth":350,"minHeight":360,"backgroundColor":"#FAF8F2"}],
+    "security": {
+      "csp": "default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src ipc: http://ipc.localhost https://ipc.localhost 'self' wss://microduckfarm.dev; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category":"Utility",
+    "icon": ["icons/32x32.png","icons/128x128.png","icons/128x128@2x.png","icons/icon.icns","icons/icon.ico"],
+    "macOS": {"minimumSystemVersion":"12.0"},
+    "iOS": {"minimumSystemVersion":"15.0"},
+    "android":{"minSdkVersion":26}
+  }
+}

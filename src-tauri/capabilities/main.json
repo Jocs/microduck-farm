@@ -1,0 +1,6 @@
+{
+  "identifier": "main",
+  "description": "Bundled app window only. No remote page, shell or general file system capabilities.",
+  "windows": ["main"],
+  "permissions": []
+}

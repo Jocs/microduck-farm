@@ -1,0 +1,47 @@
+name: Farm
+options:
+  bundleIdPrefix: dev.microduckfarm
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: 5.0
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    ENABLE_DEBUG_DYLIB: NO
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: 1
+    DEVELOPMENT_TEAM: ""
+    TARGETED_DEVICE_FAMILY: "1,2"
+    RUST_LIBRARY_DIR: "$(PROJECT_DIR)/../target/aarch64-apple-ios-sim/debug"
+targets:
+  Farm:
+    type: application
+    platform: iOS
+    sources: [Sources, Assets.xcassets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.microduckfarm.app
+        PRODUCT_NAME: Farm
+        INFOPLIST_FILE: Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        OTHER_LDFLAGS: "$(inherited) \"$(RUST_LIBRARY_DIR)/libfarm_native.a\" -liconv -lc++ -framework Security -framework WebKit -framework UIKit -framework UserNotifications -framework CoreData -framework CoreLocation -framework CoreText -framework CoreImage -framework CloudKit -framework QuartzCore -framework CoreGraphics -framework Foundation -framework Network"
+  FarmTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Farm
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: dev.microduckfarm.uitests
+        TEST_TARGET_NAME: Farm
+schemes:
+  Farm:
+    build:
+      targets:
+        Farm: all
+        FarmTests: [test]
+    test:
+      targets: [FarmTests]
