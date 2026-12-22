@@ -1,0 +1,249 @@
+{
+  "passed": 24,
+  "total": 24,
+  "ok": true,
+  "runs": [
+    {
+      "playwright": "1.66.1",
+      "stats": {
+        "startTime": "2026-12-22T18:37:34.543Z",
+        "duration": 26247.345999999998,
+        "expected": 16,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "chromium",
+          "start": "2026-12-22T18:37:34.919Z",
+          "elapsedMs": 1247,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "chromium",
+          "start": "2026-12-22T18:37:36.879Z",
+          "elapsedMs": 1343,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "chromium",
+          "start": "2026-12-22T18:37:38.999Z",
+          "elapsedMs": 1295,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "chromium",
+          "start": "2026-12-22T18:37:40.925Z",
+          "elapsedMs": 1075,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "chromium",
+          "start": "2026-12-22T18:37:42.473Z",
+          "elapsedMs": 942,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "chromium",
+          "start": "2026-12-22T18:37:43.826Z",
+          "elapsedMs": 1017,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "chromium",
+          "start": "2026-12-22T18:37:45.239Z",
+          "elapsedMs": 1025,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "chromium",
+          "start": "2026-12-22T18:37:46.699Z",
+          "elapsedMs": 1099,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "webkit",
+          "start": "2026-12-22T18:37:48.229Z",
+          "elapsedMs": 1252,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "webkit",
+          "start": "2026-12-22T18:37:49.874Z",
+          "elapsedMs": 1200,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "webkit",
+          "start": "2026-12-22T18:37:51.448Z",
+          "elapsedMs": 1222,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "webkit",
+          "start": "2026-12-22T18:37:53.041Z",
+          "elapsedMs": 1227,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "webkit",
+          "start": "2026-12-22T18:37:54.650Z",
+          "elapsedMs": 1314,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "webkit",
+          "start": "2026-12-22T18:37:56.329Z",
+          "elapsedMs": 1241,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "webkit",
+          "start": "2026-12-22T18:37:57.941Z",
+          "elapsedMs": 1156,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "webkit",
+          "start": "2026-12-22T18:37:59.484Z",
+          "elapsedMs": 1109,
+          "status": "passed",
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "playwright": "1.66.1",
+      "stats": {
+        "startTime": "2026-12-22T18:38:11.868Z",
+        "duration": 41923.603,
+        "expected": 8,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "file": "control.spec.ts",
+          "name": "04 / 06 camera release, orbit and zoom, left and right kicks, chirp, sit, HOME, hold and torque",
+          "browser": "chromium",
+          "start": "2026-12-22T18:38:12.102Z",
+          "elapsedMs": 12609,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "control.spec.ts",
+          "name": "04 / 06 camera release, orbit and zoom, left and right kicks, chirp, sit, HOME, hold and torque",
+          "browser": "webkit",
+          "start": "2026-12-22T18:38:33.927Z",
+          "elapsedMs": 12326,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "control.spec.ts",
+          "name": "04 / 11 keyboard focus, pointer cancellation, switching, background, loss and recovery",
+          "browser": "chromium",
+          "start": "2026-12-22T18:38:24.996Z",
+          "elapsedMs": 3280,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "control.spec.ts",
+          "name": "04 / 11 keyboard focus, pointer cancellation, switching, background, loss and recovery",
+          "browser": "webkit",
+          "start": "2026-12-22T18:38:46.534Z",
+          "elapsedMs": 2425,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "pair.spec.ts",
+          "name": "02 05 07 two terminals, competing redemption, approved guest, handoff, preemption, stop, reconnect and revocation",
+          "browser": "chromium",
+          "start": "2026-12-22T18:38:28.288Z",
+          "elapsedMs": 4100,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "pair.spec.ts",
+          "name": "02 05 07 two terminals, competing redemption, approved guest, handoff, preemption, stop, reconnect and revocation",
+          "browser": "webkit",
+          "start": "2026-12-22T18:38:48.970Z",
+          "elapsedMs": 3725,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "chromium",
+          "start": "2026-12-22T18:38:32.396Z",
+          "elapsedMs": 1211,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "webkit",
+          "start": "2026-12-22T18:38:52.701Z",
+          "elapsedMs": 1068,
+          "status": "passed",
+          "retry": 0
+        }
+      ]
+    }
+  ]
+}

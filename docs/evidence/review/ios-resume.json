@@ -1,0 +1,209 @@
+{
+  "startTime": 1797964705.144,
+  "finishTime": 1797964938.283,
+  "devices": [
+    {
+      "model": "iPhone 17",
+      "platform": "iOS Simulator",
+      "os": "26.5"
+    }
+  ],
+  "passedTests": 2,
+  "failedTests": 0,
+  "returns": [
+    {
+      "cycle": 1,
+      "started": "2026-12-22T18:38:59.224Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 2,
+      "started": "2026-12-22T18:39:06.859Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 3,
+      "started": "2026-12-22T18:39:14.582Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 4,
+      "started": "2026-12-22T18:39:22.216Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 5,
+      "started": "2026-12-22T18:39:29.867Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 6,
+      "started": "2026-12-22T18:39:37.531Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 7,
+      "started": "2026-12-22T18:39:45.144Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 8,
+      "started": "2026-12-22T18:39:52.788Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 9,
+      "started": "2026-12-22T18:40:00.434Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 10,
+      "started": "2026-12-22T18:40:08.083Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 11,
+      "started": "2026-12-22T18:40:15.625Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 12,
+      "started": "2026-12-22T18:40:23.256Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 13,
+      "started": "2026-12-22T18:40:30.902Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 14,
+      "started": "2026-12-22T18:40:38.536Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 15,
+      "started": "2026-12-22T18:40:46.155Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 16,
+      "started": "2026-12-22T18:40:53.807Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 17,
+      "started": "2026-12-22T18:41:01.398Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 18,
+      "started": "2026-12-22T18:41:09.028Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 19,
+      "started": "2026-12-22T18:41:16.609Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 20,
+      "started": "2026-12-22T18:41:24.271Z",
+      "background": true,
+      "returnedToViewOnly": true
+    }
+  ],
+  "records": [
+    {
+      "name": "health",
+      "at": "2026-12-22T18:41:39.149Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "landscape",
+      "at": "2026-12-22T18:41:34.674Z",
+      "width": 1360,
+      "height": 626
+    },
+    {
+      "name": "foreground",
+      "at": "2026-12-22T18:41:31.935Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "simulated-stop",
+      "at": "2026-12-22T18:38:59.224Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "driving",
+      "at": "2026-12-22T18:38:56.579Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "native-installer",
+      "at": "2026-12-22T18:38:46.519Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "invitation",
+      "at": "2026-12-22T18:38:42.791Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "scrolled-controls",
+      "at": "2026-12-22T18:42:17.700Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "chorus-stopped",
+      "at": "2026-12-22T18:42:10.354Z",
+      "width": 1360,
+      "height": 626
+    },
+    {
+      "name": "chorus-waiting",
+      "at": "2026-12-22T18:42:08.822Z",
+      "width": 1360,
+      "height": 626
+    },
+    {
+      "name": "chorus",
+      "at": "2026-12-22T18:42:06.224Z",
+      "width": 1360,
+      "height": 626
+    },
+    {
+      "name": "chorus-ready",
+      "at": "2026-12-22T18:41:59.802Z",
+      "width": 874,
+      "height": 1900
+    }
+  ]
+}

@@ -34,6 +34,8 @@
 
 [第二次软件任务](https://github.com/Jocs/microduck-farm/actions/runs/51129676276/job/157896787130)通过了两种浏览器的独立设备用例，但 Chromium 轮询未采到仅持续 510 毫秒的 Chirp。让测试端在点击后延迟 850 毫秒读取，复现了已收到完成回执但当前动作为空的情形。[动作测试](../tests/browser/control.spec.ts)改为在点击前监听另一个按钮，锁定时记录设备的动作名称和禁用状态，之后检查完成回执、动作清空和按钮解锁。没有延长模拟动作。Chromium 与 WebKit 各运行常规和延迟采样两种情况各两轮，8 次均通过，未重试。
 
+[第三次 Apple 任务](https://github.com/Jocs/microduck-farm/actions/runs/51133747914/job/157911015199)在第七次后台切回时已显示只读，但出现了 `Old control generation`。在停止回执和下一条遥测之间触发失焦，Chromium 和 WebKit 都重现了旧代次指令被拒绝的问题。修复后，同一终端、设备启动周期和控制代次复用已确认的停止结果。设备状态更新后原结果失效，拒绝和未确认的停止可以重试。保留了旧代次拒绝和 iOS 安全断言。[浏览器复验](evidence/review/browser-stop-resume.json)覆盖 16 次时序复现和 8 次关联操作，全部通过。使用新建的 [iPhone 17 模拟器](evidence/review/ios-resume.json)再次运行两项 UI 测试，20 轮后台切回均恢复只读，横竖屏合唱和全部停止也通过。
+
 ## 单行标题与页脚
 
 在 13:56 版复现了平板与大屏上的 Wi-Fi 断行。修复后本地、预览、生产各用两种浏览器检查 36 个宽度。首页标题 72 组，官网与文档页页脚共 144 组，均为单行且没有溢出。核对两处来源链接，确认 Anton 与 DM Sans 已加载。[测量](evidence/single-line.json) · [平板标题](evidence/iterations/wifi-tablet.jpg) · [宽屏标题](evidence/iterations/wifi-desktop.jpg) · [手机页脚](evidence/iterations/credit-mobile.jpg) · [桌面页脚](evidence/iterations/credit-desktop.jpg)
