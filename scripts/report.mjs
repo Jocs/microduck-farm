@@ -40,7 +40,7 @@ function browser(stage) {
   }
   const tests = b.runs.flatMap((r) => r.tests)
   assert.ok(b.ok && b.passed === b.total && b.passed === tests.length)
-  assert.equal(b.passed, stage === 'local' ? 59 : 57)
+  assert.equal(b.passed, stage === 'local' ? 61 : 59)
   assert.ok(tests.every((t) => t.status === 'passed' && t.retry === 0))
   const expiry = tests.filter((t) => t.name.includes('expired invitation'))
   assert.equal(expiry.length, 2)
@@ -49,7 +49,7 @@ function browser(stage) {
   const screens = readdirSync(root + stage).filter((x) => x.endsWith('.jpg'))
   const score = {}
   for (const engine of ['chromium', 'webkit']) {
-    assert.ok(tests.some((x) => x.browser === engine))
+    assert.ok(tests.some((x) => x.browser === engine && x.name.startsWith('blocked storage')))
     const audio = read('audio-' + stage + '-' + engine)
     const singing = tests.find((x) => x.browser === engine && x.name.startsWith('09 synchronized'))
     assert.ok(singing && Date.parse(singing.start) <= Date.parse(audio.started))
@@ -485,7 +485,7 @@ assert.deepEqual(digest('preview'), digest('production'))
 assert.deepEqual(digest('local'), digest('production'))
 assert.equal(read('manager').ok, true)
 for (const [name, total] of [
-  ['device', 25],
+  ['device', 29],
   ['worker', 2],
 ]) {
   const tap = readFileSync(root + name + '.tap', 'utf8')

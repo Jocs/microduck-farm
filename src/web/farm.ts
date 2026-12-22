@@ -91,6 +91,10 @@ export class Farm {
           this.current = data.current
         } else if (demo && !empty) this.profiles = templates()
       } catch {
+        // Storage can be blocked by a privacy setting or contain an unreadable
+        // roster. Use memory for this visit without replacing the stored list.
+        this.temporary = true
+        this.profiles = demo && !empty ? templates() : []
         this.alert = 'Storage unavailable. Changes will last for this visit.'
       }
     } else this.profiles = templates()

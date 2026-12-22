@@ -114,3 +114,21 @@ test('11 touch controls in landscape, independent centering and system cancel', 
   await buttons(page, 'Stop').tap()
   await zero(page)
 })
+test('blocked storage keeps the demo usable and the real list empty', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Storage disabled for this origin', 'SecurityError')
+      },
+    })
+  })
+  await page.goto('/app/demo')
+  await expect(page.getByText(/Storage unavailable/)).toBeVisible()
+  await expect(page.locator('.duck-card')).toHaveCount(3)
+  await take(page)
+  await click(page, 'Stop')
+  await zero(page)
+  await page.goto('/app')
+  await expect(page.getByText(/Storage unavailable/)).toBeVisible()
+  await expect(page.locator('.duck-card')).toHaveCount(0)
+})
