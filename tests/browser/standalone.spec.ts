@@ -1,4 +1,5 @@
-import { fork } from 'node:child_process'
+import { type ChildProcess, fork, spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
 import { test, expect, click, buttons, tab, take, dialog, origin, stage, shot } from './helpers'
 
@@ -17,12 +18,14 @@ type Init = { type: 'ready'; id: string; admin: string }
 if (stage === 'local')
   test('10 full Web console, native-confirmed invite, peer video, low-speed motion, freeze, reconnect and revoke', async ({
     page,
+    browserName,
   }, info) => {
     test.setTimeout(125000)
     const child = fork('./src/simulator/index.ts', ['Pip'], {
       execArgv: ['--import', 'tsx'],
       env: { ...process.env, FARM_ORIGIN: origin },
     })
+    let relay: ChildProcess | undefined
     let last: State | undefined
     try {
       const { admin, id } = await new Promise<Init>((resolve, reject) => {
@@ -56,6 +59,39 @@ if (stage === 'local')
           terminals: { id: string; manager: boolean }[]
         }>
       }
+      // Chromium tests a direct path. WebKit on virtual Macs may have no usable
+      // host candidates, so exercise a real loopback TURN server on that engine.
+      if (browserName === 'webkit') {
+        const credential = randomBytes(24).toString('hex')
+        const server = spawn('./artifacts/relay', [], { env: { LOCAL_RELAY_SECRET: credential } })
+        relay = server
+        const endpoint = await new Promise<string>((resolve, reject) => {
+          server.once('error', reject)
+          server.once('exit', () => reject(new Error('Local TURN server exited before startup')))
+          server.stdout.once('data', (data) => resolve(String(data).trim()))
+        })
+        expect(endpoint).toMatch(/^127\.0\.0\.1:\d+$/)
+        await page.addInitScript(
+          ({ endpoint, credential }) => {
+            window.RTCPeerConnection = class extends RTCPeerConnection {
+              constructor(config?: RTCConfiguration) {
+                // Keep the real, authenticated TURN request. Replace only the public
+                // STUN fallback at the browser's ICE boundary for this local test.
+                if (!config?.iceServers?.some((s) => s.urls === 'stun:stun.cloudflare.com:3478'))
+                  throw new Error('Expected the local Worker ICE configuration')
+                super({
+                  ...config,
+                  iceTransportPolicy: 'relay',
+                  iceServers: [
+                    { urls: 'turn:' + endpoint + '?transport=udp', username: 'test', credential },
+                  ],
+                })
+              }
+            }
+          },
+          { endpoint, credential },
+        )
+      }
       await page.goto('/app/add')
       const { code } = await manager('issue')
       await dialog(page).getByRole('textbox', { name: 'Pairing code' }).fill(code)
@@ -66,9 +102,15 @@ if (stage === 'local')
       const { pending } = await manager('terminals')
       if (!pending) throw new Error('Request disappeared')
       await manager('confirm', { claim: pending.claim })
+      await expect(page.locator('.duck-title h1'), 'Guest approval').toHaveText('Pip')
+      await expect
+        .poll(() => last?.active, { message: 'Simulator WebRTC data channel', timeout: 30000 })
+        .toBe(1)
       await expect(page.locator('.health-head')).toContainText('Simulated telemetry', { timeout: 30000 })
       await expect(page.locator('.duck-title .status')).toHaveText('Simulated')
-      await expect.poll(() => last?.active).toBe(1)
+      const path = relay ? 'TURN relay' : /Direct · (host pair|ICE)/
+      await expect(page.locator('.health')).toContainText(path)
+      expect(last?.active).toBe(1)
       expect(last?.peers).toBe(0)
       await expect(page.locator('video')).toHaveCount(0)
       await expect(page.locator('.demo-banner')).toHaveCount(0)
@@ -90,6 +132,7 @@ if (stage === 'local')
         )
         .toBe(true)
       await expect(buttons(page, 'Take control')).toBeEnabled()
+      await expect(page.locator('.drive-bar .limit')).toHaveText(path)
       await expect(page.locator('.camera .view-label')).toContainText('WebRTC · simulated')
       await take(page)
       await page.locator('.screens').focus()
@@ -139,6 +182,7 @@ if (stage === 'local')
       await expect(page.locator('.status.offline')).toBeVisible()
       await expect(buttons(page, 'Take control')).toBeEnabled({ timeout: 32000 })
       await expect.poll(() => last?.active).toBe(1)
+      await expect(page.locator('.drive-bar .limit')).toHaveText(path)
       expect(last?.gen).toBeGreaterThanOrEqual(previous || 0)
       expect(last?.driving).toBe(false)
       await click(page, 'Close video')
@@ -153,6 +197,11 @@ if (stage === 'local')
       await expect.poll(() => last?.active).toBe(0)
       await expect(page.locator('.duck-card')).toHaveCount(0)
     } finally {
+      if (relay?.pid && relay.exitCode === null && relay.signalCode === null) {
+        const done = once(relay, 'exit')
+        relay.kill()
+        await done
+      }
       if (child.exitCode === null && child.signalCode === null) {
         const done = once(child, 'exit')
         child.send({ type: 'close' })
