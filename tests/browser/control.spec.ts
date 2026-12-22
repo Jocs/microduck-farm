@@ -59,12 +59,28 @@ test('04 / 06 camera release, orbit and zoom, left and right kicks, chirp, sit, 
   await expect(page.locator('.cockpit')).not.toHaveClass(/expanded/)
   await click(page, 'Swap')
   await take(page)
+  const actions = page.locator('.action-buttons')
   for (const act of ['Kick left', 'Kick right', 'Chirp', 'Nod', 'Sit', 'Stand', 'HOME']) {
-    await click(page.locator('.action-buttons'), act)
-    await expect.poll(async () => (await read(page)).action).toBe(act)
-    await expect(buttons(page.locator('.action-buttons'), act === 'Sit' ? 'Chirp' : 'Sit')).toBeDisabled()
+    const other = buttons(actions, act === 'Sit' ? 'Chirp' : 'Sit')
+    await expect(other).toBeEnabled()
+    // Chirp lasts 510 ms. Capture the telemetry at the actual button transition,
+    // even if the test runner only regains control after the action has finished.
+    const during = await other.evaluateHandle((button) => {
+      const sample = { action: '', disabled: false }
+      const observer = new MutationObserver(() => {
+        sample.action = window.observed.pip.action
+        sample.disabled = button.matches(':disabled')
+        observer.disconnect()
+      })
+      observer.observe(button, { attributes: true, attributeFilter: ['disabled'] })
+      return sample
+    })
+    await click(actions, act)
     await expect(page.locator('.receipt')).toContainText(act + ' complete')
+    expect(await during.jsonValue()).toEqual({ action: act, disabled: true })
+    await during.dispose()
     await expect.poll(async () => (await read(page)).action).toBe('')
+    await expect(other).toBeEnabled()
   }
   await click(page.locator('.action-buttons'), 'Enable walking')
   await expect.poll(async () => (await read(page)).walk).toBe(true)
