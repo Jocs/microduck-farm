@@ -101,10 +101,12 @@ export class DuckRoom extends DurableObject<Env> {
   private wipe() {
     for (const ws of this.sockets()) {
       ws.send(JSON.stringify({ type: 'revoked' }))
+      ws.serializeAttachment(null)
       ws.close(4003, 'Closed')
     }
     if (this.timer) clearInterval(this.timer)
     this.timer = undefined
+    this.rates.clear()
     this.data = undefined
     this.sim = undefined
     this.ctx.storage.sql.exec('DELETE FROM ws_tokens')
@@ -426,12 +428,12 @@ export class DuckRoom extends DurableObject<Env> {
     return new Response(null, { status: 101, webSocket: pair[0], headers })
   }
   webSocketMessage(ws: WebSocket, message: string | ArrayBuffer) {
-    const a = ws.deserializeAttachment() as Attachment
+    const a = ws.deserializeAttachment() as Attachment | null
+    if (!a || ws.readyState !== 1) return
     const d = this.data
     const now = Date.now()
     if (
       !d ||
-      !a ||
       now >= a.until ||
       (a.role !== 'bridge' && ![d.owner, ...d.guests].some((g) => g.id === a.terminal))
     ) {
@@ -509,10 +511,14 @@ export class DuckRoom extends DurableObject<Env> {
   private lost(ws: WebSocket) {
     const a = ws.deserializeAttachment() as Attachment | null
     if (!a) return
+    // Explicit replacement and revocation also produce a later close event.
+    // Retire the attachment now so that event cannot disconnect a new peer.
+    if (ws.readyState === 1) ws.serializeAttachment(null)
     this.rates.delete(a.sid)
     if (this.data?.demo) {
       this.sim?.detach(a.sid, Date.now())
     } else if (a.role === 'bridge') {
+      if (this.sockets('bridge').some((live) => live !== ws)) return
       this.send({ type: 'offline' }, 'manager')
       this.send({ type: 'offline' }, 'guest')
     } else this.send({ type: 'left', session: a.sid }, 'bridge')

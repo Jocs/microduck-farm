@@ -70,6 +70,7 @@ function client(base = prefix, auth: Record<string, string> = {}) {
     let seq = 0
     return {
       ws,
+      messages,
       wait,
       sid,
       send: (d: Duck, op: Parameters<typeof command>[3], a = {}) =>
@@ -174,8 +175,22 @@ test('real API rejects simulator controls, unauthorized admin, cross origin and 
     await peer.wait('error')
     peer.ws.send(JSON.stringify({ type: 'rtc', from: 'fake', sdp: { type: 'offer', sdp: 'v=0\r\n' } }))
     assert.equal((await radar.wait('rtc')).from, peer.sid)
+    // A delayed close from the previous socket must not take down the new bridge.
+    const retired = new Promise<void>((resolve) => radar.ws.once('close', () => resolve()))
+    const replacement = await bridge.connect(id)
+    await peer.wait('offline')
+    await peer.wait('available')
+    await retired
+    peer.ws.send(JSON.stringify({ type: 'rtc', sdp: { type: 'offer', sdp: 'v=0\r\n' } }))
+    assert.equal((await replacement.wait('rtc')).from, peer.sid)
+    replacement.ws.send(
+      JSON.stringify({ type: 'rtc', to: peer.sid, sdp: { type: 'answer', sdp: 'v=0\r\n' } }),
+    )
+    await peer.wait('rtc')
+    assert.ok(!peer.messages.some((m) => m.type === 'offline'))
+    replacement.ws.close()
+    await peer.wait('offline')
     peer.ws.close()
-    radar.ws.close()
   } finally {
     await bridge.post(root + 'unregister')
   }
