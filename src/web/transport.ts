@@ -43,6 +43,8 @@ export class Transport {
   private timeoutTimer = 0
   private retries = 0
   private incarnation = 0
+  private negotiation = 0
+  private authenticated = 0
   private received = 0
   private lanSession = ''
   private wantsVideo = false
@@ -71,16 +73,23 @@ export class Transport {
         )
         if (this.closed || this.incarnation !== i) return
         if (packet?.available) {
+          this.authenticated = i
+          this.retries = 0
           this.lanSession = packet.session
           this.info.route = 'Authenticated LAN'
           this.update('Connected')
           this.notify({ type: 'connected', session: packet.session })
+          let polling = false
           const poll = async () => {
+            if (polling) return
+            polling = true
             try {
               const notice = await native<Notice>('local_status', { id })
               if (this.incarnation === i) this.notify(notice)
             } catch {
               if (this.incarnation === i) this.retry('Local link lost')
+            } finally {
+              polling = false
             }
           }
           void poll()
@@ -112,15 +121,23 @@ export class Transport {
           return
         }
         if (m.type === 'available') {
-          void this.rtc(i).catch(() => {
-            if (i === this.incarnation) this.retry('Media negotiation failed')
+          this.stopMedia()
+          clearTimeout(this.timeoutTimer)
+          this.timeoutTimer = window.setTimeout(() => this.retry('Connection timed out'), 15000)
+          const attempt = this.negotiation
+          void this.rtc(attempt).catch(() => {
+            if (attempt === this.negotiation) this.retry('Media negotiation failed')
           })
           return
         }
         if (m.type === 'rtc') {
-          void this.pc?.setRemoteDescription(m.sdp).catch(() => this.retry('Peer rejected video'))
+          const pc = this.pc
+          void pc?.setRemoteDescription(m.sdp).catch(() => {
+            if (pc === this.pc) this.retry('Peer rejected video')
+          })
           return
         }
+        if (m.type === 'connected') this.authenticated = i
         if (m.type === 'connected' && this.demo) {
           clearTimeout(this.timeoutTimer)
           this.info.route = 'Shared simulator'
@@ -159,7 +176,8 @@ export class Transport {
       if (
         e instanceof APIError &&
         [403, 404].includes(e.status) &&
-        i <= this.incarnation &&
+        // A newer successful connection supersedes earlier status failures.
+        i >= this.authenticated &&
         !this.closed
       ) {
         this.notify({ type: 'revoked' })
@@ -167,15 +185,14 @@ export class Transport {
       }
     }
   }
-  private async rtc(i: number) {
-    this.stopMedia()
+  private async rtc(attempt: number) {
     this.update('Checking direct path')
     const config = await unit<{ iceServers: RTCIceServer[]; relay: boolean }>(
       false,
       this.profile.id,
       'turn',
     )
-    if (i !== this.incarnation || this.closed) return
+    if (attempt !== this.negotiation || this.closed) return
     const pc = new RTCPeerConnection({ iceServers: config.iceServers })
     this.pc = pc
     if (this.wantsVideo) pc.addTransceiver('video', { direction: 'recvonly' })
@@ -289,9 +306,14 @@ export class Transport {
       return true
     }
     if (this.info.route === 'Authenticated LAN') {
+      const i = this.incarnation
       void native<Notice>('local_intent', { id: this.profile.id, command: c })
-        .then(this.notify)
-        .catch(() => this.retry('Local connection unavailable'))
+        .then((notice) => {
+          if (i === this.incarnation) this.notify(notice)
+        })
+        .catch(() => {
+          if (i === this.incarnation) this.retry('Local connection unavailable')
+        })
       return true
     }
     if (this.dc?.readyState === 'open') {
@@ -305,6 +327,7 @@ export class Transport {
     return false
   }
   private stopMedia() {
+    ++this.negotiation
     clearInterval(this.statsTimer)
     const pc = this.pc
     this.pc = undefined
@@ -329,8 +352,9 @@ export class Transport {
     if (this.lanSession) {
       const session = this.lanSession
       this.lanSession = ''
+      const i = this.incarnation
       void native('local_close', { id: this.profile.id, session }).catch(() => {
-        this.info.state = 'Session closing · waiting for expiry'
+        if (i === this.incarnation) this.info.state = 'Session closing · waiting for expiry'
       })
     }
     this.ws?.close()
