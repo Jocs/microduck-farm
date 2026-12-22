@@ -3,6 +3,28 @@ import { test, expect, buttons, read, take, zero } from './helpers'
 test('11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription', async ({
   page,
 }) => {
+  // iOS can lose focus after the stop receipt, before its next telemetry event.
+  // Deliver blur in that gap without changing the worker's messages or timing.
+  await page.addInitScript(() => {
+    window.Worker = class extends Worker {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options)
+        let acknowledged = false
+        this.addEventListener(
+          'message',
+          ({ data }) => {
+            if (data.type === 'receipt' && data.receipt.op === 'stop' && data.receipt.stage === 'executed')
+              acknowledged = true
+            else if (acknowledged && data.type === 'state') {
+              acknowledged = false
+              window.dispatchEvent(new Event('blur'))
+            }
+          },
+          { capture: true },
+        )
+      }
+    }
+  })
   await page.goto('/app/demo')
   await expect(buttons(page, 'Take control')).toBeEnabled()
   for (const order of [

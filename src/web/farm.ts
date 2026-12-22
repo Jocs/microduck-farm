@@ -39,7 +39,7 @@ export class Farm {
   notices = new Map<string, Result>()
   blocked = new Set<string>()
   private callbacks = new Map<string, Callback>()
-  private endings = new Map<string, { sid: string; gen: number; result: Promise<Result> }>()
+  private endings = new Map<string, { sid: string; boot: number; gen: number; result: Promise<Result> }>()
   private connections = new Map<string, Transport>()
   private clocks = new Map<string, DeviceClock>()
   private local?: Worker
@@ -240,7 +240,10 @@ export class Farm {
   }
   private ending(id: string, d: Duck) {
     const pending = this.endings.get(id)
-    if (pending?.sid === this.sessions.get(id) && pending?.gen === d.gen) return pending.result
+    if (!pending) return
+    if (pending.sid === this.sessions.get(id) && pending.boot === d.boot && pending.gen === d.gen)
+      return pending.result
+    this.endings.delete(id)
   }
   private checkCamera(id: string, d: Duck) {
     const sid = this.sessions.get(id)
@@ -441,10 +444,13 @@ export class Farm {
       this.callbacks.set(c.id, { timer, fn: resolve, id, op })
     })
     if (end) {
-      const item = { sid, gen: d.gen, result }
+      const item = { sid, boot: d.boot, gen: d.gen, result }
       this.endings.set(id, item)
-      void result.then(() => {
-        if (this.endings.get(id) === item) this.endings.delete(id)
+      void result.then((receipt) => {
+        // Receipt and state are separate events. A late blur must reuse the
+        // successful stop until telemetry advances the control generation.
+        // Failed or unconfirmed stops remain eligible for an explicit retry.
+        if (receipt.stage !== 'executed' && this.endings.get(id) === item) this.endings.delete(id)
       })
     }
     this.emit()
