@@ -1,0 +1,12 @@
+{
+  "started": "2026-12-22T17:31:13.108Z",
+  "finished": "2026-12-22T17:31:14.794Z",
+  "stage": "local",
+  "engine": "webkit",
+  "before": 0,
+  "after": 0,
+  "peak": {
+    "sine": 0.0734357237815857,
+    "triangle": 0.07189895212650299
+  }
+}

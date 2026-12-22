@@ -4,6 +4,26 @@
 
 [本轮实测表](RESULTS.md) · [完整测量摘要](evidence/acceptance.json) · [可重算统计代码](../scripts/report.mjs) · [部署历史](evidence/deployments.json) · [离线截图浏览器](SCREENS.html) · [生产原图](evidence/production/) · [实机差距](HARDWARE.md)
 
+## 提交前复查
+
+下表记录 2026-12-22 UTC 在本地隔离环境复现并修复的问题。线上验收记录按原部署版本保留，部署历史中首个临时 workers.dev 地址已脱敏。
+
+| 操作 | 修复后的行为 | 回归用例 |
+|---|---|---|
+| 重送已完成的踢球动作，再用原 ID 查询 | 拒绝重复、乱序和过期的包，保留原动作的执行结果 | [设备状态机](../tests/device.test.ts) |
+| 其他控制方占用或保护触发时尝试修复手柄 | 维护流程保留原占用和故障。首次配对和合唱准备均要求逐关节确认卸力 | [设备状态机](../tests/device.test.ts) |
+| 导出含授权头、Cookie、带空格的网络名称和附加调试字段的事件 | 隐去敏感值，只导出列明的事件与关节字段 | [诊断导出](../src/core/protocol.ts) |
+| 同一 Bridge 重连，旧连接稍后关闭 | 控制台仍能收到新连接的应答，真正断开时才再次显示离线 | [Worker 集成](../tests/worker.integration.ts) |
+| 旧授权检查、ICE 配置或 SDP 操作在重连后才结束 | 过期结果无法注销或重启新连接 | [连接时序](../tests/transport.test.ts) |
+| 按住 W 再按 Alt，随后松开 W。跨端接管尚未批准时离开驾驶页 | 松键归零，离开驾驶页撤回申请，不续期迟到的控制权 | [输入](../tests/browser/control.spec.ts) · [交接](../tests/browser/pair.spec.ts) |
+| 键盘快速跳转到演示，或浏览器禁用本地存储 | 同批可见性通知取最后一条。无法存储时仍可在内存中体验三鸭，真实列表保持为空 | [浏览器降级](../tests/browser/degrade.spec.ts) |
+
+共通过 [29 项单元测试](evidence/review/device.tap)、[2 项 Worker 集成测试](evidence/review/worker.tap)、[Go 竞态检测](evidence/review/bridge.log.txt)和 [4 项 Rust 测试](evidence/review/rust.log.txt)。独立模拟器完成[授权、视频、操控与撤销](evidence/review/manager.json)、[20 轮三端争抢](evidence/review/competition-local.json)、[50 轮失联保护](evidence/review/guard.json)以及 [20 次直连和 20 次中继](evidence/review/rtc.json)。本轮使用快速模式，30 分钟连续驾驶仍沿用下文的历史基线。
+
+最终本地版本通过 [61 项浏览器用例](evidence/review/browser-local.json)，包含 Chromium 与 WebKit 的 58 项常规用例、2 项跨端配对和 1 项切换与断网压力测试，全部首次通过。此前复跑曾出现键盘跳转后模型一直处于加载状态，记录到同一批通知先不可见后可见，修复后连续跳转 30 次均能显示降级视图。[60 个无障碍检查场景](evidence/review/axe-local.json)未报告违规。[20 次锁屏冻结](evidence/review/lock-local.json)均归零并释放视频，[20 次切鸭和 20 次离线](evidence/review/lifecycle-local.json)均确认停止。
+
+[空目录构建与两套 Workers 配置预演](evidence/review/clean-build.txt)通过。[索引复建](evidence/review/index-build.json)比对了 40 个网页文件、39 个原生资源文件、ARM64 Bridge 及其 gzip 包，均逐字节一致。实机运动、蓝牙和异地网络仍需单独验收。
+
 ## 单行标题与页脚
 
 在 13:56 版复现了平板与大屏上的 Wi-Fi 断行。修复后本地、预览、生产各用两种浏览器检查 36 个宽度。首页标题 72 组，官网与文档页页脚共 144 组，均为单行且没有溢出。核对两处来源链接，确认 Anton 与 DM Sans 已加载。[测量](evidence/single-line.json) · [平板标题](evidence/iterations/wifi-tablet.jpg) · [宽屏标题](evidence/iterations/wifi-desktop.jpg) · [手机页脚](evidence/iterations/credit-mobile.jpg) · [桌面页脚](evidence/iterations/credit-desktop.jpg)

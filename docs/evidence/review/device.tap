@@ -1,0 +1,189 @@
+TAP version 13
+# Subtest: 09 stop all wins over both first and last delayed join receipts
+ok 1 - 09 stop all wins over both first and last delayed join receipts
+  ---
+  duration_ms: 4.228584
+  type: 'test'
+  ...
+# Subtest: 09 joining, preparing or turning off torque cannot replace a live performance
+ok 2 - 09 joining, preparing or turning off torque cannot replace a live performance
+  ---
+  duration_ms: 0.723833
+  type: 'test'
+  ...
+# Subtest: 09 a delayed stop for one group cannot stop a new group on a former member
+ok 3 - 09 a delayed stop for one group cannot stop a new group on a former member
+  ---
+  duration_ms: 0.40075
+  type: 'test'
+  ...
+# Subtest: 09 failed join leaves only confirmed members waiting, failed stop stays unconfirmed
+ok 4 - 09 failed join leaves only confirmed members waiting, failed stop stays unconfirmed
+  ---
+  duration_ms: 0.532625
+  type: 'test'
+  ...
+# Subtest: 09 an unknown join is cancelled even if the duck started listening
+ok 5 - 09 an unknown join is cancelled even if the duck started listening
+  ---
+  duration_ms: 0.328125
+  type: 'test'
+  ...
+# Subtest: 09 unpaired or duplicate ducks cannot start, failed sync ends every confirmed member
+ok 6 - 09 unpaired or duplicate ducks cannot start, failed sync ends every confirmed member
+  ---
+  duration_ms: 0.803541
+  type: 'test'
+  ...
+# Subtest: sandbox teardown recovers a lost response and verifies that the record is gone
+ok 7 - sandbox teardown recovers a lost response and verifies that the record is gone
+  ---
+  duration_ms: 0.592708
+  type: 'test'
+  ...
+# Subtest: sandbox teardown refuses to mark a live, unauthorized or unreachable room as removed
+ok 8 - sandbox teardown refuses to mark a live, unauthorized or unreachable room as removed
+  ---
+  duration_ms: 0.292917
+  type: 'test'
+  ...
+# Subtest: 11 delayed batches and reconnects cannot hide stale telemetry or roll command time back
+ok 9 - 11 delayed batches and reconnects cannot hide stale telemetry or roll command time back
+  ---
+  duration_ms: 0.345208
+  type: 'test'
+  ...
+# Subtest: 11 a decoded frame that is old, unreadable, missing or from the future never permits driving
+ok 10 - 11 a decoded frame that is old, unreadable, missing or from the future never permits driving
+  ---
+  duration_ms: 0.112875
+  type: 'test'
+  ...
+# {
+#   counts: { switch: 20, claim: 20, lock: 20, disconnect: 20, process: 20 },
+#   maxZero: 225,
+#   maxExit: 850
+# }
+# Subtest: 03 stable id, independent peers, restart clears commands
+ok 11 - 03 stable id, independent peers, restart clears commands
+  ---
+  duration_ms: 2.705958
+  type: 'test'
+  ...
+# Subtest: 04 target, generation, chronology, action receipt query and deduplication
+ok 12 - 04 target, generation, chronology, action receipt query and deduplication
+  ---
+  duration_ms: 4.9635
+  type: 'test'
+  ...
+# Subtest: 05 three terminals, zero before handoff, GameSir and external owners preempt all
+ok 13 - 05 three terminals, zero before handoff, GameSir and external owners preempt all
+  ---
+  duration_ms: 1.462666
+  type: 'test'
+  ...
+# Subtest: 06 measured and target differ, feedback projects to the center and freezes on staleness
+ok 14 - 06 measured and target differ, feedback projects to the center and freezes on staleness
+  ---
+  duration_ms: 1.535042
+  type: 'test'
+  ...
+# Subtest: 07 pair, HID and virtual fault, repair, reconnect, priority, forget
+ok 15 - 07 pair, HID and virtual fault, repair, reconnect, priority, forget
+  ---
+  duration_ms: 1.821958
+  type: 'test'
+  ...
+# Subtest: 07 controller maintenance cannot clear a safety fault or displace another controller
+ok 16 - 07 controller maintenance cannot clear a safety fault or displace another controller
+  ---
+  duration_ms: 0.643459
+  type: 'test'
+  ...
+# Subtest: 08 behaviors progress, pause, recover, track and stop with loss of heartbeat
+ok 17 - 08 behaviors progress, pause, recover, track and stop with loss of heartbeat
+  ---
+  duration_ms: 75.972416
+  type: 'test'
+  ...
+# Subtest: 07/09 first-time setup requires torque feedback from every joint
+ok 18 - 07/09 first-time setup requires torque feedback from every joint
+  ---
+  duration_ms: 0.248958
+  type: 'test'
+  ...
+# Subtest: 09 simulated BLE preparation, missing audio, split parts, shared beat, wait and leave
+ok 19 - 09 simulated BLE preparation, missing audio, split parts, shared beat, wait and leave
+  ---
+  duration_ms: 3.539542
+  type: 'test'
+  ...
+# Subtest: 10 remote path requires vision, limits speed and rejects on-site actions
+ok 20 - 10 remote path requires vision, limits speed and rejects on-site actions
+  ---
+  duration_ms: 1.673833
+  type: 'test'
+  ...
+# Subtest: 11 video loss and complete simulator fault matrix, recovery is view only
+ok 21 - 11 video loss and complete simulator fault matrix, recovery is view only
+  ---
+  duration_ms: 9.045666
+  type: 'test'
+  ...
+# Subtest: 12 redact diagnostics before export
+ok 22 - 12 redact diagnostics before export
+  ---
+  duration_ms: 0.651709
+  type: 'test'
+  ...
+# Subtest: 8.2 virtual clock 20 independent repetitions per failure class
+ok 23 - 8.2 virtual clock 20 independent repetitions per failure class
+  ---
+  duration_ms: 13.81975
+  type: 'test'
+  ...
+# Subtest: Auto soccer tracks a live ball, selects the correct leg and only scores across the goal line
+ok 24 - Auto soccer tracks a live ball, selects the correct leg and only scores across the goal line
+  ---
+  duration_ms: 49.535291
+  type: 'test'
+  ...
+# Subtest: Soccer rejects wide and high shots, never awards a partial crossing or scores after Stop
+ok 25 - Soccer rejects wide and high shots, never awards a partial crossing or scores after Stop
+  ---
+  duration_ms: 20.159125
+  type: 'test'
+  ...
+# Subtest: Soccer needs an explicit local sandbox claim and cannot be injected into a real duck
+ok 26 - Soccer needs an explicit local sandbox claim and cannot be injected into a real duck
+  ---
+  duration_ms: 0.159459
+  type: 'test'
+  ...
+# Subtest: 10 relay share counts measured duration only and bitrate uses the actual sample interval
+ok 27 - 10 relay share counts measured duration only and bitrate uses the actual sample interval
+  ---
+  duration_ms: 0.611875
+  type: 'test'
+  ...
+# Subtest: a delayed authorization check cannot revoke a reconnected terminal
+ok 28 - a delayed authorization check cannot revoke a reconnected terminal
+  ---
+  duration_ms: 16.203833
+  type: 'test'
+  ...
+# Subtest: an offline bridge cancels outstanding ICE setup and a stale SDP rejection
+ok 29 - an offline bridge cancels outstanding ICE setup and a stale SDP rejection
+  ---
+  duration_ms: 5.316833
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 329.668

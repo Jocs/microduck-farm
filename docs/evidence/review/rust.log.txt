@@ -1,0 +1,5 @@
+test network::tests::no_proxy_or_maintenance_via_service ... ok
+test network::tests::offline_tls_reconnect_checks_root_name_session_and_grant ... ok
+test ssh::tests::bounded_inputs ... ok
+test ssh::integration::real_ssh_transfer_and_recovery ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.89s

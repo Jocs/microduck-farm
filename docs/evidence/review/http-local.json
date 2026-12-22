@@ -1,0 +1,551 @@
+{
+  "origin": "http://127.0.0.1:8910",
+  "stage": "local",
+  "started": "2026-12-22T17:28:30.917Z",
+  "ok": true,
+  "dns": [
+    "127.0.0.1"
+  ],
+  "checks": [
+    {
+      "path": "/api/health",
+      "status": 200,
+      "type": "application/json",
+      "ms": 19,
+      "size": 122
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "type": "text/html",
+      "ms": 6,
+      "size": 30368
+    },
+    {
+      "path": "/#demo",
+      "status": 200,
+      "type": "text/html",
+      "ms": 5,
+      "size": 30368
+    },
+    {
+      "path": "/app",
+      "status": 200,
+      "type": "text/html",
+      "ms": 4,
+      "size": 1554
+    },
+    {
+      "path": "/app/demo",
+      "status": 200,
+      "type": "text/html",
+      "ms": 5,
+      "size": 1554
+    },
+    {
+      "path": "/app/add",
+      "status": 200,
+      "type": "text/html",
+      "ms": 4,
+      "size": 1554
+    },
+    {
+      "path": "/app/ducks/0123456789abcdef0123456789abcdef",
+      "status": 200,
+      "type": "text/html",
+      "ms": 3,
+      "size": 1554
+    },
+    {
+      "path": "/app/settings",
+      "status": 200,
+      "type": "text/html",
+      "ms": 3,
+      "size": 1554
+    },
+    {
+      "path": "/docs",
+      "status": 200,
+      "type": "text/html",
+      "ms": 4,
+      "size": 12149
+    },
+    {
+      "path": "/api/unknown",
+      "status": 404,
+      "type": "application/json",
+      "ms": 3,
+      "size": 21
+    },
+    {
+      "path": "/api/v1/not-implemented",
+      "status": 404,
+      "type": "application/json",
+      "ms": 2,
+      "size": 21
+    },
+    {
+      "path": "/api/demo/v1/nope",
+      "status": 404,
+      "type": "application/json",
+      "ms": 2,
+      "size": 21
+    },
+    {
+      "path": "/app/missing",
+      "status": 404,
+      "type": "application/json",
+      "ms": 2,
+      "size": 21
+    },
+    {
+      "path": "/docs/nope",
+      "status": 404,
+      "type": "application/json",
+      "ms": 2,
+      "size": 21
+    },
+    {
+      "path": "/assets/not-a-file.js",
+      "status": 404,
+      "type": "application/json",
+      "ms": 3,
+      "size": 21
+    },
+    {
+      "path": "/media/not-a-file.webp",
+      "status": 404,
+      "type": "application/json",
+      "ms": 3,
+      "size": 21
+    },
+    {
+      "path": "/ws",
+      "status": 404,
+      "type": "application/json",
+      "ms": 2,
+      "size": 21
+    },
+    {
+      "path": "/not-a-route",
+      "status": 404,
+      "type": "application/json",
+      "ms": 2,
+      "size": 21
+    },
+    {
+      "path": "/apple-touch-icon.png",
+      "status": 200,
+      "type": "image/png",
+      "ms": 3,
+      "size": 24201
+    },
+    {
+      "path": "/assets/Install-CexpGhB1.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 6,
+      "size": 12039
+    },
+    {
+      "path": "/assets/App-_ZVIxA3h.css",
+      "status": 200,
+      "type": "text/css",
+      "ms": 8,
+      "size": 43332
+    },
+    {
+      "path": "/assets/App-CShOYYzb.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 9,
+      "size": 75726
+    },
+    {
+      "path": "/assets/core-C8HHdHhl.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 5,
+      "size": 1810
+    },
+    {
+      "path": "/assets/index-BQuEP7Wc.css",
+      "status": 200,
+      "type": "text/css",
+      "ms": 7,
+      "size": 33952
+    },
+    {
+      "path": "/assets/index-DouQKvkP.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 18,
+      "size": 310799
+    },
+    {
+      "path": "/assets/model-BKwylbP3.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 26,
+      "size": 648273
+    },
+    {
+      "path": "/assets/stage-C8bERs4e.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 9,
+      "size": 3193
+    },
+    {
+      "path": "/assets/rig-V4n0N4Kp.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 10,
+      "size": 22702
+    },
+    {
+      "path": "/assets/sandbox.worker-CmwuVNBl.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 10,
+      "size": 25353
+    },
+    {
+      "path": "/favicon.ico",
+      "status": 200,
+      "type": "image/vnd.microsoft.icon",
+      "ms": 12,
+      "size": 53575
+    },
+    {
+      "path": "/fonts/anton.woff2",
+      "status": 200,
+      "type": "font/woff2",
+      "ms": 8,
+      "size": 18612
+    },
+    {
+      "path": "/favicon.svg",
+      "status": 200,
+      "type": "image/svg+xml",
+      "ms": 8,
+      "size": 1220
+    },
+    {
+      "path": "/fonts/Anton-OFL.txt",
+      "status": 200,
+      "type": "text/plain",
+      "ms": 8,
+      "size": 4390
+    },
+    {
+      "path": "/fonts/DM-Sans-OFL.txt",
+      "status": 200,
+      "type": "text/plain",
+      "ms": 8,
+      "size": 4502
+    },
+    {
+      "path": "/fonts/dm.woff2",
+      "status": 200,
+      "type": "font/woff2",
+      "ms": 3,
+      "size": 36932
+    },
+    {
+      "path": "/media/chorus.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 5,
+      "size": 43132
+    },
+    {
+      "path": "/media/bench-mobile.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 6,
+      "size": 91384
+    },
+    {
+      "path": "/media/chorus-art.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 6,
+      "size": 108232
+    },
+    {
+      "path": "/media/control.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 3,
+      "size": 63244
+    },
+    {
+      "path": "/media/controller.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 7,
+      "size": 47922
+    },
+    {
+      "path": "/media/dot.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 7,
+      "size": 64710
+    },
+    {
+      "path": "/media/duck.glb",
+      "status": 200,
+      "type": "model/gltf-binary",
+      "ms": 7,
+      "size": 536720
+    },
+    {
+      "path": "/media/echo.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 3,
+      "size": 61496
+    },
+    {
+      "path": "/media/hero-mobile.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 6,
+      "size": 76154
+    },
+    {
+      "path": "/media/explore-art.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 6,
+      "size": 101214
+    },
+    {
+      "path": "/media/football-art.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 6,
+      "size": 104856
+    },
+    {
+      "path": "/media/hero.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 2,
+      "size": 108778
+    },
+    {
+      "path": "/media/pip.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 5,
+      "size": 64794
+    },
+    {
+      "path": "/media/remote.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 5,
+      "size": 79746
+    },
+    {
+      "path": "/media/laser-art.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 6,
+      "size": 89482
+    },
+    {
+      "path": "/media/workbench.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 6,
+      "size": 158508
+    },
+    {
+      "path": "/og.jpg",
+      "status": 200,
+      "type": "image/jpeg",
+      "ms": 7,
+      "size": 152070
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "type": "text/plain",
+      "ms": 8,
+      "size": 101
+    },
+    {
+      "path": "/notices.txt",
+      "status": 200,
+      "type": "text/plain",
+      "ms": 9,
+      "size": 22465
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200,
+      "type": "application/xml",
+      "ms": 4,
+      "size": 209
+    }
+  ],
+  "assets": [
+    {
+      "file": "apple-touch-icon.png",
+      "sha256": "d4d271d9a4f7a0f3ffd2689c5d54510b4d2642a534f8a042e9f183023a0d5bbc"
+    },
+    {
+      "file": "assets/Install-CexpGhB1.js",
+      "sha256": "41e9e4873792d314b3c6c56a3b4661b0b3adc71e3ecb4dba567fed8ca4373a08"
+    },
+    {
+      "file": "assets/App-_ZVIxA3h.css",
+      "sha256": "e9662415382bcf7238d066144cb77c93eeaaa22ffdd9d97879a327648a0ec233"
+    },
+    {
+      "file": "assets/App-CShOYYzb.js",
+      "sha256": "6c4a55eccba0476f53c4471afbcc34bbf966a45d5ae2ccee4521462de8904ab3"
+    },
+    {
+      "file": "assets/core-C8HHdHhl.js",
+      "sha256": "a510613c3b56f5feaaa42b25db7d2ed8e335afd2625d6b7257507fd168e95c1f"
+    },
+    {
+      "file": "assets/index-BQuEP7Wc.css",
+      "sha256": "a3bb75eb144538abfc529b1d09fc96dec3f0855585ac7144578f96c2057e1e01"
+    },
+    {
+      "file": "assets/index-DouQKvkP.js",
+      "sha256": "cb51d7268760b3094c5b69249640bf9dac075e025022a3cc9881741230e18d4a"
+    },
+    {
+      "file": "assets/model-BKwylbP3.js",
+      "sha256": "4f44b09c184b2f8ff7888a61b75531836fe1fed676b295b835de503611b83012"
+    },
+    {
+      "file": "assets/stage-C8bERs4e.js",
+      "sha256": "172da1039938029b9e33a08368f9b45998d1253f3528faf480876c2d2e388627"
+    },
+    {
+      "file": "assets/rig-V4n0N4Kp.js",
+      "sha256": "26a1fec0e2ac90dfacf1e9463d1c25803a33ee258789a47074cdfdcb240c7d5a"
+    },
+    {
+      "file": "assets/sandbox.worker-CmwuVNBl.js",
+      "sha256": "d16e737239aaa260213269288af60860553c19c87e05000030953599463c9639"
+    },
+    {
+      "file": "favicon.ico",
+      "sha256": "336ae57930992e27f0ef6c438a068ff939589f42d1040417a66284b66d8934f3"
+    },
+    {
+      "file": "fonts/anton.woff2",
+      "sha256": "d0fa07ff63dd60cbc0e2f58e29c802dca2a5ae0276c999f59c6111ab7bbaec3b"
+    },
+    {
+      "file": "favicon.svg",
+      "sha256": "4ae0c66af96ecd79aaaab09b42adfd6f38390f3dec7dd80784312e8b67230e1b"
+    },
+    {
+      "file": "fonts/Anton-OFL.txt",
+      "sha256": "9267baca92b7a7ce9db6dd9e6cc32c9fe3ddf1ac96e421d5f87c5746b9089d6a"
+    },
+    {
+      "file": "fonts/DM-Sans-OFL.txt",
+      "sha256": "6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7"
+    },
+    {
+      "file": "fonts/dm.woff2",
+      "sha256": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543"
+    },
+    {
+      "file": "media/chorus.webp",
+      "sha256": "0dfcc4d49b97638546818c1417f769309681cfaef08a259b9bc2590f37cbc45c"
+    },
+    {
+      "file": "media/bench-mobile.webp",
+      "sha256": "3f86dae521e89d921afb8149a4ad5b41f54907701617b32bc50aa4d6bff45ceb"
+    },
+    {
+      "file": "media/chorus-art.webp",
+      "sha256": "6b183fd22393fa8850674af55a897933c1c31ae5b37421d53d89192fce213d9e"
+    },
+    {
+      "file": "media/control.webp",
+      "sha256": "fcdb69cc53f1a7cd3c86e72f970bdf3b0074bb6da2ad5b87dd0584209f2961f0"
+    },
+    {
+      "file": "media/controller.webp",
+      "sha256": "5b63a9d5ad466bd659d82a927f0be1a5c0c334115bbddb7678ca58bdcd3c2e8a"
+    },
+    {
+      "file": "media/dot.webp",
+      "sha256": "37a194e537d08639953501fc383355053c9eb144380339c66468bb62372cfbc9"
+    },
+    {
+      "file": "media/duck.glb",
+      "sha256": "79865098c02e7d68876ad1753433167814bf8bd37da222578f990f8b6bb852e4"
+    },
+    {
+      "file": "media/echo.webp",
+      "sha256": "bc8178eb6476a682e4635016dc3c6e85c10d1c335ae08acb94171c52c1f83f59"
+    },
+    {
+      "file": "media/hero-mobile.webp",
+      "sha256": "d67f590a24fad14b38774de02b1c8c144ea299867d21d387a8005eda875e0498"
+    },
+    {
+      "file": "media/explore-art.webp",
+      "sha256": "7165de10bb5e57af60f4a24ef37ca86bb097a8db77185aa9afd2f27b16e458f6"
+    },
+    {
+      "file": "media/football-art.webp",
+      "sha256": "126910807fc7a9c1b55a913f32a44a57a1d7af24c0e3e85c2d7ecdbb7517a091"
+    },
+    {
+      "file": "media/hero.webp",
+      "sha256": "5594479f7ed756951ef008fec7777d1037f71f3d4fef15d413d488e33602bfa4"
+    },
+    {
+      "file": "media/pip.webp",
+      "sha256": "3c092e1a21651e456652d195406bb7b0513541f1956773d98db791fd9453c74c"
+    },
+    {
+      "file": "media/remote.webp",
+      "sha256": "307894b4a263d7b8f1eb8e5cb904ae1485096385ff3b48d2908b4a78749de601"
+    },
+    {
+      "file": "media/laser-art.webp",
+      "sha256": "e3d5164a15f7795b50bc9fa468d2bce15c7288cc6ddbc1e66dea96290ebc2c40"
+    },
+    {
+      "file": "media/workbench.webp",
+      "sha256": "f443c656ce007813b609ebe69e8e77eeddb153feaffbd7a6a6bebc8fcb52a6ec"
+    },
+    {
+      "file": "og.jpg",
+      "sha256": "9d764c03a5fb70a7e1836be8d8be0f7cbe0a20dd761a5cc7aa78c68694372587"
+    },
+    {
+      "file": "robots.txt",
+      "sha256": "ccf76fe4ddf69fa591386c9c90773dcbe4eaa7375ec2160ff0a316d1308a271e"
+    },
+    {
+      "file": "notices.txt",
+      "sha256": "afdea07e4a45eab0f016dacc51cc2cfa4953f6bf413026360085eb1097110762"
+    },
+    {
+      "file": "sitemap.xml",
+      "sha256": "d346207f34ab84d06d4cc0adb5b446b0e0e1ba1e6d9c5164034c37d583181bf1"
+    }
+  ],
+  "webSocket": true,
+  "cleaned": true,
+  "version": "0175900e-be55-4298-9118-49c1d7935413",
+  "productionInjectionBlocked": true,
+  "upgrade": 101
+}
