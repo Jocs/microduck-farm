@@ -1,0 +1,34 @@
+{
+ "$schema":"./node_modules/wrangler/config-schema.json",
+ "name":"microduck-farm",
+ "main":"src/worker/index.ts",
+ "compatibility_date":"2026-12-17",
+ "workers_dev":false,
+ "preview_urls":false,
+ "routes":[{"pattern":"microduckfarm.dev","custom_domain":true}],
+ "assets":{"directory":"./dist","binding":"ASSETS","html_handling":"none","not_found_handling":"none","run_worker_first":true},
+ "version_metadata":{"binding":"VERSION"},
+ "vars":{"STAGE":"production"},
+ "durable_objects":{"bindings":[
+  {"name":"DUCKS","class_name":"DuckRoom"},
+  {"name":"TICKETS","class_name":"TicketDesk"}
+ ]},
+ "exports":{
+  "DuckRoom":{"type":"durable-object","storage":"sqlite"},
+  "TicketDesk":{"type":"durable-object","storage":"sqlite"}
+ },
+ "env":{
+  "preview":{
+   "name":"microduck-farm-preview",
+   "workers_dev":true,
+   "preview_urls":false,
+   "routes":[{"pattern":"preview.microduckfarm.dev","custom_domain":true}],
+   "vars":{"STAGE":"preview"},
+   "version_metadata":{"binding":"VERSION"},
+   "durable_objects":{"bindings":[
+    {"name":"DUCKS","class_name":"DuckRoom"},
+    {"name":"TICKETS","class_name":"TicketDesk"}
+   ]}
+  }
+ }
+}
