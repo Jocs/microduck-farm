@@ -1,0 +1,11 @@
+import sharp from 'sharp'
+const mark = await sharp('public/favicon.svg', { density: 960 })
+  .resize(860, 860, { fit: 'contain', background: '#00000000' })
+  .png()
+  .toBuffer()
+const icon = await sharp({ create: { width: 1024, height: 1024, channels: 4, background: '#101018' } })
+  .composite([{ input: mark }])
+  .png()
+  .toBuffer()
+await sharp(icon).toFile('.work/icon.png')
+await sharp(icon).resize(180, 180).toFile('public/apple-touch-icon.png')
