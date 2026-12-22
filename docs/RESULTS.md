@@ -1,6 +1,6 @@
 # MicroDuck Farm 13:56 UTC 玩法版本综合验收数据
 
-后续官网标题和页脚的排版更新见[单行实测](evidence/single-line.json)与[当前部署](DEPLOY.md#当前线上版本)。本表保留以下部署对应的原始数据。
+后续官网标题和页脚的排版更新见[单行实测](evidence/single-line.json)与[当前部署](DEPLOY.md#当前线上版本)。本表保留以下部署对应的原始数据。之后的远端构建与 Android 调试包校验见 [GitHub Actions](TESTS.md#github-actions)。
 
 [官网](https://microduckfarm.dev/) · [玩法](https://microduckfarm.dev/#play) · [自主踢球](https://microduckfarm.dev/app/demo?panel=football) · [模拟控制台](https://microduckfarm.dev/app/demo) · [真实列表](https://microduckfarm.dev/app) · [操作指南](https://microduckfarm.dev/docs)
 

@@ -1,0 +1,36 @@
+{
+  "run": "https://github.com/Jocs/microduck-farm/actions/runs/51124574290",
+  "commit": "5c0846615845fd97bc44c281c0d0d8fac69f9ce3",
+  "artifacts": [
+    {
+      "name": "android-arm64-debug",
+      "artifactId": 17575882408,
+      "zipSha256": "b6e433f938fa6022bc007ec624a9622e67d944426cf0dee3f014e44202a63920",
+      "bytes": 51555708,
+      "fileSha256": "4f5ac23da7de6e72798207ee40fb51c621e68debfc61e828626f9a92a7bf9d93",
+      "runtimeTested": false,
+      "abi": "arm64-v8a",
+      "library": "libfarm_native.so",
+      "vaultPlugin": true,
+      "verifiedWith": "apksig 8.10.1",
+      "apkSignatureV2": true,
+      "signers": 1,
+      "warnings": 0,
+      "package": "dev.microduckfarm.app",
+      "minSdk": 26,
+      "debuggable": true,
+      "allowBackup": false,
+      "usesCleartextTraffic": false
+    },
+    {
+      "name": "windows-nsis-local",
+      "artifactId": 17575606708,
+      "zipSha256": "4de34f8ae7d88fc2a0ff220dd5dacf94228e4b3cef6ac8bad1283c23ac71061d",
+      "bytes": 10428723,
+      "fileSha256": "2bf58c95dc6f250372dbf962babf1f7d3eb296564f1a9ff5c0b9151be453235c",
+      "runtimeTested": false,
+      "format": "PE / NSIS",
+      "target": "x64"
+    }
+  ]
+}

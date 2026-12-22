@@ -24,6 +24,12 @@
 
 [空目录构建与两套 Workers 配置预演](evidence/review/clean-build.txt)通过。[索引复建](evidence/review/index-build.json)比对了 40 个网页文件、39 个原生资源文件、ARM64 Bridge 及其 gzip 包，均逐字节一致。实机运动、蓝牙和异地网络仍需单独验收。
 
+## GitHub Actions
+
+[首次推送的构建](https://github.com/Jocs/microduck-farm/actions/runs/51124574290)对应 `5c08466`。Windows MSVC 生成 x64 NSIS 安装包，Android 生成 ARM64 调试 APK。下载的两个 ZIP 均通过完整性检查，SHA-256 与 GitHub 一致。[校验记录](evidence/github-artifacts.json)区分了归档和包内文件的摘要。Android 的 APK v2 签名通过 apksig 检查，包名为 `dev.microduckfarm.app`，最低 API 26，包含 ARM64 原生库和 FarmVaultPlugin。合并后的清单关闭了备份和明文流量。两端仍需安装和运行验收。
+
+首次软件任务在 WebKit 批准访问后等不到模拟遥测。原用例在本地连过三次，限制直连并且没有中继时重现了相同超时。首次 CI 日志不足以确认运行器的网络条件。[独立设备用例](../tests/browser/standalone.spec.ts)现在让 Chromium 直连，让 WebKit 强制走仅监听回环地址的独立 TURN 进程。两者都经过真实的授权、信令和视频传输。WebKit 只在创建连接时使用本机中继配置。连接后、打开视频和断线重连时均从实际 WebRTC 统计核对路径。修改后在本地各通过两轮，均未重试。公网 TURN 仍待实测。
+
 ## 单行标题与页脚
 
 在 13:56 版复现了平板与大屏上的 Wi-Fi 断行。修复后本地、预览、生产各用两种浏览器检查 36 个宽度。首页标题 72 组，官网与文档页页脚共 144 组，均为单行且没有溢出。核对两处来源链接，确认 Anton 与 DM Sans 已加载。[测量](evidence/single-line.json) · [平板标题](evidence/iterations/wifi-tablet.jpg) · [宽屏标题](evidence/iterations/wifi-desktop.jpg) · [手机页脚](evidence/iterations/credit-mobile.jpg) · [桌面页脚](evidence/iterations/credit-desktop.jpg)
@@ -139,8 +145,8 @@ R 使用已授权设备，从浏览器开始建立会话起，至 DataChannel �
 - [管理端独立操作](evidence/manager.json)可用 `pnpm run test:manager` 一键重跑。[启动脚本](../scripts/manager-check.sh)创建独立 Worker 与私有临时目录，使用与 `pnpm sim Pip` 和 `pnpm sim:manage Pip` 相同的模拟器、监护与管理程序。两个浏览器上下文检查来源限制、单鸭申请和管理端批准、空闲后视频解码、键盘驾驶、明确停止和撤销。运行结束清理临时身份及 Worker 存储。
 - Linux ARM64 文件为 `artifacts/duck-bridge-linux-arm64`，SHA-256 为 `b9a44faf12776e4800a8c6cc6bcc611e5dc4249c87accf7e1249980e80bd2bb2`。确定性 gzip 为 `d77e29f4e9202228b54cecc2a52a151f68eb40add09e8216b59c60e37a7dd11c`。进入 artifacts 执行 `shasum -a 256 -c SHA256SUMS`。宿主机没有安装或启动 ARM64 系统服务。
 - [Windows x64](evidence/windows.json)通过 Rust GNU、Zig 0.15.2 与 NSIS 3.12 交叉构建。程序为 GUI 子系统，启用 ASLR、高熵地址与 NX，含资源，加载器等于官方 NuGet 包的 x64 文件。核对 ZIP 文件一致性、NSIS CRC 与 LZMA 解压后的 EXE、DLL、README 和声明各自 SHA-256。两包无分发签名。当前没有 Windows 运行环境，尚需在安装 WebView2 Runtime 的 Windows x64 上执行启动、凭据、断网、升级和卸载测试。Windows 原生构建命令为 `pnpm run build:windows`。
-- [Android](evidence/android.json)已执行 Rust 类型检查、Clippy 与清单幂等测试。[插件 JVM 验证](evidence/android-kotlin.json)用临时 Java 21 运行时、Kotlin 2.2.21、Android 平台类和 Cargo 锁定的 23 个 Tauri Kotlin 文件，校验 26 个输入包的 SHA-256。模拟 Gradle 生成的 DEBUG 常量，实际编译插件，再通过[反射检查](../tests/FarmVaultContract.kt)验证 Activity 构造器、权限别名、access 命令、回调与生命周期签名。Tauri 有 6 个弃用警告，项目插件无警告。命令见 [README](../README.md)。宿主机无 Android SDK、NDK、已配置的完整 JDK 或 Android 模拟器。APK、系统弹窗和 Keystore 运行未验证。恢复时准备 JDK 21、SDK 和 NDK，设置 `JAVA_HOME`、`ANDROID_HOME`、`NDK_HOME`，执行 `rustup target add aarch64-linux-android`、`pnpm run build:android`。用 arm64 模拟器或设备 `adb install -r` 安装产物后检查首次局域网许可、拒绝恢复、Keystore、触控取消、前后台和导出。
-- [CI](../.github/workflows/verify.yml)含软件验证、macOS 与 iOS、Windows MSVC、Android。工作流和 Shell 语法在本机检查，未推送到远程或触发云端 CI。脚本不自动向商店或 Cloudflare 发布。前端和原生声明见[许可清单](LICENSES.md)。
+- [Android](evidence/android.json)已执行 Rust 类型检查、Clippy 与清单幂等测试。[插件 JVM 验证](evidence/android-kotlin.json)用临时 Java 21 运行时、Kotlin 2.2.21、Android 平台类和 Cargo 锁定的 23 个 Tauri Kotlin 文件，校验 26 个输入包的 SHA-256。模拟 Gradle 生成的 DEBUG 常量，实际编译插件，再通过[反射检查](../tests/FarmVaultContract.kt)验证 Activity 构造器、权限别名、access 命令、回调与生命周期签名。Tauri 有 6 个弃用警告，项目插件无警告。命令见 [README](../README.md)。宿主机无 Android SDK、NDK、已配置的完整 JDK 或 Android 模拟器。APK 的生成与签名检查见[云端构建](#github-actions)。系统弹窗和 Keystore 运行未验证。复验时准备 JDK 21、SDK 和 NDK，设置 `JAVA_HOME`、`ANDROID_HOME`、`NDK_HOME`，执行 `rustup target add aarch64-linux-android`、`pnpm run build:android`。用 arm64 模拟器或设备 `adb install -r` 安装产物后检查首次局域网许可、拒绝恢复、Keystore、触控取消、前后台和导出。
+- [CI](../.github/workflows/verify.yml)含软件验证、macOS 与 iOS、Windows MSVC、Android。各提交的执行记录见[工作流历史](https://github.com/Jocs/microduck-farm/actions/workflows/verify.yml)。脚本不自动向商店或 Cloudflare 发布。前端和原生声明见[许可清单](LICENSES.md)。
 
 ### 实际启动与安装
 

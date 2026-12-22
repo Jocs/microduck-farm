@@ -135,6 +135,6 @@ ${Object.entries(cold.results)
 
 - macOS Apple Silicon 本地包通过启动与临时签名检查。相同资源的独立 Tauri 测试窗口完成 ${native.mac.checks} 项断言。${ios.model}、${ios.platform} ${ios.os} 后台返回 ${native.ios.backgroundReturns} 次均回到只读。原生端和双浏览器离线画廊共 ${gallery.total} 张原图。
 - Linux ARM64 隔离虚拟机验证 ${native.linuxArm64.checks} 项，Bridge 进程中止 ${native.linuxArm64.bridgeRestartMs.n} 次，重启用时 ${spread(native.linuxArm64.bridgeRestartMs)} ms。服务重启时间与运动归零时间分开记录。
-- Windows x64 完成交叉构建和包校验，未在 Windows 启动。Android 完成 Rust 检查和 Kotlin 插件 JVM 编译与接口检查，未生成 APK。iOS 设备包未签名，未上机。没有执行商店分发或远端 CI。
+- 本地验证覆盖 Windows x64 交叉构建和包校验、Android Rust 检查、Kotlin 插件 JVM 编译与接口检查。iOS 设备包未签名。Windows、Android 和 iOS 真机运行与商店分发未验证。远端构建与 Android 调试包校验见 [GitHub Actions](TESTS.md#github-actions)。
 `
 }

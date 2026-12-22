@@ -65,13 +65,17 @@
 - [x] 12 断外网本地重连、指纹与脱敏
 - [x] 13 升级、回退、卸载与授权失效
 
+## 自动构建
+
+- [x] [GitHub Actions](https://github.com/Jocs/microduck-farm/actions/workflows/verify.yml) 已在推送后执行。各任务的状态按提交查看。
+- [x] Windows x64 安装包与 Android ARM64 调试包均已构建，已核对[产物摘要和 APK 签名](TESTS.md#github-actions)。
+
 ## 未完成的实机与平台验收
 
 以下项目与上面的软件验收分列。虚拟时钟、实时时钟和实体动作采用独立口径。
 
 - [ ] M0–M3。没有可供验证的 R3、ZERO 3W、HD1910 或 V377 / control.141 组合。实机运动写入关闭。参见[实体逐项清单](HARDWARE.md)。
 - [ ] 实际蜂窝与家庭网络直连、Cloudflare TURN。没有签发所需的私有配置和获准设备，未启用付费服务。本轮使用真实 WebRTC 数据、视频和回环 TURN。
-- [ ] Android APK 与模拟器运行。缺少 Android SDK、NDK 和配置好的 JDK，已核验 Rust 目标、清单与 [Kotlin 插件编译及 JVM 接口](evidence/android-kotlin.json)。恢复命令见[测试报告](TESTS.md)。
-- [ ] Windows 本机安装、启动和卸载。已在 macOS 交叉构建并校验安装器和便携包。未使用 Windows 系统进行运行验收。
+- [ ] Android 模拟器或真机运行。仍需验证网络许可、Keystore、触控和前后台切换。复验命令见[测试报告](TESTS.md)。
+- [ ] Windows 本机安装、启动和卸载。已在 macOS 交叉构建并校验安装器和便携包，另在 Windows 上完成 MSVC 构建。
 - [ ] iOS 实体设备安装、系统权限、正式分发签名与公证。已测试 macOS 和 iOS Simulator。本轮未发布安装包到商店或官网。
-- [ ] 远端 CI 实际运行。仓库未设远程，保留[流水线](../.github/workflows/verify.yml)与本机测试证据。
