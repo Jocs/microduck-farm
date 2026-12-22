@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>验收截图 · MicroDuck Farm</title>
+<link rel="icon" href="../public/favicon.svg">
+<style>
+@font-face{font-family:Anton;src:url("../public/fonts/anton.woff2") format("woff2");font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#101018;--paper:#faf8f2;--gold:#ffd23f;--accent:#2ff0e6;--orange:#ff7a2f}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 system-ui,sans-serif}
+header{background:var(--ink);color:var(--paper);border-bottom:6px solid var(--gold)}
+.wrap{width:min(100% - 48px,1480px);margin-inline:auto}
+.heading{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:24px 0}
+h1{margin:0;font-size:clamp(18px,3vw,26px);line-height:1.16}
+h1 span{display:block;color:var(--gold);font:400 clamp(32px,5vw,68px)/1.2 Anton,Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase;text-shadow:2px 2px #08080c,3px 3px #ff2fa8}
+header p{margin:10px 0 0;color:#dfdfe3;font-size:14px}
+a{color:inherit;text-underline-offset:4px}
+header a{color:var(--accent)}
+.tools{display:flex;gap:14px;flex-wrap:wrap;align-items:end;padding:22px 0}
+.tools label{display:grid;gap:5px;flex:1 1 168px;font-size:13px;font-weight:750}
+button,select,.original{font:inherit;font-weight:680;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:4px;padding:8px 12px;min-height:44px;cursor:pointer}
+select{appearance:none;width:100%;min-width:0;height:44px;font-size:16px;padding:6px 28px 6px 10px;
+background-image:linear-gradient(45deg,transparent 49%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 49%,transparent 50%);
+background-position:right 15px top 52%,right 9px top 52%;background-size:6px 6px;background-repeat:no-repeat}
+select:disabled{cursor:default;opacity:.56}
+button:hover,select:enabled:hover,.original:hover{background-color:var(--gold)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:4px solid #1355d1;outline-offset:4px}
+#reset{font-size:14px;background:var(--orange)}
+#reset:hover{background:var(--gold)}
+section{padding:0 0 45px}
+.bar{display:flex;align-items:baseline;justify-content:space-between;gap:5px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:17px}
+#count{font-size:17px}
+.hint{font-size:14px;color:#484850}
+#grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fill,minmax(min(395px,100%),1fr))}
+#grid.tall{grid-template-columns:repeat(auto-fill,minmax(min(245px,100%),1fr))}
+.capture{padding:0;text-align:left;border-radius:5px;overflow:hidden;display:flex;flex-direction:column;box-shadow:3px 3px var(--ink)}
+.image{width:100%;display:grid;place-items:center;background:#e6e4dc;aspect-ratio:16/10;border-bottom:2px solid var(--ink);overflow:hidden}
+.tall .image{aspect-ratio:375/680}
+.image img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.caption{padding:11px 14px;font-size:16px;display:flex;justify-content:space-between;align-items:center;width:100%;gap:6px;flex-wrap:wrap}
+small{color:#484850;font-size:12px;font-family:ui-monospace,monospace}
+dialog{background:var(--ink);color:white;width:min(95vw,1800px);max-width:none;max-height:96svh;border:2px solid var(--ink);padding:0;border-radius:6px}
+dialog::backdrop{background:rgba(8,8,12,.88)}
+dialog img{display:block;max-width:100%;max-height:75svh;margin:auto}
+dialog a{text-decoration:none}
+.view-tools{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:7px;padding:11px}
+#label{margin-right:auto;padding:0 6px;font-weight:bold;font-size:14px}
+#close{background:var(--gold)}
+@media(max-width:700px){
+.wrap{width:calc(100% - 30px)}
+.tools{gap:10px}
+.tools label{min-width:0;flex:1 1 42%}
+#reset{width:100%}
+.heading{padding:18px 0;gap:7px}
+#label{flex-basis:100%;text-align:center}
+.view-tools{padding:8px 4px;gap:6px}
+.view-tools button,.original{font-size:14px;padding:6px 10px}
+dialog img{max-height:64svh}
+}
+@media(max-height:480px) and (orientation:landscape){
+.heading{padding:10px 0}
+h1 span{display:inline-block;font-size:30px;margin-right:14px;vertical-align:middle}
+header p{display:none}
+.tools{gap:9px;padding:10px 0 13px}
+.tools label{flex-basis:125px;min-width:0}
+select{font-size:14px}
+.bar{margin-bottom:10px;padding:0 0 5px}
+#grid{gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+dialog img{max-height:68svh}.view-tools{padding:5px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap heading">
+    <div>
+      <h1><span>MicroDuck Farm</span>验收截图</h1>
+      <p>浏览器与 iOS 模拟器实测 · <time datetime="2026-12-22">2026-12-22</time></p>
+    </div>
+    <a href="TESTS.md">查看测试报告</a>
+  </div>
+</header>
+<main class="wrap">
+<form class="tools" id="filters">
+ <label>来源<select id="stage">
+   <option value="production">生产站</option><option value="preview">隔离预览</option>
+   <option value="local">本地 Worker</option><option value="ios">iOS 模拟器</option>
+ </select></label>
+ <label>浏览器<select id="engine">
+   <option value="chromium">Chromium</option><option value="webkit">WebKit</option><option value="">两种引擎</option>
+ </select></label>
+ <label>视口<select id="size">
+   <option value="1440">1440 × 900</option><option value="390">390 × 844</option>
+   <option value="844">844 × 390</option><option value="768">768 × 1024</option>
+   <option value="1920">1920 × 1080</option><option value="detail">专项交互</option><option value="">全部视口</option>
+ </select></label>
+ <label>场景<select id="scene"></select></label>
+ <button id="reset" type="reset">重置筛选</button>
+</form>
+<section aria-label="截图列表">
+  <div class="bar"><strong id="count" role="status"></strong><span class="hint">点图片查看大图，方向键翻页，Esc 退出。</span></div>
+  <div id="grid"></div>
+</section>
+</main>
+<dialog id="lightbox" aria-labelledby="label">
+ <div class="view-tools">
+  <strong id="label"></strong>
+  <button id="prev" type="button">上一张</button>
+  <button id="next" type="button">下一张</button>
+  <a id="raw" class="original" target="_blank" rel="noopener noreferrer">看原图</a>
+  <button type="button" id="close" autofocus>关闭</button>
+ </div>
+ <img id="large" alt="">
+</dialog>
+<script src="evidence/screen-index.js"></script>
+<script>
+const byId = id => document.getElementById(id)
+const stage=byId('stage'),engine=byId('engine'),size=byId('size'),scene=byId('scene'),grid=byId('grid'),box=byId('lightbox')
+const labels = {
+ home:'官网首屏',demo:'首页找球',target:'命中紫球',empty:'真实列表初始状态',pair:'单鸭配对',drive:'接管驾驶',health:'健康摘要',
+ joints:'关节与 3D',fault:'低压故障',chorus:'两鸭合唱',stop:'已停止',navigation:'手机导航',games:'四种玩法',downloads:'客户端发布状态',
+ 'look-left':'首屏向左看','look-right':'首屏向右看','invite-steps':'邀请接入图解',
+ 'soccer-setup':'自主踢球准备','soccer-run':'助跑和选脚','soccer-goal':'进球和再来一球',
+ start:'首次连接图解',install:'安装入口',docs:'使用指南',privacy:'隐私和诊断','story-0':'多鸭管理','story-1':'远程连接',
+ 'story-2':'多端与手柄',approval:'管理端审批',crash:'Bridge 中止','delayed-video':'远程画面延迟','dual-touch':'双指触控',
+ frozen:'冻结保护',handoff:'申请交接',invitation:'单鸭邀请',laser:'追光',logs:'按鸭查日志','no-poster':'主图降级',
+ 'no-webgl':'无 WebGL 降级',orbit:'姿态旋转',pad:'启明星 2 向导','paired-phone':'新终端单鸭列表',person:'人物跟踪',
+ report:'诊断预览',standalone:'独立 WebRTC 视频',driving:'原生端驾驶',foreground:'恢复前台',landscape:'横屏控制',
+ 'native-installer':'现场安装向导','simulated-stop':'原生端停止','exported-app':'导出包安装启动','chorus-stopped':'合唱已全部停止'
+}
+const sequence=Object.keys(labels)
+const make=(tag,cls,txt)=>{ const item=document.createElement(tag); item.className=cls; if(txt)item.textContent=txt;return item }
+let current=[],index=0
+function view(i){
+ index=(i+current.length)%current.length
+ const v=current[index]
+ byId('label').textContent=(index+1)+' / '+current.length+' · '+v.title+' · '+v.subtitle
+ byId('large').alt=v.title+' · '+v.subtitle
+ byId('large').src=v.url
+ byId('raw').href=v.url
+ if(!box.open)box.showModal()
+}
+function render(){
+ const mobile=stage.value==='ios'
+ engine.disabled=size.disabled=mobile
+ const rows=farmCaptures[stage.value].map(f=>{
+   const m=f.match(/^(chromium|webkit)-(?:(?:tour-)?(390|844|768|1440|1920)-)?(.*)\.jpg$/)
+   const key=mobile?f.slice(0,-5):m[3], w=mobile?'ios':m[2]||'detail'
+   const brand=mobile?'ios':m[1]
+   const subtitle=mobile?'iPhone 17 · iOS 26.5':(brand==='webkit'?'WebKit':'Chromium')+(w==='detail'?'':(' · '+w+'px'))
+   return {key,w,brand,subtitle,title:labels[key]||key,url:'evidence/'+stage.value+'/'+f}
+ }).filter(v=>mobile||((!engine.value||v.brand===engine.value)&&(!size.value||v.w===size.value)))
+ .sort((a,b)=>sequence.indexOf(a.key)-sequence.indexOf(b.key)||a.w.localeCompare(b.w))
+ const old=scene.value
+ scene.replaceChildren(new Option('全部场景',''))
+ for(const key of new Set(rows.map(x=>x.key)))scene.add(new Option(labels[key]||key,key))
+ if(rows.some(x=>x.key===old)) scene.value=old
+ current=rows.filter(r=>!scene.value||scene.value===r.key)
+ byId('count').textContent=stage.selectedOptions[0].label+' · '+current.length+' 张'
+ grid.className=mobile||size.value==='390'?'tall':''
+ grid.replaceChildren()
+ current.forEach((row,i)=>{
+    const card=make('button','capture'),img=make('img',''),wrap=make('span','image')
+    const caption=make('span','caption',row.title)
+    caption.append(make('small','',row.subtitle))
+    img.loading='lazy';img.alt='';img.src=row.url
+    wrap.append(img);card.append(wrap,caption)
+    card.onclick=()=>view(i)
+    grid.append(card)
+ })
+}
+byId('prev').onclick=()=>view(index-1)
+byId('next').onclick=()=>view(index+1)
+byId('close').onclick=()=>box.close()
+box.addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();view(index+(e.key==='ArrowRight'?1:-1))}
+})
+function reset(){
+ stage.value='production';size.value=innerWidth<700?'390':innerHeight<=480?'844':'1440';engine.value=size.value==='1440'?'chromium':'webkit'
+ scene.value='';render()
+}
+byId('filters').onreset=e=>{e.preventDefault();reset()}
+byId('filters').onchange=render
+reset()
+</script>
+</body>
+</html>

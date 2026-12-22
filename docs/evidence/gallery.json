@@ -1,0 +1,54 @@
+{
+  "started": "2026-12-22T14:02:25.333Z",
+  "files": {
+    "production": 205,
+    "preview": 205,
+    "local": 209,
+    "ios": 13
+  },
+  "runs": [
+    {
+      "engine": "chromium",
+      "width": 390,
+      "height": 844,
+      "resources": "file only",
+      "sources": 4
+    },
+    {
+      "engine": "chromium",
+      "width": 844,
+      "height": 390,
+      "resources": "file only",
+      "sources": 4
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "height": 900,
+      "resources": "file only",
+      "sources": 4
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "height": 844,
+      "resources": "file only",
+      "sources": 4
+    },
+    {
+      "engine": "webkit",
+      "width": 844,
+      "height": 390,
+      "resources": "file only",
+      "sources": 4
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "height": 900,
+      "resources": "file only",
+      "sources": 4
+    }
+  ],
+  "ended": "2026-12-22T14:02:30.343Z"
+}
