@@ -1,0 +1,84 @@
+{
+  "start": "2026-12-22T10:58:59.920458+00:00",
+  "finish": "2026-12-22T10:59:11.775297+00:00",
+  "accountMatch": true,
+  "activeZone": "microduckfarm.dev",
+  "overlappingRoutes": 0,
+  "workers": [
+    {
+      "host": "preview.microduckfarm.dev",
+      "service": "microduck-farm-preview",
+      "deployment": "90c6feae-4930-46b2-b080-6caf194c9b3d",
+      "version": "68b34757-32e7-4a5b-ada6-bfccb17d4dd5",
+      "percent": 100,
+      "https": true
+    },
+    {
+      "host": "microduckfarm.dev",
+      "service": "microduck-farm",
+      "deployment": "38a91397-7d6d-4428-bd04-5716c6a8e977",
+      "version": "bc56c7a2-d403-4f21-997f-d2e5b4afd5d3",
+      "percent": 100,
+      "https": true
+    }
+  ],
+  "dns": [
+    {
+      "server": "benedict.ns.cloudflare.com",
+      "host": "microduckfarm.dev",
+      "type": "A",
+      "authoritative": true,
+      "answerCount": 2
+    },
+    {
+      "server": "benedict.ns.cloudflare.com",
+      "host": "microduckfarm.dev",
+      "type": "AAAA",
+      "authoritative": true,
+      "answerCount": 2
+    },
+    {
+      "server": "benedict.ns.cloudflare.com",
+      "host": "preview.microduckfarm.dev",
+      "type": "A",
+      "authoritative": true,
+      "answerCount": 2
+    },
+    {
+      "server": "benedict.ns.cloudflare.com",
+      "host": "preview.microduckfarm.dev",
+      "type": "AAAA",
+      "authoritative": true,
+      "answerCount": 2
+    },
+    {
+      "server": "bingo.ns.cloudflare.com",
+      "host": "microduckfarm.dev",
+      "type": "A",
+      "authoritative": true,
+      "answerCount": 2
+    },
+    {
+      "server": "bingo.ns.cloudflare.com",
+      "host": "microduckfarm.dev",
+      "type": "AAAA",
+      "authoritative": true,
+      "answerCount": 2
+    },
+    {
+      "server": "bingo.ns.cloudflare.com",
+      "host": "preview.microduckfarm.dev",
+      "type": "A",
+      "authoritative": true,
+      "answerCount": 2
+    },
+    {
+      "server": "bingo.ns.cloudflare.com",
+      "host": "preview.microduckfarm.dev",
+      "type": "AAAA",
+      "authoritative": true,
+      "answerCount": 2
+    }
+  ],
+  "method": "Read-only Wrangler identity and latest deployments, Cloudflare zone and domain bindings, both authoritative servers and validated HTTPS. No identity data retained."
+}

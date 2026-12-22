@@ -1,0 +1,470 @@
+{
+  "passed": 49,
+  "total": 50,
+  "ok": false,
+  "runs": [
+    {
+      "playwright": "1.66.1",
+      "stats": {
+        "startTime": "2026-12-22T08:52:10.018Z",
+        "duration": 891306.876,
+        "expected": 49,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "file": "control.spec.ts",
+          "name": "04 / 06 camera release, orbit and zoom, left and right kicks, chirp, sit, HOME, hold and torque",
+          "browser": "chromium",
+          "start": "2026-12-22T08:52:10.213Z",
+          "elapsedMs": 14843,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "control.spec.ts",
+          "name": "04 / 06 camera release, orbit and zoom, left and right kicks, chirp, sit, HOME, hold and torque",
+          "browser": "webkit",
+          "start": "2026-12-22T08:59:29.646Z",
+          "elapsedMs": 13558,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "control.spec.ts",
+          "name": "04 / 11 keyboard focus, pointer cancellation, switching, background, loss and recovery",
+          "browser": "chromium",
+          "start": "2026-12-22T08:52:25.358Z",
+          "elapsedMs": 3257,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "control.spec.ts",
+          "name": "04 / 11 keyboard focus, pointer cancellation, switching, background, loss and recovery",
+          "browser": "webkit",
+          "start": "2026-12-22T08:59:43.380Z",
+          "elapsedMs": 3051,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "control.spec.ts",
+          "name": "06 health, missing joint and ToF, scoped logs, pause, search and redacted file",
+          "browser": "chromium",
+          "start": "2026-12-22T08:52:28.617Z",
+          "elapsedMs": 2190,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "control.spec.ts",
+          "name": "06 health, missing joint and ToF, scoped logs, pause, search and redacted file",
+          "browser": "webkit",
+          "start": "2026-12-22T08:59:46.433Z",
+          "elapsedMs": 2095,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "control.spec.ts",
+          "name": "07 controller from slow flash to HID, virtual input, reconnect, repair and forget",
+          "browser": "chromium",
+          "start": "2026-12-22T08:52:30.809Z",
+          "elapsedMs": 2820,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "control.spec.ts",
+          "name": "07 controller from slow flash to HID, virtual input, reconnect, repair and forget",
+          "browser": "webkit",
+          "start": "2026-12-22T08:59:48.529Z",
+          "elapsedMs": 2582,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "control.spec.ts",
+          "name": "08 exploration manual override, laser motion, person consent, tracking loss and explicit exit",
+          "browser": "chromium",
+          "start": "2026-12-22T08:52:33.630Z",
+          "elapsedMs": 18483,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "control.spec.ts",
+          "name": "08 exploration manual override, laser motion, person consent, tracking loss and explicit exit",
+          "browser": "webkit",
+          "start": "2026-12-22T08:59:51.113Z",
+          "elapsedMs": 17506,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "control.spec.ts",
+          "name": "09 synchronized parts, one leaves, waiting, stop all, missing library",
+          "browser": "chromium",
+          "start": "2026-12-22T08:52:52.115Z",
+          "elapsedMs": 3917,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "control.spec.ts",
+          "name": "09 synchronized parts, one leaves, waiting, stop all, missing library",
+          "browser": "webkit",
+          "start": "2026-12-22T09:00:08.620Z",
+          "elapsedMs": 3683,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "control.spec.ts",
+          "name": "11 simulator lab fault matrix, recovery, restart",
+          "browser": "chromium",
+          "start": "2026-12-22T08:52:56.034Z",
+          "elapsedMs": 5664,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "control.spec.ts",
+          "name": "11 simulator lab fault matrix, recovery, restart",
+          "browser": "webkit",
+          "start": "2026-12-22T09:00:12.305Z",
+          "elapsedMs": 3985,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "degrade.spec.ts",
+          "name": "keyboard, lazy 3D, offscreen release, no WebGL and reduced motion",
+          "browser": "chromium",
+          "start": "2026-12-22T08:53:01.704Z",
+          "elapsedMs": 2271,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "degrade.spec.ts",
+          "name": "keyboard, lazy 3D, offscreen release, no WebGL and reduced motion",
+          "browser": "webkit",
+          "start": "2026-12-22T09:00:16.295Z",
+          "elapsedMs": 2352,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "degrade.spec.ts",
+          "name": "poster decode failure preserves the robot, title and navigation",
+          "browser": "chromium",
+          "start": "2026-12-22T08:53:03.976Z",
+          "elapsedMs": 1187,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "degrade.spec.ts",
+          "name": "poster decode failure preserves the robot, title and navigation",
+          "browser": "webkit",
+          "start": "2026-12-22T09:00:18.650Z",
+          "elapsedMs": 1470,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "degrade.spec.ts",
+          "name": "11 touch controls in landscape, independent centering and system cancel",
+          "browser": "chromium",
+          "start": "2026-12-22T08:53:05.165Z",
+          "elapsedMs": 2048,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "degrade.spec.ts",
+          "name": "11 touch controls in landscape, independent centering and system cancel",
+          "browser": "webkit",
+          "start": "2026-12-22T09:00:20.121Z",
+          "elapsedMs": 1519,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "pair.spec.ts",
+          "name": "02 05 07 two terminals, competing redemption, approved guest, handoff, preemption, stop, reconnect and revocation",
+          "browser": "chromium",
+          "start": "2026-12-22T08:53:07.220Z",
+          "elapsedMs": 14413,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "pair.spec.ts",
+          "name": "02 05 07 two terminals, competing redemption, approved guest, handoff, preemption, stop, reconnect and revocation",
+          "browser": "webkit",
+          "start": "2026-12-22T09:00:21.645Z",
+          "elapsedMs": 16872,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "pair.spec.ts",
+          "name": "02 fragment cleared, no referrer or persisted ticket, deny, refresh, remove only this guest",
+          "browser": "chromium",
+          "start": "2026-12-22T08:53:21.635Z",
+          "elapsedMs": 13672,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "pair.spec.ts",
+          "name": "02 fragment cleared, no referrer or persisted ticket, deny, refresh, remove only this guest",
+          "browser": "webkit",
+          "start": "2026-12-22T09:00:38.519Z",
+          "elapsedMs": 16201,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "pair.spec.ts",
+          "name": "02 expired invitation rejected by server",
+          "browser": "chromium",
+          "start": "2026-12-22T08:53:35.309Z",
+          "elapsedMs": 306198,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "pair.spec.ts",
+          "name": "02 expired invitation rejected by server",
+          "browser": "webkit",
+          "start": "2026-12-22T09:00:54.722Z",
+          "elapsedMs": 307124,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "poster to Pip, geometry target, center, retry, Echo, Dot, full console and isolated empty list",
+          "browser": "chromium",
+          "start": "2026-12-22T08:58:41.516Z",
+          "elapsedMs": 2684,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "poster to Pip, geometry target, center, retry, Echo, Dot, full console and isolated empty list",
+          "browser": "webkit",
+          "start": "2026-12-22T09:06:01.857Z",
+          "elapsedMs": 2861,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "legal routes, fresh navigation, deep links, guides, FAQ and story panels",
+          "browser": "chromium",
+          "start": "2026-12-22T08:58:44.201Z",
+          "elapsedMs": 4361,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "legal routes, fresh navigation, deep links, guides, FAQ and story panels",
+          "browser": "webkit",
+          "start": "2026-12-22T09:06:04.719Z",
+          "elapsedMs": 4862,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 390×844 · responsive poster, playable camera, pairing and console",
+          "browser": "chromium",
+          "start": "2026-12-22T08:58:48.563Z",
+          "elapsedMs": 6051,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 390×844 · responsive poster, playable camera, pairing and console",
+          "browser": "webkit",
+          "start": "2026-12-22T09:06:09.583Z",
+          "elapsedMs": 5875,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 844×390 · responsive poster, playable camera, pairing and console",
+          "browser": "chromium",
+          "start": "2026-12-22T08:58:54.616Z",
+          "elapsedMs": 5666,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 844×390 · responsive poster, playable camera, pairing and console",
+          "browser": "webkit",
+          "start": "2026-12-22T09:06:15.460Z",
+          "elapsedMs": 5834,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 768×1024 · responsive poster, playable camera, pairing and console",
+          "browser": "chromium",
+          "start": "2026-12-22T08:59:00.284Z",
+          "elapsedMs": 5567,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 768×1024 · responsive poster, playable camera, pairing and console",
+          "browser": "webkit",
+          "start": "2026-12-22T09:06:21.295Z",
+          "elapsedMs": 5805,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 1440×900 · responsive poster, playable camera, pairing and console",
+          "browser": "chromium",
+          "start": "2026-12-22T08:59:05.852Z",
+          "elapsedMs": 5683,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 1440×900 · responsive poster, playable camera, pairing and console",
+          "browser": "webkit",
+          "start": "2026-12-22T09:06:27.101Z",
+          "elapsedMs": 5754,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 1920×1080 · responsive poster, playable camera, pairing and console",
+          "browser": "chromium",
+          "start": "2026-12-22T08:59:11.537Z",
+          "elapsedMs": 5484,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 1920×1080 · responsive poster, playable camera, pairing and console",
+          "browser": "webkit",
+          "start": "2026-12-22T09:06:32.856Z",
+          "elapsedMs": 5982,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "03 rename, restart, two ducks with the same name, Dot recovery, reset and isolated storage",
+          "browser": "chromium",
+          "start": "2026-12-22T08:59:17.023Z",
+          "elapsedMs": 2248,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "03 rename, restart, two ducks with the same name, Dot recovery, reset and isolated storage",
+          "browser": "webkit",
+          "start": "2026-12-22T09:06:38.839Z",
+          "elapsedMs": 2121,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "chromium",
+          "start": "2026-12-22T08:59:19.276Z",
+          "elapsedMs": 1969,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "suspend.spec.ts",
+          "name": "11 overlapping app, page and focus lifecycle events finish with one confirmed stop and camera resubscription",
+          "browser": "webkit",
+          "start": "2026-12-22T09:06:40.965Z",
+          "elapsedMs": 2356,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "tour.spec.ts",
+          "name": "guides, mobile navigation, illustrations and installation at 390×844",
+          "browser": "chromium",
+          "start": "2026-12-22T08:59:21.249Z",
+          "elapsedMs": 2807,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "tour.spec.ts",
+          "name": "guides, mobile navigation, illustrations and installation at 390×844",
+          "browser": "webkit",
+          "start": "2026-12-22T09:06:43.325Z",
+          "elapsedMs": 3356,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "tour.spec.ts",
+          "name": "guides, mobile navigation, illustrations and installation at 844×390",
+          "browser": "chromium",
+          "start": "2026-12-22T08:59:24.058Z",
+          "elapsedMs": 2715,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "tour.spec.ts",
+          "name": "guides, mobile navigation, illustrations and installation at 844×390",
+          "browser": "webkit",
+          "start": "2026-12-22T09:06:46.682Z",
+          "elapsedMs": 10895,
+          "status": "failed",
+          "retry": 0
+        },
+        {
+          "file": "tour.spec.ts",
+          "name": "guides, mobile navigation, illustrations and installation at 1440×900",
+          "browser": "chromium",
+          "start": "2026-12-22T08:59:26.775Z",
+          "elapsedMs": 2650,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "tour.spec.ts",
+          "name": "guides, mobile navigation, illustrations and installation at 1440×900",
+          "browser": "webkit",
+          "start": "2026-12-22T09:06:57.786Z",
+          "elapsedMs": 3333,
+          "status": "passed",
+          "retry": 0
+        }
+      ]
+    }
+  ]
+}

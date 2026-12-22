@@ -1,0 +1,26 @@
+{
+  "finished": "2026-12-22T09:36:15.337Z",
+  "source": "git checkout-index -a in an empty directory. No dist, artifacts, .work or local modules copied in.",
+  "install": "pnpm install --frozen-lockfile",
+  "checks": [
+    "lint",
+    "tsc --noEmit",
+    "unit",
+    "build",
+    "bridge",
+    "native asset bundle",
+    "go mod verify",
+    "go vet",
+    "cargo metadata --locked --offline --no-deps"
+  ],
+  "matchesWorkingBuild": {
+    "web": true,
+    "nativeResources": true,
+    "bridge": true,
+    "bridgeGzip": true
+  },
+  "sha256": [
+    "b9a44faf12776e4800a8c6cc6bcc611e5dc4249c87accf7e1249980e80bd2bb2",
+    "d77e29f4e9202228b54cecc2a52a151f68eb40add09e8216b59c60e37a7dd11c"
+  ]
+}

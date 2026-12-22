@@ -1,0 +1,1799 @@
+{
+  "started": "2026-12-22T10:54:00.527Z",
+  "platform": [
+    "darwin",
+    "27.4.0",
+    "arm64",
+    "159.0.8154.113"
+  ],
+  "targetSeconds": 3,
+  "driveIntervalMs": 65,
+  "clients": [
+    {
+      "activeGap": 11.300000011920929,
+      "p95Age": 35,
+      "frames": 62,
+      "states": 64,
+      "stale": 0,
+      "maxGap": 57.39999997615814,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 46,
+      "peakAge": 38,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 62,
+        "lost": 0,
+        "bytes": 205766,
+        "dropped": 0,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 2.599999964237213,
+      "p95Age": 48,
+      "frames": 26,
+      "states": 35,
+      "stale": 0,
+      "maxGap": 51.89999997615814,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 48,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 26,
+        "lost": 0,
+        "bytes": 107453,
+        "dropped": 7,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 2.5,
+      "p95Age": 39,
+      "frames": 25,
+      "states": 30,
+      "stale": 0,
+      "maxGap": 53.10000002384186,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 41,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 91227,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 8.199999988079071,
+      "p95Age": 41,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.39999997615814,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 42,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 95291,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 9.399999976158142,
+      "p95Age": 36,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.30000001192093,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 39,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 92855,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 4.899999976158142,
+      "p95Age": 47,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 51.90000003576279,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 49,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 85161,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 0.19999998807907104,
+      "p95Age": 35,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 38,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 82162,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 10.400000035762787,
+      "p95Age": 33,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 35,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 76775,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 3.699999988079071,
+      "p95Age": 34,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 51.80000001192093,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 36,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 75051,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 8.300000011920929,
+      "p95Age": 35,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 36,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 75651,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 8.199999988079071,
+      "p95Age": 42,
+      "frames": 26,
+      "states": 32,
+      "stale": 0,
+      "maxGap": 52.60000002384186,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 44,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 27,
+        "lost": 0,
+        "bytes": 80693,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 8.300000011920929,
+      "p95Age": 39,
+      "frames": 26,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.30000001192093,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 41,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 26,
+        "lost": 0,
+        "bytes": 77931,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 2.599999964237213,
+      "p95Age": 35,
+      "frames": 26,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 53.60000002384186,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 36,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 26,
+        "lost": 0,
+        "bytes": 74816,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 3.899999976158142,
+      "p95Age": 36,
+      "frames": 26,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 51.90000003576279,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 36,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 26,
+        "lost": 0,
+        "bytes": 72964,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 4.700000047683716,
+      "p95Age": 33,
+      "frames": 26,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 55,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 35,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 26,
+        "lost": 0,
+        "bytes": 77927,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 5.899999976158142,
+      "p95Age": 39,
+      "frames": 25,
+      "states": 30,
+      "stale": 0,
+      "maxGap": 52.19999998807907,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 40,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 81295,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 7.100000023841858,
+      "p95Age": 33,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 33,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 82510,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 8.299999952316284,
+      "p95Age": 39,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.5,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 41,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 80973,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 5.899999976158142,
+      "p95Age": 31,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.69999998807907,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 32,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 79801,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 7,
+      "p95Age": 34,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.19999998807907,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 35,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 77032,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 2.699999988079071,
+      "p95Age": 35,
+      "frames": 61,
+      "states": 67,
+      "stale": 0,
+      "maxGap": 53.80000001192093,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 46,
+      "peakAge": 47,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 61,
+        "lost": 0,
+        "bytes": 216115,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 2.599999964237213,
+      "p95Age": 44,
+      "frames": 26,
+      "states": 36,
+      "stale": 0,
+      "maxGap": 52.30000001192093,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 45,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 26,
+        "lost": 0,
+        "bytes": 96020,
+        "dropped": 8,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 7,
+      "p95Age": 34,
+      "frames": 26,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.09999996423721,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 39,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 26,
+        "lost": 0,
+        "bytes": 79131,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 11.399999976158142,
+      "p95Age": 46,
+      "frames": 26,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.799999952316284,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 47,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 27,
+        "lost": 0,
+        "bytes": 82539,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 1.800000011920929,
+      "p95Age": 36,
+      "frames": 25,
+      "states": 30,
+      "stale": 0,
+      "maxGap": 51.799999952316284,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 37,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 77771,
+        "dropped": 3,
+        "rttMs": 1
+      }
+    },
+    {
+      "activeGap": 3.699999988079071,
+      "p95Age": 36,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.40000003576279,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 37,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 80142,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 1.399999976158142,
+      "p95Age": 35,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.30000001192093,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 37,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 80597,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 3.800000011920929,
+      "p95Age": 36,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.10000002384186,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 37,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 76877,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 4.300000011920929,
+      "p95Age": 39,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.60000002384186,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 40,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 88254,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 8.100000023841858,
+      "p95Age": 44,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.19999998807907,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 46,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 67772,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 10.399999976158142,
+      "p95Age": 32,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.19999998807907,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 38,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 59459,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 5,
+      "p95Age": 32,
+      "frames": 26,
+      "states": 32,
+      "stale": 0,
+      "maxGap": 52,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 44,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 26,
+        "lost": 0,
+        "bytes": 53410,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 6.5,
+      "p95Age": 39,
+      "frames": 26,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.30000001192093,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 42,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 26,
+        "lost": 0,
+        "bytes": 39841,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 8.399999976158142,
+      "p95Age": 36,
+      "frames": 26,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 37,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 26,
+        "lost": 0,
+        "bytes": 29678,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 4.5,
+      "p95Age": 31,
+      "frames": 25,
+      "states": 30,
+      "stale": 0,
+      "maxGap": 51.90000003576279,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 32,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 17184,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 3.800000011920929,
+      "p95Age": 31,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.19999998807907,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 31,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 17256,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 2.5,
+      "p95Age": 49,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.40000003576279,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 50,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 17949,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 6,
+      "p95Age": 34,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 52.39999997615814,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 35,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 19325,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 11.300000011920929,
+      "p95Age": 34,
+      "frames": 25,
+      "states": 31,
+      "stale": 0,
+      "maxGap": 51.90000003576279,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 40,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 25,
+        "lost": 0,
+        "bytes": 21151,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "activeGap": 6.800000011920929,
+      "p95Age": 29,
+      "frames": 26,
+      "states": 32,
+      "stale": 0,
+      "maxGap": 52.19999998807907,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 18,
+      "peakAge": 30,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 26,
+        "lost": 0,
+        "bytes": 23316,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    }
+  ],
+  "routes": [
+    {
+      "duck": "Pip",
+      "firstState": 222,
+      "firstVideo": 305.6,
+      "frames": 2,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 17892,
+        "dropped": 0,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 170.0999999642372,
+      "firstVideo": 570.1999999642376,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 25700,
+        "dropped": 7,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 178.9000000357628,
+      "firstVideo": 391.60000000000036,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 17815,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 179.19999998807907,
+      "firstVideo": 440.3000000000002,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 18592,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 174.19999998807907,
+      "firstVideo": 432.8999999880798,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 19956,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 173.89999997615814,
+      "firstVideo": 432.49999996423685,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 14434,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 177.69999998807907,
+      "firstVideo": 433.79999998807943,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 12847,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 182.80000001192093,
+      "firstVideo": 439.5999999880787,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 10818,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 173.19999998807907,
+      "firstVideo": 430.69999996423576,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 14052,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 179,
+      "firstVideo": 435.7000000119224,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 14458,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 172.30000001192093,
+      "firstVideo": 432.4000000119195,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 16029,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 174.5,
+      "firstVideo": 384.30000001192093,
+      "frames": 2,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 15053,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 175.60000002384186,
+      "firstVideo": 380.2000000000007,
+      "frames": 2,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 14964,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 177.4000000357628,
+      "firstVideo": 385.40000000000146,
+      "frames": 2,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 13793,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 177.30000001192093,
+      "firstVideo": 382.50000001192166,
+      "frames": 2,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 13645,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 176.5,
+      "firstVideo": 381.5,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 11008,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 177.69999998807907,
+      "firstVideo": 433.09999997615887,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 15204,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 176.60000002384186,
+      "firstVideo": 431,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 14194,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 175.29999995231628,
+      "firstVideo": 429.7999999642343,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 15473,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 176.30000001192093,
+      "firstVideo": 427.7000000119224,
+      "frames": 2,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 14117,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 174.5999999642372,
+      "firstVideo": 425.09999997615523,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 16690,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 180.19999998807907,
+      "firstVideo": 647.9999999642387,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 20188,
+        "dropped": 8,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 180.19999998807907,
+      "firstVideo": 389.7999999642343,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 13649,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 177.69999998807907,
+      "firstVideo": 386.40000000000146,
+      "frames": 2,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 15315,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 171.9000000357628,
+      "firstVideo": 382.000000011918,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 11536,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 180,
+      "firstVideo": 440.0999999642372,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 14411,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 178.5,
+      "firstVideo": 436.89999998807616,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 16190,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 180.60000002384186,
+      "firstVideo": 436.5,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 12294,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 176,
+      "firstVideo": 434.69999997616105,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 15803,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 180.10000002384186,
+      "firstVideo": 432.80000001192093,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 12330,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 176.9000000357628,
+      "firstVideo": 427.10000001192384,
+      "frames": 2,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 12649,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 172.89999997615814,
+      "firstVideo": 423.5999999642372,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 15673,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 177.19999998807907,
+      "firstVideo": 374.19999997616105,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 14610,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 178.60000002384186,
+      "firstVideo": 370.69999998807907,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 10292,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 174.70000004768372,
+      "firstVideo": 380.7000000119151,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 3169,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 179.60000002384186,
+      "firstVideo": 434.89999998807616,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 4328,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 178.5999999642372,
+      "firstVideo": 433.0999999642372,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 4091,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 178.80000001192093,
+      "firstVideo": 429.09999997615523,
+      "frames": 2,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 3972,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 176.30000001192093,
+      "firstVideo": 423.19999998807907,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 3921,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 171.89999997615814,
+      "firstVideo": 419.59999997615523,
+      "frames": 2,
+      "drive": true,
+      "stats": {
+        "local": "relay",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 3935,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    }
+  ],
+  "samples": [
+    {
+      "relay": false,
+      "n": 20,
+      "p95Connection": 182.80000001192093,
+      "p95Video": 440.3000000000002
+    },
+    {
+      "relay": true,
+      "n": 20,
+      "p95Connection": 180.19999998807907,
+      "p95Video": 440.0999999642372
+    }
+  ],
+  "monitors": [
+    {
+      "name": "Pip",
+      "requests": [
+        {
+          "Kind": "zero",
+          "AfterMS": 12.147,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:08.522Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 39.967,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:10.609Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 28.947,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:12.469Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 32.815,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:14.360Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 30.928,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:16.255Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 32.361,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:18.137Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 31.216,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:20.015Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 31.203,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:21.894Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 30.436,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:23.785Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 31.293,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:25.670Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 30.188,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:27.558Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 33.302,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:29.446Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 31.099,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:31.335Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 31.54,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:33.210Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 35.621,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:35.098Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 29.535,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:36.958Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 30.865,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:38.856Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 31.752,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:40.739Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 32.001,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:42.625Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 30.536,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:44.509Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 12.151,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:48.199Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 36.255,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:50.325Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 32.818,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:52.209Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 30.734,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:54.092Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 25.888,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:55.951Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 32.834,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:57.849Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 30.157,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:54:59.733Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 30.209,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:55:01.617Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 32.058,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:55:03.503Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 32.087,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:55:05.381Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 32.223,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:55:07.278Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 30.717,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:55:09.168Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 32.887,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:55:11.056Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 34.04,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:55:12.943Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 29.605,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:55:14.805Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 32.179,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:55:16.702Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 32.48,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:55:18.590Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 31.776,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:55:20.478Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 31.727,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:55:22.363Z"
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 33.065,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T10:55:24.252Z"
+        }
+      ],
+      "ready": true
+    }
+  ],
+  "ok": true,
+  "ended": "2026-12-22T10:55:24.479Z"
+}

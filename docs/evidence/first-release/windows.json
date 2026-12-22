@@ -1,0 +1,74 @@
+{
+  "created": "2026-12-22T08:28:54.080417+00:00",
+  "host": "macOS Apple Silicon",
+  "target": "x86_64-pc-windows-gnu",
+  "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "zig": "0.15.2",
+  "makensis": "v3.12",
+  "loaderCheckedAgainst": "Microsoft.Web.WebView2/1.0.3800.47",
+  "packaged": {
+    "artifacts/windows/MicroDuck-Farm-x64-portable.zip": {
+      "sha256": "2b0761169c442e5332ac5de5cd06a48eb3e5f10e687f2834b145dd3c4c02da99",
+      "bytes": 18909565
+    },
+    "artifacts/windows/MicroDuck-Farm-x64-setup.exe": {
+      "sha256": "b8679eede80c896c9458391f4dfa7860d4fce2bd22795761036d74dc6a1dd00c",
+      "bytes": 11561254
+    },
+    "artifacts/windows/portable/microduck-farm.exe": {
+      "sha256": "cf067462cc6adb9cca5140eb6ac7ecbbb5016f75efdb4fb40bba1fa8a6bcb2b6",
+      "bytes": 30927360
+    },
+    "artifacts/windows/portable/WebView2Loader.dll": {
+      "sha256": "86545b66cdb0603bc26b626fb9ad610cb6e71f28d468f5ea66df23b03dda96d5",
+      "bytes": 160880
+    }
+  },
+  "checked": [
+    "PE x86-64 GUI",
+    "Windows resources",
+    "ASLR",
+    "high entropy VA",
+    "NX",
+    "loader",
+    "portable zip contents",
+    "NSIS CRC32",
+    "NSIS LZMA unpack and all four payload hashes"
+  ],
+  "imports": [
+    "WebView2Loader.dll",
+    "advapi32.dll",
+    "api-ms-win-core-synch-l1-2-0.dll",
+    "api-ms-win-core-winrt-error-l1-1-0.dll",
+    "api-ms-win-crt-environment-l1-1-0.dll",
+    "api-ms-win-crt-heap-l1-1-0.dll",
+    "api-ms-win-crt-math-l1-1-0.dll",
+    "api-ms-win-crt-runtime-l1-1-0.dll",
+    "api-ms-win-crt-stdio-l1-1-0.dll",
+    "api-ms-win-crt-string-l1-1-0.dll",
+    "bcrypt.dll",
+    "bcryptprimitives.dll",
+    "combase.dll",
+    "comctl32.dll",
+    "crypt32.dll",
+    "dwmapi.dll",
+    "gdi32.dll",
+    "imm32.dll",
+    "iphlpapi.dll",
+    "kernel32.dll",
+    "msimg32.dll",
+    "ntdll.dll",
+    "ole32.dll",
+    "oleaut32.dll",
+    "propsys.dll",
+    "rpcrt4.dll",
+    "secur32.dll",
+    "shell32.dll",
+    "shlwapi.dll",
+    "user32.dll",
+    "userenv.dll",
+    "ws2_32.dll"
+  ],
+  "runtimeTested": false,
+  "signed": false
+}

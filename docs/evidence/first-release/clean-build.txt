@@ -1,0 +1,30 @@
+Lockfile is up to date, resolution step is skipped
+Packages: +136
+$ biome lint src tests scripts
+Checked 79 files in 24ms. No fixes applied.
+$ tsc --noEmit
+$ tsx --test tests/*.test.ts
+# tests 16
+# pass 16
+# fail 0
+# skipped 0
+$ node scripts/notices.mjs --check && vite build && node scripts/render.mjs
+vite v8.4.4 building client environment for production...
+✓ built in 400ms
+Total Upload: 61.10 KiB / gzip: 18.19 KiB
+Your Worker has access to the following bindings:
+env.DUCKS (DuckRoom)          Durable Object
+env.TICKETS (TicketDesk)      Durable Object
+env.ASSETS                    Assets
+env.VERSION                   Worker Version Metadata
+env.STAGE ("preview")         Environment Variable
+--dry-run: exiting now.
+Total Upload: 61.10 KiB / gzip: 18.19 KiB
+Your Worker has access to the following bindings:
+env.DUCKS (DuckRoom)            Durable Object
+env.TICKETS (TicketDesk)        Durable Object
+env.ASSETS                      Assets
+env.VERSION                     Worker Version Metadata
+env.STAGE ("production")        Environment Variable
+--dry-run: exiting now.
+Independent web build matches every byte of dist.

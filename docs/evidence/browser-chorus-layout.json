@@ -1,0 +1,128 @@
+{
+  "passed": 12,
+  "total": 12,
+  "ok": true,
+  "runs": [
+    {
+      "playwright": "1.66.1",
+      "stats": {
+        "startTime": "2026-12-22T10:38:40.855Z",
+        "duration": 58859.132000000005,
+        "expected": 12,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "file": "control.spec.ts",
+          "name": "09 synchronized parts, audio consent, mute, one leaves, waiting, stop all, missing library and trio",
+          "browser": "chromium",
+          "start": "2026-12-22T10:38:41.158Z",
+          "elapsedMs": 7604,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "control.spec.ts",
+          "name": "09 synchronized parts, audio consent, mute, one leaves, waiting, stop all, missing library and trio",
+          "browser": "webkit",
+          "start": "2026-12-22T10:39:10.832Z",
+          "elapsedMs": 7505,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 390×844 · responsive poster, playable camera, pairing and console",
+          "browser": "chromium",
+          "start": "2026-12-22T10:38:49.490Z",
+          "elapsedMs": 4600,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 390×844 · responsive poster, playable camera, pairing and console",
+          "browser": "webkit",
+          "start": "2026-12-22T10:39:18.656Z",
+          "elapsedMs": 4386,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 844×390 · responsive poster, playable camera, pairing and console",
+          "browser": "chromium",
+          "start": "2026-12-22T10:38:54.092Z",
+          "elapsedMs": 4334,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 844×390 · responsive poster, playable camera, pairing and console",
+          "browser": "webkit",
+          "start": "2026-12-22T10:39:23.043Z",
+          "elapsedMs": 4218,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 768×1024 · responsive poster, playable camera, pairing and console",
+          "browser": "chromium",
+          "start": "2026-12-22T10:38:58.428Z",
+          "elapsedMs": 3978,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 768×1024 · responsive poster, playable camera, pairing and console",
+          "browser": "webkit",
+          "start": "2026-12-22T10:39:27.263Z",
+          "elapsedMs": 4045,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 1440×900 · responsive poster, playable camera, pairing and console",
+          "browser": "chromium",
+          "start": "2026-12-22T10:39:02.407Z",
+          "elapsedMs": 4007,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 1440×900 · responsive poster, playable camera, pairing and console",
+          "browser": "webkit",
+          "start": "2026-12-22T10:39:31.310Z",
+          "elapsedMs": 4110,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 1920×1080 · responsive poster, playable camera, pairing and console",
+          "browser": "chromium",
+          "start": "2026-12-22T10:39:06.416Z",
+          "elapsedMs": 4103,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "visual 1920×1080 · responsive poster, playable camera, pairing and console",
+          "browser": "webkit",
+          "start": "2026-12-22T10:39:35.421Z",
+          "elapsedMs": 4265,
+          "status": "passed",
+          "retry": 0
+        }
+      ]
+    }
+  ]
+}

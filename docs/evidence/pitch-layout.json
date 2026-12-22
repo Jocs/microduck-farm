@@ -1,0 +1,710 @@
+{
+  "started": "2026-12-22T13:56:51.684Z",
+  "origin": "https://microduckfarm.dev",
+  "version": "79bf8044-f6f4-49ad-ad9d-c69480b6488c",
+  "checks": [
+    {
+      "engine": "chromium",
+      "key": "claim",
+      "width": 320,
+      "height": 568,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "claim",
+      "width": 390,
+      "height": 844,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "claim",
+      "width": 480,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "claim",
+      "width": 520,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "claim",
+      "width": 568,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "claim",
+      "width": 640,
+      "height": 360,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "claim",
+      "width": 667,
+      "height": 375,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "claim",
+      "width": 740,
+      "height": 360,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "claim",
+      "width": 844,
+      "height": 390,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "claim",
+      "width": 932,
+      "height": 430,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "claim",
+      "width": 1280,
+      "height": 540,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "claim",
+      "width": 1280,
+      "height": 600,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "claim",
+      "width": 1440,
+      "height": 900,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "start",
+      "width": 320,
+      "height": 568,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "start",
+      "width": 390,
+      "height": 844,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "start",
+      "width": 480,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "start",
+      "width": 520,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "start",
+      "width": 568,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "start",
+      "width": 640,
+      "height": 360,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "start",
+      "width": 667,
+      "height": 375,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "start",
+      "width": 740,
+      "height": 360,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "start",
+      "width": 844,
+      "height": 390,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "start",
+      "width": 932,
+      "height": 430,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "start",
+      "width": 1280,
+      "height": 540,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "start",
+      "width": 1280,
+      "height": 600,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "start",
+      "width": 1440,
+      "height": 900,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "modes",
+      "width": 320,
+      "height": 568,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "modes",
+      "width": 390,
+      "height": 844,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "modes",
+      "width": 480,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "modes",
+      "width": 520,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "modes",
+      "width": 568,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "modes",
+      "width": 640,
+      "height": 360,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "modes",
+      "width": 667,
+      "height": 375,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "modes",
+      "width": 740,
+      "height": 360,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "modes",
+      "width": 844,
+      "height": 390,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "modes",
+      "width": 932,
+      "height": 430,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "modes",
+      "width": 1280,
+      "height": 540,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "modes",
+      "width": 1280,
+      "height": 600,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "chromium",
+      "key": "modes",
+      "width": 1440,
+      "height": 900,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "claim",
+      "width": 320,
+      "height": 568,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "claim",
+      "width": 390,
+      "height": 844,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "claim",
+      "width": 480,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "claim",
+      "width": 520,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "claim",
+      "width": 568,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "claim",
+      "width": 640,
+      "height": 360,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "claim",
+      "width": 667,
+      "height": 375,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "claim",
+      "width": 740,
+      "height": 360,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "claim",
+      "width": 844,
+      "height": 390,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "claim",
+      "width": 932,
+      "height": 430,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "claim",
+      "width": 1280,
+      "height": 540,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "claim",
+      "width": 1280,
+      "height": 600,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "claim",
+      "width": 1440,
+      "height": 900,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "start",
+      "width": 320,
+      "height": 568,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "start",
+      "width": 390,
+      "height": 844,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "start",
+      "width": 480,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "start",
+      "width": 520,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "start",
+      "width": 568,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "start",
+      "width": 640,
+      "height": 360,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "start",
+      "width": 667,
+      "height": 375,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "start",
+      "width": 740,
+      "height": 360,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "start",
+      "width": 844,
+      "height": 390,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "start",
+      "width": 932,
+      "height": 430,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "start",
+      "width": 1280,
+      "height": 540,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "start",
+      "width": 1280,
+      "height": 600,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "start",
+      "width": 1440,
+      "height": 900,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "modes",
+      "width": 320,
+      "height": 568,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "modes",
+      "width": 390,
+      "height": 844,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "modes",
+      "width": 480,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "modes",
+      "width": 520,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "modes",
+      "width": 568,
+      "height": 320,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "modes",
+      "width": 640,
+      "height": 360,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "modes",
+      "width": 667,
+      "height": 375,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "modes",
+      "width": 740,
+      "height": 360,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "modes",
+      "width": 844,
+      "height": 390,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "modes",
+      "width": 932,
+      "height": 430,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "modes",
+      "width": 1280,
+      "height": 540,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "modes",
+      "width": 1280,
+      "height": 600,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    },
+    {
+      "engine": "webkit",
+      "key": "modes",
+      "width": 1440,
+      "height": 900,
+      "verticalOverflow": 0,
+      "obstructed": "",
+      "horizontalOverflow": 0
+    }
+  ],
+  "finished": "2026-12-22T13:57:02.242Z"
+}

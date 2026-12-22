@@ -1,0 +1,18 @@
+not ok 1 - 09 stop all wins over both first and last delayed join receipts
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+not ok 2 - 09 joining, preparing or turning off torque cannot replace a live performance
+  expected: 'rejected'
+  actual: 'executed'
+  operator: 'strictEqual'
+not ok 3 - 09 a delayed stop for one group cannot stop a new group on a former member
+  expected: 'other'
+  operator: 'strictEqual'
+ok 4 - 09 failed join leaves only confirmed members waiting, failed stop stays unconfirmed
+# tests 4
+# pass 1
+# fail 3
+# cancelled 0
+# skipped 0
+# duration_ms 141.081708

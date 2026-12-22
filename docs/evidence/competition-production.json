@@ -1,0 +1,394 @@
+{
+  "stage": "production",
+  "started": "2026-12-22T14:00:04.947Z",
+  "httpsEdge": [
+    "NRT"
+  ],
+  "socketEdge": [
+    "NRT"
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "winner": 1,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Laser",
+      "exitDeltaMs": 152,
+      "activeBeforeFinalHeartbeatMs": 106,
+      "modeSampleToExitMs": 258,
+      "observedMs": 157,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 2,
+      "winner": 2,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Person",
+      "exitDeltaMs": 120,
+      "activeBeforeFinalHeartbeatMs": 244,
+      "modeSampleToExitMs": 364,
+      "observedMs": 141,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 3,
+      "winner": 2,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Football",
+      "exitDeltaMs": 142,
+      "activeBeforeFinalHeartbeatMs": 110,
+      "modeSampleToExitMs": 252,
+      "observedMs": 142,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 4,
+      "winner": 0,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Explore",
+      "exitDeltaMs": 139,
+      "activeBeforeFinalHeartbeatMs": 110,
+      "modeSampleToExitMs": 249,
+      "observedMs": 148,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 5,
+      "winner": 0,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Laser",
+      "exitDeltaMs": 145,
+      "activeBeforeFinalHeartbeatMs": 114,
+      "modeSampleToExitMs": 259,
+      "observedMs": 255,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 6,
+      "winner": 0,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        4,
+        4,
+        4
+      ],
+      "lateReplays": 0,
+      "mode": "Person",
+      "exitDeltaMs": 148,
+      "activeBeforeFinalHeartbeatMs": 112,
+      "modeSampleToExitMs": 260,
+      "observedMs": 151,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 7,
+      "winner": 2,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Football",
+      "exitDeltaMs": 139,
+      "activeBeforeFinalHeartbeatMs": 114,
+      "modeSampleToExitMs": 253,
+      "observedMs": 150,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 8,
+      "winner": 1,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Explore",
+      "exitDeltaMs": 139,
+      "activeBeforeFinalHeartbeatMs": 126,
+      "modeSampleToExitMs": 265,
+      "observedMs": 142,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 9,
+      "winner": 2,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        4,
+        4,
+        4
+      ],
+      "lateReplays": 0,
+      "mode": "Laser",
+      "exitDeltaMs": 133,
+      "activeBeforeFinalHeartbeatMs": 113,
+      "modeSampleToExitMs": 246,
+      "observedMs": 159,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 10,
+      "winner": 2,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Person",
+      "exitDeltaMs": 151,
+      "activeBeforeFinalHeartbeatMs": 105,
+      "modeSampleToExitMs": 256,
+      "observedMs": 161,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 11,
+      "winner": 2,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Football",
+      "exitDeltaMs": 133,
+      "activeBeforeFinalHeartbeatMs": 127,
+      "modeSampleToExitMs": 260,
+      "observedMs": 129,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 12,
+      "winner": 2,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Explore",
+      "exitDeltaMs": 137,
+      "activeBeforeFinalHeartbeatMs": 131,
+      "modeSampleToExitMs": 268,
+      "observedMs": 165,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 13,
+      "winner": 2,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Laser",
+      "exitDeltaMs": 188,
+      "activeBeforeFinalHeartbeatMs": 165,
+      "modeSampleToExitMs": 353,
+      "observedMs": 114,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 14,
+      "winner": 2,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Person",
+      "exitDeltaMs": 147,
+      "activeBeforeFinalHeartbeatMs": 110,
+      "modeSampleToExitMs": 257,
+      "observedMs": 157,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 15,
+      "winner": 2,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Football",
+      "exitDeltaMs": 301,
+      "activeBeforeFinalHeartbeatMs": 106,
+      "modeSampleToExitMs": 407,
+      "observedMs": 128,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 16,
+      "winner": 1,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Explore",
+      "exitDeltaMs": 165,
+      "activeBeforeFinalHeartbeatMs": 108,
+      "modeSampleToExitMs": 273,
+      "observedMs": 424,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 17,
+      "winner": 1,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Laser",
+      "exitDeltaMs": 137,
+      "activeBeforeFinalHeartbeatMs": 113,
+      "modeSampleToExitMs": 250,
+      "observedMs": 147,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 18,
+      "winner": 2,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Person",
+      "exitDeltaMs": 145,
+      "activeBeforeFinalHeartbeatMs": 103,
+      "modeSampleToExitMs": 248,
+      "observedMs": 149,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 19,
+      "winner": 1,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Football",
+      "exitDeltaMs": 126,
+      "activeBeforeFinalHeartbeatMs": 132,
+      "modeSampleToExitMs": 258,
+      "observedMs": 123,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 20,
+      "winner": 2,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        3,
+        3,
+        3
+      ],
+      "lateReplays": 0,
+      "mode": "Explore",
+      "exitDeltaMs": 143,
+      "activeBeforeFinalHeartbeatMs": 116,
+      "modeSampleToExitMs": 259,
+      "observedMs": 149,
+      "rejoinedWithControl": false
+    }
+  ],
+  "complete": true,
+  "cleaned": true
+}

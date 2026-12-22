@@ -1,0 +1,286 @@
+{
+  "started": "2026-12-22T08:16:12.841Z",
+  "platform": [
+    "darwin",
+    "27.4.0",
+    "arm64",
+    "159.0.8154.113"
+  ],
+  "targetSeconds": 1800,
+  "clients": [
+    {
+      "name": "Pip",
+      "hz": 19.616640813568793,
+      "activeGap": 9.5,
+      "p95Age": 166,
+      "frames": 35083,
+      "states": 35314,
+      "stale": 0,
+      "maxGap": 132.5,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 20454,
+      "peakAge": 257,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 35286,
+        "lost": 0,
+        "bytes": 111155209,
+        "dropped": 26,
+        "rttMs": 0
+      },
+      "samples": 1798,
+      "peakRSS": 236781568,
+      "firstRSS": 184565760,
+      "lastRSS": 236781568,
+      "cpu": {
+        "user": 229238793,
+        "system": 7222041
+      },
+      "device": {
+        "type": "stats",
+        "elapsed": 1799970,
+        "frames": 35298,
+        "messages": 20447,
+        "dropped": 0,
+        "encoded": 35297,
+        "active": 1,
+        "maxGap": 51.54229200002737,
+        "maxDriveGap": 92.687292000046,
+        "acceptedDrives": 20445,
+        "rss": 236781568,
+        "cpu": {
+          "user": 229238793,
+          "system": 7222041
+        },
+        "driving": true,
+        "vel": {
+          "x": 0,
+          "y": 0,
+          "turn": 0,
+          "yaw": -10.666712589510478,
+          "pitch": -3.795990646542713
+        },
+        "mode": "",
+        "gen": 2,
+        "zero": 847.378291,
+        "exit": 160.821833,
+        "deviceTime": 1800084.899083,
+        "volts": 7.95,
+        "temp": 44,
+        "peers": 1
+      }
+    },
+    {
+      "name": "Echo",
+      "hz": 19.615529703922032,
+      "activeGap": 9.399999976158142,
+      "p95Age": 0,
+      "frames": 0,
+      "states": 35312,
+      "stale": 0,
+      "maxGap": 132.89999997615814,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 0,
+      "peakAge": 0,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 0,
+        "lost": 0,
+        "bytes": 0,
+        "dropped": 0,
+        "rttMs": 0
+      },
+      "samples": 1798,
+      "peakRSS": 98123776,
+      "firstRSS": 96534528,
+      "lastRSS": 94486528,
+      "cpu": {
+        "user": 3884560,
+        "system": 954198
+      },
+      "device": {
+        "type": "stats",
+        "elapsed": 1799822,
+        "frames": 35293,
+        "messages": 0,
+        "dropped": 0,
+        "encoded": 0,
+        "active": 1,
+        "maxGap": 51.17570800008252,
+        "maxDriveGap": 0,
+        "acceptedDrives": 0,
+        "rss": 94486528,
+        "cpu": {
+          "user": 3884560,
+          "system": 954198
+        },
+        "driving": false,
+        "vel": {
+          "x": 0,
+          "y": 0,
+          "turn": 0,
+          "yaw": 0,
+          "pitch": 0
+        },
+        "mode": "",
+        "gen": 1,
+        "zero": 160.845792,
+        "exit": 160.845792,
+        "deviceTime": 1799933.118542,
+        "volts": 7.95,
+        "temp": 36,
+        "peers": 0
+      }
+    },
+    {
+      "name": "Dot",
+      "hz": 19.615529703922032,
+      "activeGap": 9.5,
+      "p95Age": 0,
+      "frames": 0,
+      "states": 35312,
+      "stale": 0,
+      "maxGap": 126.29999995231628,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 0,
+      "peakAge": 0,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 0,
+        "lost": 0,
+        "bytes": 0,
+        "dropped": 0,
+        "rttMs": 0
+      },
+      "samples": 1798,
+      "peakRSS": 98254848,
+      "firstRSS": 96649216,
+      "lastRSS": 94322688,
+      "cpu": {
+        "user": 3979021,
+        "system": 963663
+      },
+      "device": {
+        "type": "stats",
+        "elapsed": 1799841,
+        "frames": 35294,
+        "messages": 0,
+        "dropped": 0,
+        "encoded": 0,
+        "active": 1,
+        "maxGap": 51.18645799998194,
+        "maxDriveGap": 0,
+        "acceptedDrives": 0,
+        "rss": 94322688,
+        "cpu": {
+          "user": 3979021,
+          "system": 963663
+        },
+        "driving": false,
+        "vel": {
+          "x": 0,
+          "y": 0,
+          "turn": 0,
+          "yaw": 0,
+          "pitch": 0
+        },
+        "mode": "",
+        "gen": 1,
+        "zero": 158.074041,
+        "exit": 158.074041,
+        "deviceTime": 1799980.704,
+        "volts": 7.95,
+        "temp": 36,
+        "peers": 0
+      }
+    }
+  ],
+  "routes": [
+    {
+      "duck": "Dot",
+      "firstState": 226,
+      "firstVideo": 0,
+      "frames": 0,
+      "drive": false,
+      "stats": {
+        "local": "prflx",
+        "remote": "host",
+        "decoded": 0,
+        "lost": 0,
+        "bytes": 0,
+        "dropped": 0,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Echo",
+      "firstState": 225.69999998807907,
+      "firstVideo": 0,
+      "frames": 0,
+      "drive": false,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 0,
+        "lost": 0,
+        "bytes": 0,
+        "dropped": 0,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 227.60000002384186,
+      "firstVideo": 314.0000000119209,
+      "frames": 2,
+      "drive": true,
+      "stats": {
+        "local": "prflx",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 17728,
+        "dropped": 0,
+        "rttMs": 0
+      }
+    }
+  ],
+  "samples": [],
+  "monitors": [
+    {
+      "name": "Pip",
+      "requests": [
+        {
+          "Kind": "zero",
+          "AfterMS": 52.006,
+          "Reason": "stop requested",
+          "Confirmed": false,
+          "observedAt": "2026-12-22T08:46:14.056Z"
+        }
+      ],
+      "ready": true
+    },
+    {
+      "name": "Echo",
+      "requests": [],
+      "ready": true
+    },
+    {
+      "name": "Dot",
+      "requests": [],
+      "ready": true
+    }
+  ],
+  "ok": true,
+  "runStart": "2026-12-22T08:16:14.046Z",
+  "interruptions": [],
+  "highestInputGap": 114.1112500000745,
+  "wallSeconds": 1800.00237225,
+  "ended": "2026-12-22T08:46:14.106Z"
+}

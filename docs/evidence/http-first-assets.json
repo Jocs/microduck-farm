@@ -1,0 +1,202 @@
+{
+  "origin": "https://microduckfarm.dev",
+  "stage": "production",
+  "started": "2026-12-22T13:32:06.543Z",
+  "ok": false,
+  "dns": [
+    "104.21.50.117",
+    "172.67.206.20"
+  ],
+  "checks": [
+    {
+      "path": "/api/health",
+      "status": 200,
+      "type": "application/json",
+      "ms": 813,
+      "size": 125
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "type": "text/html",
+      "ms": 811,
+      "size": 30385
+    },
+    {
+      "path": "/#demo",
+      "status": 200,
+      "type": "text/html",
+      "ms": 674,
+      "size": 30385
+    },
+    {
+      "path": "/app",
+      "status": 200,
+      "type": "text/html",
+      "ms": 978,
+      "size": 1554
+    },
+    {
+      "path": "/app/demo",
+      "status": 200,
+      "type": "text/html",
+      "ms": 467,
+      "size": 1554
+    },
+    {
+      "path": "/app/add",
+      "status": 200,
+      "type": "text/html",
+      "ms": 1062,
+      "size": 1554
+    },
+    {
+      "path": "/app/ducks/0123456789abcdef0123456789abcdef",
+      "status": 200,
+      "type": "text/html",
+      "ms": 223,
+      "size": 1554
+    },
+    {
+      "path": "/app/settings",
+      "status": 200,
+      "type": "text/html",
+      "ms": 261,
+      "size": 1554
+    },
+    {
+      "path": "/docs",
+      "status": 200,
+      "type": "text/html",
+      "ms": 939,
+      "size": 12166
+    },
+    {
+      "path": "/api/unknown",
+      "status": 404,
+      "type": "application/json",
+      "ms": 295,
+      "size": 21
+    },
+    {
+      "path": "/api/v1/not-implemented",
+      "status": 404,
+      "type": "application/json",
+      "ms": 216,
+      "size": 21
+    },
+    {
+      "path": "/api/demo/v1/nope",
+      "status": 404,
+      "type": "application/json",
+      "ms": 362,
+      "size": 21
+    },
+    {
+      "path": "/app/missing",
+      "status": 404,
+      "type": "application/json",
+      "ms": 223,
+      "size": 21
+    },
+    {
+      "path": "/docs/nope",
+      "status": 404,
+      "type": "application/json",
+      "ms": 314,
+      "size": 21
+    },
+    {
+      "path": "/assets/not-a-file.js",
+      "status": 404,
+      "type": "application/json",
+      "ms": 206,
+      "size": 21
+    },
+    {
+      "path": "/media/not-a-file.webp",
+      "status": 404,
+      "type": "application/json",
+      "ms": 329,
+      "size": 21
+    },
+    {
+      "path": "/ws",
+      "status": 404,
+      "type": "application/json",
+      "ms": 303,
+      "size": 21
+    },
+    {
+      "path": "/not-a-route",
+      "status": 404,
+      "type": "application/json",
+      "ms": 237,
+      "size": 21
+    },
+    {
+      "path": "/apple-touch-icon.png",
+      "status": 200,
+      "type": "image/png",
+      "ms": 806,
+      "size": 24201
+    },
+    {
+      "path": "/assets/App-DGa9UPI7.css",
+      "status": 200,
+      "type": "text/css",
+      "ms": 1145,
+      "size": 41545
+    },
+    {
+      "path": "/assets/App-CvWhrZUf.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 1741,
+      "size": 72292
+    },
+    {
+      "path": "/assets/App-D1EL5agz.css",
+      "status": 200,
+      "type": "text/css",
+      "ms": 2261,
+      "size": 38606
+    },
+    {
+      "path": "/assets/App-q6tBcpsp.js",
+      "status": 404,
+      "type": "application/json",
+      "ms": 231,
+      "size": 21
+    }
+  ],
+  "assets": [
+    {
+      "file": "apple-touch-icon.png",
+      "sha256": "d4d271d9a4f7a0f3ffd2689c5d54510b4d2642a534f8a042e9f183023a0d5bbc"
+    },
+    {
+      "file": "assets/App-DGa9UPI7.css",
+      "sha256": "43d84a7c055ceaf9aaf400cdcf2f36ba507790b75232c3751caf14385550aa8e"
+    },
+    {
+      "file": "assets/App-CvWhrZUf.js",
+      "sha256": "226ed80b618d0a3709b08701d9867f493b294dbfaffa543a6cb5a1e1c3d555ad"
+    },
+    {
+      "file": "assets/App-D1EL5agz.css",
+      "sha256": "2cbc5f3ac3496d931131ee058e4829e7e1679ac20a04cd8e55903f04f4b0e222"
+    }
+  ],
+  "webSocket": false,
+  "cleaned": false,
+  "tls": {
+    "protocol": "TLSv1.3",
+    "authorized": true,
+    "cn": "microduckfarm.dev",
+    "issuer": "Google Trust Services",
+    "validTo": "Feb 20 06:49:40 2027 GMT"
+  },
+  "version": "dfbd3069-da18-4342-bdc0-1f7dddd2e4a2",
+  "productionInjectionBlocked": true
+}

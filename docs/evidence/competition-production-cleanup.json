@@ -1,0 +1,19 @@
+{
+  "stage": "production",
+  "test": "three-client setup interrupted",
+  "created": "2026-12-22T08:56:31.517Z",
+  "scope": "Exact creation millisecond, owner label, simulator name, skin, no bridge, no approved terminal, no live invitation or WebSocket token. Only the matching isolated test row.",
+  "testMatches": 1,
+  "guests": 0,
+  "tokens": 0,
+  "before": 403,
+  "rowsWritten": 1,
+  "matchingRowsAfter": 0,
+  "checkedAt": "2026-12-22T09:03:44.472511+00:00",
+  "after": 403,
+  "subsequentStoredRows": 0,
+  "recheckedAt": "2026-12-22T09:05:44.763469+00:00",
+  "method": "Cloudflare Durable Objects SQL. Public status still rejected the anonymous request with 403 immediately after the change. No owner credentials retained. Subsequent checks use the exact SQL filter.",
+  "lastCheckAt": "2026-12-22T09:35:55.725077+00:00",
+  "lastMatchingRows": 0
+}

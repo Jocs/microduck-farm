@@ -1,0 +1,65 @@
+{
+  "stage": "production",
+  "started": "2026-12-22T09:01:03.579Z",
+  "rounds": [
+    {
+      "round": 1,
+      "winner": 0,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        4,
+        4,
+        4
+      ],
+      "lateReplays": 0,
+      "mode": "Laser",
+      "exitDeltaMs": 436,
+      "activeBeforeFinalHeartbeatMs": 355,
+      "modeSampleToExitMs": 791,
+      "observedMs": 196,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 2,
+      "winner": 0,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        4,
+        4,
+        4
+      ],
+      "lateReplays": 0,
+      "mode": "Person",
+      "exitDeltaMs": 183,
+      "activeBeforeFinalHeartbeatMs": 196,
+      "modeSampleToExitMs": 379,
+      "observedMs": 778,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 3,
+      "winner": 0,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        4,
+        4,
+        4
+      ],
+      "lateReplays": 0,
+      "mode": "Explore",
+      "exitDeltaMs": 850,
+      "activeBeforeFinalHeartbeatMs": 700,
+      "modeSampleToExitMs": 1550,
+      "observedMs": 1048,
+      "rejoinedWithControl": false
+    }
+  ],
+  "complete": false,
+  "cleaned": true
+}

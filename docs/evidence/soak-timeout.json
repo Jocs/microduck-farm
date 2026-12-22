@@ -1,0 +1,284 @@
+{
+  "started": "2026-12-22T07:35:41.159Z",
+  "platform": [
+    "darwin",
+    "27.4.0",
+    "arm64",
+    "159.0.8154.113"
+  ],
+  "targetSeconds": 1800,
+  "clients": [
+    {
+      "name": "Pip",
+      "hz": 19.646626091843235,
+      "activeGap": 16.799999952316284,
+      "p95Age": 47,
+      "frames": 35367,
+      "states": 35368,
+      "stale": 0,
+      "maxGap": 281,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 20454,
+      "peakAge": 77,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 35367,
+        "lost": 0,
+        "bytes": 111333666,
+        "dropped": 0,
+        "rttMs": 0
+      },
+      "samples": 1798,
+      "peakRSS": 238125056,
+      "firstRSS": 183910400,
+      "lastRSS": 238125056,
+      "cpu": {
+        "user": 180910457,
+        "system": 6947926
+      },
+      "device": {
+        "type": "stats",
+        "elapsed": 1799759,
+        "frames": 35349,
+        "messages": 20445,
+        "dropped": 0,
+        "encoded": 35348,
+        "active": 1,
+        "maxGap": 52.53904199996032,
+        "rss": 238125056,
+        "cpu": {
+          "user": 180910457,
+          "system": 6947926
+        },
+        "driving": true,
+        "vel": {
+          "x": 0,
+          "y": 0,
+          "turn": 0,
+          "yaw": -6.879741320049809,
+          "pitch": -4.837819453334414
+        },
+        "mode": "",
+        "gen": 2,
+        "zero": 1454820.727834,
+        "exit": 178.041,
+        "deviceTime": 1799903.897,
+        "volts": 7.95,
+        "temp": 44,
+        "peers": 1
+      }
+    },
+    {
+      "name": "Echo",
+      "hz": 19.642737210985786,
+      "activeGap": 16.799999952316284,
+      "p95Age": 0,
+      "frames": 0,
+      "states": 35361,
+      "stale": 0,
+      "maxGap": 272.30000001192093,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 0,
+      "peakAge": 0,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 0,
+        "lost": 0,
+        "bytes": 0,
+        "dropped": 0,
+        "rttMs": 0
+      },
+      "samples": 1799,
+      "peakRSS": 99680256,
+      "firstRSS": 96288768,
+      "lastRSS": 94797824,
+      "cpu": {
+        "user": 3780559,
+        "system": 839926
+      },
+      "device": {
+        "type": "stats",
+        "elapsed": 1800705,
+        "frames": 35361,
+        "messages": 0,
+        "dropped": 0,
+        "encoded": 0,
+        "active": 1,
+        "maxGap": 52.18654099991545,
+        "rss": 94797824,
+        "cpu": {
+          "user": 3780559,
+          "system": 839926
+        },
+        "driving": false,
+        "vel": {
+          "x": 0,
+          "y": 0,
+          "turn": 0,
+          "yaw": 0,
+          "pitch": 0
+        },
+        "mode": "",
+        "gen": 1,
+        "zero": 181.757125,
+        "exit": 181.757125,
+        "deviceTime": 1800886.754833,
+        "volts": 7.95,
+        "temp": 37,
+        "peers": 0
+      }
+    },
+    {
+      "name": "Dot",
+      "hz": 19.641626102169372,
+      "activeGap": 17,
+      "p95Age": 0,
+      "frames": 0,
+      "states": 35359,
+      "stale": 0,
+      "maxGap": 281.5,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 0,
+      "peakAge": 0,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 0,
+        "lost": 0,
+        "bytes": 0,
+        "dropped": 0,
+        "rttMs": 0
+      },
+      "samples": 1799,
+      "peakRSS": 99647488,
+      "firstRSS": 97615872,
+      "lastRSS": 96337920,
+      "cpu": {
+        "user": 3835494,
+        "system": 848136
+      },
+      "device": {
+        "type": "stats",
+        "elapsed": 1800635,
+        "frames": 35357,
+        "messages": 0,
+        "dropped": 0,
+        "encoded": 0,
+        "active": 1,
+        "maxGap": 52.16016700002365,
+        "rss": 96337920,
+        "cpu": {
+          "user": 3835494,
+          "system": 848136
+        },
+        "driving": false,
+        "vel": {
+          "x": 0,
+          "y": 0,
+          "turn": 0,
+          "yaw": 0,
+          "pitch": 0
+        },
+        "mode": "",
+        "gen": 1,
+        "zero": 181.498042,
+        "exit": 181.498042,
+        "deviceTime": 1800782.291542,
+        "volts": 7.95,
+        "temp": 37,
+        "peers": 0
+      }
+    }
+  ],
+  "routes": [
+    {
+      "duck": "Dot",
+      "firstState": 223.19999998807907,
+      "firstVideo": 0,
+      "frames": 0,
+      "drive": false,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 0,
+        "lost": 0,
+        "bytes": 0,
+        "dropped": 0,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Echo",
+      "firstState": 224.5,
+      "firstVideo": 0,
+      "frames": 0,
+      "drive": false,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 0,
+        "lost": 0,
+        "bytes": 0,
+        "dropped": 0,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 218,
+      "firstVideo": 313.9000000476837,
+      "frames": 2,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 17728,
+        "dropped": 0,
+        "rttMs": 0
+      }
+    }
+  ],
+  "samples": [],
+  "monitors": [
+    {
+      "name": "Pip",
+      "requests": [
+        {
+          "Kind": "zero",
+          "AfterMS": 247.442,
+          "Reason": "timeout",
+          "Confirmed": false
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 54.765,
+          "Reason": "stop requested",
+          "Confirmed": false
+        }
+      ],
+      "ready": true
+    },
+    {
+      "name": "Echo",
+      "requests": [],
+      "ready": true
+    },
+    {
+      "name": "Dot",
+      "requests": [],
+      "ready": true
+    }
+  ],
+  "ok": false,
+  "runStart": "2026-12-22T07:35:42.348Z",
+  "interruptions": [],
+  "wallSeconds": 1800.0037174159997,
+  "ended": "2026-12-22T08:05:42.405Z"
+}

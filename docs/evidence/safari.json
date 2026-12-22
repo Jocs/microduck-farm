@@ -1,0 +1,24 @@
+{
+  "origin": "https://microduckfarm.dev",
+  "version": "c01ade77-a893-4b04-a413-4598efa67688",
+  "browser": "Safari, macOS 27.4",
+  "window": "New Private Window",
+  "method": "Interactive visual check, native Safari accessibility controls and keyboard on the public host. Default motion. No hardware, pairing or audio capture.",
+  "opened": "2026-12-22T11:11:57Z",
+  "closed": "2026-12-22T11:13:11Z",
+  "checks": [
+    "Secure home page with both ducks, contrasting title and two unobstructed actions. Simulated preview notice present.",
+    "The Start a chorus link in the third story opened the simulated console with Simulated BLE visible.",
+    "Only Pip selected initially. Start chorus and preparation unavailable until local acknowledgement. Dot offline and not selectable.",
+    "Selected Echo, requested torque off for Pip, observed Verified then Ready to join after Prepare Pip. Start still disabled.",
+    "Requested torque off for Echo. Verified then Ready to join after Prepare Echo. Start enabled. Sound off.",
+    "Start chorus focused Stop all and showed Listening for beat for both participants before two different singing parts.",
+    "Both models, both individual Leave chorus controls and the Stop all button visible simultaneously in the Safari window.",
+    "After Echo left, Out of chorus and Waiting for partner appeared. Focus returned to Stop all.",
+    "Return resulted in All participating ducks stopped. Safety acknowledgement cleared. Start disabled and sound still off.",
+    "Closing the panel returned to Holding and View only, with Executed Left chorus and torque off.",
+    "Exit demo showed THIS DEVICE · 0 DUCKS, Add a duck and Try the demo. Closed only the new private window."
+  ],
+  "sharedRoomCreated": false,
+  "ok": true
+}

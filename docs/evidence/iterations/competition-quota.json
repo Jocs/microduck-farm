@@ -1,0 +1,14 @@
+{
+  "stage": "production",
+  "started": "2026-12-22T13:59:48.168Z",
+  "httpsEdge": [
+    "NRT"
+  ],
+  "socketEdge": [],
+  "rounds": [],
+  "complete": false,
+  "cleaned": true,
+  "operation": "issue",
+  "expectedHttp": 200,
+  "actualHttp": 429
+}

@@ -1,0 +1,12 @@
+{
+  "time": "2026-12-22T09:35:35.651739+00:00",
+  "stages": [
+    "preview",
+    "production"
+  ],
+  "source": "Latest Wrangler deployments list, current workspace, and local releases",
+  "observedLatestPercent": 100,
+  "archiveMatches": true,
+  "workspaceMatches": true,
+  "negativeTest": "Changed configuration in a temporary copy only. Production prepare rejected the backup. No deployment attempted."
+}

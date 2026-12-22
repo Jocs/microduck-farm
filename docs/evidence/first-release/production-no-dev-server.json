@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-22T09:31:59.057019+00:00",
+  "origin": "https://microduckfarm.dev",
+  "interval": "production browser suite",
+  "method": "lsof TCP LISTEN",
+  "listening": {
+    "5173": false,
+    "8787": false,
+    "8852": false,
+    "8853": false,
+    "8854": false,
+    "8855": false
+  }
+}

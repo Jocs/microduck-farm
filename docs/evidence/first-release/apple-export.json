@@ -1,0 +1,30 @@
+{
+  "started": "2026-12-22T09:29:03Z",
+  "finished": "2026-12-22T09:29:19.837711+00:00",
+  "macArchiveCodeSignatureChecked": true,
+  "ios": {
+    "iphonesimulator": {
+      "archive": "Farm-simulator.zip",
+      "sha256": "d3a6d092357521e88182fed8fa2c755a8e71e54d97c038556b79bc795e66a032",
+      "payloadFiles": 6,
+      "identicalToExportedApp": true,
+      "executableMode": true
+    },
+    "iphoneos": {
+      "archive": "Farm-unsigned.zip",
+      "sha256": "5e7c173755e30c19e3c14be10f9f2f5e8372df1e0935589ebbfc4058b3e17094",
+      "payloadFiles": 6,
+      "identicalToExportedApp": true,
+      "executableMode": true
+    }
+  },
+  "simulator": {
+    "model": "iPhone 17",
+    "runtime": "iOS 26.5",
+    "install": true,
+    "launch": true,
+    "installedExecutableByteMatch": true,
+    "screenshot": "ios/exported-app.webp"
+  },
+  "physicalDeviceRun": false
+}

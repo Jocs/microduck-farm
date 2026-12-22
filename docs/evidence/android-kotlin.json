@@ -1,0 +1,28 @@
+{
+  "started": "2026-12-22T10:24:34.542942+00:00",
+  "ended": "2026-12-22T10:24:38.901363+00:00",
+  "scope": "Host JVM compilation and reflection only",
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+  "compiler": "info: kotlinc-jvm 2.2.21 (JRE 21.0.13.1+2-LTS)",
+  "tauri": "2.13.1",
+  "androidTypes": "org.robolectric:android-all:16-robolectric-13921718-2",
+  "compilerInputsVerified": 26,
+  "lockSha256": "d2d50f901f418880c4cf6c0924f65546444f3760690a8c46162f335abecc0999",
+  "tauriKotlinFiles": 23,
+  "tauriWarnings": 6,
+  "farmWarnings": 0,
+  "pluginSha256": "ee329c4fd3f816c3ed2ca9cf704ab540d826a2edaeb7d0267bdbfd4e95908798",
+  "compiledSha256": "1980e6ec2dc1d939b41ac64e855ee6648b8b25a88be59ed7aa7e4b54ab7c7a51",
+  "testSha256": "b94bd1bcfd612653ee736d0b217878eaa246f58444ca50a358452c0eaceff696",
+  "compiled": true,
+  "contract": "FarmVaultPlugin JVM contract passed",
+  "observed": [
+    "plugin and Activity constructor",
+    "LAN permission alias",
+    "access(Invoke)",
+    "permission callback",
+    "onPause and onDestroy signatures"
+  ],
+  "apk": false,
+  "runtimeTested": false
+}

@@ -1,0 +1,168 @@
+{
+  "started": "2026-12-22T13:59:39.260Z",
+  "stage": "production",
+  "complete": true,
+  "samples": [
+    {
+      "round": 1,
+      "locks": 1,
+      "freezes": 1,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 10
+    },
+    {
+      "round": 2,
+      "locks": 2,
+      "freezes": 2,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 13
+    },
+    {
+      "round": 3,
+      "locks": 3,
+      "freezes": 3,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 30
+    },
+    {
+      "round": 4,
+      "locks": 4,
+      "freezes": 4,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 19
+    },
+    {
+      "round": 5,
+      "locks": 5,
+      "freezes": 5,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 15
+    },
+    {
+      "round": 6,
+      "locks": 6,
+      "freezes": 6,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 14
+    },
+    {
+      "round": 7,
+      "locks": 7,
+      "freezes": 7,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 23
+    },
+    {
+      "round": 8,
+      "locks": 8,
+      "freezes": 8,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 31
+    },
+    {
+      "round": 9,
+      "locks": 9,
+      "freezes": 9,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 19
+    },
+    {
+      "round": 10,
+      "locks": 10,
+      "freezes": 10,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 13
+    },
+    {
+      "round": 11,
+      "locks": 11,
+      "freezes": 11,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 32
+    },
+    {
+      "round": 12,
+      "locks": 12,
+      "freezes": 12,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 20
+    },
+    {
+      "round": 13,
+      "locks": 13,
+      "freezes": 13,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 32
+    },
+    {
+      "round": 14,
+      "locks": 14,
+      "freezes": 14,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 10
+    },
+    {
+      "round": 15,
+      "locks": 15,
+      "freezes": 15,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 16
+    },
+    {
+      "round": 16,
+      "locks": 16,
+      "freezes": 16,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 33
+    },
+    {
+      "round": 17,
+      "locks": 17,
+      "freezes": 17,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 15
+    },
+    {
+      "round": 18,
+      "locks": 18,
+      "freezes": 18,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 34
+    },
+    {
+      "round": 19,
+      "locks": 19,
+      "freezes": 19,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 12
+    },
+    {
+      "round": 20,
+      "locks": 20,
+      "freezes": 20,
+      "unsubscribed": true,
+      "zero": true,
+      "deviceDeltaMs": 15
+    }
+  ],
+  "browser": "Chrome/161.0.8219.4"
+}

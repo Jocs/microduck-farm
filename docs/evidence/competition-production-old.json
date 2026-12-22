@@ -1,0 +1,103 @@
+{
+  "stage": "production",
+  "started": "2026-12-22T09:03:14.965Z",
+  "rounds": [
+    {
+      "round": 1,
+      "winner": 1,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        5,
+        5,
+        5
+      ],
+      "lateReplays": 0,
+      "mode": "Laser",
+      "exitDeltaMs": 175,
+      "activeBeforeFinalHeartbeatMs": 216,
+      "modeSampleToExitMs": 391,
+      "observedMs": 415,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 2,
+      "winner": 2,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        4,
+        4,
+        4
+      ],
+      "lateReplays": 0,
+      "mode": "Person",
+      "exitDeltaMs": 219,
+      "activeBeforeFinalHeartbeatMs": 227,
+      "modeSampleToExitMs": 446,
+      "observedMs": 498,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 3,
+      "winner": 1,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        4,
+        4,
+        4
+      ],
+      "lateReplays": 0,
+      "mode": "Explore",
+      "exitDeltaMs": 478,
+      "activeBeforeFinalHeartbeatMs": 300,
+      "modeSampleToExitMs": 778,
+      "observedMs": 247,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 4,
+      "winner": 1,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        4,
+        4,
+        4
+      ],
+      "lateReplays": 0,
+      "mode": "Laser",
+      "exitDeltaMs": 465,
+      "activeBeforeFinalHeartbeatMs": 352,
+      "modeSampleToExitMs": 817,
+      "observedMs": 531,
+      "rejoinedWithControl": false
+    },
+    {
+      "round": 5,
+      "winner": 1,
+      "grants": 1,
+      "rejectedClaims": 2,
+      "rejectedWrites": 2,
+      "forwardSamples": [
+        4,
+        4,
+        4
+      ],
+      "lateReplays": 0,
+      "mode": "Person",
+      "exitDeltaMs": 218,
+      "activeBeforeFinalHeartbeatMs": 445,
+      "modeSampleToExitMs": 663,
+      "observedMs": 247,
+      "rejoinedWithControl": false
+    }
+  ],
+  "complete": false,
+  "cleaned": true
+}

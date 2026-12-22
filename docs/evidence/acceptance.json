@@ -1,0 +1,783 @@
+{
+  "generatedAt": "2026-12-22T14:02:30.456Z",
+  "scope": "Simulated preview. Public Worker and isolated software tests only.",
+  "production": {
+    "stage": "production",
+    "address": "https://microduckfarm.dev",
+    "created": "2026-12-22T13:56:01.0987Z",
+    "service": "microduck-farm",
+    "deployment": "32675e73-1033-428a-9bb4-f8ceb00dc93d",
+    "version": "79bf8044-f6f4-49ad-ad9d-c69480b6488c",
+    "percent": 100,
+    "previous": [
+      "39faed70-74ef-445c-8a41-265001e6b412"
+    ],
+    "build": "fda9f05026e2b6680bda72cea871a8a1806e60aead6e10fb38c913d653ed82d2"
+  },
+  "preview": {
+    "stage": "preview",
+    "address": "https://preview.microduckfarm.dev",
+    "created": "2026-12-22T13:48:51.062594Z",
+    "service": "microduck-farm-preview",
+    "deployment": "515647bf-e7c5-4377-8cd3-c32b3d88c447",
+    "version": "09e964a8-96a0-4092-838f-07d1709386d2",
+    "percent": 100,
+    "previous": [
+      "6c0c272b-31ff-46f7-86d1-ab88b8d9f368"
+    ],
+    "build": "fda9f05026e2b6680bda72cea871a8a1806e60aead6e10fb38c913d653ed82d2"
+  },
+  "rtc": {
+    "start": "2026-12-22T10:54:00.527Z",
+    "end": "2026-12-22T10:55:24.479Z",
+    "platform": [
+      "darwin",
+      "27.4.0",
+      "arm64",
+      "159.0.8154.113"
+    ],
+    "firstRoundPerPathSeconds": 3,
+    "subsequentRoundSeconds": 1.2,
+    "host": {
+      "path": [
+        "host/host"
+      ],
+      "stateMs": {
+        "n": 20,
+        "min": 170.1,
+        "median": 176.5,
+        "p95": 182.8,
+        "max": 222
+      },
+      "firstFrameMs": {
+        "n": 20,
+        "min": 305.6,
+        "median": 430.7,
+        "p95": 440.3,
+        "max": 570.2
+      },
+      "displayedFrames": 543,
+      "decoded": 544,
+      "perSessionAgeP95Ms": {
+        "n": 20,
+        "min": 31,
+        "median": 35,
+        "p95": 47,
+        "max": 48
+      }
+    },
+    "localTurn": {
+      "path": [
+        "relay/host"
+      ],
+      "stateMs": {
+        "n": 20,
+        "min": 171.9,
+        "median": 177.7,
+        "p95": 180.2,
+        "max": 180.6
+      },
+      "firstFrameMs": {
+        "n": 20,
+        "min": 370.7,
+        "median": 425.1,
+        "p95": 440.1,
+        "max": 648
+      },
+      "displayedFrames": 543,
+      "decoded": 544,
+      "perSessionAgeP95Ms": {
+        "n": 20,
+        "min": 29,
+        "median": 35,
+        "p95": 46,
+        "max": 49
+      }
+    }
+  },
+  "guard": {
+    "start": "2026-12-22T13:23:34.825Z",
+    "end": "2026-12-22T13:24:42.979Z",
+    "modes": [
+      "Manual",
+      "Explore",
+      "Laser",
+      "Person",
+      "Football"
+    ],
+    "expiredZeroMs": {
+      "n": 5,
+      "min": 205.553,
+      "median": 206.046,
+      "p95": 206.2,
+      "max": 206.2
+    },
+    "expiredExitMs": {
+      "n": 20,
+      "min": 810.266,
+      "median": 811.047,
+      "p95": 811.408,
+      "max": 811.651
+    },
+    "killZeroMs": {
+      "n": 5,
+      "min": 1.733,
+      "median": 1.838,
+      "p95": 2.329,
+      "max": 2.329
+    },
+    "killExitMs": {
+      "n": 20,
+      "min": 1.568,
+      "median": 1.759,
+      "p95": 2.398,
+      "max": 3.563
+    },
+    "goHeartbeatZeroMs": {
+      "n": 20,
+      "min": 205.156,
+      "median": 205.394,
+      "p95": 205.455,
+      "max": 205.468
+    },
+    "goHeartbeatExitMs": {
+      "n": 20,
+      "min": 810.078,
+      "median": 810.258,
+      "p95": 810.492,
+      "max": 810.495
+    },
+    "goKillZeroMs": {
+      "n": 20,
+      "min": 18.856,
+      "median": 19.695,
+      "p95": 19.851,
+      "max": 19.924
+    },
+    "goKillExitMs": {
+      "n": 20,
+      "min": 18.852,
+      "median": 19.689,
+      "p95": 19.848,
+      "max": 19.916
+    }
+  },
+  "soak": {
+    "start": "2026-12-22T10:55:27.005Z",
+    "end": "2026-12-22T11:25:27.013Z",
+    "finished": "2026-12-22T11:25:27.056Z",
+    "driveIntervalMs": 65,
+    "seconds": 1800.002,
+    "samples": 1800,
+    "tickGapMs": {
+      "n": 1800,
+      "min": 992.551,
+      "median": 999.989,
+      "p95": 1002.349,
+      "max": 1008.244
+    },
+    "peakInputGapMs": 170.616,
+    "interruptions": 0,
+    "acceptedDrives": 27692,
+    "framesPresented": 35209,
+    "decoded": 35211,
+    "peakFrameAgeMs": 75,
+    "frameAgeP95Ms": 41,
+    "dropped": 0,
+    "lostPackets": 0,
+    "bytes": 110812767,
+    "mbps": 0.493,
+    "simulators": [
+      {
+        "name": "Pip",
+        "hz": 19.562,
+        "summaryHz": 0.999,
+        "states": 35211,
+        "stale": 0,
+        "longestGapMs": 117.5,
+        "rssStartMiB": 173.203,
+        "rssLastMiB": 221.938,
+        "peakRssMiB": 221.938,
+        "cpuPercentSingleCore": 11.233,
+        "simulatedC": 44
+      },
+      {
+        "name": "Echo",
+        "hz": 19.554,
+        "summaryHz": 0.999,
+        "states": 35197,
+        "stale": 0,
+        "longestGapMs": 144.8,
+        "rssStartMiB": 94.516,
+        "rssLastMiB": 93.344,
+        "peakRssMiB": 96.797,
+        "cpuPercentSingleCore": 0.252,
+        "simulatedC": 37
+      },
+      {
+        "name": "Dot",
+        "hz": 19.55,
+        "summaryHz": 0.999,
+        "states": 35190,
+        "stale": 0,
+        "longestGapMs": 146.8,
+        "rssStartMiB": 90.672,
+        "rssLastMiB": 89.406,
+        "peakRssMiB": 93.969,
+        "cpuPercentSingleCore": 0.258,
+        "simulatedC": 37
+      }
+    ]
+  },
+  "browser": {
+    "local": {
+      "version": "20e2829e-4abf-4745-afa5-8447a6b53549",
+      "checks": 62,
+      "assets": 44,
+      "ws": 101,
+      "httpStarted": "2026-12-22T13:48:22.604Z",
+      "browserStarted": "2026-12-22T13:48:27.069Z",
+      "browserFinished": "2026-12-22T13:51:57.344Z",
+      "passed": 59,
+      "score": {
+        "chromium": [
+          0.073,
+          0.072
+        ],
+        "webkit": [
+          0.073,
+          0.072
+        ]
+      },
+      "shots": 209,
+      "expiryCaseMs": [
+        2599,
+        2694
+      ],
+      "axeViews": 60,
+      "axePasses": 1370,
+      "competitionStarted": "2026-12-22T13:51:57.682Z",
+      "competitionHttpsEdges": [],
+      "competitionSocketEdges": [],
+      "competitionExitMs": {
+        "n": 20,
+        "min": 8,
+        "median": 9,
+        "p95": 10,
+        "max": 10
+      },
+      "lateReplays": 0,
+      "browserFreezeToZeroMs": {
+        "n": 20,
+        "min": 9,
+        "median": 21,
+        "p95": 34,
+        "max": 34
+      },
+      "switchAckMs": {
+        "n": 20,
+        "min": 109,
+        "median": 128,
+        "p95": 136,
+        "max": 140
+      },
+      "offlineAckMs": {
+        "n": 20,
+        "min": 4,
+        "median": 4,
+        "p95": 6,
+        "max": 6
+      },
+      "sandboxCleanup": true
+    },
+    "preview": {
+      "version": "09e964a8-96a0-4092-838f-07d1709386d2",
+      "checks": 62,
+      "assets": 44,
+      "tls": "TLSv1.3",
+      "ws": 101,
+      "httpStarted": "2026-12-22T13:50:26.400Z",
+      "browserStarted": "2026-12-22T13:50:13.947Z",
+      "browserFinished": "2026-12-22T13:55:45.336Z",
+      "passed": 57,
+      "score": {
+        "chromium": [
+          0.073,
+          0.072
+        ],
+        "webkit": [
+          0.073,
+          0.072
+        ]
+      },
+      "shots": 205,
+      "expiryCaseMs": [
+        9655,
+        10877
+      ],
+      "axeViews": 60,
+      "axePasses": 1370,
+      "competitionStarted": "2026-12-22T13:51:11.624Z",
+      "competitionHttpsEdges": [
+        "NRT"
+      ],
+      "competitionSocketEdges": [
+        "NRT"
+      ],
+      "competitionExitMs": {
+        "n": 20,
+        "min": 122,
+        "median": 143,
+        "p95": 237,
+        "max": 273
+      },
+      "lateReplays": 0,
+      "browserFreezeToZeroMs": {
+        "n": 20,
+        "min": 10,
+        "median": 28,
+        "p95": 34,
+        "max": 36
+      },
+      "switchAckMs": {
+        "n": 20,
+        "min": 127,
+        "median": 129,
+        "p95": 141,
+        "max": 145
+      },
+      "offlineAckMs": {
+        "n": 20,
+        "min": 4,
+        "median": 4,
+        "p95": 5,
+        "max": 6
+      },
+      "sandboxCleanup": true
+    },
+    "production": {
+      "version": "79bf8044-f6f4-49ad-ad9d-c69480b6488c",
+      "checks": 62,
+      "assets": 44,
+      "tls": "TLSv1.3",
+      "ws": 101,
+      "httpStarted": "2026-12-22T13:56:35.714Z",
+      "browserStarted": "2026-12-22T13:56:18.743Z",
+      "browserFinished": "2026-12-22T14:02:18.796Z",
+      "passed": 57,
+      "score": {
+        "chromium": [
+          0.073,
+          0.072
+        ],
+        "webkit": [
+          0.073,
+          0.073
+        ]
+      },
+      "shots": 205,
+      "expiryCaseMs": [
+        310309,
+        308610
+      ],
+      "axeViews": 60,
+      "axePasses": 1370,
+      "competitionStarted": "2026-12-22T14:00:04.947Z",
+      "competitionHttpsEdges": [
+        "NRT"
+      ],
+      "competitionSocketEdges": [
+        "NRT"
+      ],
+      "competitionExitMs": {
+        "n": 20,
+        "min": 120,
+        "median": 142,
+        "p95": 188,
+        "max": 301
+      },
+      "lateReplays": 0,
+      "browserFreezeToZeroMs": {
+        "n": 20,
+        "min": 10,
+        "median": 16,
+        "p95": 33,
+        "max": 34
+      },
+      "switchAckMs": {
+        "n": 20,
+        "min": 111,
+        "median": 129,
+        "p95": 137,
+        "max": 140
+      },
+      "offlineAckMs": {
+        "n": 20,
+        "min": 3,
+        "median": 4,
+        "p95": 6,
+        "max": 6
+      },
+      "sandboxCleanup": true
+    }
+  },
+  "coldLoad": {
+    "start": "2026-12-22T14:00:09.315Z",
+    "end": "2026-12-22T14:01:34.411Z",
+    "contexts": 40,
+    "results": {
+      "chromium": {
+        "/": {
+          "ttfbMs": {
+            "n": 5,
+            "min": 298,
+            "median": 347,
+            "p95": 371,
+            "max": 371
+          },
+          "readyMs": {
+            "n": 5,
+            "min": 845,
+            "median": 899,
+            "p95": 1143,
+            "max": 1143
+          },
+          "firstContentMs": {
+            "n": 5,
+            "min": 680,
+            "median": 792,
+            "p95": 848,
+            "max": 848
+          },
+          "largestContentMs": {
+            "n": 5,
+            "min": 792,
+            "median": 856,
+            "p95": 1096,
+            "max": 1096
+          },
+          "layoutShiftSum": {
+            "n": 5,
+            "min": 0,
+            "median": 0,
+            "p95": 0.018,
+            "max": 0.018
+          },
+          "demoOpenMs": {
+            "n": 5,
+            "min": 952,
+            "median": 1041,
+            "p95": 1204,
+            "max": 1204
+          }
+        },
+        "/app": {
+          "ttfbMs": {
+            "n": 5,
+            "min": 294,
+            "median": 308,
+            "p95": 385,
+            "max": 385
+          },
+          "readyMs": {
+            "n": 5,
+            "min": 920,
+            "median": 981,
+            "p95": 1171,
+            "max": 1171
+          },
+          "firstContentMs": {
+            "n": 5,
+            "min": 892,
+            "median": 924,
+            "p95": 1116,
+            "max": 1116
+          },
+          "largestContentMs": {
+            "n": 5,
+            "min": 1004,
+            "median": 1080,
+            "p95": 1300,
+            "max": 1300
+          },
+          "layoutShiftSum": {
+            "n": 5,
+            "min": 0,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "demoOpenMs": null
+        },
+        "/app/demo": {
+          "ttfbMs": {
+            "n": 5,
+            "min": 306,
+            "median": 341,
+            "p95": 379,
+            "max": 379
+          },
+          "readyMs": {
+            "n": 5,
+            "min": 1215,
+            "median": 2203,
+            "p95": 2619,
+            "max": 2619
+          },
+          "firstContentMs": {
+            "n": 5,
+            "min": 916,
+            "median": 1036,
+            "p95": 1428,
+            "max": 1428
+          },
+          "largestContentMs": {
+            "n": 5,
+            "min": 968,
+            "median": 1348,
+            "p95": 1668,
+            "max": 1668
+          },
+          "layoutShiftSum": {
+            "n": 5,
+            "min": 0.001,
+            "median": 0.006,
+            "p95": 0.018,
+            "max": 0.018
+          },
+          "demoOpenMs": null
+        },
+        "/docs": {
+          "ttfbMs": {
+            "n": 5,
+            "min": 300,
+            "median": 314,
+            "p95": 339,
+            "max": 339
+          },
+          "readyMs": {
+            "n": 5,
+            "min": 727,
+            "median": 789,
+            "p95": 862,
+            "max": 862
+          },
+          "firstContentMs": {
+            "n": 5,
+            "min": 600,
+            "median": 740,
+            "p95": 828,
+            "max": 828
+          },
+          "largestContentMs": {
+            "n": 5,
+            "min": 600,
+            "median": 740,
+            "p95": 828,
+            "max": 828
+          },
+          "layoutShiftSum": {
+            "n": 5,
+            "min": 0,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "demoOpenMs": null
+        }
+      },
+      "webkit": {
+        "/": {
+          "ttfbMs": {
+            "n": 5,
+            "min": 310,
+            "median": 357,
+            "p95": 475,
+            "max": 475
+          },
+          "readyMs": {
+            "n": 5,
+            "min": 938,
+            "median": 1425,
+            "p95": 1860,
+            "max": 1860
+          },
+          "firstContentMs": {
+            "n": 5,
+            "min": 494,
+            "median": 773,
+            "p95": 1130,
+            "max": 1130
+          },
+          "largestContentMs": {
+            "n": 5,
+            "min": 720,
+            "median": 1048,
+            "p95": 1392,
+            "max": 1392
+          },
+          "layoutShiftSum": null,
+          "demoOpenMs": {
+            "n": 5,
+            "min": 51,
+            "median": 236,
+            "p95": 347,
+            "max": 347
+          }
+        },
+        "/app": {
+          "ttfbMs": {
+            "n": 5,
+            "min": 299,
+            "median": 326,
+            "p95": 440,
+            "max": 440
+          },
+          "readyMs": {
+            "n": 5,
+            "min": 910,
+            "median": 987,
+            "p95": 1725,
+            "max": 1725
+          },
+          "firstContentMs": {
+            "n": 5,
+            "min": 866,
+            "median": 919,
+            "p95": 1286,
+            "max": 1286
+          },
+          "largestContentMs": {
+            "n": 5,
+            "min": 1008,
+            "median": 1108,
+            "p95": 1432,
+            "max": 1432
+          },
+          "layoutShiftSum": null,
+          "demoOpenMs": null
+        },
+        "/app/demo": {
+          "ttfbMs": {
+            "n": 5,
+            "min": 316,
+            "median": 322,
+            "p95": 695,
+            "max": 695
+          },
+          "readyMs": {
+            "n": 5,
+            "min": 1507,
+            "median": 2057,
+            "p95": 2357,
+            "max": 2357
+          },
+          "firstContentMs": {
+            "n": 5,
+            "min": 912,
+            "median": 1019,
+            "p95": 1327,
+            "max": 1327
+          },
+          "largestContentMs": {
+            "n": 5,
+            "min": 1019,
+            "median": 1228,
+            "p95": 1624,
+            "max": 1624
+          },
+          "layoutShiftSum": null,
+          "demoOpenMs": null
+        },
+        "/docs": {
+          "ttfbMs": {
+            "n": 5,
+            "min": 304,
+            "median": 350,
+            "p95": 711,
+            "max": 711
+          },
+          "readyMs": {
+            "n": 5,
+            "min": 774,
+            "median": 845,
+            "p95": 1193,
+            "max": 1193
+          },
+          "firstContentMs": {
+            "n": 5,
+            "min": 502,
+            "median": 645,
+            "p95": 1102,
+            "max": 1102
+          },
+          "largestContentMs": {
+            "n": 5,
+            "min": 502,
+            "median": 645,
+            "p95": 1102,
+            "max": 1102
+          },
+          "layoutShiftSum": null,
+          "demoOpenMs": null
+        }
+      }
+    }
+  },
+  "gallery": {
+    "start": "2026-12-22T14:02:25.333Z",
+    "end": "2026-12-22T14:02:30.343Z",
+    "files": {
+      "production": 205,
+      "preview": 205,
+      "local": 209,
+      "ios": 13
+    },
+    "total": 632
+  },
+  "native": {
+    "linuxArm64": {
+      "start": "2026-12-22T08:50:32.375442+00:00",
+      "end": "2026-12-22T08:54:08.320142+00:00",
+      "checks": 14,
+      "bridgeRestartMs": {
+        "n": 20,
+        "min": 2092,
+        "median": 2115,
+        "p95": 2133,
+        "max": 2134
+      },
+      "guardRestartMs": 2124,
+      "bridgeSha256": "b9a44faf12776e4800a8c6cc6bcc611e5dc4249c87accf7e1249980e80bd2bb2"
+    },
+    "ios": {
+      "device": {
+        "model": "iPhone 17",
+        "platform": "iOS Simulator",
+        "os": "26.5"
+      },
+      "backgroundReturns": 20,
+      "shots": 12,
+      "simulatorZip": "85c9be7adda25fa130889d78c6d1d27a50fbe9b80ebb8563bfe4f17ee1ec58ad",
+      "unsignedZip": "3c9418314db32985fe9dbf960ad551babdb2a9569c8a86164debc26d4e988ccc"
+    },
+    "mac": {
+      "launch": "2026-12-22T13:48:35Z",
+      "finished": "2026-12-22T13:49:23Z",
+      "checks": 15,
+      "zip": "3b08cb5f5c656a5111c928654d906e5ad682d985f88e0cb7ebdf1d820a386124"
+    },
+    "windows": {
+      "crossBuilt": true,
+      "runtimeTested": false
+    },
+    "android": {
+      "rustCheck": true,
+      "kotlinJVM": true,
+      "pluginContract": "FarmVaultPlugin JVM contract passed",
+      "manifest": true,
+      "apk": false,
+      "runtimeTested": false
+    }
+  }
+}

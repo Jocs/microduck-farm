@@ -1,0 +1,17 @@
+{
+  "time": "2026-12-22T17:05:01.871Z",
+  "stages": [
+    "preview",
+    "production"
+  ],
+  "source": "Latest Wrangler deployments list, current workspace, and local releases",
+  "observedLatestPercent": 100,
+  "deployments": [
+    "f112b507-3527-4cf4-b181-9bd3fb951a80",
+    "10d5c597-e48e-4fcc-8071-11e6b02cac0f"
+  ],
+  "build": "f492098d523beefc928cfc1e2b851cbaa73657b2aec59f04748a56188b46157a",
+  "archiveMatches": true,
+  "workspaceMatches": true,
+  "negativeTest": "Changed configuration in a temporary copy only. Production prepare rejected the backup. No rollback attempted."
+}

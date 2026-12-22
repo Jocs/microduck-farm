@@ -1,0 +1,202 @@
+{
+  "widths": [
+    300,
+    320,
+    360,
+    375,
+    390,
+    414,
+    540,
+    700,
+    720,
+    721,
+    724,
+    744,
+    768,
+    800,
+    820,
+    828,
+    844,
+    850,
+    900,
+    1024,
+    1080,
+    1081,
+    1180,
+    1280,
+    1366,
+    1440,
+    1536,
+    1600,
+    1620,
+    1650,
+    1680,
+    1728,
+    1920,
+    2048,
+    2560,
+    3440
+  ],
+  "browsers": [
+    "Chromium",
+    "WebKit"
+  ],
+  "title": "Beyond home Wi-Fi.",
+  "credit": "Unofficial app for kissqy\u2019s Microduck",
+  "footerRoutes": [
+    "/",
+    "/docs"
+  ],
+  "before": "79bf8044-f6f4-49ad-ad9d-c69480b6488c",
+  "oldBreaks": [
+    721,
+    724,
+    744,
+    768,
+    800,
+    820,
+    828,
+    1620,
+    1650,
+    1680,
+    1728,
+    1920,
+    2048,
+    2560,
+    3440
+  ],
+  "production": "2a807687-49f2-4c58-975e-6308529dacf3",
+  "preview": "8540c7ad-f9fc-4fc1-a2e1-a3808df9ad00",
+  "checks": {
+    "local": {
+      "started": "2026-12-22T17:01:43.043Z",
+      "ended": "2026-12-22T17:01:45.805Z",
+      "origin": "http://127.0.0.1:8962",
+      "headingSingleLine": 72,
+      "creditSingleLine": 144,
+      "visual": {
+        "startTime": "2026-12-22T17:00:32.837Z",
+        "duration": 19964.392999999996,
+        "expected": 10,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    "preview": {
+      "started": "2026-12-22T17:01:52.402Z",
+      "ended": "2026-12-22T17:01:56.993Z",
+      "origin": "https://preview.microduckfarm.dev",
+      "headingSingleLine": 72,
+      "creditSingleLine": 144
+    },
+    "production": {
+      "started": "2026-12-22T17:05:08.070Z",
+      "ended": "2026-12-22T17:05:12.901Z",
+      "origin": "https://microduckfarm.dev",
+      "headingSingleLine": 72,
+      "creditSingleLine": 144,
+      "visual": {
+        "startTime": "2026-12-22T17:05:14.188Z",
+        "duration": 32054.471999999998,
+        "expected": 10,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    }
+  },
+  "description": "Count title text rectangles after font load. Check title inside text column and clear of illustration. Check credit line box, viewport, both link destinations and exact copy on home and docs.",
+  "examples": [
+    {
+      "engine": "chromium",
+      "width": 320,
+      "lines": 1,
+      "px": 34,
+      "textWidth": 256,
+      "columnWidth": 275.19,
+      "fits": true
+    },
+    {
+      "engine": "chromium",
+      "width": 721,
+      "lines": 1,
+      "px": 29.561,
+      "textWidth": 222.58,
+      "columnWidth": 241.39,
+      "fits": true
+    },
+    {
+      "engine": "chromium",
+      "width": 768,
+      "lines": 1,
+      "px": 31.488,
+      "textWidth": 237.03,
+      "columnWidth": 244.39,
+      "fits": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "lines": 1,
+      "px": 48.96,
+      "textWidth": 368.64,
+      "columnWidth": 414.41,
+      "fits": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1920,
+      "lines": 1,
+      "px": 54,
+      "textWidth": 406.59,
+      "columnWidth": 414.41,
+      "fits": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "lines": 1,
+      "px": 34,
+      "textWidth": 256,
+      "columnWidth": 275.19,
+      "fits": true
+    },
+    {
+      "engine": "webkit",
+      "width": 721,
+      "lines": 1,
+      "px": 29.561001,
+      "textWidth": 222.57,
+      "columnWidth": 241.39,
+      "fits": true
+    },
+    {
+      "engine": "webkit",
+      "width": 768,
+      "lines": 1,
+      "px": 31.488001,
+      "textWidth": 237.08,
+      "columnWidth": 244.39,
+      "fits": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "lines": 1,
+      "px": 48.959999,
+      "textWidth": 368.63,
+      "columnWidth": 414.41,
+      "fits": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1920,
+      "lines": 1,
+      "px": 54,
+      "textWidth": 406.58,
+      "columnWidth": 414.41,
+      "fits": true
+    }
+  ]
+}

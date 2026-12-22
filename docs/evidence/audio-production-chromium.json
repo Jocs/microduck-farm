@@ -1,0 +1,12 @@
+{
+  "started": "2026-12-22T13:57:03.973Z",
+  "finished": "2026-12-22T13:57:05.399Z",
+  "stage": "production",
+  "engine": "chromium",
+  "before": 0,
+  "after": 0,
+  "peak": {
+    "sine": 0.07347290962934494,
+    "triangle": 0.07197827100753784
+  }
+}

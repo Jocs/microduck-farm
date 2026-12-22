@@ -1,0 +1,20 @@
+{
+  "checked": "2026-12-22T17:05:33.740Z",
+  "method": "Wrangler deployments list, latest deployment by creation timestamp. Compared with archived IDs.",
+  "approvals": [
+    {
+      "stage": "preview",
+      "hostname": "preview.microduckfarm.dev",
+      "deployment": "f112b507-3527-4cf4-b181-9bd3fb951a80",
+      "version": "8540c7ad-f9fc-4fc1-a2e1-a3808df9ad00",
+      "percentage": 100
+    },
+    {
+      "stage": "production",
+      "hostname": "microduckfarm.dev",
+      "deployment": "10d5c597-e48e-4fcc-8071-11e6b02cac0f",
+      "version": "2a807687-49f2-4c58-975e-6308529dacf3",
+      "percentage": 100
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+=== RUN   TestBootWaitsForMonitorOnce
+--- PASS: TestBootWaitsForMonitorOnce (0.08s)
+PASS
+ok  	microduckfarm.dev/bridge/cmd/bridge	1.439s
+?   	microduckfarm.dev/bridge/cmd/lantest	[no test files]
+?   	microduckfarm.dev/bridge/cmd/peer	[no test files]
+?   	microduckfarm.dev/bridge/cmd/relay	[no test files]
+?   	microduckfarm.dev/bridge/cmd/sshtest	[no test files]
+?   	microduckfarm.dev/bridge/cmd/watch	[no test files]
+=== RUN   TestOfflinePinnedLAN
+--- PASS: TestOfflinePinnedLAN (0.04s)
+=== RUN   TestDeniedMotionAndRedactedSummary
+--- PASS: TestDeniedMotionAndRedactedSummary (0.00s)
+=== RUN   TestCloudRequest
+--- PASS: TestCloudRequest (0.00s)
+PASS
+ok  	microduckfarm.dev/bridge/internal/farm	1.425s
+=== RUN   TestRole
+--- PASS: TestRole (0.00s)
+=== RUN   TestSurvivesKills
+    guard_test.go:86: bridge-kill #01 zero 19.077 ms (link closed)
+    guard_test.go:86: bridge-kill #01 exit 19.073 ms (link closed)
+    guard_test.go:86: bridge-kill #02 zero 19.002 ms (link closed)
+    guard_test.go:86: bridge-kill #02 exit 18.999 ms (link closed)
+    guard_test.go:86: bridge-kill #03 zero 19.750 ms (link closed)
+    guard_test.go:86: bridge-kill #03 exit 19.747 ms (link closed)
+    guard_test.go:86: bridge-kill #04 zero 19.668 ms (link closed)
+    guard_test.go:86: bridge-kill #04 exit 19.663 ms (link closed)
+    guard_test.go:86: bridge-kill #05 zero 19.820 ms (link closed)
+    guard_test.go:86: bridge-kill #05 exit 19.816 ms (link closed)
+    guard_test.go:86: bridge-kill #06 zero 19.711 ms (link closed)
+    guard_test.go:86: bridge-kill #06 exit 19.708 ms (link closed)
+    guard_test.go:86: bridge-kill #07 zero 18.939 ms (link closed)
+    guard_test.go:86: bridge-kill #07 exit 18.934 ms (link closed)
+    guard_test.go:86: bridge-kill #08 zero 19.815 ms (link closed)
+    guard_test.go:86: bridge-kill #08 exit 19.805 ms (link closed)
+    guard_test.go:86: bridge-kill #09 zero 19.924 ms (link closed)
+    guard_test.go:86: bridge-kill #09 exit 19.916 ms (link closed)
+    guard_test.go:86: bridge-kill #10 zero 19.779 ms (link closed)
+    guard_test.go:86: bridge-kill #10 exit 19.775 ms (link closed)
+    guard_test.go:86: bridge-kill #11 zero 19.851 ms (link closed)
+    guard_test.go:86: bridge-kill #11 exit 19.848 ms (link closed)
+    guard_test.go:86: bridge-kill #12 zero 19.763 ms (link closed)
+    guard_test.go:86: bridge-kill #12 exit 19.760 ms (link closed)
+    guard_test.go:86: bridge-kill #13 zero 18.856 ms (link closed)
+    guard_test.go:86: bridge-kill #13 exit 18.852 ms (link closed)
+    guard_test.go:86: bridge-kill #14 zero 19.695 ms (link closed)
+    guard_test.go:86: bridge-kill #14 exit 19.689 ms (link closed)
+    guard_test.go:86: bridge-kill #15 zero 19.823 ms (link closed)
+    guard_test.go:86: bridge-kill #15 exit 19.820 ms (link closed)
+    guard_test.go:86: bridge-kill #16 zero 19.075 ms (link closed)
+    guard_test.go:86: bridge-kill #16 exit 19.072 ms (link closed)
+    guard_test.go:86: bridge-kill #17 zero 19.135 ms (link closed)
+    guard_test.go:86: bridge-kill #17 exit 19.131 ms (link closed)
+    guard_test.go:86: bridge-kill #18 zero 19.169 ms (link closed)
+    guard_test.go:86: bridge-kill #18 exit 19.165 ms (link closed)
+    guard_test.go:86: bridge-kill #19 zero 19.778 ms (link closed)
+    guard_test.go:86: bridge-kill #19 exit 19.775 ms (link closed)
+    guard_test.go:86: bridge-kill #20 zero 19.144 ms (link closed)
+    guard_test.go:86: bridge-kill #20 exit 19.139 ms (link closed)
+    guard_test.go:86: heartbeat-loss #01 zero 205.448 ms (timeout)
+    guard_test.go:86: heartbeat-loss #01 exit 810.389 ms (timeout)
+    guard_test.go:86: heartbeat-loss #02 zero 205.371 ms (timeout)
+    guard_test.go:86: heartbeat-loss #02 exit 810.258 ms (timeout)
+    guard_test.go:86: heartbeat-loss #03 zero 205.393 ms (timeout)
+    guard_test.go:86: heartbeat-loss #03 exit 810.281 ms (timeout)
+    guard_test.go:86: heartbeat-loss #04 zero 205.401 ms (timeout)
+    guard_test.go:86: heartbeat-loss #04 exit 810.492 ms (timeout)
+    guard_test.go:86: heartbeat-loss #05 zero 205.407 ms (timeout)
+    guard_test.go:86: heartbeat-loss #05 exit 810.233 ms (timeout)
+    guard_test.go:86: heartbeat-loss #06 zero 205.391 ms (timeout)
+    guard_test.go:86: heartbeat-loss #06 exit 810.078 ms (timeout)
+    guard_test.go:86: heartbeat-loss #07 zero 205.411 ms (timeout)
+    guard_test.go:86: heartbeat-loss #07 exit 810.289 ms (timeout)
+    guard_test.go:86: heartbeat-loss #08 zero 205.455 ms (timeout)
+    guard_test.go:86: heartbeat-loss #08 exit 810.304 ms (timeout)
+    guard_test.go:86: heartbeat-loss #09 zero 205.442 ms (timeout)
+    guard_test.go:86: heartbeat-loss #09 exit 810.206 ms (timeout)
+    guard_test.go:86: heartbeat-loss #10 zero 205.394 ms (timeout)
+    guard_test.go:86: heartbeat-loss #10 exit 810.253 ms (timeout)
+    guard_test.go:86: heartbeat-loss #11 zero 205.379 ms (timeout)
+    guard_test.go:86: heartbeat-loss #11 exit 810.227 ms (timeout)
+    guard_test.go:86: heartbeat-loss #12 zero 205.410 ms (timeout)
+    guard_test.go:86: heartbeat-loss #12 exit 810.239 ms (timeout)
+    guard_test.go:86: heartbeat-loss #13 zero 205.407 ms (timeout)
+    guard_test.go:86: heartbeat-loss #13 exit 810.134 ms (timeout)
+    guard_test.go:86: heartbeat-loss #14 zero 205.425 ms (timeout)
+    guard_test.go:86: heartbeat-loss #14 exit 810.336 ms (timeout)
+    guard_test.go:86: heartbeat-loss #15 zero 205.394 ms (timeout)
+    guard_test.go:86: heartbeat-loss #15 exit 810.206 ms (timeout)
+    guard_test.go:86: heartbeat-loss #16 zero 205.374 ms (timeout)
+    guard_test.go:86: heartbeat-loss #16 exit 810.304 ms (timeout)
+    guard_test.go:86: heartbeat-loss #17 zero 205.468 ms (timeout)
+    guard_test.go:86: heartbeat-loss #17 exit 810.371 ms (timeout)
+    guard_test.go:86: heartbeat-loss #18 zero 205.156 ms (timeout)
+    guard_test.go:86: heartbeat-loss #18 exit 810.397 ms (timeout)
+    guard_test.go:86: heartbeat-loss #19 zero 205.388 ms (timeout)
+    guard_test.go:86: heartbeat-loss #19 exit 810.235 ms (timeout)
+    guard_test.go:86: heartbeat-loss #20 zero 205.227 ms (timeout)
+    guard_test.go:86: heartbeat-loss #20 exit 810.495 ms (timeout)
+--- PASS: TestSurvivesKills (16.95s)
+PASS
+ok  	microduckfarm.dev/bridge/internal/guard	18.299s
+=== RUN   TestInterruptedBadHashHealthyReuseRecoveryAndRemoval
+--- PASS: TestInterruptedBadHashHealthyReuseRecoveryAndRemoval (0.15s)
+=== RUN   TestUpgradeRollbackAndForeignUnits
+--- PASS: TestUpgradeRollbackAndForeignUnits (0.14s)
+=== RUN   TestBothUnitsMustStartInOneTransaction
+--- PASS: TestBothUnitsMustStartInOneTransaction (0.00s)
+=== RUN   TestRejectCorruptServiceAndVersionOnRollback
+--- PASS: TestRejectCorruptServiceAndVersionOnRollback (0.39s)
+PASS
+ok  	microduckfarm.dev/bridge/internal/install	2.056s
+?   	microduckfarm.dev/bridge/internal/rtc	[no test files]
+=== RUN   TestReferenceReadOnly
+--- PASS: TestReferenceReadOnly (0.00s)
+=== RUN   TestMissingStaleAndDenial
+=== RUN   TestMissingStaleAndDenial/200
+=== RUN   TestMissingStaleAndDenial/401
+=== RUN   TestMissingStaleAndDenial/403
+=== RUN   TestMissingStaleAndDenial/404
+=== RUN   TestMissingStaleAndDenial/500
+=== RUN   TestMissingStaleAndDenial/307
+=== RUN   TestMissingStaleAndDenial/0
+=== RUN   TestMissingStaleAndDenial/-1
+--- PASS: TestMissingStaleAndDenial (0.15s)
+    --- PASS: TestMissingStaleAndDenial/200 (0.00s)
+    --- PASS: TestMissingStaleAndDenial/401 (0.00s)
+    --- PASS: TestMissingStaleAndDenial/403 (0.00s)
+    --- PASS: TestMissingStaleAndDenial/404 (0.00s)
+    --- PASS: TestMissingStaleAndDenial/500 (0.00s)
+    --- PASS: TestMissingStaleAndDenial/307 (0.00s)
+    --- PASS: TestMissingStaleAndDenial/0 (0.14s)
+    --- PASS: TestMissingStaleAndDenial/-1 (0.00s)
+PASS
+ok  	microduckfarm.dev/bridge/internal/zero	1.536s

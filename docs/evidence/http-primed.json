@@ -1,0 +1,691 @@
+{
+  "origin": "https://microduckfarm.dev",
+  "stage": "production",
+  "started": "2026-12-22T17:04:11.129Z",
+  "ok": true,
+  "dns": [
+    "104.21.50.117",
+    "172.67.206.20"
+  ],
+  "checks": [
+    {
+      "path": "/api/health",
+      "status": 200,
+      "type": "application/json",
+      "ms": 1498,
+      "size": 125
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "type": "text/html",
+      "ms": 546,
+      "size": 30385
+    },
+    {
+      "path": "/#demo",
+      "status": 200,
+      "type": "text/html",
+      "ms": 891,
+      "size": 30385
+    },
+    {
+      "path": "/app",
+      "status": 200,
+      "type": "text/html",
+      "ms": 264,
+      "size": 1554
+    },
+    {
+      "path": "/app/demo",
+      "status": 200,
+      "type": "text/html",
+      "ms": 247,
+      "size": 1554
+    },
+    {
+      "path": "/app/add",
+      "status": 200,
+      "type": "text/html",
+      "ms": 264,
+      "size": 1554
+    },
+    {
+      "path": "/app/ducks/0123456789abcdef0123456789abcdef",
+      "status": 200,
+      "type": "text/html",
+      "ms": 234,
+      "size": 1554
+    },
+    {
+      "path": "/app/settings",
+      "status": 200,
+      "type": "text/html",
+      "ms": 284,
+      "size": 1554
+    },
+    {
+      "path": "/docs",
+      "status": 200,
+      "type": "text/html",
+      "ms": 232,
+      "size": 12166
+    },
+    {
+      "path": "/api/unknown",
+      "status": 404,
+      "type": "application/json",
+      "ms": 220,
+      "size": 21
+    },
+    {
+      "path": "/api/v1/not-implemented",
+      "status": 404,
+      "type": "application/json",
+      "ms": 246,
+      "size": 21
+    },
+    {
+      "path": "/api/demo/v1/nope",
+      "status": 404,
+      "type": "application/json",
+      "ms": 221,
+      "size": 21
+    },
+    {
+      "path": "/app/missing",
+      "status": 404,
+      "type": "application/json",
+      "ms": 261,
+      "size": 21
+    },
+    {
+      "path": "/docs/nope",
+      "status": 404,
+      "type": "application/json",
+      "ms": 223,
+      "size": 21
+    },
+    {
+      "path": "/assets/not-a-file.js",
+      "status": 404,
+      "type": "application/json",
+      "ms": 236,
+      "size": 21
+    },
+    {
+      "path": "/media/not-a-file.webp",
+      "status": 404,
+      "type": "application/json",
+      "ms": 222,
+      "size": 21
+    },
+    {
+      "path": "/ws",
+      "status": 404,
+      "type": "application/json",
+      "ms": 309,
+      "size": 21
+    },
+    {
+      "path": "/not-a-route",
+      "status": 404,
+      "type": "application/json",
+      "ms": 256,
+      "size": 21
+    },
+    {
+      "path": "/apple-touch-icon.png",
+      "status": 200,
+      "type": "image/png",
+      "ms": 241,
+      "size": 24201
+    },
+    {
+      "path": "/assets/App-_ZVIxA3h.css",
+      "status": 200,
+      "type": "text/css",
+      "ms": 704,
+      "size": 43332
+    },
+    {
+      "path": "/assets/App-_JftG8Mh.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 791,
+      "size": 75733
+    },
+    {
+      "path": "/assets/App-CCF30Geo.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 1011,
+      "size": 75733
+    },
+    {
+      "path": "/assets/Install-C8oBHpTm.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 269,
+      "size": 12039
+    },
+    {
+      "path": "/assets/Install-B9d4FjgV.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 600,
+      "size": 12039
+    },
+    {
+      "path": "/assets/Install-5Se-Qdbc.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 602,
+      "size": 12039
+    },
+    {
+      "path": "/assets/App-brmRTfSK.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 603,
+      "size": 75733
+    },
+    {
+      "path": "/assets/core-C8HHdHhl.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 280,
+      "size": 1810
+    },
+    {
+      "path": "/assets/index-BQuEP7Wc.css",
+      "status": 200,
+      "type": "text/css",
+      "ms": 300,
+      "size": 33952
+    },
+    {
+      "path": "/assets/index-BOY2r1SP.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 683,
+      "size": 309506
+    },
+    {
+      "path": "/assets/index-C3EiYdk7.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 782,
+      "size": 309493
+    },
+    {
+      "path": "/assets/index-D9MQRyXZ.css",
+      "status": 200,
+      "type": "text/css",
+      "ms": 253,
+      "size": 33970
+    },
+    {
+      "path": "/assets/index-DJ9xcp2G.css",
+      "status": 200,
+      "type": "text/css",
+      "ms": 285,
+      "size": 33807
+    },
+    {
+      "path": "/assets/index-DyqkPE79.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 628,
+      "size": 309506
+    },
+    {
+      "path": "/assets/model-BKwylbP3.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 1880,
+      "size": 648273
+    },
+    {
+      "path": "/assets/rig-Bp7lN2pY.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 232,
+      "size": 22752
+    },
+    {
+      "path": "/assets/rig-BVFOM48f.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 274,
+      "size": 22752
+    },
+    {
+      "path": "/assets/rig-lHbBD76H.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 279,
+      "size": 22752
+    },
+    {
+      "path": "/assets/sandbox.worker-daobXtPQ.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 554,
+      "size": 25156
+    },
+    {
+      "path": "/assets/stage-BS7YHexe.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 248,
+      "size": 3239
+    },
+    {
+      "path": "/assets/stage-DnNTDJBb.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 556,
+      "size": 3239
+    },
+    {
+      "path": "/assets/stage-Cd2gNVDE.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 670,
+      "size": 3239
+    },
+    {
+      "path": "/favicon.ico",
+      "status": 200,
+      "type": "image/vnd.microsoft.icon",
+      "ms": 885,
+      "size": 53575
+    },
+    {
+      "path": "/fonts/Anton-OFL.txt",
+      "status": 200,
+      "type": "text/plain",
+      "ms": 230,
+      "size": 4390
+    },
+    {
+      "path": "/favicon.svg",
+      "status": 200,
+      "type": "image/svg+xml",
+      "ms": 276,
+      "size": 1220
+    },
+    {
+      "path": "/fonts/DM-Sans-OFL.txt",
+      "status": 200,
+      "type": "text/plain",
+      "ms": 317,
+      "size": 4502
+    },
+    {
+      "path": "/fonts/anton.woff2",
+      "status": 200,
+      "type": "font/woff2",
+      "ms": 342,
+      "size": 18612
+    },
+    {
+      "path": "/fonts/dm.woff2",
+      "status": 200,
+      "type": "font/woff2",
+      "ms": 273,
+      "size": 36932
+    },
+    {
+      "path": "/media/bench-mobile.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 467,
+      "size": 91384
+    },
+    {
+      "path": "/media/chorus-art.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 873,
+      "size": 108232
+    },
+    {
+      "path": "/media/chorus.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 1283,
+      "size": 43132
+    },
+    {
+      "path": "/media/controller.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 565,
+      "size": 47922
+    },
+    {
+      "path": "/media/control.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 578,
+      "size": 63244
+    },
+    {
+      "path": "/media/dot.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 646,
+      "size": 64710
+    },
+    {
+      "path": "/media/duck.glb",
+      "status": 200,
+      "type": "model/gltf-binary",
+      "ms": 2163,
+      "size": 536720
+    },
+    {
+      "path": "/media/explore-art.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 588,
+      "size": 101214
+    },
+    {
+      "path": "/media/football-art.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 692,
+      "size": 104856
+    },
+    {
+      "path": "/media/echo.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 843,
+      "size": 61496
+    },
+    {
+      "path": "/media/hero-mobile.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 858,
+      "size": 76154
+    },
+    {
+      "path": "/media/laser-art.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 483,
+      "size": 89482
+    },
+    {
+      "path": "/media/hero.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 601,
+      "size": 108778
+    },
+    {
+      "path": "/media/pip.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 629,
+      "size": 64794
+    },
+    {
+      "path": "/media/remote.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 1071,
+      "size": 79746
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "type": "text/plain",
+      "ms": 308,
+      "size": 101
+    },
+    {
+      "path": "/notices.txt",
+      "status": 200,
+      "type": "text/plain",
+      "ms": 309,
+      "size": 22465
+    },
+    {
+      "path": "/media/workbench.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 529,
+      "size": 158508
+    },
+    {
+      "path": "/og.jpg",
+      "status": 200,
+      "type": "image/jpeg",
+      "ms": 886,
+      "size": 152070
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200,
+      "type": "application/xml",
+      "ms": 236,
+      "size": 209
+    }
+  ],
+  "assets": [
+    {
+      "file": "apple-touch-icon.png",
+      "sha256": "d4d271d9a4f7a0f3ffd2689c5d54510b4d2642a534f8a042e9f183023a0d5bbc"
+    },
+    {
+      "file": "assets/App-_ZVIxA3h.css",
+      "sha256": "e9662415382bcf7238d066144cb77c93eeaaa22ffdd9d97879a327648a0ec233"
+    },
+    {
+      "file": "assets/App-_JftG8Mh.js",
+      "sha256": "5773c49d175dca1ea6867c52cd047072b323e55b9bc9c8305e7dbc4b9fe70cea"
+    },
+    {
+      "file": "assets/App-CCF30Geo.js",
+      "sha256": "d7a404a8eafe6cc8b6a9b0e695e2c82ce9e60f4350d035f89579acc936e6c007"
+    },
+    {
+      "file": "assets/Install-C8oBHpTm.js",
+      "sha256": "5cc3862010bd346065c4f5abdb80cf767eadefe5ea04c19172f9be870fd70e92"
+    },
+    {
+      "file": "assets/Install-B9d4FjgV.js",
+      "sha256": "1e4228858de413e78dae680fa138b8eb16fc1b57669cd9dc7911db8cf8771d4b"
+    },
+    {
+      "file": "assets/Install-5Se-Qdbc.js",
+      "sha256": "e85cd2cf3c8f1a0eaf9677af308ae16cf02cb2cbf7958b2244f772f5d7449373"
+    },
+    {
+      "file": "assets/App-brmRTfSK.js",
+      "sha256": "b00ea95ac0eb3ed7816cb3a990d8e6ada571e0a8df9ed439f4cb0dd7c4b5b789"
+    },
+    {
+      "file": "assets/core-C8HHdHhl.js",
+      "sha256": "a510613c3b56f5feaaa42b25db7d2ed8e335afd2625d6b7257507fd168e95c1f"
+    },
+    {
+      "file": "assets/index-BQuEP7Wc.css",
+      "sha256": "a3bb75eb144538abfc529b1d09fc96dec3f0855585ac7144578f96c2057e1e01"
+    },
+    {
+      "file": "assets/index-BOY2r1SP.js",
+      "sha256": "01c138e54c4235e6afff49d30e63d76f62f76eb663cfaebde5418ca856c1536e"
+    },
+    {
+      "file": "assets/index-C3EiYdk7.js",
+      "sha256": "072359e14f660e2d84403fcf9b12d272fde20e77d58107efd43823f3e964a320"
+    },
+    {
+      "file": "assets/index-D9MQRyXZ.css",
+      "sha256": "b85ac4d25a984bc590302cb48719460254264df2e4ae47f12bccf075d9777f9e"
+    },
+    {
+      "file": "assets/index-DJ9xcp2G.css",
+      "sha256": "627de0c410cb54eed96c5078d5ef55460630a13a77977b8c31ac8a3e64f03155"
+    },
+    {
+      "file": "assets/index-DyqkPE79.js",
+      "sha256": "fe4bb07133574bdfe07dfd1a349b336b49d01e94b47520bda44edc1f0d8fc9a8"
+    },
+    {
+      "file": "assets/model-BKwylbP3.js",
+      "sha256": "4f44b09c184b2f8ff7888a61b75531836fe1fed676b295b835de503611b83012"
+    },
+    {
+      "file": "assets/rig-Bp7lN2pY.js",
+      "sha256": "a793361037316243f74e4c517c1f61bd14b5628e2fd0bfdbaf9dd3fb089275e7"
+    },
+    {
+      "file": "assets/rig-BVFOM48f.js",
+      "sha256": "90c036294849beb5792aa43ea6d5d5b3bf8febe8be9ed94732eabd1748c64549"
+    },
+    {
+      "file": "assets/rig-lHbBD76H.js",
+      "sha256": "c933cb6c0573b1dafea879bbda97d13f39edbf1d3bf0bc79045640c063e30201"
+    },
+    {
+      "file": "assets/sandbox.worker-daobXtPQ.js",
+      "sha256": "2d29a01fdb0f95d83781e49816611342257a3af9488eb026e8b0ddb9ecae4d03"
+    },
+    {
+      "file": "assets/stage-BS7YHexe.js",
+      "sha256": "79b662bd71dddcebdd328bad4d393c698efc528a2bba32eb813339b8725bda8b"
+    },
+    {
+      "file": "assets/stage-DnNTDJBb.js",
+      "sha256": "05a6292a4aa1c29e94a7808c42e0a5500fda5e0adb935037bc965cb5b1ca7f0e"
+    },
+    {
+      "file": "assets/stage-Cd2gNVDE.js",
+      "sha256": "61ef1187e50d8851c9c20dcc7b5347a59ee75683bbe1653386e7204ce506a0da"
+    },
+    {
+      "file": "favicon.ico",
+      "sha256": "336ae57930992e27f0ef6c438a068ff939589f42d1040417a66284b66d8934f3"
+    },
+    {
+      "file": "fonts/Anton-OFL.txt",
+      "sha256": "9267baca92b7a7ce9db6dd9e6cc32c9fe3ddf1ac96e421d5f87c5746b9089d6a"
+    },
+    {
+      "file": "favicon.svg",
+      "sha256": "4ae0c66af96ecd79aaaab09b42adfd6f38390f3dec7dd80784312e8b67230e1b"
+    },
+    {
+      "file": "fonts/DM-Sans-OFL.txt",
+      "sha256": "6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7"
+    },
+    {
+      "file": "fonts/anton.woff2",
+      "sha256": "d0fa07ff63dd60cbc0e2f58e29c802dca2a5ae0276c999f59c6111ab7bbaec3b"
+    },
+    {
+      "file": "fonts/dm.woff2",
+      "sha256": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543"
+    },
+    {
+      "file": "media/bench-mobile.webp",
+      "sha256": "3f86dae521e89d921afb8149a4ad5b41f54907701617b32bc50aa4d6bff45ceb"
+    },
+    {
+      "file": "media/chorus-art.webp",
+      "sha256": "6b183fd22393fa8850674af55a897933c1c31ae5b37421d53d89192fce213d9e"
+    },
+    {
+      "file": "media/chorus.webp",
+      "sha256": "0dfcc4d49b97638546818c1417f769309681cfaef08a259b9bc2590f37cbc45c"
+    },
+    {
+      "file": "media/controller.webp",
+      "sha256": "5b63a9d5ad466bd659d82a927f0be1a5c0c334115bbddb7678ca58bdcd3c2e8a"
+    },
+    {
+      "file": "media/control.webp",
+      "sha256": "fcdb69cc53f1a7cd3c86e72f970bdf3b0074bb6da2ad5b87dd0584209f2961f0"
+    },
+    {
+      "file": "media/dot.webp",
+      "sha256": "37a194e537d08639953501fc383355053c9eb144380339c66468bb62372cfbc9"
+    },
+    {
+      "file": "media/duck.glb",
+      "sha256": "79865098c02e7d68876ad1753433167814bf8bd37da222578f990f8b6bb852e4"
+    },
+    {
+      "file": "media/explore-art.webp",
+      "sha256": "7165de10bb5e57af60f4a24ef37ca86bb097a8db77185aa9afd2f27b16e458f6"
+    },
+    {
+      "file": "media/football-art.webp",
+      "sha256": "126910807fc7a9c1b55a913f32a44a57a1d7af24c0e3e85c2d7ecdbb7517a091"
+    },
+    {
+      "file": "media/echo.webp",
+      "sha256": "bc8178eb6476a682e4635016dc3c6e85c10d1c335ae08acb94171c52c1f83f59"
+    },
+    {
+      "file": "media/hero-mobile.webp",
+      "sha256": "d67f590a24fad14b38774de02b1c8c144ea299867d21d387a8005eda875e0498"
+    },
+    {
+      "file": "media/laser-art.webp",
+      "sha256": "e3d5164a15f7795b50bc9fa468d2bce15c7288cc6ddbc1e66dea96290ebc2c40"
+    },
+    {
+      "file": "media/hero.webp",
+      "sha256": "5594479f7ed756951ef008fec7777d1037f71f3d4fef15d413d488e33602bfa4"
+    },
+    {
+      "file": "media/pip.webp",
+      "sha256": "3c092e1a21651e456652d195406bb7b0513541f1956773d98db791fd9453c74c"
+    },
+    {
+      "file": "media/remote.webp",
+      "sha256": "307894b4a263d7b8f1eb8e5cb904ae1485096385ff3b48d2908b4a78749de601"
+    },
+    {
+      "file": "robots.txt",
+      "sha256": "ccf76fe4ddf69fa591386c9c90773dcbe4eaa7375ec2160ff0a316d1308a271e"
+    },
+    {
+      "file": "notices.txt",
+      "sha256": "afdea07e4a45eab0f016dacc51cc2cfa4953f6bf413026360085eb1097110762"
+    },
+    {
+      "file": "media/workbench.webp",
+      "sha256": "f443c656ce007813b609ebe69e8e77eeddb153feaffbd7a6a6bebc8fcb52a6ec"
+    },
+    {
+      "file": "og.jpg",
+      "sha256": "9d764c03a5fb70a7e1836be8d8be0f7cbe0a20dd761a5cc7aa78c68694372587"
+    },
+    {
+      "file": "sitemap.xml",
+      "sha256": "d346207f34ab84d06d4cc0adb5b446b0e0e1ba1e6d9c5164034c37d583181bf1"
+    }
+  ],
+  "webSocket": true,
+  "cleaned": true,
+  "tls": {
+    "protocol": "TLSv1.3",
+    "authorized": true,
+    "cn": "microduckfarm.dev",
+    "issuer": "Google Trust Services",
+    "validTo": "Feb 20 06:49:40 2027 GMT"
+  },
+  "version": "bfc8a93f-a857-4318-8da7-7eba03788dc2",
+  "productionInjectionBlocked": true,
+  "upgrade": 101
+}

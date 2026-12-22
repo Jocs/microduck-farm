@@ -1,0 +1,13 @@
+{
+  "started": "2026-12-22T11:00:15.437Z",
+  "verified": [
+    "local origin check",
+    "single-device approval",
+    "decoded WebRTC video after idle",
+    "driver, keyboard, explicit stop receipt",
+    "manager revoke and controller cleanup"
+  ],
+  "browser": "161.0.8219.4",
+  "ok": true,
+  "ended": "2026-12-22T11:00:20.135Z"
+}

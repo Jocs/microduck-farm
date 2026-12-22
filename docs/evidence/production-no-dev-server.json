@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-22T13:57:34.697+00:00",
+  "origin": "https://microduckfarm.dev",
+  "version": "79bf8044-f6f4-49ad-ad9d-c69480b6488c",
+  "interval": "additional two-engine production test with the Vite, local Worker and verification servers stopped",
+  "method": "lsof TCP LISTEN before and after",
+  "listening": {
+    "5173": false,
+    "8787": false,
+    "8852": false,
+    "8853": false,
+    "8854": false,
+    "8855": false,
+    "5191": false,
+    "8894": false,
+    "8905": false,
+    "8906": false,
+    "8907": false
+  },
+  "listeningAfter": {
+    "5173": false,
+    "8787": false,
+    "8852": false,
+    "8853": false,
+    "8854": false,
+    "8855": false,
+    "5191": false,
+    "8894": false,
+    "8905": false,
+    "8906": false,
+    "8907": false
+  },
+  "ended": "2026-12-22T13:57:43.268+00:00",
+  "browserReport": "browser-offline-site.json",
+  "passed": 2
+}

@@ -1,0 +1,38 @@
+{
+  "passed": 2,
+  "total": 2,
+  "ok": true,
+  "runs": [
+    {
+      "playwright": "1.66.1",
+      "stats": {
+        "startTime": "2026-12-22T13:57:35.530Z",
+        "duration": 7101.803,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "file": "site.spec.ts",
+          "name": "poster to Pip, geometry target, center, retry, Echo, Dot, full console and isolated empty list",
+          "browser": "chromium",
+          "start": "2026-12-22T13:57:35.781Z",
+          "elapsedMs": 3048,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "poster to Pip, geometry target, center, retry, Echo, Dot, full console and isolated empty list",
+          "browser": "webkit",
+          "start": "2026-12-22T13:57:39.388Z",
+          "elapsedMs": 3013,
+          "status": "passed",
+          "retry": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,512 @@
+{
+  "platform": [
+    "darwin",
+    "27.4.0",
+    "arm64"
+  ],
+  "started": "2026-12-22T09:43:02.996Z",
+  "ok": true,
+  "rounds": [
+    {
+      "scenario": "killed",
+      "iteration": 1,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 2.147,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 2,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 1.947,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 3,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 3.833,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 4,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 3.652,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 5,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 1.819,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 6,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 1.774,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 7,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 3.317,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 8,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 4.238,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 9,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 1.71,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 10,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 2.012,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 11,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 1.907,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 12,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 3.606,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 13,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 1.941,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 14,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 1.788,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 15,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 1.986,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 16,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 4.032,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 17,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 1.72,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 18,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 1.487,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 19,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 3.696,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 20,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 1.717,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "expired",
+      "iteration": 1,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 207.042,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 2,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 811.936,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 3,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 810.235,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 4,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 810.418,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 5,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 207.051,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 6,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 811.858,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 7,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 812.058,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 8,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 810.84,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 9,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 207.052,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 10,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 811.842,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 11,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 812.053,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 12,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 811.545,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 13,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 207.065,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 14,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 810.925,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 15,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 812.075,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 16,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 810.877,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 17,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 206.358,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 18,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 811.879,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 19,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 811.095,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 20,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 812.089,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    }
+  ],
+  "ended": "2026-12-22T09:43:50.665Z"
+}

@@ -1,0 +1,31 @@
+{
+  "source": "Production app launched and signature checked separately. Functional checks use the same dist-native resources in a private local Tauri WKWebView. No attached devices, discovery, maintenance or OS input automation.",
+  "app": "artifacts/macos/MicroDuck Farm.app",
+  "launch": "2026-12-22T13:48:35Z",
+  "packagedProcessStillRunningAt": "2026-12-22T13:50:40.975134+00:00",
+  "platform": "macOS 27.4",
+  "arch": "arm64",
+  "signing": "ad hoc, codesign --verify --strict --deep passed",
+  "packageSHA256": "3b08cb5f5c656a5111c928654d906e5ad682d985f88e0cb7ebdf1d820a386124",
+  "testStarted": "2026-12-22T13:48:35Z",
+  "finished": "2026-12-22T13:49:23Z",
+  "harness": "src-tauri/examples/sandbox_check.rs",
+  "observations": [
+    "Native empty farm, on-site setup and local demo link",
+    "Pip and Echo online, Dot offline, native manager sandbox",
+    "Live 3D renderer ready before taking control",
+    "Auto soccer available in Activities",
+    "Consent gate initially disabled, selected the left mark",
+    "Left position persisted, confirmed the simulated area",
+    "Explicit handover allowed after confirmation",
+    "Control alone did not start a run",
+    "Approached the ball using the left foot",
+    "First shot crossed the goal line and scored",
+    "Requested a second shot from center",
+    "Second approach started, interrupted with Stop",
+    "Stop acknowledged, pitch closed and control released",
+    "15-joint health view loaded with the animated model",
+    "Exit returned to the empty local list"
+  ],
+  "note": "The desktop accessibility service could not connect. No manual UI path claimed for this build. The test example uses a nonpersistent WebView with no device commands registered."
+}

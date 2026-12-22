@@ -1,0 +1,37 @@
+{
+  "stage": "production",
+  "started": "2026-12-22T08:55:36.186Z",
+  "rounds": [],
+  "complete": false,
+  "cleaned": true,
+  "stoppedAtRound": 1,
+  "expectedClaimReplies": 3,
+  "observedClaimReplies": [
+    [
+      {
+        "stage": "executed",
+        "reason": "Control granted · zero speed"
+      }
+    ],
+    [],
+    []
+  ],
+  "lastState": [
+    {
+      "ms": 8487,
+      "driver": false,
+      "y": 0
+    },
+    {
+      "ms": 7949,
+      "driver": false,
+      "y": 0
+    },
+    {
+      "ms": 7992,
+      "driver": false,
+      "y": 0
+    }
+  ],
+  "waitMs": 5600
+}

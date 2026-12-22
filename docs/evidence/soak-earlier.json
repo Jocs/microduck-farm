@@ -1,0 +1,278 @@
+{
+  "started": "2026-12-22T06:58:29.147Z",
+  "platform": [
+    "darwin",
+    "27.4.0",
+    "arm64",
+    "159.0.8154.113"
+  ],
+  "targetSeconds": 1800,
+  "clients": [
+    {
+      "name": "Pip",
+      "hz": 19.662748822555873,
+      "activeGap": 9.300000011920929,
+      "p95Age": 37,
+      "frames": 35395,
+      "states": 35397,
+      "stale": 0,
+      "maxGap": 72.19999998807907,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 20454,
+      "peakAge": 56,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 35395,
+        "lost": 0,
+        "bytes": 111414737,
+        "dropped": 0,
+        "rttMs": 0
+      },
+      "samples": 1799,
+      "peakRSS": 234749952,
+      "firstRSS": 182796288,
+      "lastRSS": 234749952,
+      "cpu": {
+        "user": 188070075,
+        "system": 7447732
+      },
+      "device": {
+        "type": "stats",
+        "elapsed": 1800740,
+        "frames": 35396,
+        "messages": 20456,
+        "dropped": 0,
+        "encoded": 35395,
+        "active": 1,
+        "maxGap": 51.6663750000298,
+        "rss": 234749952,
+        "cpu": {
+          "user": 188070075,
+          "system": 7447732
+        },
+        "driving": true,
+        "vel": {
+          "x": 0,
+          "y": 0,
+          "turn": 0,
+          "yaw": -11.620373275311698,
+          "pitch": 3.3959359209807785
+        },
+        "mode": "",
+        "gen": 2,
+        "zero": 932.569375,
+        "exit": 198.257458,
+        "deviceTime": 1800937.37925,
+        "volts": 7.95,
+        "temp": 44,
+        "peers": 1
+      }
+    },
+    {
+      "name": "Echo",
+      "hz": 19.659415494131174,
+      "activeGap": 46.10000002384186,
+      "p95Age": 0,
+      "frames": 0,
+      "states": 35391,
+      "stale": 0,
+      "maxGap": 69.29999995231628,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 0,
+      "peakAge": 0,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 0,
+        "lost": 0,
+        "bytes": 0,
+        "dropped": 0,
+        "rttMs": 0
+      },
+      "samples": 1799,
+      "peakRSS": 94765056,
+      "firstRSS": 92717056,
+      "lastRSS": 91324416,
+      "cpu": {
+        "user": 3837096,
+        "system": 886755
+      },
+      "device": {
+        "type": "stats",
+        "elapsed": 1800617,
+        "frames": 35388,
+        "messages": 0,
+        "dropped": 0,
+        "encoded": 0,
+        "active": 1,
+        "maxGap": 51.166124999988824,
+        "rss": 91324416,
+        "cpu": {
+          "user": 3837096,
+          "system": 886755
+        },
+        "driving": false,
+        "vel": {
+          "x": 0,
+          "y": 0,
+          "turn": 0,
+          "yaw": 0,
+          "pitch": 0
+        },
+        "mode": "",
+        "gen": 1,
+        "zero": 198.002458,
+        "exit": 198.002458,
+        "deviceTime": 1800789.24575,
+        "volts": 7.95,
+        "temp": 37,
+        "peers": 0
+      }
+    },
+    {
+      "name": "Dot",
+      "hz": 19.658304384656276,
+      "activeGap": 45.89999997615814,
+      "p95Age": 0,
+      "frames": 0,
+      "states": 35389,
+      "stale": 0,
+      "maxGap": 68.90000003576279,
+      "releases": 0,
+      "errors": [],
+      "controlTicks": 0,
+      "peakAge": 0,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 0,
+        "lost": 0,
+        "bytes": 0,
+        "dropped": 0,
+        "rttMs": 0
+      },
+      "samples": 1799,
+      "peakRSS": 98058240,
+      "firstRSS": 96403456,
+      "lastRSS": 94470144,
+      "cpu": {
+        "user": 3911396,
+        "system": 907760
+      },
+      "device": {
+        "type": "stats",
+        "elapsed": 1800621,
+        "frames": 35386,
+        "messages": 0,
+        "dropped": 0,
+        "encoded": 0,
+        "active": 1,
+        "maxGap": 51.177667000098154,
+        "rss": 94470144,
+        "cpu": {
+          "user": 3911396,
+          "system": 907760
+        },
+        "driving": false,
+        "vel": {
+          "x": 0,
+          "y": 0,
+          "turn": 0,
+          "yaw": 0,
+          "pitch": 0
+        },
+        "mode": "",
+        "gen": 1,
+        "zero": 198.24525,
+        "exit": 198.24525,
+        "deviceTime": 1800789.137833,
+        "volts": 7.95,
+        "temp": 37,
+        "peers": 0
+      }
+    }
+  ],
+  "routes": [
+    {
+      "duck": "Echo",
+      "firstState": 228.30000001192093,
+      "firstVideo": 0,
+      "frames": 0,
+      "drive": false,
+      "stats": {
+        "local": "prflx",
+        "remote": "host",
+        "decoded": 0,
+        "lost": 0,
+        "bytes": 0,
+        "dropped": 0,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Dot",
+      "firstState": 230.0999999642372,
+      "firstVideo": 0,
+      "frames": 0,
+      "drive": false,
+      "stats": {
+        "local": "prflx",
+        "remote": "host",
+        "decoded": 0,
+        "lost": 0,
+        "bytes": 0,
+        "dropped": 0,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 230.5,
+      "firstVideo": 312.00000002384184,
+      "frames": 2,
+      "drive": true,
+      "stats": {
+        "local": "prflx",
+        "remote": "host",
+        "decoded": 3,
+        "lost": 0,
+        "bytes": 17811,
+        "dropped": 0,
+        "rttMs": 0
+      }
+    }
+  ],
+  "samples": [],
+  "monitors": [
+    {
+      "name": "Pip",
+      "requests": [
+        {
+          "Kind": "zero",
+          "AfterMS": 52.745,
+          "Reason": "stop requested",
+          "Confirmed": false
+        }
+      ],
+      "ready": true
+    },
+    {
+      "name": "Echo",
+      "requests": [],
+      "ready": true
+    },
+    {
+      "name": "Dot",
+      "requests": [],
+      "ready": true
+    }
+  ],
+  "ok": true,
+  "runStart": "2026-12-22T06:58:30.474Z",
+  "interruptions": [],
+  "wallSeconds": 1800.002650667,
+  "ended": "2026-12-22T07:28:30.532Z"
+}

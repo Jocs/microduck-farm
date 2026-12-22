@@ -1,0 +1,482 @@
+[
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "view": "/",
+    "checks": 29,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "view": "/docs",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "view": "/app",
+    "checks": 19,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "view": "/app/add",
+    "checks": 16,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "view": "/app/settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "view": "/app/demo",
+    "checks": 27,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "view": "Health",
+    "checks": 32,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "view": "Logs",
+    "checks": 27,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "view": "Device settings",
+    "checks": 26,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "view": "Control",
+    "checks": 27,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "view": "safety",
+    "checks": 16,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "view": "Invitation diagram",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "view": "App availability",
+    "checks": 15,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "view": "Soccer setup",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "view": "Soccer pitch",
+    "checks": 28,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "view": "/",
+    "checks": 29,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "view": "/docs",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "view": "/app",
+    "checks": 19,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "view": "/app/add",
+    "checks": 16,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "view": "/app/settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "view": "/app/demo",
+    "checks": 33,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "view": "Health",
+    "checks": 33,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "view": "Logs",
+    "checks": 27,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "view": "Device settings",
+    "checks": 26,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "view": "Control",
+    "checks": 27,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "view": "safety",
+    "checks": 16,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "view": "Invitation diagram",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "view": "App availability",
+    "checks": 15,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "view": "Soccer setup",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "view": "Soccer pitch",
+    "checks": 28,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "view": "/",
+    "checks": 29,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "view": "/docs",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "view": "/app",
+    "checks": 19,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "view": "/app/add",
+    "checks": 16,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "view": "/app/settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "view": "/app/demo",
+    "checks": 27,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "view": "Health",
+    "checks": 32,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "view": "Logs",
+    "checks": 27,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "view": "Device settings",
+    "checks": 26,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "view": "Control",
+    "checks": 27,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "view": "safety",
+    "checks": 16,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "view": "Invitation diagram",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "view": "App availability",
+    "checks": 15,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "view": "Soccer setup",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "view": "Soccer pitch",
+    "checks": 28,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "view": "/",
+    "checks": 29,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "view": "/docs",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "view": "/app",
+    "checks": 19,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "view": "/app/add",
+    "checks": 16,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "view": "/app/settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "view": "/app/demo",
+    "checks": 33,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "view": "Health",
+    "checks": 33,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "view": "Logs",
+    "checks": 27,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "view": "Device settings",
+    "checks": 26,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "view": "Control",
+    "checks": 27,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "view": "safety",
+    "checks": 16,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "view": "Invitation diagram",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "view": "App availability",
+    "checks": 15,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "view": "Soccer setup",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "view": "Soccer pitch",
+    "checks": 28,
+    "failures": [],
+    "errors": []
+  }
+]

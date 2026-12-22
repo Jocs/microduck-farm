@@ -1,0 +1,376 @@
+{
+  "started": "2026-12-22T06:54:34.180Z",
+  "platform": [
+    "darwin",
+    "27.4.0",
+    "arm64",
+    "159.0.8154.113"
+  ],
+  "targetSeconds": 3,
+  "clients": [],
+  "routes": [
+    {
+      "duck": "Pip",
+      "firstState": 213.39999997615814,
+      "firstVideo": 304.9999999642372,
+      "frames": 2,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 3,
+        "lost": 0,
+        "bytes": 17664,
+        "dropped": 0,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 179.5,
+      "firstVideo": 589.1000000000004,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 24542,
+        "dropped": 7,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 177,
+      "firstVideo": 431.6999999761583,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 19886,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 181.80000001192093,
+      "firstVideo": 436.1999999642376,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 19412,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 180,
+      "firstVideo": 433.99999996423685,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 18572,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 176,
+      "firstVideo": 426.39999995231665,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 12915,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 171.30000001192093,
+      "firstVideo": 415.2999999761578,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 12790,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 179.89999997615814,
+      "firstVideo": 390.8999999642365,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 10444,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 178.69999998807907,
+      "firstVideo": 435.7999999880776,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 11278,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 173.29999995231628,
+      "firstVideo": 425.69999995231774,
+      "frames": 2,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 4232,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 177.80000001192093,
+      "firstVideo": 379.69999996423576,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 2913,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 177.10000002384186,
+      "firstVideo": 375.2999999761596,
+      "frames": 2,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 4416,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 178.5,
+      "firstVideo": 373.9999999761567,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 5750,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 175.80000001192093,
+      "firstVideo": 436.39999997615814,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 1,
+        "lost": 0,
+        "bytes": 5978,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 174.60000002384186,
+      "firstVideo": 417.2999999880776,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 6379,
+        "dropped": 4,
+        "rttMs": 0
+      }
+    },
+    {
+      "duck": "Pip",
+      "firstState": 177.30000001192093,
+      "firstVideo": 373.40000000000146,
+      "frames": 1,
+      "drive": true,
+      "stats": {
+        "local": "host",
+        "remote": "host",
+        "decoded": 2,
+        "lost": 0,
+        "bytes": 6026,
+        "dropped": 3,
+        "rttMs": 0
+      }
+    }
+  ],
+  "samples": [],
+  "monitors": [
+    {
+      "name": "Pip",
+      "requests": [
+        {
+          "Kind": "zero",
+          "AfterMS": 11.344,
+          "Reason": "stop requested",
+          "Confirmed": false
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 59.052,
+          "Reason": "stop requested",
+          "Confirmed": false
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 58.359,
+          "Reason": "stop requested",
+          "Confirmed": false
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 57.298,
+          "Reason": "stop requested",
+          "Confirmed": false
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 58.078,
+          "Reason": "stop requested",
+          "Confirmed": false
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 56.601,
+          "Reason": "stop requested",
+          "Confirmed": false
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 57.201,
+          "Reason": "stop requested",
+          "Confirmed": false
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 57.152,
+          "Reason": "stop requested",
+          "Confirmed": false
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 57.78,
+          "Reason": "stop requested",
+          "Confirmed": false
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 59.43,
+          "Reason": "stop requested",
+          "Confirmed": false
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 60.236,
+          "Reason": "stop requested",
+          "Confirmed": false
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 58.087,
+          "Reason": "stop requested",
+          "Confirmed": false
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 57.884,
+          "Reason": "stop requested",
+          "Confirmed": false
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 57.459,
+          "Reason": "stop requested",
+          "Confirmed": false
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 59.885,
+          "Reason": "stop requested",
+          "Confirmed": false
+        },
+        {
+          "Kind": "zero",
+          "AfterMS": 64.009,
+          "Reason": "stop requested",
+          "Confirmed": false
+        }
+      ],
+      "ready": true
+    }
+  ],
+  "ok": false,
+  "ended": "2026-12-22T06:55:11.605Z"
+}

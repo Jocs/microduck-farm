@@ -1,0 +1,112 @@
+{
+  "checkedAt": "2026-12-22T08:05:10.388291+00:00",
+  "zone": "microduckfarm.dev",
+  "zoneStatus": "active",
+  "matchedWranglerAccount": true,
+  "existingApexWorkerBinding": false,
+  "existingOverlappingWorkerRoute": false,
+  "existingProductionScript": false,
+  "previewScript": "microduck-farm-preview",
+  "dnsListHTTP": 403,
+  "authoritativeChecks": [
+    {
+      "server": "benedict.ns.cloudflare.com.",
+      "type": "A",
+      "authoritative": true,
+      "noError": true,
+      "answerCount": 0
+    },
+    {
+      "server": "benedict.ns.cloudflare.com.",
+      "type": "AAAA",
+      "authoritative": true,
+      "noError": true,
+      "answerCount": 0
+    },
+    {
+      "server": "benedict.ns.cloudflare.com.",
+      "type": "CNAME",
+      "authoritative": true,
+      "noError": true,
+      "answerCount": 0
+    },
+    {
+      "server": "benedict.ns.cloudflare.com.",
+      "type": "MX",
+      "authoritative": true,
+      "noError": true,
+      "answerCount": 0
+    },
+    {
+      "server": "benedict.ns.cloudflare.com.",
+      "type": "TXT",
+      "authoritative": true,
+      "noError": true,
+      "answerCount": 0
+    },
+    {
+      "server": "benedict.ns.cloudflare.com.",
+      "type": "CAA",
+      "authoritative": true,
+      "noError": true,
+      "answerCount": 0
+    },
+    {
+      "server": "benedict.ns.cloudflare.com.",
+      "type": "HTTPS",
+      "authoritative": true,
+      "noError": true,
+      "answerCount": 0
+    },
+    {
+      "server": "bingo.ns.cloudflare.com.",
+      "type": "A",
+      "authoritative": true,
+      "noError": true,
+      "answerCount": 0
+    },
+    {
+      "server": "bingo.ns.cloudflare.com.",
+      "type": "AAAA",
+      "authoritative": true,
+      "noError": true,
+      "answerCount": 0
+    },
+    {
+      "server": "bingo.ns.cloudflare.com.",
+      "type": "CNAME",
+      "authoritative": true,
+      "noError": true,
+      "answerCount": 0
+    },
+    {
+      "server": "bingo.ns.cloudflare.com.",
+      "type": "MX",
+      "authoritative": true,
+      "noError": true,
+      "answerCount": 0
+    },
+    {
+      "server": "bingo.ns.cloudflare.com.",
+      "type": "TXT",
+      "authoritative": true,
+      "noError": true,
+      "answerCount": 0
+    },
+    {
+      "server": "bingo.ns.cloudflare.com.",
+      "type": "CAA",
+      "authoritative": true,
+      "noError": true,
+      "answerCount": 0
+    },
+    {
+      "server": "bingo.ns.cloudflare.com.",
+      "type": "HTTPS",
+      "authoritative": true,
+      "noError": true,
+      "answerCount": 0
+    }
+  ],
+  "confirmedBeforeRelease": "2026-12-22T08:41:31.083678+00:00"
+}

@@ -1,0 +1,51 @@
+{
+  "origin": "https://preview.microduckfarm.dev",
+  "stage": "preview",
+  "started": "2026-12-22T10:59:26.376Z",
+  "ok": false,
+  "dns": [
+    "172.67.206.20",
+    "104.21.50.117"
+  ],
+  "checks": [
+    {
+      "path": "/api/health",
+      "status": 200,
+      "type": "application/json",
+      "ms": 1578,
+      "size": 122
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "type": "text/html",
+      "ms": 615,
+      "size": 18539
+    },
+    {
+      "path": "/#demo",
+      "status": 200,
+      "type": "text/html",
+      "ms": 695,
+      "size": 18539
+    }
+  ],
+  "assets": [],
+  "webSocket": false,
+  "cleaned": false,
+  "tls": {
+    "protocol": "TLSv1.3",
+    "authorized": true,
+    "cn": "microduckfarm.dev",
+    "issuer": "Google Trust Services",
+    "validTo": "Feb 20 04:45:45 2027 GMT"
+  },
+  "version": "5d1250f8-ddbb-4341-b14a-50a740921562",
+  "sha256": {
+    "received": "4de7c569bb5538fada43b292432d142df6a2441e34c43d925c0f89995b978402",
+    "expected": "7d42527c12828f7828452feeb85fa05e544ad055bc6d133b66f36c3673eaf90e"
+  },
+  "previousPreview": "68b34757-32e7-4a5b-ada6-bfccb17d4dd5",
+  "failure": "The first page matched. The second check at /#demo returned the previous HTML after the health endpoint had already changed.",
+  "retry": "Full suite repeated on the same deployment. No additional publish."
+}

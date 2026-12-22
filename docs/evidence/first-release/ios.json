@@ -1,0 +1,179 @@
+{
+  "startTime": 1797929313.561,
+  "finishTime": 1797929501.128,
+  "devices": [
+    {
+      "model": "iPhone 17",
+      "platform": "iOS Simulator",
+      "os": "26.5"
+    }
+  ],
+  "passedTests": 1,
+  "failedTests": 0,
+  "returns": [
+    {
+      "cycle": 1,
+      "started": "2026-12-22T08:49:01.183Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 2,
+      "started": "2026-12-22T08:49:08.704Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 3,
+      "started": "2026-12-22T08:49:16.190Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 4,
+      "started": "2026-12-22T08:49:23.654Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 5,
+      "started": "2026-12-22T08:49:31.127Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 6,
+      "started": "2026-12-22T08:49:38.600Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 7,
+      "started": "2026-12-22T08:49:46.084Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 8,
+      "started": "2026-12-22T08:49:53.581Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 9,
+      "started": "2026-12-22T08:50:00.992Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 10,
+      "started": "2026-12-22T08:50:08.374Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 11,
+      "started": "2026-12-22T08:50:15.766Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 12,
+      "started": "2026-12-22T08:50:23.211Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 13,
+      "started": "2026-12-22T08:50:30.651Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 14,
+      "started": "2026-12-22T08:50:38.042Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 15,
+      "started": "2026-12-22T08:50:45.473Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 16,
+      "started": "2026-12-22T08:50:52.893Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 17,
+      "started": "2026-12-22T08:51:00.399Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 18,
+      "started": "2026-12-22T08:51:07.820Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 19,
+      "started": "2026-12-22T08:51:15.287Z",
+      "background": true,
+      "returnedToViewOnly": true
+    },
+    {
+      "cycle": 20,
+      "started": "2026-12-22T08:51:22.725Z",
+      "background": true,
+      "returnedToViewOnly": true
+    }
+  ],
+  "records": [
+    {
+      "name": "health",
+      "at": "2026-12-22T08:51:37.352Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "landscape",
+      "at": "2026-12-22T08:51:32.960Z",
+      "width": 1360,
+      "height": 626
+    },
+    {
+      "name": "foreground",
+      "at": "2026-12-22T08:51:30.223Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "simulated-stop",
+      "at": "2026-12-22T08:49:01.183Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "driving",
+      "at": "2026-12-22T08:48:58.612Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "native-installer",
+      "at": "2026-12-22T08:48:48.845Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "invitation",
+      "at": "2026-12-22T08:48:47.388Z",
+      "width": 874,
+      "height": 1900
+    }
+  ]
+}

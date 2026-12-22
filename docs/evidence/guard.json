@@ -1,0 +1,637 @@
+{
+  "platform": [
+    "darwin",
+    "27.4.0",
+    "arm64"
+  ],
+  "started": "2026-12-22T13:23:34.825Z",
+  "ok": true,
+  "rounds": [
+    {
+      "scenario": "killed",
+      "iteration": 1,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 2.329,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 2,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 1.759,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 3,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 2.017,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 4,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 1.817,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 5,
+      "mode": "Football",
+      "speed": 1.12,
+      "Kind": "exit",
+      "AfterMS": 3.563,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 6,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 1.838,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 7,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 1.721,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 8,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 2.398,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 9,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 2.325,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 10,
+      "mode": "Football",
+      "speed": 1.12,
+      "Kind": "exit",
+      "AfterMS": 1.964,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 11,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 1.772,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 12,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 1.568,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 13,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 1.73,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 14,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 1.713,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 15,
+      "mode": "Football",
+      "speed": 1.12,
+      "Kind": "exit",
+      "AfterMS": 1.756,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 16,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 1.853,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 17,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 1.65,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 18,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 1.672,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 19,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 1.771,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 20,
+      "mode": "Football",
+      "speed": 1.12,
+      "Kind": "exit",
+      "AfterMS": 1.763,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 21,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 1.733,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 22,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 1.633,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 23,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 1.768,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 24,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 1.651,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "killed",
+      "iteration": 25,
+      "mode": "Football",
+      "speed": 1.12,
+      "Kind": "exit",
+      "AfterMS": 1.82,
+      "Reason": "link closed",
+      "Confirmed": false
+    },
+    {
+      "scenario": "expired",
+      "iteration": 1,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 206.036,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 2,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 810.862,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 3,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 811.076,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 4,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 811.047,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 5,
+      "mode": "Football",
+      "speed": 1.12,
+      "Kind": "exit",
+      "AfterMS": 811.115,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 6,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 205.553,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 7,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 810.852,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 8,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 811.408,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 9,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 811.133,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 10,
+      "mode": "Football",
+      "speed": 1.12,
+      "Kind": "exit",
+      "AfterMS": 810.378,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 11,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 206.063,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 12,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 810.829,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 13,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 811.06,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 14,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 811.651,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 15,
+      "mode": "Football",
+      "speed": 1.12,
+      "Kind": "exit",
+      "AfterMS": 811.025,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 16,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 206.046,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 17,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 810.577,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 18,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 811.051,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 19,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 811.051,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 20,
+      "mode": "Football",
+      "speed": 1.12,
+      "Kind": "exit",
+      "AfterMS": 811.062,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 21,
+      "mode": "Manual",
+      "speed": 0.86,
+      "Kind": "zero",
+      "AfterMS": 206.2,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 22,
+      "mode": "Explore",
+      "speed": 0.82,
+      "Kind": "exit",
+      "AfterMS": 810.266,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 23,
+      "mode": "Laser",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 811.039,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 24,
+      "mode": "Person",
+      "speed": 0.58,
+      "Kind": "exit",
+      "AfterMS": 811.094,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    },
+    {
+      "scenario": "expired",
+      "iteration": 25,
+      "mode": "Football",
+      "speed": 1.12,
+      "Kind": "exit",
+      "AfterMS": 810.88,
+      "Reason": "timeout",
+      "Confirmed": false,
+      "after": {
+        "stopped": true,
+        "revoked": true,
+        "rejectedLateInput": true
+      }
+    }
+  ],
+  "ended": "2026-12-22T13:24:42.979Z"
+}

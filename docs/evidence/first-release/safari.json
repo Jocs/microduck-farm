@@ -1,0 +1,25 @@
+{
+  "origin": "https://microduckfarm.dev",
+  "browser": "Safari, macOS 27.4",
+  "window": "New Private Window",
+  "method": "Interactive inspection and native keyboard, pointer and accessibility actions. Public default simulation only.",
+  "opened": "2026-12-22T09:19:32Z",
+  "closed": "2026-12-22T09:21:22Z",
+  "checks": [
+    "Secure site, wide workbench, preview notice and both calls to action visible",
+    "Try the demo opened Pip, simulated camera and 3D joint feedback at zero yaw and pitch",
+    "Take control, right arrow held 285 ms. Settled yaw 14.7 degrees after key release",
+    "Clicked purple ball in simulated camera. Nice aim! You found the ball. Yaw 21.7 and pitch -15.3 degrees",
+    "STOP returned Pip to View only",
+    "Echo opened View only with yaw and pitch zero",
+    "Dot reported Offline with Take control disabled",
+    "Full demo console opened Pip, control disabled until local safety acknowledgement",
+    "Executed Control granted · zero speed. W held 500 ms then released. Holding visible",
+    "Nod was disabled while Accepted Nod in progress, reenabled on Executed Nod complete",
+    "STOP reported Executed Stopped · holding, View only, Nod disabled",
+    "Simulated telemetry, 15 joints, Body IMU, Head IMU, ToF and Export diagnostics visible",
+    "Exit demo showed an empty My farm with Add a duck and Try the demo"
+  ],
+  "sharedRoomCreated": false,
+  "ok": true
+}

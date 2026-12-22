@@ -1,0 +1,304 @@
+{
+  "productionVersion": "79bf8044-f6f4-49ad-ad9d-c69480b6488c",
+  "measurement": "Games section top and heading top in viewport CSS pixels after visiting Downloads, then Games, with delayed simulator worker and reduced motion. Fixed build also checked on production with 350ms delay.",
+  "before": [
+    {
+      "engine": "chromium",
+      "width": 844,
+      "height": 390,
+      "sectionTop": -102.375,
+      "headingTop": -7.875
+    },
+    {
+      "engine": "chromium",
+      "width": 720,
+      "height": 360,
+      "sectionTop": 268.46875,
+      "headingTop": 356.46875
+    },
+    {
+      "engine": "chromium",
+      "width": 932,
+      "height": 430,
+      "sectionTop": -99.40625,
+      "headingTop": -4.453125
+    },
+    {
+      "engine": "chromium",
+      "width": 1024,
+      "height": 410,
+      "sectionTop": -99.40625,
+      "headingTop": 0.328125
+    },
+    {
+      "engine": "chromium",
+      "width": 768,
+      "height": 1024,
+      "sectionTop": -7.8125,
+      "headingTop": 86.6875
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "height": 844,
+      "sectionTop": 0.234375,
+      "headingTop": 88.234375
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "height": 900,
+      "sectionTop": -0.125,
+      "headingTop": 121.25
+    },
+    {
+      "engine": "webkit",
+      "width": 844,
+      "height": 390,
+      "sectionTop": -102.375,
+      "headingTop": -7.875
+    },
+    {
+      "engine": "webkit",
+      "width": 720,
+      "height": 360,
+      "sectionTop": 268.515625,
+      "headingTop": 356.515625
+    },
+    {
+      "engine": "webkit",
+      "width": 932,
+      "height": 430,
+      "sectionTop": -99.40625,
+      "headingTop": -4.453125
+    },
+    {
+      "engine": "webkit",
+      "width": 1024,
+      "height": 410,
+      "sectionTop": -99.40625,
+      "headingTop": 0.328125
+    },
+    {
+      "engine": "webkit",
+      "width": 768,
+      "height": 1024,
+      "sectionTop": -7.8125,
+      "headingTop": 86.6875
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "height": 844,
+      "sectionTop": -0.609375,
+      "headingTop": 87.390625
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "height": 900,
+      "sectionTop": -0.015625,
+      "headingTop": 121.359375
+    }
+  ],
+  "after": [
+    {
+      "engine": "chromium",
+      "width": 844,
+      "height": 390,
+      "sectionTop": 0.625,
+      "headingTop": 95.125
+    },
+    {
+      "engine": "chromium",
+      "width": 720,
+      "height": 360,
+      "sectionTop": 0.46875,
+      "headingTop": 88.46875
+    },
+    {
+      "engine": "chromium",
+      "width": 932,
+      "height": 430,
+      "sectionTop": 0.59375,
+      "headingTop": 95.546875
+    },
+    {
+      "engine": "chromium",
+      "width": 1024,
+      "height": 410,
+      "sectionTop": 0.59375,
+      "headingTop": 100.328125
+    },
+    {
+      "engine": "chromium",
+      "width": 768,
+      "height": 1024,
+      "sectionTop": 0.1875,
+      "headingTop": 94.6875
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "height": 844,
+      "sectionTop": 0.234375,
+      "headingTop": 88.234375
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "height": 900,
+      "sectionTop": -0.125,
+      "headingTop": 121.25
+    },
+    {
+      "engine": "webkit",
+      "width": 844,
+      "height": 390,
+      "sectionTop": 0.625,
+      "headingTop": 95.125
+    },
+    {
+      "engine": "webkit",
+      "width": 720,
+      "height": 360,
+      "sectionTop": -0.484375,
+      "headingTop": 87.515625
+    },
+    {
+      "engine": "webkit",
+      "width": 932,
+      "height": 430,
+      "sectionTop": 0.59375,
+      "headingTop": 95.546875
+    },
+    {
+      "engine": "webkit",
+      "width": 1024,
+      "height": 410,
+      "sectionTop": 0.59375,
+      "headingTop": 100.328125
+    },
+    {
+      "engine": "webkit",
+      "width": 768,
+      "height": 1024,
+      "sectionTop": 0.1875,
+      "headingTop": 94.6875
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "height": 844,
+      "sectionTop": 0.390625,
+      "headingTop": 88.390625
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "height": 900,
+      "sectionTop": -0.015625,
+      "headingTop": 121.359375
+    }
+  ],
+  "production": [
+    {
+      "engine": "chromium",
+      "width": 844,
+      "height": 390,
+      "sectionTop": -0.375,
+      "headingTop": 94.125
+    },
+    {
+      "engine": "chromium",
+      "width": 720,
+      "height": 360,
+      "sectionTop": 0.46875,
+      "headingTop": 88.46875
+    },
+    {
+      "engine": "chromium",
+      "width": 932,
+      "height": 430,
+      "sectionTop": 0.59375,
+      "headingTop": 95.546875
+    },
+    {
+      "engine": "chromium",
+      "width": 1024,
+      "height": 410,
+      "sectionTop": 0.59375,
+      "headingTop": 100.328125
+    },
+    {
+      "engine": "chromium",
+      "width": 768,
+      "height": 1024,
+      "sectionTop": 0.1875,
+      "headingTop": 94.6875
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "height": 844,
+      "sectionTop": 0.234375,
+      "headingTop": 88.234375
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "height": 900,
+      "sectionTop": -0.125,
+      "headingTop": 121.25
+    },
+    {
+      "engine": "webkit",
+      "width": 844,
+      "height": 390,
+      "sectionTop": 0.625,
+      "headingTop": 95.125
+    },
+    {
+      "engine": "webkit",
+      "width": 720,
+      "height": 360,
+      "sectionTop": -0.484375,
+      "headingTop": 87.515625
+    },
+    {
+      "engine": "webkit",
+      "width": 932,
+      "height": 430,
+      "sectionTop": -0.40625,
+      "headingTop": 94.546875
+    },
+    {
+      "engine": "webkit",
+      "width": 1024,
+      "height": 410,
+      "sectionTop": 0.59375,
+      "headingTop": 100.328125
+    },
+    {
+      "engine": "webkit",
+      "width": 768,
+      "height": 1024,
+      "sectionTop": -0.8125,
+      "headingTop": 93.6875
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "height": 844,
+      "sectionTop": 0.390625,
+      "headingTop": 88.390625
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "height": 900,
+      "sectionTop": -0.015625,
+      "headingTop": 121.359375
+    }
+  ]
+}

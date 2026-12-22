@@ -1,0 +1,11 @@
+{
+  "finished": "2026-12-22T10:25:31.539614+00:00",
+  "scope": "Android Rust library type check and isolated manifest fixture on macOS. No SDK linking.",
+  "target": "aarch64-linux-android",
+  "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "check": true,
+  "clippy": true,
+  "manifest": true,
+  "apk": false,
+  "runtimeTested": false
+}

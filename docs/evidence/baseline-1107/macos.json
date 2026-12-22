@@ -1,0 +1,26 @@
+{
+  "source": "Manual native controls through macOS accessibility, packaged local release. No attached devices.",
+  "app": "artifacts/macos/MicroDuck Farm.app",
+  "launch": "2026-12-22T10:40:12Z",
+  "finished": "2026-12-22T10:47:20Z",
+  "platform": "macOS 27.4",
+  "arch": "arm64",
+  "signing": "ad hoc, codesign --verify --strict --deep passed",
+  "packageSHA256": "0275eb8570ae752134476981adf401910c552360837991fae22bbbe2389f7529",
+  "observations": [
+    "Packaged UI at tauri://localhost/ opened My farm with 0 ducks.",
+    "Find nearby ducks and Check identity were disabled until on-site acknowledgement. Closed without performing any discovery.",
+    "Try the demo opened the native manager sandbox with Pip and Echo online, Dot offline, simulated POV.",
+    "Confirm control was disabled until the safety check. Ticking it enabled the button.",
+    "Control granted at zero speed with keyboard focus on Driving area. Held W for 525 ms. Holding visible after release.",
+    "Nod first returned Accepted Nod in progress, then Executed Nod complete.",
+    "STOP showed Executed Stopped · holding, View only and Take control.",
+    "Chorus required a fresh acknowledgement. Prepared Pip and Echo individually. Both were Ready to join before starting. Dot remained offline.",
+    "Start chorus focused Stop all, showed Listening for beat, then Singing · part 1 and Singing · part 2. Sound remained off.",
+    "Leaving part 2 showed Out of chorus on Echo and Waiting for partner on Pip. Focus returned to Stop all.",
+    "Return stopped the remaining part, showed All participating ducks stopped, cleared the acknowledgement and disabled Start chorus.",
+    "Health showed torque off, 15 joints, the 3D feedback view, IMU & range and Export diagnostics.",
+    "Exit demo returned to 0 ducks. Quit the test application."
+  ],
+  "note": "The accessibility client reconnected during preparation. After reconnecting, the first duck was ready and the second still showed Torque on. This is a functional test, not a timed benchmark."
+}

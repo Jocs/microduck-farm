@@ -1,0 +1,21 @@
+{
+  "source": "Manual native controls through macOS accessibility, packaged local release. No attached devices.",
+  "app": "artifacts/macos/MicroDuck Farm.app",
+  "launch": "2026-12-22T08:46:41Z",
+  "finished": "2026-12-22T08:48:10.820Z",
+  "platform": "macOS 27.4",
+  "arch": "arm64",
+  "signing": "ad hoc, codesign --verify --strict --deep passed",
+  "packageSHA256": "3468e63f0f338a9355386b68a6787811274c8b60c4a7e17bd1d752ae1d9b8cc5",
+  "observations": [
+    "Local view tauri://localhost/ opened on My farm with 0 ducks",
+    "Try the demo showed Pip and Echo online, Dot offline, live simulated POV",
+    "Confirm control disabled until safety acknowledgement",
+    "Control granted at zero speed. Focused W held for 480 ms. Holding after release",
+    "Nod showed Accepted and then Executed Nod complete",
+    "STOP confirmed Executed Stopped · holding and View only",
+    "Health listed 15 joints, body and head IMU, ToF and export",
+    "Exit demo returned to 0 ducks",
+    "Find nearby ducks and Check identity disabled before on-site confirmation, closed without any discovery"
+  ]
+}
