@@ -90,6 +90,11 @@ test('04 / 11 keyboard focus, pointer cancellation, switching, background, loss 
 }, info) => {
   await take(page)
   await drive(page)
+  await page.keyboard.down('Alt')
+  await page.keyboard.up('w')
+  await page.keyboard.up('Alt')
+  await expect.poll(async () => (await read(page)).vel.y).toBe(0)
+  await drive(page)
   await buttons(page, 'Swap').focus()
   await expect.poll(async () => (await read(page)).vel.y).toBe(0)
   await page.keyboard.up('w')

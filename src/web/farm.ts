@@ -43,6 +43,7 @@ export class Farm {
   private connections = new Map<string, Transport>()
   private clocks = new Map<string, DeviceClock>()
   private local?: Worker
+  private controlTarget = ''
   private seq = 0
   private revision = 0
   private listeners = new Set<() => void>()
@@ -220,6 +221,7 @@ export class Farm {
   private suspend = () => {
     if (this.suspended) return
     this.suspended = true
+    this.controlTarget = ''
     void this.stopChorus()
     for (const [id, d] of this.ducks) {
       if (this.sessions.get(id) === d.owner) void this.send('stop', {}, id)
@@ -250,7 +252,19 @@ export class Farm {
   private tick() {
     if (this.stopped) return
     for (const [id, d] of this.ducks) {
-      const own = this.sessions.get(id) === d.owner
+      const sid = this.sessions.get(id)
+      const own = sid === d.owner
+      if ((own || sid === d.requester) && (id !== this.controlTarget || id !== this.current)) {
+        // A request can be granted while the pilot is leaving the cockpit.
+        // Withdraw it or release the new lease, never renew a background driver.
+        if (
+          d.online &&
+          !this.blocked.has(id) &&
+          ![...this.callbacks.values()].some((cb) => cb.id === id && cb.op === 'release')
+        )
+          void this.release(id)
+        continue
+      }
       const videoLive = hasLiveFrame(this.info(id).videoAt)
       const run = this.chorusSession
       const singing = !!run && run.members.has(id) && d.choir?.group === run.group
@@ -389,6 +403,10 @@ export class Farm {
         this.age(id) > 1000)
     )
       return reject('Check live video and current telemetry before driving.')
+    if (op === 'claim' || op === 'request') {
+      if (id !== this.current) return reject('Select this duck before taking control.')
+      this.controlTarget = id
+    }
     const local = !this.connections.has(id)
     const at = local ? performance.timeOrigin + performance.now() : (this.clocks.get(id)?.now() ?? d.now)
     const c = command(d, sid, ++this.seq, op, data, at)
@@ -442,8 +460,10 @@ export class Farm {
   }
   async release(id = this.current) {
     const d = this.ducks.get(id)
-    if (!d?.owner || d.owner !== this.sessions.get(id)) return
-    if (!this.ending(id, d)) void this.send('drive', {}, id)
+    const sid = this.sessions.get(id)
+    if (this.controlTarget === id) this.controlTarget = ''
+    if (!d || !sid || (d.owner !== sid && d.requester !== sid)) return
+    if (d.owner === sid && !this.ending(id, d)) void this.send('drive', {}, id)
     const result = await this.send('release', {}, id)
     if (result.stage !== 'executed') this.blocked.add(id)
   }

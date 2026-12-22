@@ -16,7 +16,7 @@ import type { Farm } from '../farm'
 type StickName = 'move' | 'look'
 export function useDrive(farm: Farm, head: boolean, game = false, enabled = true) {
   const surface = useRef<HTMLDivElement>(null)
-  const keys = useRef(new Set<string>())
+  const keys = useRef(new Map<string, string>())
   const sticks = useRef({ move: [0, 0], look: [0, 0] })
   const [render, setRender] = useState(0)
   const headMode = useRef(head)
@@ -38,7 +38,8 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
       clear()
       return
     }
-    const key = (k: string) => (keys.current.has(k) ? 1 : 0)
+    const held = new Set(keys.current.values())
+    const key = (k: string) => (held.has(k) ? 1 : 0)
     const [x, y] = sticks.current.move,
       [h, v] = sticks.current.look
     const yaw = h + key('arrowright') - key('arrowleft'),
@@ -88,8 +89,19 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
     if (!allowed) clear()
   }, [allowed, clear])
   const keyboard = (e: KeyboardEvent, down: boolean) => {
-    if (e.target !== e.currentTarget || !allowed || e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.target !== e.currentTarget || !allowed) return
+    // A modifier pressed after a driving key can change its reported character.
+    // Always release the matching physical key before filtering shortcuts.
     const key = e.key.toLowerCase()
+    const physical = e.code || key
+    if (!down) {
+      if (keys.current.delete(physical)) {
+        e.preventDefault()
+        update()
+      }
+      return
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
     if (key === ' ' || key === 'escape') {
       e.preventDefault()
       clear()
@@ -107,9 +119,7 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
     )
       return
     e.preventDefault()
-    if (down && e.repeat) return
-    if (down) keys.current.add(key)
-    else keys.current.delete(key)
+    keys.current.set(physical, key)
     update()
   }
   const bind = {

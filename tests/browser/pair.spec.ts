@@ -117,6 +117,12 @@ test('02 05 07 two terminals, competing redemption, approved guest, handoff, pre
     await take(owner)
     await expect(buttons(guest, 'Request control')).toBeVisible()
     await take(guest, true)
+    await expect(buttons(owner, 'Stop & hand over')).toBeVisible()
+    await tab(guest, 'Health')
+    await expect(buttons(owner, 'Stop & hand over')).toBeHidden()
+    await expect(buttons(owner, 'Release')).toBeVisible()
+    await tab(guest, 'Control')
+    await take(guest, true)
     await shot(owner, info, 'handoff')
     const old = (await read(guest)).gen
     await click(owner, 'Stop & hand over')
