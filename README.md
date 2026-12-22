@@ -6,29 +6,42 @@
 
 <p align="center">
   <a href="https://microduckfarm.dev/">Website</a> ·
-  <a href="https://microduckfarm.dev/#demo">Try the demo</a> ·
-  <a href="https://microduckfarm.dev/app/demo">Open the console</a> ·
+  <a href="https://microduckfarm.dev/#demo">Demo</a> ·
+  <a href="https://microduckfarm.dev/app/demo">Console</a> ·
   <a href="https://microduckfarm.dev/docs">Docs</a>
 </p>
 
 <p align="center">Drive a simulated robot duck, see through its eyes, and hand control to a friend.</p>
 
 <p align="center">
-  <a href="https://microduckfarm.dev/app/demo">
+  <a href="https://microduckfarm.dev/#play">
     <picture>
-      <source media="(max-width: 700px)" srcset="docs/evidence/production/chromium-844-drive.jpg">
-      <img src="docs/evidence/production/chromium-1440-drive.jpg" width="100%" alt="Pip’s simulated camera view and 3D pose alongside movement and head controls">
+      <source media="(max-width: 700px)" srcset="docs/readme/missions-narrow.webp">
+      <img src="docs/readme/missions.webp" width="100%" alt="Pick a mission. Explore, Auto soccer, Laser chase, or Chorus.">
     </picture>
   </a>
 </p>
 
 MicroDuck Farm is an independent community project for managing MicroDuck robots from a desktop or phone. Meet Pip, Echo, and Dot in the browser demo. Each simulated duck has its own camera view, joint positions, and connection status. No robot, account, installation, or camera permission required.
 
+<p align="center">
+  <a href="https://microduckfarm.dev/app/demo">
+    <img src="docs/readme/devices.webp" width="100%" alt="Pip’s desktop console with a simulated camera feed, 3D pose, and driving controls alongside the mobile homepage">
+  </a>
+</p>
+
 - **Drive from the cockpit.** Use the keyboard or twin touch controls. Watch the 3D duck turn its head as you line up a shot in the camera view.
 - **Play a round of [auto soccer](https://microduckfarm.dev/app/demo?panel=football).** Place the ball and watch Pip find it, pick a foot, and shoot. Try [exploration](https://microduckfarm.dev/app/demo?panel=explore) or [laser tracking](https://microduckfarm.dev/app/demo?panel=laser) next.
 - **Start a [chorus](https://microduckfarm.dev/app/demo?panel=chorus).** Get Pip and Echo ready, enable audio, and listen to them sing together.
 - **Share one duck.** Pair another browser, approve a handoff, and revoke access without sharing the rest of your farm.
 - **Test a failure.** Simulate network loss or low voltage in **Simulator lab**. Watch the duck release control, then select **Recover** to return to view-only mode.
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 700px)" srcset="docs/readme/phones-narrow.webp">
+    <img src="docs/readme/phones.webp" width="100%" alt="Mobile console views showing touch controls, autonomous soccer, joint readings, and Pip and Echo singing together">
+  </picture>
+</p>
 
 > [!IMPORTANT]
 > All movement is simulated. Duck Bridge supports read-only firmware probes. Physical hardware remains untested and motion commands are disabled. Never rely on **STOP** as a hardware emergency stop. See the [hardware checklist](docs/HARDWARE.md) before connecting a device.
