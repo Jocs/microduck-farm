@@ -1,0 +1,343 @@
+import type { Football } from './football'
+/** Farm /1. Every timeout and sample time is expressed on the device clock. */
+export const version = 1
+export const driveIntervalMs = 65
+export const jointIds = [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34] as const
+export const jointNames = [
+  'R hip yaw',
+  'R hip roll',
+  'R hip pitch',
+  'R knee',
+  'R ankle',
+  'L hip yaw',
+  'L hip roll',
+  'L hip pitch',
+  'L knee',
+  'L ankle',
+  'Neck yaw',
+  'Neck pitch',
+  'Head pitch',
+  'Head roll',
+  'Bill',
+]
+export const actions = ['Sit', 'Stand', 'Chirp', 'Nod', 'Kick left', 'Kick right', 'HOME'] as const
+export const modes = ['Explore', 'Laser', 'Person', 'Football'] as const
+export const failures = [
+  'Network loss',
+  'Packet disorder',
+  'Frozen video',
+  'Stale telemetry',
+  'Low voltage',
+  'High temperature',
+  'Fall',
+  'Lifted',
+  'Missing ToF',
+  'Camera busy',
+  'GameSir',
+  'Original console',
+  'AI control',
+  'Maintenance',
+  'Unknown owner',
+  'Bridge crash',
+  'Motion offline',
+  'Joint offline',
+  'Missing audio',
+  'BLE unavailable',
+  'Audio busy',
+  'Incompatible version',
+  'HID failure',
+  'Virtual input failure',
+  'Scan timeout',
+] as const
+export const operations = [
+  'claim',
+  'request',
+  'handoff',
+  'decline',
+  'release',
+  'stop',
+  'pulse',
+  'drive',
+  'aim',
+  'center',
+  'retry',
+  'walk',
+  'action',
+  'query',
+  'mode',
+  'target',
+  'follow',
+  'relax',
+  'prepare',
+  'join',
+  'sync',
+  'leave',
+  'pad',
+  'fault',
+  'recover',
+  'camera',
+  'restart',
+] as const
+export type Operation = (typeof operations)[number]
+export type Action = (typeof actions)[number]
+export type Mode = (typeof modes)[number]
+export type Failure = (typeof failures)[number]
+export type Skin = 'pip' | 'echo' | 'dot'
+export type Level = 'info' | 'warning' | 'error'
+export type Source = 'device' | 'motion' | 'sensor' | 'camera' | 'gamepad' | 'bridge' | 'network'
+export type EventRow = { time: number; level: Level; source: Source; text: string }
+export type Role = { session: string; near: boolean; manager: boolean; sandbox: boolean }
+export type Args = {
+  x?: number
+  y?: number
+  yaw?: number
+  pitch?: number
+  turn?: number
+  value?: string
+  enable?: boolean
+  confirm?: boolean
+  start?: number
+  part?: number
+  count?: number
+}
+export type Command = {
+  v: 1
+  id: string
+  duck: string
+  session: string
+  gen: number
+  seq: number
+  at: number
+  ttl: number
+  op: Operation
+  data: Args
+}
+export type Receipt = {
+  id: string
+  op: Operation
+  stage: 'accepted' | 'executed' | 'rejected' | 'unknown'
+  reason: string
+  at: number
+  replyTo?: string
+}
+export type Joint = {
+  id: number
+  actual: number | null
+  target: number | null
+  temp: number | null
+  volt: number | null
+  at: number
+  torque: boolean | null
+}
+export type Motion = { x: number; y: number; turn: number; yaw: number; pitch: number }
+export type Point = { x: number; z: number; h: number }
+export type Pad = 'None' | 'Slow flash' | 'Fast flash' | 'Found' | 'Bluetooth' | 'HID' | 'Ready' | 'Saved'
+export type VectorState = {
+  x: number
+  z: number
+  heading: number
+  yaw: number
+  pitch: number
+  roll: number
+  lean: number
+}
+export type Chorus = { group: string; part: number; count: number; start: number; beat: number }
+export type Duck = {
+  id: string
+  skin: Skin
+  simulated: boolean
+  model: string
+  firmware: string
+  app: string
+  bridge: string
+  boot: number
+  now: number
+  sampled: number
+  frame: number
+  fps: number | null
+  hz: number | null
+  uptime: number
+  cpu: number | null
+  cpuTemp: number | null
+  online: boolean
+  service: boolean
+  calibrated: boolean
+  gen: number
+  owner: string
+  requester: string
+  external: string
+  viewers: string[]
+  walk: boolean
+  home: boolean
+  torque: boolean
+  sitting: boolean
+  ready: boolean
+  volts: number | null
+  hottest: number | null
+  joints: Joint[]
+  imu: boolean | null
+  headImu: boolean | null
+  tof: number[] | null
+  fall: boolean
+  lifted: boolean
+  fault: Failure | ''
+  vel: Motion
+  pose: VectorState
+  ball: Point
+  soccer?: Football
+  laser: Point
+  person: Point
+  found: boolean
+  follow: boolean
+  mode: Mode | ''
+  phase: string
+  paused: boolean
+  action: Action | ''
+  actionAt: number
+  actionEnd: number
+  missed: number
+  choir: Chorus | null
+  prepared: boolean
+  pad: Pad
+  address: string
+  logs: EventRow[]
+  last: Receipt | null
+  lastZero: number
+  lastExit: number
+  availability?: Record<string, string>
+  reportedJoints?: number | null
+  skills?: string[]
+}
+export type Profile = {
+  id: string
+  name: string
+  skin: Skin
+  lastSeen: number
+  level: 'owner' | 'guest' | 'native'
+  link: 'local' | 'sandbox' | 'bridge'
+}
+export type Notice =
+  | { type: 'pending'; claim: string; label: string; expires: number }
+  | { type: 'updated' }
+  | { type: 'revoked' }
+  | { type: 'offline' }
+  | { type: 'connected'; session: string }
+  | { type: 'rtc'; sdp: RTCSessionDescriptionInit }
+  | { type: 'receipt'; receipt: Receipt }
+  | { type: 'state'; duck: Duck }
+export const zero = (): Motion => ({ x: 0, y: 0, turn: 0, yaw: 0, pitch: 0 })
+export const uid = () => crypto.randomUUID()
+export const shortId = (id: string) => id.replaceAll('-', '').slice(-6).toUpperCase()
+export const clamp = (n: number, lo = -1, hi = 1) => Math.min(hi, Math.max(lo, n))
+export const valid = (value: unknown): value is Command => {
+  if (!value || typeof value !== 'object') return false
+  const c = value as Command
+  return (
+    c.v === 1 &&
+    typeof c.id === 'string' &&
+    /^[\w-]{1,80}$/.test(c.id) &&
+    typeof c.session === 'string' &&
+    typeof c.duck === 'string' &&
+    Number.isSafeInteger(c.seq) &&
+    c.seq > 0 &&
+    Number.isSafeInteger(c.gen) &&
+    c.gen >= 0 &&
+    Number.isFinite(c.at) &&
+    Number.isFinite(c.ttl) &&
+    c.ttl > 0 &&
+    c.ttl <= 1000 &&
+    operations.includes(c.op) &&
+    !!c.data &&
+    typeof c.data === 'object' &&
+    !Array.isArray(c.data) &&
+    Object.entries(c.data).every(([k, v]) =>
+      k === 'value'
+        ? typeof v === 'string' && /^[a-zA-Z0-9 ._-]{1,80}$/.test(v)
+        : k === 'enable' || k === 'confirm'
+          ? typeof v === 'boolean'
+          : ['x', 'y', 'turn', 'yaw', 'pitch', 'start', 'part', 'count'].includes(k) &&
+            typeof v === 'number' &&
+            Number.isFinite(v) &&
+            Math.abs(v) < 1e14,
+    )
+  )
+}
+export function command(
+  d: Duck,
+  session: string,
+  seq: number,
+  op: Operation,
+  data: Args = {},
+  at = d.now,
+): Command {
+  return {
+    v: 1,
+    id: uid(),
+    duck: d.id,
+    session,
+    gen: d.gen,
+    seq,
+    at,
+    ttl: op === 'drive' ? 240 : 950,
+    op,
+    data,
+  }
+}
+export function redact(s: string) {
+  return s
+    .replace(/(?:https?|wss?):\/\/[^\s]+/gi, '[link]')
+    .replace(
+      /(?:bearer|authorization|cookie|secret|token|password|ticket|pin|key|ssid)\b\s*[:=]?\s*[^,\s]+/gi,
+      '[private]',
+    )
+    .replace(
+      /\b(?:\d{1,3}\.){3}\d{1,3}\b|(?:[\da-f]{0,4}:){2,}[\da-f:]+(?:%[a-z0-9_-]+)?|\b\d{8}\b|[\w-]{28,}/gi,
+      '[redacted]',
+    )
+}
+export function diagnostics(
+  d: Duck,
+  link?: {
+    route: string
+    state: string
+    failure: string
+    delay: number | null
+    relayPercent: number | null
+    bitrate: number
+    since: number
+  },
+  sampleAge = d.now - d.sampled,
+) {
+  return JSON.stringify(
+    {
+      format: 1,
+      duck: shortId(d.id),
+      source: d.simulated ? 'simulator' : 'bridge',
+      sampleAgeMs: Math.max(0, Math.round(sampleAge)),
+      connection: link
+        ? {
+            route: redact(link.route),
+            state: redact(link.state),
+            lastFailure: redact(link.failure),
+            roundTripMs: link.delay,
+            relayPercent: link.relayPercent,
+            videoKbps: link.bitrate,
+            sessionSeconds: Math.max(0, Math.round((Date.now() - link.since) / 1000)),
+          }
+        : undefined,
+      online: d.online,
+      firmware: redact(d.firmware),
+      app: redact(d.app),
+      bridge: d.bridge,
+      hz: d.hz,
+      volts: d.volts,
+      hottest: d.hottest,
+      alert: d.fault,
+      controller: d.external || (d.owner ? 'Farm' : 'None'),
+      joints: d.joints,
+      events: d.logs.slice(-1000).map((e) => ({ ...e, text: redact(e.text) })),
+    },
+    null,
+    2,
+  )
+}
