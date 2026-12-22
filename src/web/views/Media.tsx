@@ -6,14 +6,14 @@ import { onTarget } from '../../core/geometry'
 import type { Duck } from '../../core/protocol'
 import type { Farm } from '../farm'
 import type { PoseRenderer } from './rig'
+import { observeVisibility } from './visibility'
 import type { PathInfo } from '../transport'
 export function useVisible<T extends Element>(margin = '0px') {
   const ref = useRef<T>(null)
   const [visible, show] = useState(false)
   useEffect(() => {
     if (!ref.current) return
-    const io = new IntersectionObserver(([e]) => show(e.isIntersecting), { rootMargin: margin })
-    io.observe(ref.current)
+    const io = observeVisibility(ref.current, show, margin)
     return () => io.disconnect()
   }, [margin])
   return { ref, visible }

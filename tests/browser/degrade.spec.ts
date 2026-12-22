@@ -7,6 +7,20 @@ test('keyboard, lazy 3D, offscreen release, no WebGL and reduced motion', async 
   const requests: string[] = []
   page.on('request', (r) => requests.push(new URL(r.url()).pathname))
   await page.addInitScript(() => {
+    // Fast anchor jumps can deliver an offscreen and onscreen sample together.
+    // Queue the older observation first and keep the browser's actual sample last.
+    const Observer = window.IntersectionObserver
+    window.IntersectionObserver = class extends Observer {
+      constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        super((entries, observer) => {
+          const last = entries[entries.length - 1]
+          if (last?.target.matches('.pose, #demo')) {
+            const earlier = { target: last.target, isIntersecting: !last.isIntersecting }
+            callback([earlier as IntersectionObserverEntry, ...entries], observer)
+          } else callback(entries, observer)
+        }, options)
+      }
+    }
     const prototype = HTMLCanvasElement.prototype
     const original = prototype.getContext
     Object.defineProperty(prototype, 'getContext', {

@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { model } from './model'
+import { observeVisibility } from './visibility'
 import { DEG } from '../../core/geometry'
 import type { Duck } from '../../core/protocol'
 
@@ -90,11 +91,10 @@ export async function build(canvas: HTMLCanvasElement, fallback: () => void): Pr
   controls.addEventListener('change', request)
   const obs = new ResizeObserver(size)
   obs.observe(canvas)
-  const intersection = new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting
+  const intersection = observeVisibility(canvas, (seen) => {
+    visible = seen
     if (visible) request()
   })
-  intersection.observe(canvas)
   const locator = new THREE.Mesh(
     new THREE.SphereGeometry(0.171, 16, 12),
     new THREE.MeshBasicMaterial({

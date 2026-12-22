@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import frames from '../../../art/stage.json'
 import { DEG } from '../../core/geometry'
 import { model, type Model } from '../views/model'
+import { observeVisibility } from '../views/visibility'
 
 const zero = { yaw: -32, pitch: 4, roll: 7, neck: 0, bill: 0 }
 type Pose = typeof zero
@@ -120,12 +121,11 @@ export async function follow(canvas: HTMLCanvasElement, stage: HTMLElement, sign
   function exit(event: PointerEvent) {
     if (event.pointerType !== 'touch') leave()
   }
-  const visible = new IntersectionObserver(([e]) => {
-    active = e.isIntersecting
+  const visible = observeVisibility(canvas, (seen) => {
+    active = seen
     sync()
   })
   const resized = new ResizeObserver(size)
-  visible.observe(canvas)
   resized.observe(canvas)
   const hero = stage.closest<HTMLElement>('.hero') || stage
   hero.addEventListener('pointermove', point, { passive: true })

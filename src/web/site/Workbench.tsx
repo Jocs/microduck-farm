@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import frames from '../../../art/stage.json'
 import { ticker } from './copy'
+import { observeVisibility } from '../views/visibility'
 
 export function useMotion() {
   const [playing, setPlaying] = useState(false)
@@ -32,8 +33,8 @@ export function Workbench({ playing }: { playing: boolean }) {
     const controller = new AbortController()
     const { signal } = controller
     // Keep both static layers useful while 3D is unavailable, loading, or paused.
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
+    const observer = observeVisibility(surface, (visible) => {
+      if (!visible) return
       observer.disconnect()
       Promise.all([poster.current?.decode(), cutout.current?.decode()])
         .then(async () => {
@@ -43,7 +44,6 @@ export function Workbench({ playing }: { playing: boolean }) {
         })
         .catch(() => controller.abort())
     })
-    observer.observe(surface)
     return () => {
       observer.disconnect()
       controller.abort()
@@ -157,12 +157,11 @@ export function Ticker({ playing, toggle }: ReturnType<typeof useMotion>) {
       last = 0
       if (playing && running && !document.hidden) frame = requestAnimationFrame(advance)
     }
-    const io = new IntersectionObserver(([e]) => {
-      running = e.isIntersecting
+    const io = observeVisibility(el, (visible) => {
+      running = visible
       sync()
     })
     const ro = new ResizeObserver(measure)
-    io.observe(el)
     ro.observe(first)
     measure()
     el.addEventListener('scroll', normalize, { passive: true })
