@@ -1,0 +1,377 @@
+import { LinkStats } from '../core/connection'
+import { type Command, type Notice, type Profile, valid } from '../core/protocol'
+import { APIError, base, isNative, native, unit } from './api'
+
+export type PathInfo = {
+  state: string
+  route: string
+  delay: number | null
+  frameReceived: number
+  videoAt: number
+  frameRate: number
+  bitrate: number
+  stream: MediaStream | null
+  since: number
+  relayPercent: number | null
+  failure: string
+}
+export function pathInfo(local = false): PathInfo {
+  return {
+    state: local ? 'Connected' : 'Connecting',
+    route: local ? 'Local simulator' : 'Negotiating',
+    delay: null,
+    frameReceived: 0,
+    videoAt: 0,
+    frameRate: 0,
+    bitrate: 0,
+    stream: null,
+    since: Date.now(),
+    relayPercent: null,
+    failure: '',
+  }
+}
+type Notify = (n: Notice) => void
+/** Browser tokens stay in scoped HttpOnly cookies. Native authentication stays in Rust. */
+export class Transport {
+  private ws?: WebSocket
+  private pc?: RTCPeerConnection
+  private dc?: RTCDataChannel
+  private closed = false
+  private retryTimer = 0
+  private statsTimer = 0
+  private metrics = new LinkStats()
+  private timeoutTimer = 0
+  private retries = 0
+  private incarnation = 0
+  private received = 0
+  private lanSession = ''
+  private wantsVideo = false
+  private stream: MediaStream | null = null
+  info = pathInfo()
+  private demo: boolean
+  constructor(
+    private profile: Profile,
+    private notify: Notify,
+  ) {
+    this.demo = profile.link === 'sandbox'
+    void this.connect()
+  }
+  private update(state: string) {
+    this.info.state = state
+  }
+  private async connect() {
+    if (this.closed) return
+    const i = ++this.incarnation
+    this.update(this.retries ? 'Reconnecting' : 'Connecting')
+    const id = this.profile.id
+    try {
+      if (isNative() && !this.demo) {
+        const packet = await native<{ available: boolean; session: string }>('local_open', { id }).catch(
+          () => null,
+        )
+        if (this.closed || this.incarnation !== i) return
+        if (packet?.available) {
+          this.lanSession = packet.session
+          this.info.route = 'Authenticated LAN'
+          this.update('Connected')
+          this.notify({ type: 'connected', session: packet.session })
+          const poll = async () => {
+            try {
+              const notice = await native<Notice>('local_status', { id })
+              if (this.incarnation === i) this.notify(notice)
+            } catch {
+              if (this.incarnation === i) this.retry('Local link lost')
+            }
+          }
+          void poll()
+          this.statsTimer = window.setInterval(() => void poll(), 720)
+          return
+        }
+      }
+      const ticket = isNative() ? await unit<{ key: string }>(this.demo, id, 'socket-ticket') : null
+      if (this.closed || this.incarnation !== i) return
+      const suffix = base(this.demo) + 'd/' + id + '/ws'
+      const host = isNative() ? 'wss://microduckfarm.dev' : location.origin.replace(/^http/, 'ws')
+      const ws = new WebSocket(host + suffix, ticket ? ['farm.v1', 'proof.' + ticket.key] : [])
+      this.ws = ws
+      this.timeoutTimer = window.setTimeout(() => this.retry('Connection timed out'), 15000)
+      ws.onmessage = (e) => {
+        if (this.incarnation !== i || e.data === 'pong') return
+        const m = JSON.parse(e.data)
+        if (m.type === 'revoked') {
+          this.notify(m)
+          this.close()
+          return
+        }
+        if (m.type === 'offline') {
+          clearTimeout(this.timeoutTimer)
+          this.stopMedia()
+          this.info.failure = 'Duck offline'
+          this.update('Duck offline')
+          this.notify(m)
+          return
+        }
+        if (m.type === 'available') {
+          void this.rtc(i).catch(() => {
+            if (i === this.incarnation) this.retry('Media negotiation failed')
+          })
+          return
+        }
+        if (m.type === 'rtc') {
+          void this.pc?.setRemoteDescription(m.sdp).catch(() => this.retry('Peer rejected video'))
+          return
+        }
+        if (m.type === 'connected' && this.demo) {
+          clearTimeout(this.timeoutTimer)
+          this.info.route = 'Shared simulator'
+          this.update('Connected')
+          this.retries = 0
+          this.statsTimer = window.setInterval(() => {
+            if (ws.readyState === 1 && performance.now() - this.received > 550)
+              ws.send('{"type":"refresh"}')
+          }, 700)
+        }
+        if (m.type === 'state') this.received = performance.now()
+        this.notify(m)
+      }
+      ws.onclose = (e) => {
+        if (i !== this.incarnation || this.closed) return
+        if (e.code === 4003) {
+          this.notify({ type: 'revoked' })
+          this.close()
+        } else this.retry('Link interrupted')
+      }
+      ws.onerror = () => {
+        if (i === this.incarnation && !this.closed) void this.diagnose(i)
+      }
+    } catch (e) {
+      if (this.incarnation !== i) return
+      if (e instanceof Error && /revoked|authorization missing|unknown duck/i.test(e.message)) {
+        this.notify({ type: 'revoked' })
+        this.close()
+      } else this.retry('Check network')
+    }
+  }
+  private async diagnose(i: number) {
+    try {
+      await unit(this.demo, this.profile.id, 'status')
+    } catch (e) {
+      if (
+        e instanceof APIError &&
+        [403, 404].includes(e.status) &&
+        i <= this.incarnation &&
+        !this.closed
+      ) {
+        this.notify({ type: 'revoked' })
+        this.close()
+      }
+    }
+  }
+  private async rtc(i: number) {
+    this.stopMedia()
+    this.update('Checking direct path')
+    const config = await unit<{ iceServers: RTCIceServer[]; relay: boolean }>(
+      false,
+      this.profile.id,
+      'turn',
+    )
+    if (i !== this.incarnation || this.closed) return
+    const pc = new RTCPeerConnection({ iceServers: config.iceServers })
+    this.pc = pc
+    if (this.wantsVideo) pc.addTransceiver('video', { direction: 'recvonly' })
+    const dc = pc.createDataChannel('farm.v1')
+    this.dc = dc
+    pc.ontrack = (e) => {
+      if (pc !== this.pc) return
+      this.stream = e.streams[0] || new MediaStream([e.track])
+      e.track.enabled = this.wantsVideo
+      if (this.wantsVideo) this.info.stream = this.stream
+    }
+    dc.onopen = () => {
+      if (pc !== this.pc) return
+      clearTimeout(this.timeoutTimer)
+      this.retries = 0
+      this.received = performance.now()
+      this.update('Connected')
+      this.statsTimer = window.setInterval(() => void this.stats(pc), 1000)
+    }
+    dc.onmessage = (e) => {
+      if (pc !== this.pc) return
+      const notice: Notice = JSON.parse(e.data)
+      if (notice.type === 'state') this.received = performance.now()
+      this.notify(notice)
+    }
+    pc.onconnectionstatechange = () => {
+      if (pc === this.pc && ['disconnected', 'failed', 'closed'].includes(pc.connectionState))
+        this.retry(config.relay ? 'Direct and relay failed' : 'Peer unavailable · relay not configured')
+    }
+    await pc.setLocalDescription(await pc.createOffer())
+    if (pc.iceGatheringState !== 'complete')
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, 5500)
+        pc.onicegatheringstatechange = () => {
+          if (pc.iceGatheringState === 'complete') {
+            clearTimeout(timer)
+            resolve()
+          }
+        }
+      })
+    if (pc === this.pc && this.ws?.readyState === 1)
+      this.ws.send(JSON.stringify({ type: 'rtc', sdp: pc.localDescription }))
+  }
+  private async stats(pc: RTCPeerConnection) {
+    if (pc !== this.pc) return
+    if (performance.now() - this.received > 3700) {
+      this.retry('Telemetry unavailable')
+      return
+    }
+    const report = await pc.getStats().catch(() => null)
+    if (pc !== this.pc) return
+    if (!report) {
+      this.info.failure = 'Connection statistics unavailable'
+      this.metrics.disconnect()
+      return
+    }
+    let selected: string | undefined
+    let fallback: string | undefined
+    let bytes = 0
+    report.forEach((r) => {
+      if (r.type === 'transport' && r.selectedCandidatePairId) selected = r.selectedCandidatePairId
+      if (r.type === 'candidate-pair' && r.state === 'succeeded' && r.nominated) fallback = r.id
+    })
+    const pair = report.get(selected || fallback || '')
+    const a = report.get(pair?.localCandidateId)?.candidateType
+    const b = report.get(pair?.remoteCandidateId)?.candidateType
+    const relay = a === 'relay' || b === 'relay'
+    if (!pair || (!relay && (!a || !b))) {
+      this.metrics.disconnect()
+      this.info.route = 'ICE path unknown'
+      this.info.delay = null
+      this.info.bitrate = 0
+      return
+    }
+    this.info.route = relay
+      ? 'TURN relay'
+      : a === 'host' && b === 'host'
+        ? 'Direct · host pair'
+        : 'Direct · ICE'
+    this.info.delay =
+      pair.currentRoundTripTime == null ? null : Math.round(pair.currentRoundTripTime * 1000)
+    report.forEach((r) => {
+      if (r.type === 'inbound-rtp' && (r.kind === 'video' || r.mediaType === 'video')) {
+        this.info.frameRate = this.wantsVideo ? r.framesPerSecond || 0 : 0
+        bytes += r.bytesReceived || 0
+      }
+    })
+    const { bitrate, relayPercent } = this.metrics.sample(performance.now(), relay, bytes)
+    this.info.bitrate = this.wantsVideo ? bitrate : 0
+    this.info.relayPercent = relayPercent
+  }
+  requestCamera(open: boolean) {
+    this.wantsVideo = open
+    if (!open) {
+      this.info.stream = null
+      this.info.frameReceived = 0
+      this.info.videoAt = 0
+      this.info.frameRate = 0
+      this.info.bitrate = 0
+    }
+    for (const track of this.stream?.getVideoTracks() || []) track.enabled = open
+    if (open && this.stream) this.info.stream = this.stream
+    if (open && this.pc && !this.stream && !this.demo && !this.pc.getTransceivers().length)
+      this.retry('Opening video')
+  }
+  send(c: Command) {
+    if (this.closed || !valid(c)) return false
+    if (this.demo && this.ws?.readyState === 1) {
+      if (c.op === 'drive' && this.ws.bufferedAmount > 8000) return false
+      this.ws.send(JSON.stringify(c))
+      return true
+    }
+    if (this.info.route === 'Authenticated LAN') {
+      void native<Notice>('local_intent', { id: this.profile.id, command: c })
+        .then(this.notify)
+        .catch(() => this.retry('Local connection unavailable'))
+      return true
+    }
+    if (this.dc?.readyState === 'open') {
+      if (this.dc.bufferedAmount > 8192 && c.op !== 'stop' && c.op !== 'release') {
+        this.update('Network congested · release controls')
+        return false
+      }
+      this.dc.send(JSON.stringify(c))
+      return true
+    }
+    return false
+  }
+  private stopMedia() {
+    clearInterval(this.statsTimer)
+    const pc = this.pc
+    this.pc = undefined
+    this.dc?.close()
+    this.dc = undefined
+    pc?.close()
+    for (const track of this.stream?.getTracks() || []) track.stop()
+    this.stream = null
+    this.info.stream = null
+    this.info.frameReceived = 0
+    this.info.videoAt = 0
+    this.metrics.disconnect()
+    this.info.bitrate = 0
+    this.info.frameRate = 0
+    this.info.delay = null
+  }
+  private teardown() {
+    ++this.incarnation
+    clearTimeout(this.timeoutTimer)
+    clearTimeout(this.retryTimer)
+    this.stopMedia()
+    if (this.lanSession) {
+      const session = this.lanSession
+      this.lanSession = ''
+      void native('local_close', { id: this.profile.id, session }).catch(() => {
+        this.info.state = 'Session closing · waiting for expiry'
+      })
+    }
+    this.ws?.close()
+    this.ws = undefined
+  }
+  retry(reason = 'Reconnecting') {
+    if (this.closed) return
+    this.teardown()
+    this.info.route = 'Negotiating'
+    if (!['Reconnecting', 'Opening video'].includes(reason)) this.info.failure = reason
+    this.update(reason)
+    this.notify({ type: 'offline' })
+    this.retryTimer = window.setTimeout(
+      () => void this.connect(),
+      Math.min(12000, 420 * 2 ** this.retries++),
+    )
+  }
+  async leave() {
+    const ws = this.ws
+    if (!ws || ws.readyState === WebSocket.CLOSED) {
+      this.close()
+      return
+    }
+    this.closed = true
+    // Let the client finish the closing handshake before invalidating its grant.
+    // This also prevents the last control packet from racing an HTTP removal.
+    await new Promise<void>((resolve) => {
+      const finish = () => {
+        clearTimeout(limit)
+        resolve()
+      }
+      const limit = window.setTimeout(finish, 1600)
+      ws.addEventListener('close', finish, { once: true })
+      if (ws.readyState === WebSocket.OPEN) ws.close(1000, 'Terminal leaving')
+      else if (ws.readyState === WebSocket.CONNECTING)
+        ws.addEventListener('open', () => ws.close(1000, 'Terminal leaving'), { once: true })
+    })
+    this.teardown()
+  }
+  close() {
+    this.closed = true
+    this.teardown()
+  }
+}

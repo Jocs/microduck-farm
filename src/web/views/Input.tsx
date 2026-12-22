@@ -1,0 +1,257 @@
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Keyboard,
+  Move,
+  RotateCcw,
+  ScanEye,
+} from 'lucide-react'
+import { clamp, driveIntervalMs, zero, type Motion } from '../../core/protocol'
+import { DEG, horizFov } from '../../core/geometry'
+import type { Farm } from '../farm'
+
+type StickName = 'move' | 'look'
+export function useDrive(farm: Farm, head: boolean, game = false, enabled = true) {
+  const surface = useRef<HTMLDivElement>(null)
+  const keys = useRef(new Set<string>())
+  const sticks = useRef({ move: [0, 0], look: [0, 0] })
+  const [render, setRender] = useState(0)
+  const headMode = useRef(head)
+  headMode.current = head
+  const timer = useRef(0)
+  const current = useRef<Motion>(zero())
+  const allowed = enabled && farm.owns && farm.duck?.online && !farm.blocked.size
+  const clear = useCallback(() => {
+    clearInterval(timer.current)
+    timer.current = 0
+    keys.current.clear()
+    sticks.current = { move: [0, 0], look: [0, 0] }
+    if (farm.owns && Object.values(current.current).some(Boolean)) void farm.send('drive', zero())
+    current.current = zero()
+    setRender((v) => v + 1)
+  }, [farm])
+  const update = () => {
+    if (!allowed) {
+      clear()
+      return
+    }
+    const key = (k: string) => (keys.current.has(k) ? 1 : 0)
+    const [x, y] = sticks.current.move,
+      [h, v] = sticks.current.look
+    const yaw = h + key('arrowright') - key('arrowleft'),
+      pitch = v + key('arrowup') - key('arrowdown')
+    const value = {
+      x: x + key('d') - key('a'),
+      y: y + key('w') - key('s'),
+      turn: !game ? key('e') - key('q') + (headMode.current ? 0 : yaw) : 0,
+      yaw: headMode.current ? yaw : 0,
+      pitch: headMode.current ? pitch : 0,
+    }
+    current.current = value
+    setRender((v) => v + 1)
+    void farm.send('drive', value)
+    if (!Object.values(value).some(Boolean)) {
+      clearInterval(timer.current)
+      timer.current = 0
+    } else if (!timer.current)
+      timer.current = window.setInterval(() => {
+        if (farm.owns && farm.duck?.online && !document.hidden) void farm.send('drive', current.current)
+        else clear()
+      }, driveIntervalMs)
+  }
+  const duck = farm.current
+  useEffect(() => {
+    clear()
+    const hidden = () => {
+      if (document.hidden) clear() // Farm handles the page-level stop for all ducks.
+    }
+    const blur = () => {
+      clear()
+      void farm.release(duck)
+    }
+    window.addEventListener('blur', blur)
+    window.addEventListener('farm-suspend', clear)
+    window.addEventListener('farm-resume', clear)
+    document.addEventListener('visibilitychange', hidden)
+    return () => {
+      window.removeEventListener('blur', blur)
+      window.removeEventListener('farm-suspend', clear)
+      window.removeEventListener('farm-resume', clear)
+      document.removeEventListener('visibilitychange', hidden)
+      clear()
+    }
+  }, [clear, duck, farm])
+  useEffect(() => {
+    if (!allowed) clear()
+  }, [allowed, clear])
+  const keyboard = (e: KeyboardEvent, down: boolean) => {
+    if (e.target !== e.currentTarget || !allowed || e.ctrlKey || e.metaKey || e.altKey) return
+    const key = e.key.toLowerCase()
+    if (key === ' ' || key === 'escape') {
+      e.preventDefault()
+      clear()
+      void farm.send('stop')
+      return
+    }
+    if (
+      ![
+        'arrowup',
+        'arrowdown',
+        'arrowleft',
+        'arrowright',
+        ...(game ? [] : ['a', 's', 'd', 'w', 'q', 'e']),
+      ].includes(key)
+    )
+      return
+    e.preventDefault()
+    if (down && e.repeat) return
+    if (down) keys.current.add(key)
+    else keys.current.delete(key)
+    update()
+  }
+  const bind = {
+    ref: surface,
+    tabIndex: 0,
+    role: 'group',
+    'aria-label': game ? 'Aim with arrow keys' : 'Driving area. Focus to enable keyboard controls.',
+    onKeyDown: (e: KeyboardEvent) => keyboard(e, true),
+    onKeyUp: (e: KeyboardEvent) => keyboard(e, false),
+    onBlur: (e: React.FocusEvent) => {
+      if (e.target === surface.current) clear()
+    },
+    onPointerDown: (e: PointerEvent) => {
+      if (e.target === e.currentTarget) surface.current?.focus({ preventScroll: true })
+    },
+  }
+  const aim = (x: number, y: number) => {
+    if (!allowed || !farm.duck) return
+    const p = farm.duck.pose
+    const k = 2 * Math.tan((horizFov * DEG) / 2)
+    void farm.send('aim', {
+      yaw: p.yaw + Math.atan(x * k) / DEG,
+      pitch: p.pitch - Math.atan((y * k * 9) / 16) / DEG,
+    })
+  }
+  return {
+    clear,
+    bind,
+    aim,
+    render,
+    allowed,
+    held: () => !!timer.current,
+    focus: () => surface.current?.focus({ preventScroll: true }),
+    stick: (kind: StickName, x: number, y: number) => {
+      sticks.current[kind] = [x, y]
+      update()
+    },
+    coords: (kind: StickName) => sticks.current[kind],
+  }
+}
+export type Drive = ReturnType<typeof useDrive>
+export function Joystick({ drive, name, label }: { drive: Drive; name: StickName; label: string }) {
+  const pointer = useRef(-1)
+  const [x, y] = drive.coords(name)
+  useEffect(() => {
+    if (!drive.allowed) pointer.current = -1
+  }, [drive.allowed])
+  const center = (e: PointerEvent) => {
+    if (e.pointerId !== pointer.current) return
+    pointer.current = -1
+    drive.stick(name, 0, 0)
+  }
+  const move = (e: PointerEvent<HTMLFieldSetElement>) => {
+    if (e.pointerId !== pointer.current || !drive.allowed) return
+    const r = e.currentTarget.getBoundingClientRect()
+    const x = (e.clientX - r.left) / r.width - 0.5,
+      y = (e.clientY - r.top) / r.height - 0.5
+    if (Math.hypot(x, y) > 0.63) {
+      center(e)
+      return
+    }
+    const n = Math.max(0.31, Math.hypot(x, y))
+    drive.stick(name, Math.abs(x) < 0.04 ? 0 : x / n, Math.abs(y) < 0.04 ? 0 : -y / n)
+  }
+  return (
+    <div className="stick-unit">
+      <fieldset
+        className={'stick ' + (!drive.allowed ? 'inactive' : '')}
+        data-stick={name}
+        aria-label={label + ' joystick'}
+        onPointerDown={(e) => {
+          if (!drive.allowed || pointer.current !== -1) return
+          e.preventDefault()
+          if (document.activeElement === drive.bind.ref.current) drive.bind.ref.current?.blur()
+          pointer.current = e.pointerId
+          e.currentTarget.setPointerCapture(e.pointerId)
+          move(e)
+        }}
+        onPointerMove={move}
+        onPointerUp={center}
+        onPointerLeave={center}
+        onPointerCancel={center}
+        onLostPointerCapture={center}
+      >
+        <i style={{ transform: 'translate(' + x * 78 + '%,' + -y * 78 + '%)' }}>
+          {name === 'move' ? <Move /> : <ScanEye />}
+        </i>
+        <ChevronUp />
+        <ChevronRight />
+        <ChevronDown />
+        <ChevronLeft />
+      </fieldset>
+      <span>{label}</span>
+    </div>
+  )
+}
+export function AimPad({ farm, drive }: { farm: Farm; drive: Drive }) {
+  const nudge = (x: number, y: number) => {
+    const pose = farm.duck?.pose
+    if (!pose) return
+    void farm.send('aim', {
+      yaw: clamp(pose.yaw + 5 * x, -72, 72),
+      pitch: clamp(pose.pitch + 4 * y, -44, 34),
+    })
+  }
+  return (
+    <div className="aim-pad">
+      {(
+        [
+          ['left', ChevronLeft, -1, 0],
+          ['up', ChevronUp, 0, 1],
+          ['down', ChevronDown, 0, -1],
+          ['right', ChevronRight, 1, 0],
+        ] as const
+      ).map(([name, Icon, x, y]) => (
+        <button
+          key={name}
+          disabled={!drive.allowed}
+          onClick={() => nudge(x, y)}
+          aria-label={'Look ' + name}
+        >
+          <Icon />
+        </button>
+      ))}
+      <button
+        disabled={!drive.allowed}
+        title="Center the head"
+        aria-label="Center head"
+        onClick={() => {
+          drive.clear()
+          void farm.send('center')
+        }}
+      >
+        <RotateCcw />
+      </button>
+    </div>
+  )
+}
+export function KeyboardHint({ drive }: { drive: Drive }) {
+  return (
+    <button className="keyboard" onClick={drive.focus}>
+      <Keyboard size={17} /> Focus to drive <kbd>WASD</kbd> <kbd>Q E</kbd> <kbd>↑↓←→</kbd>
+    </button>
+  )
+}

@@ -1,0 +1,73 @@
+import type { Skin } from '../core/protocol'
+export const isNative = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
+export async function native<T>(op: string, args: Record<string, unknown> = {}) {
+  if (!isNative()) throw new Error('Use the installed app for on-site maintenance.')
+  const { invoke } = await import('@tauri-apps/api/core')
+  try {
+    return await invoke<T>(op, args)
+  } catch (e) {
+    throw new Error(String(e))
+  }
+}
+export class APIError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message)
+  }
+}
+export type Invitation = {
+  id: string
+  name: string
+  skin: Skin
+  expires: number
+  online: boolean
+  approved?: boolean
+  manager?: boolean
+  terminal?: string
+}
+export type Ticket = Invitation & { code: string; ticket: string }
+export type Terminal = { id: string; label: string; online: boolean; manager: boolean }
+export type Pending = { claim: string; label: string; expires: number }
+export type Access = { pending: Pending | null; terminals: Terminal[] }
+export function base(demo: boolean) {
+  return '/api/' + (demo ? 'demo/' : '') + 'v1/'
+}
+export async function api<T>(demo: boolean, path: string, data: Record<string, string> = {}): Promise<T> {
+  if (isNative()) return native('service', { path, data, demo })
+  const r = await fetch(base(demo) + path, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(data),
+    cache: 'no-store',
+    signal: AbortSignal.timeout(9500),
+  })
+  const json = (await r.json()) as T & { error?: string }
+  if (!r.ok) throw new APIError(json.error || 'Connection failed. Try again.', r.status)
+  return json
+}
+export function unit<T>(demo: boolean, id: string, path: string, data: Record<string, string> = {}) {
+  return api<T>(demo, 'd/' + id + '/' + path, data)
+}
+export function route() {
+  if (isNative()) return new URLSearchParams(location.search).get('route') || '/app'
+  return location.pathname.replace(/\/$/, '') || '/'
+}
+export function url(path: string) {
+  if (!isNative()) return path
+  const [target, fragment] = path.split('#')
+  return '/index.html?route=' + encodeURIComponent(target) + (fragment ? '#' + fragment : '')
+}
+export function go(path: string) {
+  location.href = url(path)
+}
+export function getTicket() {
+  if (typeof location === 'undefined') return
+  const m = location.hash.match(/^#(ticket|sandbox)=([a-f0-9]{64})$/)
+  if (!m) return
+  history.replaceState(null, '', location.pathname + location.search)
+  return { demo: m[1] === 'sandbox', value: m[2] }
+}
+export const incoming = getTicket()
