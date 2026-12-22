@@ -1,0 +1,4 @@
+# Optional for real relay. Keep in .dev.vars locally or Wrangler secrets for each environment.
+TURN_KEY_ID=
+TURN_KEY_API_TOKEN=
+TURN_DEVICE_IDS=
