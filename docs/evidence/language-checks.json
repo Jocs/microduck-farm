@@ -1,131 +1,129 @@
 {
-  "checked": "2026-12-22T23:59:22.654Z",
+  "checked": "2026-12-23T00:59:46Z",
   "base": "07c323a",
-  "build": "bb7197f4afea732a8b83aee4bdf622c67b1e91ae61d992e41ad2722a66af61f6",
+  "changes": [
+    "5b32aeb",
+    "fcb2aad",
+    "925b040",
+    "4ee8565"
+  ],
+  "build": "1af23346ec482f747335f0e4d2d50978e94aff8c651cf557741df332752c891b",
   "local": {
+    "engines": [
+      "chromium",
+      "webkit"
+    ],
+    "languages": [
+      "en",
+      "zh-Hans",
+      "zh-Hant"
+    ],
+    "browserTests": 36,
     "layout": {
-      "languages": [
-        "en",
-        "zh-Hans",
-        "zh-Hant"
+      "routes": [
+        "/",
+        "/docs",
+        "/app/settings"
       ],
       "widths": [
+        300,
         320,
         360,
         375,
         390,
+        425,
         430,
-        460,
         480,
-        650,
         720,
-        721,
         768,
         844,
         900,
         901,
         920,
         960,
+        980,
         981,
-        1000,
         1080,
         1081,
         1140,
         1141,
-        1150,
+        1200,
         1220,
         1221,
+        1240,
         1280,
         1440,
         1920
       ],
+      "cases": 504,
+      "scope": "Checked header and footer overflow, language menu bounds and option hit targets. Verified both Glow Sans weights in Chinese.",
+      "errors": []
+    },
+    "hero": {
+      "widthRange": [
+        300,
+        2560
+      ],
+      "cases": 198,
+      "scope": "Checked tagline line count, lead height and horizontal overflow.",
+      "errors": []
+    },
+    "accessibility": {
       "routes": [
         "/",
         "/docs",
-        "/app",
-        "/app/demo"
+        "/app/settings"
       ],
-      "engines": [
-        "chromium",
-        "webkit"
-      ],
-      "cases": 672,
-      "errors": [],
-      "scope": "Document and header overflow, navigation wrapping and footer credit bounds at 900 px height, 390 px for the 844 px landscape view."
-    },
-    "accessibility": {
-      "zh-Hans": {
-        "views": [
-          "/",
-          "/docs",
-          "/app",
-          "/app/add",
-          "/app/settings",
-          "/app/demo",
-          "健康",
-          "日志",
-          "设备设置",
-          "控制",
-          "safety",
-          "Invitation diagram",
-          "App availability",
-          "Soccer setup",
-          "Soccer pitch"
-        ],
-        "browsers": [
-          "chromium",
-          "webkit"
-        ],
-        "widths": [
-          1440,
-          390
-        ],
-        "passed": 60,
-        "violations": 0
+      "tool": "axe-core",
+      "localeByWidth": {
+        "390": "zh-Hant",
+        "1440": "zh-Hans"
       },
-      "zh-Hant": {
-        "views": [
-          "/",
-          "/docs",
-          "/app",
-          "/app/add",
-          "/app/settings",
-          "/app/demo",
-          "健康",
-          "記錄",
-          "裝置設定",
-          "控制",
-          "safety",
-          "Invitation diagram",
-          "App availability",
-          "Soccer setup",
-          "Soccer pitch"
-        ],
-        "browsers": [
-          "chromium",
-          "webkit"
-        ],
-        "widths": [
-          1440,
-          390
-        ],
-        "passed": 60,
-        "violations": 0
-      }
+      "menuOpen": true,
+      "passed": 12,
+      "violations": 0
     }
   },
   "browser": {
     "preview": {
-      "version": "195c54a6-8ef3-4943-95f0-18b6ef78a658",
-      "assets": 45,
-      "passed": 14,
-      "total": 14
+      "version": "555340e2-fdb4-40d2-a833-caaa56557d0d",
+      "assets": 49,
+      "passed": 18,
+      "total": 18,
+      "additionalChecks": {
+        "cases": 54,
+        "widths": [
+          390,
+          768,
+          1440
+        ],
+        "routes": [
+          "/",
+          "/docs",
+          "/app/settings"
+        ],
+        "scope": "Language switching, menu visibility and bounds, Chinese fonts, GitHub icon, footer text, hero and social metadata."
+      }
     },
     "production": {
-      "version": "0c673285-babf-4f48-9d00-ab2c231225c7",
-      "assets": 45,
-      "passed": 14,
-      "total": 14
+      "version": "9c6d14f2-e713-49fe-adca-e53f700fcc8c",
+      "assets": 49,
+      "passed": 18,
+      "total": 18,
+      "additionalChecks": {
+        "cases": 54,
+        "widths": [
+          390,
+          768,
+          1440
+        ],
+        "routes": [
+          "/",
+          "/docs",
+          "/app/settings"
+        ],
+        "scope": "Language switching, menu visibility and bounds, Chinese fonts, GitHub icon, footer text, hero and social metadata."
+      }
     }
   }
 }

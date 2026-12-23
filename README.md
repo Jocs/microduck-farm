@@ -172,7 +172,7 @@ Build native clients locally with Go, the [Tauri prerequisites](https://v2.tauri
 
 ## Documentation
 
-The website, [online guide](https://microduckfarm.dev/docs), and console support English, Simplified Chinese, and Traditional Chinese. They follow your browser language until you choose a language in the navigation menu or console settings. Your choice is saved in this browser.
+The website, [online guide](https://microduckfarm.dev/docs), and console support English, Simplified Chinese, and Traditional Chinese. The default follows your browser language. Choose a language in the website or guide footer, or at the bottom of **Settings** in the console. Your choice is saved in this browser.
 
 The engineering notes below are in Chinese.
 

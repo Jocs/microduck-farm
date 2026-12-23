@@ -10,19 +10,19 @@
 
 ### 当前线上版本
 
-官网和文档页的导航栏与页脚已加入 GitHub 入口。官网、文档和控制台支持英语、简体中文和繁体中文。首次访问按浏览器偏好选择语言，手动选择保存在当前浏览器中。
+官网首屏与分享预览采用新文案，GitHub 入口带有图标。官网与文档页的语言菜单位于页脚，控制台的语言菜单位于设置面板底部。三处均支持英语、简体中文和繁体中文，首次访问跟随浏览器偏好。中文界面使用本地加载的 Glow Sans。
 
 本次以 `07c323a` 的线上版本为基线，仅合入上述界面变更。主分支后续的设备控制、协议与 Worker 改动未随本次上线。预览与生产的[构建摘要及归档检查](evidence/release-check.json)一致，两个环境分别由下表中的最终版本承接 [100% 流量](evidence/current-traffic.json)。应用版本 0.1.0，协议 v1。
 
 | 环境或阶段 | UTC | 部署 ID | Worker 版本 ID |
 |---|---|---|---|
-| [隔离预览](https://preview.microduckfarm.dev) | 2026-12-22 23:52:51 | `1e344905-91b0-4c15-84cf-3c6a41afc22f` | `195c54a6-8ef3-4943-95f0-18b6ef78a658` |
-| [生产预加载](evidence/http-primed.json) | 2026-12-22 23:55:19 | `70d70de1-b24e-4660-810d-442698321d9a` | `924928e3-4c2b-4c19-a5f8-8ed91137d232` |
-| [生产](https://microduckfarm.dev) | 2026-12-22 23:57:49 | `af1019c4-b08e-46cf-a8f1-f49d9e53ecae` | `0c673285-babf-4f48-9d00-ab2c231225c7` |
+| [隔离预览](https://preview.microduckfarm.dev) | 2026-12-23 00:55:00 | `a7ac58ba-dd28-4a04-9ebe-77cb7a0859d5` | `555340e2-fdb4-40d2-a833-caaa56557d0d` |
+| [生产预加载](evidence/http-primed.json) | 2026-12-23 00:56:51 | `549888eb-fd9d-4c25-b028-ba706227bbdd` | `d8af7ad8-b181-4b01-a9d2-009cbce8f01d` |
+| [生产](https://microduckfarm.dev) | 2026-12-23 00:57:54 | `3f83d828-0511-4af4-a2cf-cc0e5c1f1c4b` | `9c6d14f2-e713-49fe-adca-e53f700fcc8c` |
 
-生产预加载保留旧页面和 Worker，先添加 [8 个带哈希的文件](evidence/primed-bundles.json)。切换页面后，[预览](evidence/http-preview.json)和[生产](evidence/http-production.json)均核对 45 个静态资源、TLS、路由、WebSocket 和沙盒清理。参见[三种语言布局和无障碍检查](evidence/language-checks.json)、[预览浏览器复测](evidence/browser-language-preview.json)及[生产浏览器复测](evidence/browser-language-production.json)。
+生产预加载保留旧页面和 Worker，先添加 [8 个带哈希的文件](evidence/primed-bundles.json)。切换页面后，[预览](evidence/http-preview.json)和[生产](evidence/http-production.json)均核对 49 个静态资源、TLS、路由、WebSocket 和沙盒清理。参见[三种语言布局和无障碍检查](evidence/language-checks.json)、[预览浏览器复测](evidence/browser-language-preview.json)及[生产浏览器复测](evidence/browser-language-production.json)。
 
-最近的生产回退版本 `924928e3-4c2b-4c19-a5f8-8ed91137d232` 保留了 `2a807687-49f2-4c58-975e-6308529dacf3` 的页面。详见[部署历史](evidence/deployments.json)和[回退步骤](#回退与数据)。
+最近的生产回退版本 `d8af7ad8-b181-4b01-a9d2-009cbce8f01d` 保留了 `0c673285-babf-4f48-9d00-ab2c231225c7` 的页面。详见[部署历史](evidence/deployments.json)和[回退步骤](#回退与数据)。
 
 ### 上一版官网页脚调整
 
