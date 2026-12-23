@@ -25,11 +25,17 @@ function GitHubLink({ onClick }: { onClick?: () => void }) {
 function Nav() {
   const tr = useTranslation()
   useEffect(() => {
-    document.title = tr(
-      route() === '/docs'
-        ? 'Setup, control & privacy · MicroDuck Farm docs'
-        : 'MicroDuck Farm — Your flock. One console.',
-    )
+    if (route() === '/docs') {
+      document.title = tr('Setup, control & privacy · MicroDuck Farm docs')
+      return
+    }
+    document.title = brand + ' — ' + tr(strap)
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', document.title)
+    for (const meta of document.querySelectorAll(
+      'meta[name="description"], meta[property="og:description"]',
+    )) {
+      meta.setAttribute('content', tr(lead))
+    }
   }, [tr])
   const [open, set] = useState(false)
   return (
@@ -128,7 +134,13 @@ function Hero() {
             </h1>
             <p className="tagline">{tr(strap)}</p>
           </div>
-          <p className="lead">{tr(lead)}</p>
+          <p className="lead">
+            {tr(lead)
+              .split(/(?<=，)/)
+              .map((clause) => (
+                <span key={clause}>{clause}</span>
+              ))}
+          </p>
           <div className="cta">
             <a className="button primary" href="#demo">
               <Gamepad2 size={26} /> {tr('Try the demo')}

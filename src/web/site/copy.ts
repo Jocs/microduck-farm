@@ -1,6 +1,6 @@
 export const lead =
-  'Send a duck exploring. Line up a shot, chase a laser or get two ducks singing together. Switch between them in one console.'
-export const strap = 'Your flock. One console.'
+  'Bring your MicroDucks to the farm, play from anywhere, and pass the controls to a friend.'
+export const strap = 'Raise your ducks. Share the fun.'
 export const nav = [
   ['Demo', '/#demo'],
   ['Games', '/#play'],

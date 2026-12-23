@@ -8,6 +8,10 @@ test('language persists across the site, docs and console without resetting a si
   await expect(picker).toHaveAccessibleName('Language')
   await picker.selectOption('zh-Hans')
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
+  await expect(page.locator('.tagline')).toHaveText('养自己的鸭子，分享快乐。')
+  await expect(page.locator('.lead')).toHaveText(
+    '把你的 MicroDuck 带进农场，随时随地玩耍，也可以把控制权交给朋友。',
+  )
   await expect(page.locator('#play h2')).toHaveText(/选择\s*任务/)
   await page.locator('#main-nav').getByRole('link', { name: '文档' }).click()
   await expect(page).toHaveTitle(/安装、控制和隐私/)
@@ -36,6 +40,7 @@ test.describe('mobile language selection', () => {
   test('honors browser preferences then remembers a manual choice', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hant')
+    await expect(page.locator('.tagline')).toHaveText('養自己的鴨子，分享快樂。')
     await click(page, '開啟導覽')
     await expect(page.locator('#main-nav a[href*="github.com"]')).toBeVisible()
     await page.getByRole('combobox', { name: '語言' }).selectOption('zh-Hans')

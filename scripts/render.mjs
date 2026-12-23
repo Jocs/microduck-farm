@@ -12,10 +12,7 @@ const fill = (page, content) =>
   page.replace('<div id="root"></div>', () => '<div id="root">' + content + '</div>')
 const shell = base.replace(/<link rel="preload"[^>]+as="image"[^>]*>/g, '')
 const docs = shell
-  .replace(
-    '<title>MicroDuck Farm — Your flock. One console.</title>',
-    '<title>Setup, control &amp; privacy · MicroDuck Farm docs</title>',
-  )
+  .replace(/<title>[^<]+<\/title>/, '<title>Setup, control &amp; privacy · MicroDuck Farm docs</title>')
   .replaceAll('https://microduckfarm.dev/"', 'https://microduckfarm.dev/docs"')
   .replace(
     /<meta name="description".*?>/,

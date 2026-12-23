@@ -40,6 +40,10 @@ test('poster to Pip, geometry target, center, retry, Echo, Dot, full console and
 }, info) => {
   await page.goto('/')
   await expect(page.locator('h1')).toHaveCount(1)
+  await expect(page.locator('.tagline')).toHaveText('Raise your ducks. Share the fun.')
+  await expect(page.locator('.lead')).toHaveText(
+    'Bring your MicroDucks to the farm, play from anywhere, and pass the controls to a friend.',
+  )
   await expect(page.getByRole('heading', { name: 'MicroDuck Farm', level: 1 })).toBeVisible()
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://microduckfarm.dev/')
   await expect(page.getByText('Simulated preview · No robot required', { exact: true })).toBeVisible()

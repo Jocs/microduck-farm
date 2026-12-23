@@ -1,11 +1,10 @@
 // Messages are keyed by the English UI text. Values are Simplified and Traditional Chinese.
 export const messages: Readonly<Record<string, readonly [string, string]>> = {
-  'Send a duck exploring. Line up a shot, chase a laser or get two ducks singing together. Switch between them in one console.':
-    [
-      '派一只机械鸭去探索，瞄准球门射一脚，追逐光点，或让两只鸭一起合唱。在一个控制台就能随时切换。',
-      '派一隻機械鴨去探索，瞄準球門射一腳，追逐光點，或讓兩隻鴨一起合唱。在一個控制台就能隨時切換。',
-    ],
-  'Your flock. One console.': ['一群鸭，一个控制台。', '一群鴨，一個控制台。'],
+  'Bring your MicroDucks to the farm, play from anywhere, and pass the controls to a friend.': [
+    '把你的 MicroDuck 带进农场，随时随地玩耍，也可以把控制权交给朋友。',
+    '把你的 MicroDuck 帶進農場，隨時隨地玩耍，也可以把控制權交給朋友。',
+  ],
+  'Raise your ducks. Share the fun.': ['养自己的鸭子，分享快乐。', '養自己的鴨子，分享快樂。'],
   Demo: ['演示', '演示'],
   Games: ['玩法', '玩法'],
   'Get started': ['快速上手', '快速上手'],
@@ -1650,10 +1649,6 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Setup, control & privacy · MicroDuck Farm docs': [
     '安装、控制和隐私 · MicroDuck Farm 使用指南',
     '安裝、控制和隱私 · MicroDuck Farm 使用指南',
-  ],
-  'MicroDuck Farm — Your flock. One console.': [
-    'MicroDuck Farm — 一群鸭，一个控制台。',
-    'MicroDuck Farm — 一群鴨，一個控制台。',
   ],
   'Waiting for approval. Check {terminal}Device settings on the original terminal.': [
     '等待批准。请在原终端的「设备设置」中核对{terminal}请求。',

@@ -150,7 +150,8 @@ try {
     )
     if (file === 'index') {
       assert.ok(b.toString().includes('id="demo"'))
-      assert.match(b.toString(), /Your flock\. One console\./)
+      const tagline = b.toString().match(/class="tagline">([^<]+)</)?.[1]
+      assert.ok(tagline && b.toString().includes('<title>MicroDuck Farm — ' + tagline + '</title>'))
     }
   }
   for (const path of [
