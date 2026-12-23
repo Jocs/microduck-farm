@@ -36,7 +36,8 @@
 .nav-wrap nav {
   display: flex;
   margin-left: auto;
-  gap: clamp(24px, 3vw, 53px);
+  gap: clamp(20px, 8vw - 72px, 53px);
+  white-space: nowrap;
   font-weight: 700;
   font-size: 15px;
 }
@@ -725,10 +726,10 @@
 }
 @media (max-width: 1080px) {
   .nav-wrap {
-    gap: 22px;
+    gap: 14px;
   }
   .nav-wrap nav {
-    gap: 19px;
+    gap: clamp(12px, 10vw - 78px, 22px);
     font-size: 14px;
   }
   .brand {
@@ -809,7 +810,6 @@
 @media (max-width: 900px) {
   .nav-wrap {
     min-height: 66px;
-    gap: 14px;
   }
   .nav-wrap > .button {
     margin-left: auto;
@@ -1188,6 +1188,12 @@
   .workbench .set {
     width: clamp(106.451613cqh, 100cqw, 116cqh);
     mask-image: linear-gradient(90deg, transparent, black 13% 87%, transparent);
+  }
+}
+@media (max-width: 425px) {
+  .footer nav {
+    grid-template-columns: repeat(3, max-content);
+    display: grid;
   }
 }
 @media (max-width: 370px) {

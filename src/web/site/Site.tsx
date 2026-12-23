@@ -8,6 +8,19 @@ import { Workbench, Ticker, useMotion } from './Workbench'
 import { Downloads, Start } from './Connect'
 import { Games } from './Games'
 
+function GitHubLink({ onClick }: { onClick?: () => void }) {
+  return (
+    <a
+      href="https://github.com/Jocs/microduck-farm"
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={onClick}
+    >
+      GitHub <ArrowUpRight size={15} aria-hidden="true" />
+    </a>
+  )
+}
+
 function Nav() {
   const [open, set] = useState(false)
   return (
@@ -21,6 +34,7 @@ function Nav() {
             </a>
           ))}
           <Downloads />
+          <GitHubLink onClick={() => set(false)} />
         </nav>
         <a className="button yellow small" href="/app">
           Open console <ArrowUpRight />
@@ -63,6 +77,7 @@ function Footer() {
             Licenses
           </a>
           <a href="/docs">Docs</a>
+          <GitHubLink />
           <a href="/app">
             Console <ArrowUpRight size={15} />
           </a>

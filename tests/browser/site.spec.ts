@@ -76,6 +76,24 @@ test('poster to Pip, geometry target, center, retry, Echo, Dot, full console and
     ),
   ).toBe(0)
 })
+test('GitHub links in the main menu and footer lead to the Farm repository', async ({ page }) => {
+  for (const path of ['/', '/docs']) {
+    await page.goto(path)
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 844 })
+      if (width === 390) await click(page, 'Open navigation')
+      for (const name of ['Main navigation', 'Footer']) {
+        const nav = page.getByRole('navigation', { name })
+        const link = nav.getByRole('link', { name: 'GitHub', exact: true })
+        await expect(link).toBeVisible()
+        await expect(link).toHaveAttribute('href', 'https://github.com/Jocs/microduck-farm')
+        await expect(link).toHaveAttribute('target', '_blank')
+        await expect(link).toHaveAttribute('rel', /\bnoopener\b/)
+      }
+    }
+  }
+})
+
 test('legal routes, fresh navigation, deep links, guides, FAQ and story panels', async ({ page }) => {
   for (const path of [
     '/',
