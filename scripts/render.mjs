@@ -12,16 +12,16 @@ const fill = (page, content) =>
   page.replace('<div id="root"></div>', () => '<div id="root">' + content + '</div>')
 const shell = base.replace(/<link rel="preload"[^>]+as="image"[^>]*>/g, '')
 const docs = shell
-  .replace(/<title>[^<]+<\/title>/, '<title>Setup, control &amp; privacy · MicroDuck Farm docs</title>')
+  .replace(/<title>[^<]+<\/title>/, '<title>Setup, control &amp; privacy · Microduck Farm docs</title>')
   .replaceAll('https://microduckfarm.dev/"', 'https://microduckfarm.dev/docs"')
   .replace(
     /<meta name="description".*?>/,
-    '<meta name="description" content="Installation, one-duck pairing, GameSir controls, network troubleshooting and privacy in MicroDuck Farm."/>',
+    '<meta name="description" content="Installation, one-duck pairing, GameSir controls, network troubleshooting and privacy in Microduck Farm."/>',
   )
 const app = shell
   .replace(
     /<title>[^<]+<\/title>/,
-    '<title>My farm · MicroDuck Farm</title><meta name="robots" content="noindex"/>',
+    '<title>My farm · Microduck Farm</title><meta name="robots" content="noindex"/>',
   )
   .replace(/<link rel="canonical"[^>]+>/, '')
 await Promise.all(

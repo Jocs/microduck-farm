@@ -1,4 +1,4 @@
-MicroDuck Farm
+Microduck Farm
 Third-party notices for the web interface and embedded client UI
 
 ------------------------------------------------------------------------

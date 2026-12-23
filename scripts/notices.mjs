@@ -29,7 +29,7 @@ const entries = [
   ['@fontsource-variable/dm-sans'],
 ]
 const parts = [
-  'MicroDuck Farm\nThird-party notices for the web interface and embedded client UI',
+  'Microduck Farm\nThird-party notices for the web interface and embedded client UI',
   'Includes the Three.js meshoptimizer decoder 1.1, Copyright (C) 2016-2026, by Arseny Kapoulkine. See the meshoptimizer MIT license below. The build uses the Vite preload helper and Rolldown runtime.',
 ]
 for (const [name, parent, license = 'LICENSE'] of entries) {

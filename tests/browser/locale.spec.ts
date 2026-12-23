@@ -24,12 +24,14 @@ test('language persists across the site, docs and console without resetting a si
   await pick(page, '简体中文')
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
   await expect(page.locator('.tagline')).toHaveText('养自己的鸭子，和朋友一起玩。')
-  await expect(page).toHaveTitle('MicroDuck Farm — 养自己的鸭子，和朋友一起玩。')
+  await expect(page).toHaveTitle('Microduck Farm — 养自己的鸭子，和朋友一起玩。')
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', await page.title())
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /认识 Pip 和 Echo/)
-  await expect(page.locator('.disclosure')).toHaveText('浏览器模拟体验 · 无需机械鸭 · 暂未开放实机操控')
+  await expect(page.locator('.disclosure')).toHaveText(
+    '浏览器模拟体验 · 无需 Microduck · 暂未开放实机操控',
+  )
   await expect(page.locator('.lead')).toHaveText(
-    '把你的 MicroDuck 养在农场里，出门也能远程操控，还能把控制权交给朋友。',
+    '把你的 Microduck 养在农场里，出门也能远程操控，还能把控制权交给朋友。',
   )
   await expect(page.locator('#faq-2 a')).toHaveText('开始试玩')
   await expect(page.locator('#faq-5 a')).toHaveText('隐私说明')
@@ -94,10 +96,10 @@ test.describe('mobile language selection', () => {
     await expect(page.getByRole('menu')).toBeInViewport({ ratio: 1 })
     await page.getByRole('menuitemradio', { name: '简体中文' }).click()
     await page.locator('header').getByRole('link', { name: '打开控制台' }).click()
-    await expect(page.getByText('认识你的第一只机械鸭。')).toBeVisible()
+    await expect(page.getByText('认识你的第一只 Microduck。')).toBeVisible()
     await pageSize(page)
     await pick(page, '繁體中文')
-    await expect(page.getByText('認識你的第一隻機械鴨。')).toBeVisible()
+    await expect(page.getByText('認識你的第一隻 Microduck。')).toBeVisible()
     await pageSize(page)
   })
 })
@@ -135,7 +137,9 @@ test('a manual choice still works when browser storage is blocked', async ({ pag
 test('language menu supports keyboard navigation, dismissal and focus return', async ({ page }) => {
   await page.goto('/docs')
   await expect(page.locator('header .language-trigger')).toHaveCount(0)
-  await expect(page.locator('footer')).toContainText('Microduck-kissqy')
+  await expect(page.locator('footer')).toContainText(
+    'Microduck Farm is an independent community project.',
+  )
   const trigger = page.getByRole('button', { name: 'Language · English' })
   await trigger.press('ArrowDown')
   const current = page.getByRole('menuitemradio', { checked: true })

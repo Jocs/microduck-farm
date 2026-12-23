@@ -13,7 +13,7 @@ import { useTranslation } from '../i18n'
 import { paths, upstream } from './copy'
 import { Heading } from './Heading'
 
-export function Upstream() {
+function Upstream() {
   return (
     <div className="upstream">
       {upstream.map(([name, href]) => (
@@ -52,7 +52,7 @@ function Compatibility() {
               )}
             </p>
             <a className="inline-link" href="#faq-9">
-              {tr('Will MicroDuck Farm work with my robot?')}
+              {tr('Will Microduck Farm work with my robot?')}
               <ArrowRight />
             </a>
           </dd>
@@ -74,7 +74,7 @@ function Compatibility() {
             {tr('Independent project')}
           </dt>
           <dd>
-            <p>{tr('MicroDuck Farm is an independent community project.')}</p>
+            <p>{tr('Microduck Farm is an independent community project.')}</p>
             <Upstream />
           </dd>
         </div>

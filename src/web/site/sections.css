@@ -29,8 +29,7 @@
   padding-block: clamp(48px, 5vw, 82px) 30px;
 }
 .share-lead,
-.share-actions,
-.credits {
+.share-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -364,13 +363,10 @@
 #compatibility dl {
   border-top: 3px solid var(--ink);
 }
-#compatibility dl > div,
-.faq-group {
+#compatibility dl > div {
   display: grid;
   grid-template-columns: 29% 1fr;
   gap: 5%;
-}
-#compatibility dl > div {
   border-bottom: 1px solid #08080c66;
   padding-block: 22px;
 }
@@ -412,13 +408,8 @@
 }
 
 /* Common questions, one expandable answer per link. */
-.faq-group {
-  margin-top: clamp(48px, 5vw, 80px);
-}
-.faq-group h3 {
-  font-size: clamp(26px, 2.7vw, 40px);
-  align-self: start;
-  padding-top: 18px;
+.faq-list {
+  margin-top: clamp(30px, 4vw, 52px);
 }
 .questions .answer-links {
   padding-bottom: 25px;
@@ -459,13 +450,6 @@
   right: 5%;
   top: 4%;
   filter: drop-shadow(5px 6px 0 var(--cyan));
-}
-.credits {
-  flex-wrap: wrap;
-  padding: 23px 0 32px;
-  border-top: 1px solid #ffffff40;
-  font-size: 14px;
-  color: #d1d0da;
 }
 .docs-body .github-link {
   display: flex;
@@ -551,9 +535,6 @@
     align-items: center;
     gap: 18px;
     flex-wrap: wrap;
-  }
-  .faq-group {
-    gap: 4%;
   }
   .share-lead {
     gap: 12px;
@@ -693,20 +674,12 @@
   .paths .button {
     min-height: 42px;
   }
-  #compatibility dl > div,
-  .faq-group {
+  #compatibility dl > div {
     grid-template-columns: 1fr;
     gap: 12px;
   }
   #compatibility dt {
     font-size: 18px;
-  }
-  .faq-group {
-    margin-top: 38px;
-  }
-  .faq-group h3 {
-    padding-top: 0;
-    font-size: 28px;
   }
   .questions summary {
     font-size: 17px;
@@ -748,10 +721,6 @@
   }
   .next-turn .button {
     min-height: 40px;
-  }
-  .credits {
-    align-items: start;
-    gap: 14px;
   }
 }
 @media (max-width: 374px) {

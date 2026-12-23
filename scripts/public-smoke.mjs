@@ -57,7 +57,7 @@ async function check(path, status, type) {
     assert.equal(r.headers.get('referrer-policy'), 'no-referrer')
     if (path.startsWith('/app') || stage === 'preview')
       assert.equal(r.headers.get('x-robots-tag'), 'noindex')
-    assert.match(b.toString(), /<title>[^<]*MicroDuck Farm/)
+    assert.match(b.toString(), /<title>[^<]*Microduck Farm/)
   }
   if (path.startsWith('/api/')) assert.match(r.headers.get('cache-control') || '', /no-store/)
   return { r, b }
@@ -124,7 +124,7 @@ try {
   }
   const health = JSON.parse((await check('/api/health', 200, /json/)).b)
   assert.deepEqual(Object.keys(health).sort(), ['product', 'protocol', 'stage', 'status', 'version'])
-  assert.equal(health.product, 'MicroDuck Farm')
+  assert.equal(health.product, 'Microduck Farm')
   assert.equal(health.protocol, 1)
   assert.equal(health.status, 'ok')
   assert.equal(health.stage, stage === 'production' ? 'production' : 'preview')
@@ -151,7 +151,7 @@ try {
     if (file === 'index') {
       assert.ok(b.toString().includes('id="demo"'))
       const tagline = b.toString().match(/class="tagline">([^<]+)</)?.[1]
-      assert.ok(tagline && b.toString().includes('<title>MicroDuck Farm — ' + tagline + '</title>'))
+      assert.ok(tagline && b.toString().includes('<title>Microduck Farm — ' + tagline + '</title>'))
     }
   }
   for (const path of [

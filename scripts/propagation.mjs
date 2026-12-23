@@ -39,9 +39,9 @@ async function settled() {
   const health = await get('/api/health')
   if (!health) return false
   const current = await health.json()
-  assert.equal(current.product, 'MicroDuck Farm')
-  assert.equal(current.stage, origin === 'https://microduckfarm.dev' ? 'production' : 'preview')
   if (current.version !== version) return false
+  assert.equal(current.product, 'Microduck Farm')
+  assert.equal(current.stage, origin === 'https://microduckfarm.dev' ? 'production' : 'preview')
   if (!(await matches(entryPoints))) return false
   // Include dynamic imports, workers and retained bundles for existing clients.
   for (let i = 0; i < chunks.length; i += 4) {

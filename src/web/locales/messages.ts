@@ -1,18 +1,18 @@
 // Messages are keyed by the English UI text. Values are Simplified and Traditional Chinese.
 export const messages: Readonly<Record<string, readonly [string, string]>> = {
-  'Bring your MicroDucks to the farm, play from anywhere, and pass the controls to a friend.': [
-    '把你的 MicroDuck 养在农场里，出门也能远程操控，还能把控制权交给朋友。',
-    '把你的 MicroDuck 養在農場裡，出門也能遠端操控，還能把控制權交給朋友。',
+  'Bring your Microduck robots to the farm, play from anywhere, and pass the controls to a friend.': [
+    '把你的 Microduck 养在农场里，出门也能远程操控，还能把控制权交给朋友。',
+    '把你的 Microduck 養在農場裡，出門也能遠端操控，還能把控制權交給朋友。',
   ],
   'Raise your ducks. Share the fun.': ['养自己的鸭子，和朋友一起玩。', '養自己的鴨子，和朋友一起玩。'],
   'Meet Pip and Echo in a browser simulation. See through their eyes, switch ducks, and take turns with a friend. No robot or account required.':
     [
-      '在浏览器模拟体验里认识 Pip 和 Echo。切换机械鸭，透过它们的眼睛看看周围，和朋友轮流操控。无需机械鸭或账号。',
-      '在瀏覽器模擬體驗裡認識 Pip 和 Echo。切換機械鴨，透過牠們的眼睛看看周圍，和朋友輪流操控。無需機械鴨或帳號。',
+      '在浏览器模拟体验里认识 Pip 和 Echo。切换 Microduck，透过它们的眼睛看看周围，和朋友轮流操控。无需 Microduck 或账号。',
+      '在瀏覽器模擬體驗裡認識 Pip 和 Echo。切換 Microduck，透過牠們的眼睛看看周圍，和朋友輪流操控。無需 Microduck 或帳號。',
     ],
   'Browser simulation · No robot required · Real robot controls are disabled': [
-    '浏览器模拟体验 · 无需机械鸭 · 暂未开放实机操控',
-    '瀏覽器模擬體驗 · 無需機械鴨 · 暫未開放實機操控',
+    '浏览器模拟体验 · 无需 Microduck · 暂未开放实机操控',
+    '瀏覽器模擬體驗 · 無需 Microduck · 暫未開放實機操控',
   ],
   Demo: ['体验演示', '體驗演示'],
   Games: ['玩法', '玩法'],
@@ -46,8 +46,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Then theirs.': ['下一轮交给朋友。', '下一輪交給朋友。'],
   'Your friend doesn’t need a robot. Invite them to try Pip, then take turns at the controls. Echo stays on your farm.':
     [
-      '朋友没有机械鸭也能玩。邀请朋友试试 Pip，轮流操控它。Echo 仍然留在你的农场里。',
-      '朋友沒有機械鴨也能玩。邀請朋友試試 Pip，輪流操控牠。Echo 仍然留在你的農場裡。',
+      '朋友没有 Microduck 也能玩。邀请朋友试试 Pip，轮流操控它。Echo 仍然留在你的农场里。',
+      '朋友沒有 Microduck 也能玩。邀請朋友試試 Pip，輪流操控牠。Echo 仍然留在你的農場裡。',
     ],
   'Simulated handoff': ['模拟交接', '模擬交接'],
   'Pick one duck.': ['选一只鸭。', '選一隻鴨。'],
@@ -155,8 +155,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'like to start?': ['哪一步开始？', '哪一步開始？'],
   'I’m just curious.': ['我想先试试', '我想先試試'],
   'Meet Pip and Echo in your browser. No sign-up or hardware needed.': [
-    '在浏览器里认识 Pip 和 Echo，无需注册，也不用准备机械鸭。',
-    '在瀏覽器裡認識 Pip 和 Echo，無需註冊，也不用準備機械鴨。',
+    '在浏览器里认识 Pip 和 Echo，无需注册，也不用准备 Microduck。',
+    '在瀏覽器裡認識 Pip 和 Echo，無需註冊，也不用準備 Microduck。',
   ],
   'I have an invite.': ['朋友邀请了我', '朋友邀請了我'],
   'Open the private link or enter your code. Check the duck’s name and ID, then request access.': [
@@ -165,7 +165,7 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   ],
   'Enter a code': ['输入配对码', '輸入配對碼'],
   'Pairing guide': ['配对指南', '配對指南'],
-  'I have a MicroDuck.': ['我有自己的机械鸭', '我有自己的機械鴨'],
+  'I have a Microduck.': ['我有自己的 Microduck', '我有自己的 Microduck'],
   'Check the hardware target and setup guide before you build the app. Real robot movement is still disabled.':
     [
       '构建应用前，先确认目标硬件并阅读接入指南。目前仍未开放实机运动。',
@@ -196,26 +196,24 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
       '目前可從原始碼在本機建置。正式安裝套件暫未開放下載。首次接入需要原生應用程式，網頁用於接受邀請和後續存取。',
     ],
   'Independent project': ['独立项目', '獨立專案'],
-  'MicroDuck Farm is an independent community project.': [
-    'MicroDuck Farm 是独立社区项目。',
-    'MicroDuck Farm 是獨立社群專案。',
+  'Microduck Farm is an independent community project.': [
+    'Microduck Farm 是独立社区项目。',
+    'Microduck Farm 是獨立社群專案。',
   ],
   'Before you': ['开始玩之前，', '開始玩之前，'],
   play: ['你可能想知道', '你可能想知道'],
   'Start playing': ['开始试玩', '開始試玩'],
   'Privacy details': ['隐私说明', '隱私說明'],
-  'Meet the farm': ['先试试', '先試試'],
   'Play together': ['和朋友玩', '和朋友玩'],
-  'Your own ducks': ['连接自己的鸭', '連接自己的鴨'],
-  'What is MicroDuck Farm?': ['MicroDuck Farm 是什么？', 'MicroDuck Farm 是什麼？'],
-  'MicroDuck Farm is a digital home for your MicroDuck robots. Give each duck a name, see through its eyes, and let a friend take a turn. You can try it all with simulated ducks in your browser today.':
+  'What is Microduck Farm?': ['Microduck Farm 是什么？', 'Microduck Farm 是什麼？'],
+  'Microduck Farm is a digital home for your Microduck robots. Give each duck a name, see through its eyes, and let a friend take a turn. You can try it all with simulated ducks in your browser today.':
     [
-      'MicroDuck Farm 是你给机械鸭建的数字农场。你可以给每只鸭起名字，透过它的眼睛看看周围，还能让朋友接手玩一会儿。现在就能用浏览器里的模拟鸭体验这些玩法。',
-      'MicroDuck Farm 是你給機械鴨建的數位農場。你可以給每隻鴨取名字，透過牠的眼睛看看周圍，還能讓朋友接手玩一會兒。現在就能用瀏覽器裡的模擬鴨體驗這些玩法。',
+      'Microduck Farm 是你给 Microduck 建的数字农场。你可以给每只鸭起名字，透过它的眼睛看看周围，还能让朋友接手玩一会儿。现在就能用浏览器里的模拟鸭体验这些玩法。',
+      'Microduck Farm 是你給 Microduck 建的數位農場。你可以給每隻鴨取名字，透過牠的眼睛看看周圍，還能讓朋友接手玩一會兒。現在就能用瀏覽器裡的模擬鴨體驗這些玩法。',
     ],
   'Do I need a robot or an account to play?': [
-    '没有机械鸭，也没有账号，能玩吗？',
-    '沒有機械鴨，也沒有帳號，能玩嗎？',
+    '没有 Microduck，也没有账号，能玩吗？',
+    '沒有 Microduck，也沒有帳號，能玩嗎？',
   ],
   'No. Open the demo and pick Pip or Echo. You can look for the purple ball, chase a red dot, or get both ducks singing without signing up or installing anything.':
     [
@@ -223,8 +221,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
       '可以。開啟演示，選 Pip 或 Echo，試著找紫色小球、追光，或者讓兩隻鴨唱首歌。無需註冊，也不用安裝應用程式。',
     ],
   'Am I controlling a real robot in the demo?': [
-    '演示里控制的是真实机械鸭吗？',
-    '演示裡控制的是真實機械鴨嗎？',
+    '演示里控制的是真实 Microduck 吗？',
+    '演示裡控制的是真實 Microduck 嗎？',
   ],
   'No. Pip and Echo are simulated, including their camera views and movements. You can practice switching ducks and handing over control. Physical movement is disabled while we test the hardware.':
     [
@@ -233,8 +231,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     ],
   'How to invite a friend': ['查看邀请步骤', '檢視邀請步驟'],
   'Can a friend play if they don’t own a duck?': [
-    '朋友没有机械鸭，也能玩我这只吗？',
-    '朋友沒有機械鴨，也能玩我這隻嗎？',
+    '朋友没有 Microduck，也能玩我这只吗？',
+    '朋友沒有 Microduck，也能玩我這隻嗎？',
   ],
   'Yes. In the demo console, select Pip and create a private invite in its device settings. Your friend opens the link or enters the code, then you approve their device. They start in viewing mode and can ask for a turn.':
     [
@@ -274,12 +272,12 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   ],
   'That’s the plan. The connection runs from the duck itself, so your home computer can stay off. The duck needs power and a network connection. Remote driving on real hardware still needs field testing and is disabled in this preview.':
     [
-      '按设计，机械鸭自己负责联网，家里的电脑可以关机。鸭子需要通电并保持联网。异地实机操控仍待现场测试，当前预览版尚未开放。',
-      '按設計，機械鴨自己負責連網，家裡的電腦可以關機。鴨子需要通電並保持連線。異地實機操控仍待現場測試，目前的預覽版尚未開放。',
+      '按设计，Microduck 自己负责联网，家里的电脑可以关机。鸭子需要通电并保持联网。异地实机操控仍待现场测试，当前预览版尚未开放。',
+      '按設計，Microduck 自己負責連網，家裡的電腦可以關機。鴨子需要通電並保持連線。異地實機操控仍待現場測試，目前的預覽版尚未開放。',
     ],
   'Hardware target': ['查看目标配置', '檢視目標配置'],
   'Setup guide': ['接入指南', '接入指南'],
-  'Will MicroDuck Farm work with my robot?': ['我的机械鸭能接入吗？', '我的機械鴨能接入嗎？'],
+  'Will Microduck Farm work with my robot?': ['我的 Microduck 能接入吗？', '我的 Microduck 能接入嗎？'],
   'Our first hardware target is a calibrated kissqy R3 build. We haven’t verified it on a physical robot yet. Compatibility with original Pollen Robotics units and other builds is also unconfirmed. Desktop and mobile downloads aren’t available yet.':
     [
       '我们优先验证已完成标定的 kissqy R3 复刻版。目前还没有完成实机验证，Pollen Robotics 原厂版和其他配置的兼容性也待确认。桌面端和手机端暂未开放正式下载。',
@@ -304,8 +302,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     ],
   'As a guest, open the private link or enter the code in Add a duck. Check the duck’s name and short ID, then request access. Wait for approval.':
     [
-      '访客打开私人链接，或在「添加一只机械鸭」中输入配对码。核对鸭子的名称和短 ID，申请访问并等待批准。',
-      '訪客開啟私人連結，或在「新增一隻機械鴨」中輸入配對碼。核對鴨子的名稱和短 ID，申請存取並等待批准。',
+      '访客打开私人链接，或在「添加一只 Microduck」中输入配对码。核对鸭子的名称和短 ID，申请访问并等待批准。',
+      '訪客開啟私人連結，或在「新增一隻 Microduck」中輸入配對碼。核對鴨子的名稱和短 ID，申請存取並等待批准。',
     ],
   'As the manager, match the guest’s terminal ID before approving. They can now view this duck and request control. Their access continues until revoked, even after the invitation expires.':
     [
@@ -324,14 +322,14 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     ],
   'The duck needs power and a network connection. Pair your phone separately with each duck. A home computer can stay off by design. Remote driving on hardware is disabled pending field tests.':
     [
-      '机械鸭需要通电并保持联网。手机要与每只鸭分别配对。按设计，家里的电脑可以关机。异地实机操控仍待现场测试，暂未开放。',
-      '機械鴨需要通電並保持連線。手機要與每隻鴨分別配對。按設計，家裡的電腦可以關機。異地實機操控仍待現場測試，暫未開放。',
+      'Microduck 需要通电并保持联网。手机要与每只鸭分别配对。按设计，家里的电脑可以关机。异地实机操控仍待现场测试，暂未开放。',
+      'Microduck 需要通電並保持連線。手機要與每隻鴨分別配對。按設計，家裡的電腦可以關機。異地實機操控仍待現場測試，暫未開放。',
     ],
   'Install Duck Bridge': ['安装 Duck Bridge', '安裝 Duck Bridge'],
   'Start with a calibrated kissqy R3 duck. Finish flashing, Wi-Fi setup, servo calibration and IMU checks with the upstream tools. Stop movement and AI, support the robot and keep it within reach.':
     [
-      '请使用已校准的 kissqy R3 机械鸭。先用上游工具完成刷机、Wi-Fi 配置、舵机校准和 IMU 检查。停止运动和 AI，托稳机器人并确保随时能触及它。',
-      '請使用已校準的 kissqy R3 機械鴨。先用上游工具完成刷機、Wi-Fi 配置、舵機校準和 IMU 檢查。停止運動和 AI，託穩機器人並確保隨時能觸及它。',
+      '请使用已校准的 kissqy R3 Microduck。先用上游工具完成刷机、Wi-Fi 配置、舵机校准和 IMU 检查。停止运动和 AI，托稳机器人并确保随时能触及它。',
+      '請使用已校準的 kissqy R3 Microduck。先用上游工具完成刷機、Wi-Fi 配置、舵機校準和 IMU 檢查。停止運動和 AI，託穩機器人並確保隨時能觸及它。',
     ],
   'In a local desktop or mobile build, choose Connect nearby. Allow local network access, then pick a discovered device or enter user@IP. Find the address on your router or in the “kissqy current IP” Bluetooth name. You do not need to pair Bluetooth to read it.':
     [
@@ -353,16 +351,16 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
       '可以从源码在本地构建原生应用进行测试。预览版暂未提供已签名的商店下载。安装程序不会添加固件、模型或校准文件。',
       '可以從原始碼在本地構建原生應用進行測試。預覽版暫未提供已簽名的商店下載。安裝程式不會新增韌體、模型或校準檔案。',
     ],
-  'Pair one duck': ['配对一只机械鸭', '配對一隻機械鴨'],
+  'Pair one duck': ['配对一只 Microduck', '配對一隻 Microduck'],
   'On a managing terminal, open the duck, then Device settings → Connect another device. Share the link privately or use its eight-digit code. Both expire after five minutes and share one redemption.':
     [
-      '在管理终端上打开机械鸭，选择「设备设置」→「连接其他设备」。私下分享邀请链接或八位配对码。两者在五分钟后过期，且共用一次兑换机会。',
-      '在管理終端裝置上開啟機械鴨，選擇「裝置設定」→「連線其他裝置」。私下分享邀請連結或八位配對碼。兩者在五分鐘後過期，且共用一次兌換機會。',
+      '在管理终端上打开 Microduck，选择「设备设置」→「连接其他设备」。私下分享邀请链接或八位配对码。两者在五分钟后过期，且共用一次兑换机会。',
+      '在管理終端裝置上開啟 Microduck，選擇「裝置設定」→「連線其他裝置」。私下分享邀請連結或八位配對碼。兩者在五分鐘後過期，且共用一次兌換機會。',
     ],
   'Removing a duck clears this terminal’s access. A manager can revoke one guest without affecting the others. If the manager is lost, use SSH recovery on the local network. Uninstalling the service disconnects all terminals.':
     [
-      '移除机械鸭会清除本机访问权限。管理端可以单独撤销某位访客的权限。若管理端丢失，可在局域网内通过 SSH 恢复。卸载服务会断开所有终端。',
-      '移除機械鴨會清除本機存取權限。管理端可以單獨撤銷某位訪客的權限。若管理端丟失，可在區域網內透過 SSH 恢復。解除安裝服務會斷開所有終端裝置。',
+      '移除 Microduck 会清除本机访问权限。管理端可以单独撤销某位访客的权限。若管理端丢失，可在局域网内通过 SSH 恢复。卸载服务会断开所有终端。',
+      '移除 Microduck 會清除本機存取權限。管理端可以單獨撤銷某位訪客的權限。若管理端丟失，可在區域網內透過 SSH 恢復。解除安裝服務會斷開所有終端裝置。',
     ],
   'Control and stop': ['操控与停止', '操控與停止'],
   'Take control only with clear space and a fresh view. Check the pose, return HOME if necessary and enable walking. Select the driving area to use WASD, Q/E and the arrow keys. On touch screens, turn the phone sideways and use the two sticks.':
@@ -372,8 +370,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     ],
   'Releasing an input requests zero speed. Stop ends Farm behavior and requests a hold. HOME changes posture. Torque off removes support. Always hold the duck before switching off torque.':
     [
-      '松开输入会请求归零速度。「停止」会结束当前活动并请求保持姿态。HOME 会改变姿态。卸力会让机械鸭失去支撑，操作前务必托稳。',
-      '鬆開輸入會請求歸零速度。「停止」會結束當前活動並請求保持姿態。HOME 會改變姿態。卸力會讓機械鴨失去支撐，操作前務必託穩。',
+      '松开输入会请求归零速度。「停止」会结束当前活动并请求保持姿态。HOME 会改变姿态。卸力会让 Microduck 失去支撑，操作前务必托稳。',
+      '鬆開輸入會請求歸零速度。「停止」會結束當前活動並請求保持姿態。HOME 會改變姿態。卸力會讓 Microduck 失去支撐，操作前務必託穩。',
     ],
   'Stop does not replace a hardware emergency stop. It cannot force another controller to release. If the stop is unconfirmed, check in person. All real motion writes remain locked in this preview.':
     [
@@ -382,8 +380,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     ],
   'Pair to the duck’s ZERO, not to the viewing phone. Support the duck, end activities and verify torque is off first. On a powered-off controller hold A + HOME. Release when the light flashes.':
     [
-      '请将手柄与机械鸭的 ZERO 配对。先托稳机械鸭，结束活动并确认已卸力。手柄关机时按住 A + HOME，指示灯闪烁后松开。',
-      '請將手把與機械鴨的 ZERO 配對。先託穩機械鴨，結束活動並確認已卸力。手把關機時按住 A + HOME，指示燈閃爍後鬆開。',
+      '请将手柄与 Microduck 的 ZERO 配对。先托稳 Microduck，结束活动并确认已卸力。手柄关机时按住 A + HOME，指示灯闪烁后松开。',
+      '請將手把與 Microduck 的 ZERO 配對。先託穩 Microduck，結束活動並確認已卸力。手把關機時按住 A + HOME，指示燈閃爍後鬆開。',
     ],
   'For slow yellow flashes, hold HOME and the small capture key directly below it for about three seconds. Scan on fast flash and check the displayed name and address ending.':
     [
@@ -392,8 +390,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     ],
   'Check Bluetooth, physical HID, virtual input and the control service separately. Use reconnect before repair. Power up the duck before pressing HOME on a remembered controller.':
     [
-      '分别检查蓝牙、物理 HID、虚拟输入和运动服务。先尝试重新连接，再考虑修复。使用已记住的手柄时，先给机械鸭通电，再按 HOME。',
-      '分別檢查藍牙、物理 HID、虛擬輸入和運動服務。先嚐試重新連線，再考慮修復。使用已記住的手把時，先給機械鴨通電，再按 HOME。',
+      '分别检查蓝牙、物理 HID、虚拟输入和运动服务。先尝试重新连接，再考虑修复。使用已记住的手柄时，先给 Microduck 通电，再按 HOME。',
+      '分別檢查藍牙、物理 HID、虛擬輸入和運動服務。先嚐試重新連線，再考慮修復。使用已記住的手把時，先給 Microduck 通電，再按 HOME。',
     ],
   'With a verified V377 setup in motion mode, Start returns HOME, then Start enables walking once ready. Double Y toggles exploration. The first Start during exploration exits it. Confirm actual button mapping on hardware.':
     [
@@ -434,8 +432,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     ],
   'Chorus needs two prepared, nearby ducks with compatible software, audio banks and free Bluetooth. Other enabled ducks in range can hear the BLE broadcast. The demo models this locally.':
     [
-      '合唱需要两只准备就绪、彼此靠近的机械鸭，软件和音色库须兼容，蓝牙须空闲。范围内其他已启用的机械鸭也能收到 BLE 广播。演示在本地模拟这一过程。',
-      '合唱需要兩隻準備就緒、彼此靠近的機械鴨，軟體和音色庫須相容，藍牙須空閒。範圍內其他已啟用的機械鴨也能收到 BLE 廣播。演示在本地模擬這一過程。',
+      '合唱需要两只准备就绪、彼此靠近的 Microduck，软件和音色库须兼容，蓝牙须空闲。范围内其他已启用的 Microduck 也能收到 BLE 广播。演示在本地模拟这一过程。',
+      '合唱需要兩隻準備就緒、彼此靠近的 Microduck，軟體和音色庫須相容，藍牙須空閒。範圍內其他已啟用的 Microduck 也能收到 BLE 廣播。演示在本地模擬這一過程。',
     ],
   'Privacy and diagnostics': ['隐私与诊断', '隱私與診斷'],
   'Each terminal stores its own list. Browser authorization uses device-scoped HttpOnly cookies. Pairing tickets are removed from the address bar on arrival. Do not post a code or link publicly.':
@@ -464,16 +462,16 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '根據最新的 ToF 測距避開障礙。撥動搖桿可臨時接管。',
   ],
   'Drag a red point across the floor. Watch the head turn before the feet follow.': [
-    '在地面上拖动红点。机械鸭会先转头，再迈步跟随。',
-    '在地面上拖動紅點。機械鴨會先轉頭，再邁步跟隨。',
+    '在地面上拖动红点。Microduck 会先转头，再迈步跟随。',
+    '在地面上拖動紅點。Microduck 會先轉頭，再邁步跟隨。',
   ],
   'Start with head tracking only. Walking needs its own confirmation.': [
     '先只转头追踪。启用行走需要单独确认。',
     '先只轉頭追蹤。啟用行走需要單獨確認。',
   ],
   'Set the ball on a clear pitch. Watch your duck find it, line up and kick on its own.': [
-    '将球放在空旷的球场上。机械鸭会自行找球、瞄准并射门。',
-    '將球放在空曠的球場上。機械鴨會自行找球、瞄準並射門。',
+    '将球放在空旷的球场上。Microduck 会自行找球、瞄准并射门。',
+    '將球放在空曠的球場上。Microduck 會自行找球、瞄準並射門。',
   ],
   'Unverified firmware commands. Hardware movement is locked.': [
     '固件指令未经验证，实机运动已锁定。',
@@ -544,27 +542,27 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     ],
   'Switch torque off?': ['确认卸力吗？', '確認卸力嗎？'],
   'Loss of support. Hold the duck securely and stop every activity before disabling torque.': [
-    '卸力后会失去支撑。请先托稳机械鸭并停止所有活动。',
-    '卸力後會失去支撐。請先託穩機械鴨並停止所有活動。',
+    '卸力后会失去支撑。请先托稳 Microduck 并停止所有活动。',
+    '卸力後會失去支撐。請先託穩 Microduck 並停止所有活動。',
   ],
   'I am beside': ['我就在', '我就在'],
   'and holding it securely.': ['身边，已将它托稳。', '身邊，已將它託穩。'],
   'Confirm torque off': ['确认卸力', '確認卸力'],
-  Duck: ['机械鸭', '機械鴨'],
+  Duck: ['Microduck', 'Microduck'],
   'Could not start': ['无法启动', '無法啟動'],
   'Stop unconfirmed. Check on site.': ['停止未确认。请到现场检查。', '停止未確認。請到現場檢查。'],
   'Stop the active members, check readiness and retry.': [
-    '请停止正在参与的机械鸭，检查准备状态后重试。',
-    '請停止正在參與的機械鴨，檢查準備狀態後重試。',
+    '请停止正在参与的 Microduck，检查准备状态后重试。',
+    '請停止正在參與的 Microduck，檢查準備狀態後重試。',
   ],
   'Check readiness and retry.': ['请检查准备状态后重试。', '請檢查準備狀態後重試。'],
-  'Stop unconfirmed for': ['以下机械鸭尚未确认停止', '以下機械鴨尚未確認停止'],
+  'Stop unconfirmed for': ['以下 Microduck 尚未确认停止', '以下 Microduck 尚未確認停止'],
   '. Check on site.': ['。请到现场检查。', '。請到現場檢查。'],
   'All participating ducks stopped.': [
-    '所有参与合唱的机械鸭均已停止。',
-    '所有參與合唱的機械鴨均已停止。',
+    '所有参与合唱的 Microduck 均已停止。',
+    '所有參與合唱的 Microduck 均已停止。',
   ],
-  'Exit unconfirmed for': ['以下机械鸭尚未确认退出', '以下機械鴨尚未確認退出'],
+  'Exit unconfirmed for': ['以下 Microduck 尚未确认退出', '以下 Microduck 尚未確認退出'],
   'left the chorus.': ['已退出合唱。', '已退出合唱。'],
   'Stopping…': ['正在停止…', '正在停止…'],
   'Stop all': ['全部停止', '全部停止'],
@@ -581,13 +579,13 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Enable sound': ['开启声音', '開啟聲音'],
   'Choose two or three paired ducks in the same room. Nearby enabled ducks may also hear the broadcast. Check version, audio bank, Bluetooth and controller access.':
     [
-      '选择同一房间内两到三只已配对的机械鸭。附近其他已启用的机械鸭也可能收到广播。请检查版本、音色库、蓝牙和手柄权限。',
-      '選擇同一房間內兩到三隻已配對的機械鴨。附近其他已啟用的機械鴨也可能收到廣播。請檢查版本、音色庫、藍牙和手把權限。',
+      '选择同一房间内两到三只已配对的 Microduck。附近其他已启用的 Microduck 也可能收到广播。请检查版本、音色库、蓝牙和手柄权限。',
+      '選擇同一房間內兩到三隻已配對的 Microduck。附近其他已啟用的 Microduck 也可能收到廣播。請檢查版本、音色庫、藍牙和手把權限。',
     ],
   'I’m beside them. They are seated and supported. First preparation requires torque off and may restart the motion service.':
     [
-      '我就在旁边，机械鸭已坐稳并有支撑。首次准备需要卸力，可能重启运动服务。',
-      '我就在旁邊，機械鴨已坐穩並有支撐。首次準備需要卸力，可能重啟運動服務。',
+      '我就在旁边，Microduck 已坐稳并有支撑。首次准备需要卸力，可能重启运动服务。',
+      '我就在旁邊，Microduck 已坐穩並有支撐。首次準備需要卸力，可能重啟運動服務。',
     ],
   'Hardware sync unverified': ['实机同步尚未验证', '實機同步尚未驗證'],
   'Another terminal’s chorus': ['其他终端的合唱', '其他終端裝置的合唱'],
@@ -600,8 +598,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Torque off': ['卸力', '卸力'],
   Prepare: ['准备', '準備'],
   'Choose at least two compatible ducks nearby.': [
-    '请在附近选择至少两只兼容的机械鸭。',
-    '請在附近選擇至少兩隻相容的機械鴨。',
+    '请在附近选择至少两只兼容的 Microduck。',
+    '請在附近選擇至少兩隻相容的 Microduck。',
   ],
   'A and HOME are marked in yellow. The small capture key is directly below HOME.': [
     'A 和 HOME 已用黄色标出。小截图键位于 HOME 正下方。',
@@ -616,8 +614,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Solid yellow · ready': ['黄灯常亮 · 已就绪', '黃燈常亮 · 已就緒'],
   'Pair to the duck’s ZERO. Hold A + HOME from power off. Release when yellow flashes. For slow flash, hold HOME + capture for 3 seconds until fast.':
     [
-      '将手柄与机械鸭的 ZERO 配对。关机时按住 A + HOME，黄灯闪烁后松开。若慢闪，按住 HOME 和截图键三秒，直到快闪。',
-      '將手把與機械鴨的 ZERO 配對。關機時按住 A + HOME，黃燈閃爍後鬆開。若慢閃，按住 HOME 和截圖鍵三秒，直到快閃。',
+      '将手柄与 Microduck 的 ZERO 配对。关机时按住 A + HOME，黄灯闪烁后松开。若慢闪，按住 HOME 和截图键三秒，直到快闪。',
+      '將手把與 Microduck 的 ZERO 配對。關機時按住 A + HOME，黃燈閃爍後鬆開。若慢閃，按住 HOME 和截圖鍵三秒，直到快閃。',
     ],
   'V377 · Start returns HOME, then Start enables walking. Double Y toggles exploration. The first Start while exploring only exits it.':
     [
@@ -643,8 +641,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   Reconnect: ['重新连接', '重新連線'],
   'Pair another': ['配对其他手柄', '配對其他手把'],
   'I’m beside the duck and holding it securely. Pairing requires torque off.': [
-    '我就在机械鸭身边并已将它托稳。配对需要卸力。',
-    '我就在機械鴨身邊並已將它託穩。配對需要卸力。',
+    '我就在 Microduck 身边并已将它托稳。配对需要卸力。',
+    '我就在 Microduck 身邊並已將它託穩。配對需要卸力。',
   ],
   None: ['无', '無'],
   'Pair new gamepad': ['配对新手柄', '配對新手把'],
@@ -670,29 +668,29 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Confirm forget': ['确认忘记', '確認忘記'],
   'Reconnect by powering the duck first, then press HOME. If video drops, check ZERO uptime before trying 5 GHz Wi-Fi. No real Bluetooth pairing takes place here.':
     [
-      '先给机械鸭通电，再按 HOME 重新连接。若视频中断，请先检查 ZERO 的运行时间，再尝试 5 GHz Wi-Fi。这里不会进行真实的蓝牙配对。',
-      '先給機械鴨通電，再按 HOME 重新連線。若影像中斷，請先檢查 ZERO 的執行時間，再嘗試 5 GHz Wi-Fi。這裡不會進行真實的藍牙配對。',
+      '先给 Microduck 通电，再按 HOME 重新连接。若视频中断，请先检查 ZERO 的运行时间，再尝试 5 GHz Wi-Fi。这里不会进行真实的蓝牙配对。',
+      '先給 Microduck 通電，再按 HOME 重新連線。若影像中斷，請先檢查 ZERO 的執行時間，再嘗試 5 GHz Wi-Fi。這裡不會進行真實的藍牙配對。',
     ],
   Control: ['控制', '控制'],
   Health: ['健康', '健康'],
   Logs: ['日志', '記錄'],
   'Device settings': ['设备设置', '裝置設定'],
-  'This device · 0 ducks': ['本机 · 0 只机械鸭', '本機 · 0 隻機械鴨'],
+  'This device · 0 ducks': ['本机 · 0 只 Microduck', '本機 · 0 隻 Microduck'],
   'My farm': ['我的农场', '我的農場'],
-  'Meet your first duck.': ['认识你的第一只机械鸭。', '認識你的第一隻機械鴨。'],
+  'Meet your first duck.': ['认识你的第一只 Microduck。', '認識你的第一隻 Microduck。'],
   'Have an invitation? Add one duck using a private link or an eight-digit code from its manager.': [
-    '收到邀请了？用管理端提供的私密链接或八位配对码，就可以添加一只机械鸭。',
-    '收到邀請了？用管理端提供的私密連結或八位配對碼，就可以新增一隻機械鴨。',
+    '收到邀请了？用管理端提供的私密链接或八位配对码，就可以添加一只 Microduck。',
+    '收到邀請了？用管理端提供的私密連結或八位配對碼，就可以新增一隻 Microduck。',
   ],
-  'Add a duck': ['添加机械鸭', '新增機械鴨'],
+  'Add a duck': ['添加 Microduck', '新增 Microduck'],
   'Try the demo': ['体验演示', '體驗演示'],
   'No account needed. Your list stays on this device.': [
     '无需账号。列表只保存在本机。',
     '無需帳號。清單只儲存在本機。',
   ],
   'Hello!': ['你好！', '你好！'],
-  'Connect a nearby duck': ['连接附近的机械鸭', '連線附近的機械鴨'],
-  'Setting up your own duck?': ['准备连接自己的机械鸭？', '準備連線自己的機械鴨？'],
+  'Connect a nearby duck': ['连接附近的 Microduck', '連線附近的 Microduck'],
+  'Setting up your own duck?': ['准备连接自己的 Microduck？', '準備連線自己的 Microduck？'],
   'Install Duck Bridge from a desktop or mobile app. Check Wi-Fi, calibration and IMU before connecting.':
     [
       '请通过桌面或手机应用安装 Duck Bridge。连接前检查 Wi-Fi、校准状态和 IMU。',
@@ -721,20 +719,20 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Give it a name and choose a shell.': ['为它起名并选择外壳。', '為它起名並選擇外殼。'],
   'Use a demo code': ['使用演示配对码', '使用演示配對碼'],
   'Request one duck from another sandbox.': [
-    '申请访问另一个沙盒中的一只机械鸭。',
-    '申請存取另一個沙盒中的一隻機械鴨。',
+    '申请访问另一个沙盒中的一只 Microduck。',
+    '申請存取另一個沙盒中的一隻 Microduck。',
   ],
-  'Duck name': ['机械鸭名称', '機械鴨名稱'],
+  'Duck name': ['Microduck 名称', 'Microduck 名稱'],
   Cream: ['奶油白', '奶油白'],
   Mint: ['薄荷绿', '薄荷綠'],
   Lilac: ['丁香紫', '丁香紫'],
   'Lilac ducks start offline. Bring one online from the simulator.': [
-    '丁香紫的机械鸭初始离线，可在模拟器中上线。',
-    '丁香紫的機械鴨初始離線，可在模擬器中上線。',
+    '丁香紫的 Microduck 初始离线，可在模拟器中上线。',
+    '丁香紫的 Microduck 初始離線，可在模擬器中上線。',
   ],
   'Starts in view mode. Other terminals will not see this duck.': [
-    '初始为仅查看模式，其他终端看不到这只机械鸭。',
-    '初始為僅檢視模式，其他終端裝置看不到這隻機械鴨。',
+    '初始为仅查看模式，其他终端看不到这只 Microduck。',
+    '初始為僅檢視模式，其他終端裝置看不到這隻 Microduck。',
   ],
   'Add to my farm': ['添加到我的农场', '新增到我的農場'],
   'Local network · SSH': ['局域网 · SSH', '區域網 · SSH'],
@@ -761,23 +759,23 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '结束本机的会话，不影响其他终端和校准数据。',
     '結束本機的會話，不影響其他終端裝置和校準資料。',
   ],
-  'Remove duck': ['移除机械鸭', '移除機械鴨'],
+  'Remove duck': ['移除 Microduck', '移除 Microduck'],
   'About this terminal': ['关于本机', '關於本機'],
   'Native app': ['原生应用', '原生應用'],
   'Web browser': ['网页浏览器', '網頁瀏覽器'],
   'Isolated simulator': ['独立模拟器', '獨立模擬器'],
   'paired here': ['只已在本机配对', '只已在本機配對'],
   'No account or list sync. Pair one duck at a time. Diagnostics stay local unless you share a file.': [
-    '无需账号，列表不同步。每次配对一只机械鸭。除非主动分享文件，诊断数据只保存在本机。',
-    '無需帳號，清單不同步。每次配對一隻機械鴨。除非主動分享檔案，診斷資料只儲存在本機。',
+    '无需账号，列表不同步。每次配对一只 Microduck。除非主动分享文件，诊断数据只保存在本机。',
+    '無需帳號，清單不同步。每次配對一隻 Microduck。除非主動分享檔案，診斷資料只儲存在本機。',
   ],
   'Controls and safety': ['操控与安全', '操控與安全'],
   'Stop, HOME and torque off': ['停止、HOME 和卸力', '停止、HOME 和卸力'],
   'Privacy guide': ['隐私指南', '隱私指南'],
   'Credentials, video and access': ['凭据、视频与访问权限', '憑據、影像與存取權限'],
-  'MicroDuck Farm · 0.1.0 · Protocol 1': [
-    'MicroDuck Farm · 0.1.0 · 协议 1',
-    'MicroDuck Farm · 0.1.0 · 協議 1',
+  'Microduck Farm · 0.1.0 · Protocol 1': [
+    'Microduck Farm · 0.1.0 · 协议 1',
+    'Microduck Farm · 0.1.0 · 協議 1',
   ],
   'Bridge crash': ['Bridge 崩溃', 'Bridge 崩潰'],
   'Stop unconfirmed. Check on site before reconnecting.': [
@@ -820,7 +818,7 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   ],
   'Simulated console': ['模拟控制台', '模擬控制台'],
   Dismiss: ['关闭提示', '關閉提示'],
-  'Switch duck': ['切换机械鸭', '切換機械鴨'],
+  'Switch duck': ['切换 Microduck', '切換 Microduck'],
   Waiting: ['等待中', '等待中'],
   'No data': ['暂无数据', '暫無資料'],
   Menu: ['菜单', '選單'],
@@ -828,7 +826,7 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '停止未确认。请到现场检查。驾驶已锁定。',
     '停止未確認。請到現場檢查。駕駛已鎖定。',
   ],
-  'Duck details': ['机械鸭详情', '機械鴨詳情'],
+  'Duck details': ['Microduck 详情', 'Microduck 詳情'],
   'is offline.': ['已离线。', '已離線。'],
   'Last seen': ['上次在线', '上次線上'],
   'No recent feedback.': ['近期没有反馈。', '近期沒有回饋。'],
@@ -851,13 +849,13 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Restore demo': ['恢复演示', '恢復演示'],
   Remove: ['移除', '移除'],
   'End this session and clear this duck from your list. This does not uninstall the Bridge.': [
-    '结束本次会话并从列表中移除这只机械鸭。Bridge 会保留在设备上。',
-    '結束本次會話並從清單中移除這隻機械鴨。Bridge 會保留在裝置上。',
+    '结束本次会话并从列表中移除这只 Microduck。Bridge 会保留在设备上。',
+    '結束本次會話並從清單中移除這隻 Microduck。Bridge 會保留在裝置上。',
   ],
   'Confirm removal': ['确认移除', '確認移除'],
   'This duck is not paired here. Request a fresh invitation.': [
-    '本机尚未配对这只机械鸭。请申请新的邀请。',
-    '本機尚未配對這隻機械鴨。請申請新的邀請。',
+    '本机尚未配对这只 Microduck。请申请新的邀请。',
+    '本機尚未配對這隻 Microduck。請申請新的邀請。',
   ],
   Tools: ['工具', '工具'],
   Gamepad: ['手柄', '手把'],
@@ -915,8 +913,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
       '請保持低速。鬆開操控鍵即可停止移動。「停止」會結束農場活動並保持扭矩。',
     ],
   'The area is safe and I can see the duck.': [
-    '场地安全，我能看到机械鸭。',
-    '場地安全，我能看到機械鴨。',
+    '场地安全，我能看到 Microduck。',
+    '場地安全，我能看到 Microduck。',
   ],
   'Send request': ['发送请求', '傳送請求'],
   'Confirm control': ['确认接管', '確認接管'],
@@ -930,8 +928,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   Replay: ['重播', '重播'],
   'Next shot': ['下一球', '下一球'],
   'Yellow marks the duck. Watch the ball and the goal line.': [
-    '黄色标记代表机械鸭。注意球的位置和球门线。',
-    '黃色標記代表機械鴨。注意球的位置和球門線。',
+    '黄色标记代表 Microduck。注意球的位置和球门线。',
+    '黃色標記代表 Microduck。注意球的位置和球門線。',
   ],
   Unavailable: ['不可用', '不可用'],
   'Other terminal': ['其他终端', '其他終端裝置'],
@@ -1070,48 +1068,48 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Replace manager': ['更换管理端', '更換管理端'],
   'Rotate management access for this duck. The old manager will lose access after reconnecting. Guest approvals stay in place.':
     [
-      '更新这只机械鸭的管理权限。旧管理端重新连接后将失去权限，已批准的访客不受影响。',
-      '更新這隻機械鴨的管理權限。舊管理端重新連線後將失去權限，已批准的訪客不受影響。',
+      '更新这只 Microduck 的管理权限。旧管理端重新连接后将失去权限，已批准的访客不受影响。',
+      '更新這隻 Microduck 的管理權限。舊管理端重新連線後將失去權限，已批准的訪客不受影響。',
     ],
   'Uninstall Bridge': ['卸载 Bridge', '解除安裝 Bridge'],
   'Disconnect every Farm terminal and remove Bridge services and credentials from this duck.': [
-    '断开所有农场终端，并从这只机械鸭上移除 Bridge 服务和凭据。',
-    '斷開所有農場終端裝置，並從這隻機械鴨上移除 Bridge 服務和憑據。',
+    '断开所有农场终端，并从这只 Microduck 上移除 Bridge 服务和凭据。',
+    '斷開所有農場終端裝置，並從這隻 Microduck 上移除 Bridge 服務和憑據。',
   ],
   'Pair this terminal': ['配对本机', '配對本機'],
   'Store the duck identity and manager credential on this device. Only add a duck you manage.': [
-    '将机械鸭身份和管理凭据保存在本机。请仅添加由你管理的机械鸭。',
-    '將機械鴨身份和管理憑據儲存在本機。請僅新增由你管理的機械鴨。',
+    '将 Microduck 身份和管理凭据保存在本机。请仅添加由你管理的 Microduck。',
+    '將 Microduck 身份和管理憑據儲存在本機。請僅新增由你管理的 Microduck。',
   ],
   'Transferring the package': ['正在传输安装包', '正在傳輸安裝包'],
   'Checking the archive and executable': ['正在检查压缩包和可执行文件', '正在檢查壓縮包和可執行檔案'],
   'Checksums verified': ['校验和验证通过', '校驗和驗證透過'],
-  'Applying on the duck': ['正在机械鸭上应用更改', '正在機械鴨上應用更改'],
+  'Applying on the duck': ['正在 Microduck 上应用更改', '正在 Microduck 上應用更改'],
   'Reading service health': ['正在读取服务健康状态', '正在讀取服務健康狀態'],
-  'Listening for nearby ducks': ['正在查找附近的机械鸭', '正在查詢附近的機械鴨'],
+  'Listening for nearby ducks': ['正在查找附近的 Microduck', '正在查詢附近的 Microduck'],
   'Reading the SSH fingerprint': ['正在读取 SSH 指纹', '正在讀取 SSH 指紋'],
   'Connecting to SSH': ['正在连接 SSH', '正在連線 SSH'],
-  'Confirm this duck': ['确认这只机械鸭', '確認這隻機械鴨'],
+  'Confirm this duck': ['确认这只 Microduck', '確認這隻 Microduck'],
   'Installation check': ['安装检查', '安裝檢查'],
-  'Name this duck': ['为机械鸭命名', '為機械鴨命名'],
+  'Name this duck': ['为 Microduck 命名', '為 Microduck 命名'],
   'Bridge removed': ['已移除 Bridge', '已移除 Bridge'],
   'Read the current installation state from the duck.': [
-    '读取机械鸭当前的安装状态。',
-    '讀取機械鴨當前的安裝狀態。',
+    '读取 Microduck 当前的安装状态。',
+    '讀取 Microduck 當前的安裝狀態。',
   ],
   'Transferring ·': ['传输中 ·', '傳輸中 ·'],
   'Local network · setup': ['局域网 · 设置', '區域網 · 設定'],
   'Finish flashing, join Wi-Fi and verify servo calibration and IMU readings in the original console. Keep the duck supported and still.':
     [
-      '先完成刷机并连接 Wi-Fi，再到原装中控核对舵机校准和 IMU 读数。托稳机械鸭并使其保持静止。',
-      '先完成刷機並連線 Wi-Fi，再到原裝中控核對舵機校準和 IMU 讀數。託穩機械鴨並使其保持靜止。',
+      '先完成刷机并连接 Wi-Fi，再到原装中控核对舵机校准和 IMU 读数。托稳 Microduck 并使其保持静止。',
+      '先完成刷機並連線 Wi-Fi，再到原裝中控核對舵機校準和 IMU 讀數。託穩 Microduck 並使其保持靜止。',
     ],
   'I am next to the duck and have finished these checks.': [
-    '我就在机械鸭身边，已完成上述检查。',
-    '我就在機械鴨身邊，已完成上述檢查。',
+    '我就在 Microduck 身边，已完成上述检查。',
+    '我就在 Microduck 身邊，已完成上述檢查。',
   ],
   'Search again': ['重新搜索', '重新搜尋'],
-  'Find nearby ducks': ['查找附近的机械鸭', '查詢附近的機械鴨'],
+  'Find nearby ducks': ['查找附近的 Microduck', '查詢附近的 Microduck'],
   'Verify SSH identity': ['验证 SSH 身份', '驗證 SSH 身份'],
   'Nothing discovered. Try the address below. Guest Wi-Fi can isolate devices on the same network.': [
     '未发现设备。请尝试下方地址。访客 Wi-Fi 可能隔离同一网络下的设备。',
@@ -1129,26 +1127,26 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   ],
   'Use your duck’s address. Reading the Bluetooth name does not require pairing. The default SSH user in this form is radxa. Change it to match your system.':
     [
-      '请使用你的机械鸭的地址。无需配对即可读取蓝牙名称。默认 SSH 用户名为 radxa，请按实际系统修改。',
-      '請使用你的機械鴨的地址。無需配對即可讀取藍牙名稱。預設 SSH 使用者名稱為 radxa，請按實際系統修改。',
+      '请使用你的 Microduck 的地址。无需配对即可读取蓝牙名称。默认 SSH 用户名为 radxa，请按实际系统修改。',
+      '請使用你的 Microduck 的地址。無需配對即可讀取藍牙名稱。預設 SSH 使用者名稱為 radxa，請按實際系統修改。',
     ],
   'Check identity': ['检查身份', '檢查身份'],
   'Open network permission settings': ['打开网络权限设置', '開啟網路權限設定'],
   'Compare this fingerprint with the SSH host key on the duck.': [
-    '请将此指纹与机械鸭上的 SSH 主机密钥指纹进行比对。',
-    '請將此指紋與機械鴨上的 SSH 主機金鑰指紋進行比對。',
+    '请将此指纹与 Microduck 上的 SSH 主机密钥指纹进行比对。',
+    '請將此指紋與 Microduck 上的 SSH 主機金鑰指紋進行比對。',
   ],
   'Host changed. This address may have been reused or the duck reflashed. Stop and verify it on site.': [
-    '主机已变更。地址可能被复用，或机械鸭已重新刷机。请先停止并到现场核实。',
-    '主機已變更。地址可能被複用，或機械鴨已重新刷機。請先停止併到現場核實。',
+    '主机已变更。地址可能被复用，或 Microduck 已重新刷机。请先停止并到现场核实。',
+    '主機已變更。地址可能被複用，或 Microduck 已重新刷機。請先停止併到現場核實。',
   ],
   'I checked the new host key independently. Replace the saved key.': [
     '我已独立核对新主机密钥，确认替换已保存的密钥。',
     '我已獨立核對新主機金鑰，確認替換已儲存的金鑰。',
   ],
   'Recognized host. Continue with this duck.': [
-    '已识别主机。继续使用这只机械鸭。',
-    '已識別主機。繼續使用這隻機械鴨。',
+    '已识别主机。继续使用这只 Microduck。',
+    '已識別主機。繼續使用這隻 Microduck。',
   ],
   'Trust this verified host on this device.': ['在本机信任已验证的主机。', '在本機信任已驗證的主機。'],
   'SSH password': ['SSH 密码', 'SSH 密碼'],
@@ -1180,8 +1178,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '需要 Linux ARM64、systemd 247 或更高版本及 65 MB 可用空間。',
   ],
   'Ask the duck administrator for installation permission. The installer needs non-interactive sudo.': [
-    '请向机械鸭管理员申请安装权限。安装程序需要免交互 sudo 权限。',
-    '請向機械鴨管理員申請安裝權限。安裝程式需要免互動 sudo 權限。',
+    '请向 Microduck 管理员申请安装权限。安装程序需要免交互 sudo 权限。',
+    '請向 Microduck 管理員申請安裝權限。安裝程式需要免互動 sudo 權限。',
   ],
   'Release the active input before maintenance.': ['维护前请释放当前输入。', '維護前請釋放當前輸入。'],
   'Check again': ['重新检查', '重新檢查'],
@@ -1190,11 +1188,11 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '請保持應用開啟。原裝中控、校準資料和模型檔案都會保留。',
   ],
   'I am on site, the duck is supported and I authorize this operation.': [
-    '我在现场，已托稳机械鸭并授权此次操作。',
-    '我在現場，已託穩機械鴨並授權此次操作。',
+    '我在现场，已托稳 Microduck 并授权此次操作。',
+    '我在現場，已託穩 Microduck 並授權此次操作。',
   ],
   'Return to preflight': ['返回预检', '返回預檢'],
-  'Verified duck #': ['已验证机械鸭 #', '已驗證機械鴨 #'],
+  'Verified duck #': ['已验证 Microduck #', '已驗證 Microduck #'],
   '· manager credential stored securely.': ['· 管理凭据已安全保存。', '· 管理憑據已安全儲存。'],
   'Name on this device': ['本机显示的名称', '本機顯示的名稱'],
   'Open read-only health': ['查看只读健康数据', '檢視唯讀健康資料'],
@@ -1216,10 +1214,10 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '請求已被拒絕或過期。請讓管理端重試。',
   ],
   'Simulated invitation': ['模拟邀请', '模擬邀請'],
-  'Single-duck invitation': ['单只机械鸭邀请', '單隻機械鴨邀請'],
+  'Single-duck invitation': ['单只 Microduck 邀请', '單隻 Microduck 邀請'],
   'Open the link shared by the manager or enter the eight-digit code for one duck.': [
-    '打开管理端分享的链接，或输入这只机械鸭的八位配对码。',
-    '開啟管理端分享的連結，或輸入這隻機械鴨的八位配對碼。',
+    '打开管理端分享的链接，或输入这只 Microduck 的八位配对码。',
+    '開啟管理端分享的連結，或輸入這隻 Microduck 的八位配對碼。',
   ],
   'Private link received. Previewing does not use the invitation.': [
     '已收到私密链接。预览不会消耗邀请。',
@@ -1230,7 +1228,7 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Waiting for approval. Check': ['正在等待批准。请检查', '正在等待批准。請檢查'],
   'Device settings on the original terminal.': ['原终端的设备设置。', '原終端裝置的裝置設定。'],
   'Name this terminal': ['为本机命名', '為本機命名'],
-  'Open existing duck': ['打开已有机械鸭', '開啟已有機械鴨'],
+  'Open existing duck': ['打开已有 Microduck', '開啟已有 Microduck'],
   'Request access': ['申请访问', '申請存取'],
   Cancel: ['取消', '取消'],
   'Cloud access revoked. Device confirmation pending while offline.': [
@@ -1241,8 +1239,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Access approved · view only': ['已批准访问 · 仅查看', '已批准存取 · 僅檢視'],
   'Request declined': ['已拒绝请求', '已拒絕請求'],
   'This terminal can view this duck and request control. Only its manager can invite another terminal.': [
-    '本机可查看这只机械鸭并申请控制权。只有管理端可以邀请其他终端。',
-    '本機可檢視這隻機械鴨並申請控制權。只有管理端可以邀請其他終端裝置。',
+    '本机可查看这只 Microduck 并申请控制权。只有管理端可以邀请其他终端。',
+    '本機可檢視這隻 Microduck 並申請控制權。只有管理端可以邀請其他終端裝置。',
   ],
   'Connect another device': ['连接其他设备', '連線其他裝置'],
   'One invitation for': ['本次仅邀请访问', '本次僅邀請存取'],
@@ -1301,17 +1299,17 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Field guide · Simulated preview': ['使用指南 · 模拟预览', '使用指南 · 模擬預覽'],
   'docs.': ['使用指南。', '使用指南。'],
   'From your first duck to a two-part chorus.': [
-    '从连接第一只机械鸭到双声部合唱。',
-    '從連線第一隻機械鴨到雙聲部合唱。',
+    '从连接第一只 Microduck 到双声部合唱。',
+    '從連線第一隻 Microduck 到雙聲部合唱。',
   ],
   'Guide chapters': ['指南章节', '指南章節'],
   'Try the simulator': ['体验模拟器', '體驗模擬器'],
   'Upstream setup guide': ['上游安装指南', '上游安裝指南'],
-  'Add one duck': ['添加一只机械鸭', '新增一隻機械鴨'],
+  'Add one duck': ['添加一只 Microduck', '新增一隻 Microduck'],
   'Pip, a miniature biped robot': ['微型双足机器人 Pip', '微型雙足機器人 Pip'],
   'Pip and Echo, two mechanical ducks on a workbench with a keyboard and a purple ball': [
-    '工作台上的两只机械鸭 Pip 和 Echo，旁边有键盘和紫色小球',
-    '工作臺上的兩隻機械鴨 Pip 和 Echo，旁邊有鍵盤和紫色小球',
+    '工作台上的两只 Microduck Pip 和 Echo，旁边有键盘和紫色小球',
+    '工作臺上的兩隻 Microduck Pip 和 Echo，旁邊有鍵盤和紫色小球',
   ],
   'Feature highlights, scroll horizontally': ['功能亮点，可横向滚动', '功能亮點，可橫向滾動'],
   'Pause hero and ticker': ['暂停主视觉与滚动条', '暫停主視覺與捲軸'],
@@ -1366,7 +1364,7 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '無法使用本地儲存。更改僅在本次存取期間有效。',
   ],
   'Waiting for telemetry': ['等待遥测数据', '等待遙測資料'],
-  'Select a duck on this terminal': ['请选择本机上的一只机械鸭', '請選擇本機上的一隻機械鴨'],
+  'Select a duck on this terminal': ['请选择本机上的一只 Microduck', '請選擇本機上的一隻 Microduck'],
   'Simulator interrupted. Reset the demo to reconnect.': [
     '模拟器已中断。请重置演示以重新连接。',
     '模擬器已中斷。請重置演示以重新連線。',
@@ -1390,10 +1388,13 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '驾驶前请检查实时视频和最新遥测数据。',
     '駕駛前請檢查即時影像和最新遙測資料。',
   ],
-  'Select this duck before taking control.': ['请先选择这只机械鸭再接管。', '請先選擇這隻機械鴨再接管。'],
+  'Select this duck before taking control.': [
+    '请先选择这只 Microduck 再接管。',
+    '請先選擇這隻 Microduck 再接管。',
+  ],
   'Connection lost. Check on site.': ['连接已断开。请到现场检查。', '連線已斷開。請到現場檢查。'],
   Sent: ['已发送', '已傳送'],
-  'Waiting for duck…': ['正在等待机械鸭回应…', '正在等待機械鴨回應…'],
+  'Waiting for duck…': ['正在等待 Microduck 回应…', '正在等待 Microduck 回應…'],
   'Result unknown. Check status before retrying.': [
     '结果未知。重试前请检查状态。',
     '結果未知。重試前請檢查狀態。',
@@ -1417,7 +1418,7 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Authenticated LAN': ['已认证的局域网', '已認證的區域網'],
   'Local link lost': ['本地连接中断', '本地連線中斷'],
   'Connection timed out': ['连接超时', '連線超時'],
-  'Duck offline': ['机械鸭离线', '機械鴨離線'],
+  'Duck offline': ['Microduck 离线', 'Microduck 離線'],
   'Media negotiation failed': ['媒体协商失败', '媒體協商失敗'],
   'Peer rejected video': ['对端拒绝视频', '對端拒絕影像'],
   'Shared simulator': ['共享模拟器', '共享模擬器'],
@@ -1486,7 +1487,7 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Terminal disconnected': ['终端已断开', '終端裝置已斷開'],
   'Protection ·': ['保护 ·', '保護 ·'],
   'Recovered · view only': ['已恢复 · 仅查看', '已恢復 · 僅檢視'],
-  'Invalid session or duck': ['会话或机械鸭无效', '會話或機械鴨無效'],
+  'Invalid session or duck': ['会话或 Microduck 无效', '會話或 Microduck 無效'],
   'Expired input': ['输入已过期', '輸入已過期'],
   'Old control generation': ['控制权已变更', '控制權已變更'],
   'No receipt. Check before repeating.': ['没有回执。请先检查再重试。', '沒有回執。請先檢查再重試。'],
@@ -1496,8 +1497,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   Restart: ['重启', '重啟'],
   'Online · view only': ['在线 · 仅查看', '線上 · 僅檢視'],
   'controls this duck. Stop locally.': [
-    '正在控制这只机械鸭。请在现场停止。',
-    '正在控制這隻機械鴨。請在現場停止。',
+    '正在控制这只 Microduck。请在现场停止。',
+    '正在控制這隻 Microduck。請在現場停止。',
   ],
   'Farm stopped': ['农场活动已停止', '農場活動已停止'],
   'Stopped · holding': ['已停止 · 保持姿态', '已停止 · 保持姿態'],
@@ -1515,7 +1516,10 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Controller disconnected': ['手柄已断开', '手把已斷開'],
   'Selected binding removed': ['已移除所选绑定', '已移除所選繫結'],
   Reconnected: ['已重新连接', '已重新連線'],
-  'Support this duck and verify torque is off': ['请托稳机械鸭并确认已卸力', '請託穩機械鴨並確認已卸力'],
+  'Support this duck and verify torque is off': [
+    '请托稳 Microduck 并确认已卸力',
+    '請託穩 Microduck 並確認已卸力',
+  ],
   'Scan timed out. Check fast flash and scan again.': [
     '扫描超时。请确认指示灯快闪后重新扫描。',
     '掃描超時。請確認指示燈快閃後重新掃描。',
@@ -1531,7 +1535,7 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Input service restarted': ['输入服务已重启', '輸入服務已重啟'],
   'Check the previous controller step': ['请检查上一步手柄操作', '請檢查上一步手把操作'],
   'Choose a candidate': ['请选择一个候选设备', '請選擇一個候選裝置'],
-  'Confirm that you are beside this duck': ['请确认你就在机械鸭身边', '請確認你就在機械鴨身邊'],
+  'Confirm that you are beside this duck': ['请确认你就在 Microduck 身边', '請確認你就在 Microduck 身邊'],
   'Torque off · keep supported': ['已卸力 · 请保持支撑', '已卸力 · 請保持支撐'],
   'Verify torque off first': ['请先确认已卸力', '請先確認已卸力'],
   'BLE and audio checked · simulated robotd restarted': [
@@ -1620,7 +1624,7 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Simulator manager': ['模拟器管理端', '模擬器管理端'],
   'Native manager': ['本机管理端', '本機管理端'],
   'Send interrupted': ['发送中断', '傳送中斷'],
-  'Duck unavailable': ['机械鸭不可用', '機械鴨不可用'],
+  'Duck unavailable': ['Microduck 不可用', 'Microduck 不可用'],
   Revoked: ['已撤销', '已撤銷'],
   Closed: ['已关闭', '已關閉'],
   'Device identity required': ['需要设备身份', '需要裝置身份'],
@@ -1629,7 +1633,7 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Revoke an unused terminal first': ['请先撤销闲置终端的权限', '請先撤銷閒置終端裝置的權限'],
   'Already claimed': ['已被领取', '已被領取'],
   Browser: ['浏览器', '瀏覽器'],
-  'Unknown duck': ['未知机械鸭', '未知機械鴨'],
+  'Unknown duck': ['未知 Microduck', '未知 Microduck'],
   'Authorization missing, expired or revoked': [
     '缺少授权、授权已过期或已撤销',
     '缺少授權、授權已過期或已撤銷',
@@ -1662,7 +1666,7 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'seconds.': ['秒后重试。', '秒後重試。'],
   'Enter an eight-digit code': ['请输入八位配对码', '請輸入八位配對碼'],
   'Invalid request ID': ['请求 ID 无效', '請求 ID 無效'],
-  'Invalid duck ID': ['机械鸭 ID 无效', '機械鴨 ID 無效'],
+  'Invalid duck ID': ['Microduck ID 无效', 'Microduck ID 無效'],
   'Bridge required': ['需要 Bridge', '需要 Bridge'],
   Language: ['语言', '語言'],
   '· Guest': ['· 访客', '· 訪客'],
@@ -1772,9 +1776,9 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '链接已复制。请在浏览器中打开。',
     '連結已複製。請在瀏覽器中開啟。',
   ],
-  'Setup, control & privacy · MicroDuck Farm docs': [
-    '安装、控制和隐私 · MicroDuck Farm 使用指南',
-    '安裝、控制和隱私 · MicroDuck Farm 使用指南',
+  'Setup, control & privacy · Microduck Farm docs': [
+    '安装、控制和隐私 · Microduck Farm 使用指南',
+    '安裝、控制和隱私 · Microduck Farm 使用指南',
   ],
   'Waiting for approval. Check {terminal}Device settings on the original terminal.': [
     '等待批准。请在原终端的「设备设置」中核对{terminal}请求。',
@@ -1786,8 +1790,8 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   '{mode} ended': ['{mode}已结束', '{mode}已結束'],
   '{source} has control': ['{source}正在控制', '{source}正在控制'],
   '{source} controls this duck. Stop locally.': [
-    '{source}正在控制这只机械鸭。请在现场停止。',
-    '{source}正在控制這隻機械鴨。請在現場停止。',
+    '{source}正在控制这只 Microduck。请在现场停止。',
+    '{source}正在控制這隻 Microduck。請在現場停止。',
   ],
   'GameSir Nova 2 Lite controls {name}. Disconnect it locally before driving.': [
     'GameSir Nova 2 Lite 正在控制 {name}，请先在现场断开手柄再驾驶。',

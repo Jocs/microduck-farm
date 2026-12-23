@@ -1,5 +1,5 @@
 export const lead =
-  'Bring your MicroDucks to the farm, play from anywhere, and pass the controls to a friend.'
+  'Bring your Microduck robots to the farm, play from anywhere, and pass the controls to a friend.'
 export const strap = 'Raise your ducks. Share the fun.'
 export const description =
   'Meet Pip and Echo in a browser simulation. See through their eyes, switch ducks, and take turns with a friend. No robot or account required.'
@@ -83,7 +83,7 @@ export const paths = [
     ],
   },
   {
-    title: 'I have a MicroDuck.',
+    title: 'I have a Microduck.',
     text: 'Check the hardware target and setup guide before you build the app. Real robot movement is still disabled.',
     links: [
       ['Check compatibility', '#compatibility'],
@@ -98,92 +98,77 @@ export const upstream = [
 
 export const faq = [
   {
-    title: 'Meet the farm',
-    items: [
-      {
-        id: 'faq-1',
-        question: 'What is MicroDuck Farm?',
-        answer:
-          'MicroDuck Farm is a digital home for your MicroDuck robots. Give each duck a name, see through its eyes, and let a friend take a turn. You can try it all with simulated ducks in your browser today.',
-        links: [],
-      },
-      {
-        id: 'faq-2',
-        question: 'Do I need a robot or an account to play?',
-        answer:
-          'No. Open the demo and pick Pip or Echo. You can look for the purple ball, chase a red dot, or get both ducks singing without signing up or installing anything.',
-        links: [['Try the demo', '/#demo', 'Start playing']],
-      },
-      {
-        id: 'faq-3',
-        question: 'Am I controlling a real robot in the demo?',
-        answer:
-          'No. Pip and Echo are simulated, including their camera views and movements. You can practice switching ducks and handing over control. Physical movement is disabled while we test the hardware.',
-        links: [],
-      },
+    id: 'faq-1',
+    question: 'What is Microduck Farm?',
+    answer:
+      'Microduck Farm is a digital home for your Microduck robots. Give each duck a name, see through its eyes, and let a friend take a turn. You can try it all with simulated ducks in your browser today.',
+    links: [],
+  },
+  {
+    id: 'faq-2',
+    question: 'Do I need a robot or an account to play?',
+    answer:
+      'No. Open the demo and pick Pip or Echo. You can look for the purple ball, chase a red dot, or get both ducks singing without signing up or installing anything.',
+    links: [['Try the demo', '/#demo', 'Start playing']],
+  },
+  {
+    id: 'faq-3',
+    question: 'Am I controlling a real robot in the demo?',
+    answer:
+      'No. Pip and Echo are simulated, including their camera views and movements. You can practice switching ducks and handing over control. Physical movement is disabled while we test the hardware.',
+    links: [],
+  },
+  {
+    id: 'faq-4',
+    question: 'Can a friend play if they don’t own a duck?',
+    answer:
+      'Yes. In the demo console, select Pip and create a private invite in its device settings. Your friend opens the link or enters the code, then you approve their device. They start in viewing mode and can ask for a turn.',
+    links: [['How to invite a friend', '/docs#pair']],
+  },
+  {
+    id: 'faq-5',
+    question: 'What can my friend see?',
+    answer:
+      'An invite for Pip gives their approved device access to Pip alone, including its camera view when available. Echo and any ducks you add later stay private. In the demo, all camera views are simulated.',
+    links: [['Privacy', '/docs#privacy', 'Privacy details']],
+  },
+  {
+    id: 'faq-6',
+    question: 'Can we both steer the same duck?',
+    answer:
+      'You take turns. If you’re driving Pip, your friend can request control. Once you agree and Pip stops, your friend can take over. You can ask for the next turn the same way.',
+    links: [['Controls and stopping', '/docs#controls']],
+  },
+  {
+    id: 'faq-7',
+    question: 'When does my friend’s access end?',
+    answer:
+      'The invite link and code expire after five minutes and share one use. Once you approve a device, its access lasts beyond those five minutes. To end access, revoke that device in the duck’s settings. Taking back the controls only changes who’s driving.',
+    links: [['Manage access', '/docs#pair']],
+  },
+  {
+    id: 'faq-8',
+    question: 'Can I play away from home with my computer turned off?',
+    answer:
+      'That’s the plan. The connection runs from the duck itself, so your home computer can stay off. The duck needs power and a network connection. Remote driving on real hardware still needs field testing and is disabled in this preview.',
+    links: [['Remote access', '/docs#network']],
+  },
+  {
+    id: 'faq-9',
+    question: 'Will Microduck Farm work with my robot?',
+    answer:
+      'Our first hardware target is a calibrated kissqy R3 build. We haven’t verified it on a physical robot yet. Compatibility with original Pollen Robotics units and other builds is also unconfirmed. Desktop and mobile downloads aren’t available yet.',
+    links: [
+      ['Hardware target', '#compatibility'],
+      ['Setup guide', '/docs#install'],
     ],
   },
   {
-    title: 'Play together',
-    items: [
-      {
-        id: 'faq-4',
-        question: 'Can a friend play if they don’t own a duck?',
-        answer:
-          'Yes. In the demo console, select Pip and create a private invite in its device settings. Your friend opens the link or enters the code, then you approve their device. They start in viewing mode and can ask for a turn.',
-        links: [['How to invite a friend', '/docs#pair']],
-      },
-      {
-        id: 'faq-5',
-        question: 'What can my friend see?',
-        answer:
-          'An invite for Pip gives their approved device access to Pip alone, including its camera view when available. Echo and any ducks you add later stay private. In the demo, all camera views are simulated.',
-        links: [['Privacy', '/docs#privacy', 'Privacy details']],
-      },
-      {
-        id: 'faq-6',
-        question: 'Can we both steer the same duck?',
-        answer:
-          'You take turns. If you’re driving Pip, your friend can request control. Once you agree and Pip stops, your friend can take over. You can ask for the next turn the same way.',
-        links: [['Controls and stopping', '/docs#controls']],
-      },
-      {
-        id: 'faq-7',
-        question: 'When does my friend’s access end?',
-        answer:
-          'The invite link and code expire after five minutes and share one use. Once you approve a device, its access lasts beyond those five minutes. To end access, revoke that device in the duck’s settings. Taking back the controls only changes who’s driving.',
-        links: [['Manage access', '/docs#pair']],
-      },
-    ],
-  },
-  {
-    title: 'Your own ducks',
-    items: [
-      {
-        id: 'faq-8',
-        question: 'Can I play away from home with my computer turned off?',
-        answer:
-          'That’s the plan. The connection runs from the duck itself, so your home computer can stay off. The duck needs power and a network connection. Remote driving on real hardware still needs field testing and is disabled in this preview.',
-        links: [['Remote access', '/docs#network']],
-      },
-      {
-        id: 'faq-9',
-        question: 'Will MicroDuck Farm work with my robot?',
-        answer:
-          'Our first hardware target is a calibrated kissqy R3 build. We haven’t verified it on a physical robot yet. Compatibility with original Pollen Robotics units and other builds is also unconfirmed. Desktop and mobile downloads aren’t available yet.',
-        links: [
-          ['Hardware target', '#compatibility'],
-          ['Setup guide', '/docs#install'],
-        ],
-      },
-      {
-        id: 'faq-10',
-        question: 'Can I keep several ducks on my phone and computer?',
-        answer:
-          'Yes. Pair each duck with each device where you want to see it. If you have Pip and Echo on your computer and pair only Pip with your phone, your phone will show just Pip. Each device keeps its own list and names.',
-        links: [['Pair a duck', '/docs#pair']],
-      },
-    ],
+    id: 'faq-10',
+    question: 'Can I keep several ducks on my phone and computer?',
+    answer:
+      'Yes. Pair each duck with each device where you want to see it. If you have Pip and Echo on your computer and pair only Pip with your phone, your phone will show just Pip. Each device keeps its own list and names.',
+    links: [['Pair a duck', '/docs#pair']],
   },
 ] as const
 

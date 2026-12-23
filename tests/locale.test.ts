@@ -42,13 +42,10 @@ test('both catalogs cover site copy and preserve named placeholders', () => {
     ...features.flatMap(({ title, text, label, alt }) => [title, text, label, alt]),
     ...handoff.flat(),
     ...paths.flatMap(({ title, text, links }) => [title, text, ...links.map(([label]) => label)]),
-    ...faq.flatMap(({ title, items }) => [
-      title,
-      ...items.flatMap(({ question, answer, links }) => [
-        question,
-        answer,
-        ...links.flatMap(([label, , localizedLabel]) => [label, localizedLabel]),
-      ]),
+    ...faq.flatMap(({ question, answer, links }) => [
+      question,
+      answer,
+      ...links.flatMap(([label, , localizedLabel]) => [label, localizedLabel]),
     ]),
     ...guides.flatMap(([, title, lines]) => [title, ...lines]),
   ]
@@ -59,8 +56,10 @@ test('both catalogs cover site copy and preserve named placeholders', () => {
   }
   const slots = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort()
   for (const [key, translations] of Object.entries(messages)) {
+    assert.doesNotMatch(key, /MicroDuck/)
     for (const text of translations) {
       assert.ok(text.trim(), key)
+      assert.doesNotMatch(text, /MicroDuck|机械鸭|機械鴨/)
       assert.deepEqual(slots(text), slots(key), key)
     }
   }

@@ -477,7 +477,7 @@ function Preferences({ farm, close }: { farm: Farm; close: () => void }) {
         </span>
         <ChevronRight />
       </a>
-      <small>{tr('MicroDuck Farm · 0.1.0 · Protocol 1')}</small>
+      <small>{tr('Microduck Farm · 0.1.0 · Protocol 1')}</small>
       <LanguagePicker />
     </Dialog>
   )
@@ -568,7 +568,7 @@ function Console({
         ? tr('Simulated console')
         : modal === 'add'
           ? tr('Add a duck')
-          : p?.name || tr('My farm')) + ' · MicroDuck Farm'
+          : p?.name || tr('My farm')) + ' · Microduck Farm'
   }, [farm, p?.name, modal, tr])
   const home = () => {
     if (!p) return

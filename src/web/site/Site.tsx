@@ -6,7 +6,7 @@ import { route, isNative } from '../api'
 import { description, faq, features, guides, lead, nav, strap } from './copy'
 import { Demo } from './Demo'
 import { Workbench, Ticker, useMotion } from './Workbench'
-import { Start, Upstream } from './Connect'
+import { Start } from './Connect'
 import { Share } from './Share'
 import { Heading } from './Heading'
 import { Games } from './Games'
@@ -15,6 +15,7 @@ function GitHubLink() {
   return (
     <a
       className="github-link"
+      aria-label="GitHub"
       href="https://github.com/Jocs/microduck-farm"
       target="_blank"
       rel="noopener noreferrer"
@@ -22,7 +23,7 @@ function GitHubLink() {
       <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
         <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" />
       </svg>
-      GitHub <ArrowUpRight size={14} aria-hidden="true" />
+      <span>GitHub</span> <ArrowUpRight size={14} aria-hidden="true" />
     </a>
   )
 }
@@ -78,7 +79,7 @@ function Nav() {
   const tr = useTranslation()
   useEffect(() => {
     if (route() === '/docs') {
-      document.title = tr('Setup, control & privacy · MicroDuck Farm docs')
+      document.title = tr('Setup, control & privacy · Microduck Farm docs')
       return
     }
     document.title = brand + ' — ' + tr(strap)
@@ -123,6 +124,7 @@ function Nav() {
             </a>
           ))}
         </nav>
+        <GitHubLink />
         <a className="button yellow small" href="/app">
           {tr('Open console')} <ArrowUpRight />
         </a>
@@ -147,22 +149,15 @@ function Footer() {
       <div className="wrap">
         <div className="footer-main">
           <Brand />
+          <p className="footer-note">{tr('Microduck Farm is an independent community project.')}</p>
           <nav aria-label={tr('Footer')}>
             <a href="/docs#privacy">{tr('Privacy')}</a>
             <a rel="license" href={isNative() ? 'https://microduckfarm.dev/notices.txt' : '/notices.txt'}>
               {tr('Licenses')}
             </a>
-            <a href="/docs">{tr('Docs')}</a>
             <GitHubLink />
-            <a href="/app">
-              {tr('Open console')} <ArrowUpRight size={15} />
-            </a>
           </nav>
           <LanguagePicker />
-        </div>
-        <div className="credits">
-          <p>{tr('MicroDuck Farm is an independent community project.')}</p>
-          <Upstream />
         </div>
       </div>
     </footer>
@@ -190,7 +185,7 @@ function Hero() {
         <div className="hero-copy">
           <div className="hero-title">
             <h1 aria-label={brand}>
-              MicroDuck{' '}
+              Microduck{' '}
               <span>
                 Farm
                 <Burst />
@@ -230,32 +225,27 @@ function Questions() {
     <section className="paper section questions" id="faq">
       <div className="wrap">
         <Heading number="06" label="FAQ" title="Before you" accent="play" />
-        {faq.map(({ title, items }) => (
-          <div className="faq-group" key={title}>
-            <h3>{tr(title)}</h3>
-            <div>
-              {items.map(({ id, question, answer, links }) => (
-                <details id={id} key={id} open={id === 'faq-1'}>
-                  <summary>
-                    {tr(question)}
-                    <ChevronDown aria-hidden="true" />
-                  </summary>
-                  <p>{tr(answer)}</p>
-                  {links.length > 0 && (
-                    <div className="answer-links">
-                      {links.map(([label, href, localizedLabel]) => (
-                        <a className="inline-link" href={href} key={href}>
-                          {tr(language !== 'en' && localizedLabel ? localizedLabel : label)}
-                          <ArrowUpRight />
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </details>
-              ))}
-            </div>
-          </div>
-        ))}
+        <div className="faq-list">
+          {faq.map(({ id, question, answer, links }) => (
+            <details id={id} key={id} open={id === 'faq-1'}>
+              <summary>
+                {tr(question)}
+                <ChevronDown aria-hidden="true" />
+              </summary>
+              <p>{tr(answer)}</p>
+              {links.length > 0 && (
+                <div className="answer-links">
+                  {links.map(([label, href, localizedLabel]) => (
+                    <a className="inline-link" href={href} key={href}>
+                      {tr(language !== 'en' && localizedLabel ? localizedLabel : label)}
+                      <ArrowUpRight />
+                    </a>
+                  ))}
+                </div>
+              )}
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   )

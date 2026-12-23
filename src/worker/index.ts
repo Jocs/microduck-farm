@@ -24,7 +24,7 @@ async function api(req: Request, env: Env, u: URL) {
   if (path === '/api/health' && req.method === 'GET' && !req.headers.has('Upgrade'))
     return json({
       status: 'ok',
-      product: 'MicroDuck Farm',
+      product: 'Microduck Farm',
       protocol: 1,
       stage: env.STAGE,
       version: env.VERSION?.id || 'local',

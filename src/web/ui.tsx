@@ -4,13 +4,13 @@ import { X, OctagonX, Check, TriangleAlert, LoaderCircle } from 'lucide-react'
 import { url } from './api'
 import type { Farm } from './farm'
 import type { Skin } from '../core/protocol'
-export const brand = 'MicroDuck Farm'
+export const brand = 'Microduck Farm'
 export function Brand({ home = '/', small = false }: { home?: string; small?: boolean }) {
   return (
     <a className={'brand ' + (small ? 'brand-sm' : '')} href={url(home)} aria-label={brand}>
       <img src="/favicon.svg" width="54" height="45" alt="" />
       <span>
-        MicroDuck <em>Farm</em>
+        Microduck <em>Farm</em>
       </span>
     </a>
   )

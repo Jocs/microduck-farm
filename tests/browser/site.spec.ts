@@ -43,9 +43,9 @@ test('poster to Pip, geometry target, center, retry, Echo, Dot, full console and
   await expect(page.locator('h1')).toHaveCount(1)
   await expect(page.locator('.tagline')).toHaveText('Raise your ducks. Share the fun.')
   await expect(page.locator('.lead')).toHaveText(
-    'Bring your MicroDucks to the farm, play from anywhere, and pass the controls to a friend.',
+    'Bring your Microduck robots to the farm, play from anywhere, and pass the controls to a friend.',
   )
-  await expect(page.getByRole('heading', { name: 'MicroDuck Farm', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Microduck Farm', level: 1 })).toBeVisible()
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://microduckfarm.dev/')
   await expect(
     page.getByText('Browser simulation · No robot required · Real robot controls are disabled', {
@@ -117,14 +117,14 @@ test('finding the ball offers a handoff or a new view without creating an invite
   expect(calls).toEqual([])
 })
 
-test('navigation puts play and FAQ first, with GitHub in the footer and developer guide', async ({
+test('navigation puts play and FAQ first, with GitHub beside the console and in the footer and developer guide', async ({
   page,
 }) => {
   for (const path of ['/', '/docs']) {
     await page.goto(path)
-    for (const width of [1440, 390]) {
+    for (const width of [1440, 1024, 390, 320]) {
       await page.setViewportSize({ width, height: 844 })
-      if (width === 390) await click(page, 'Open navigation')
+      if (width <= 390) await click(page, 'Open navigation')
       const nav = page.getByRole('navigation', { name: 'Main navigation' })
       await expect(nav.getByRole('link')).toHaveText([
         'Demo',
@@ -138,13 +138,23 @@ test('navigation puts play and FAQ first, with GitHub in the footer and develope
         await nav.locator('a').evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
       ).toEqual(['/#demo', '/#share', '/#play', '/#start', '/#faq', '/docs'])
       await expect(page.locator('header a[href="/app"]')).toBeInViewport()
-      await expect(page.locator('header')).not.toContainText(/Downloads|GitHub/)
-      if (width === 390) {
+      await expect(page.locator('header')).not.toContainText('Downloads')
+      const headerGitHub = page.locator('header').getByRole('link', { name: 'GitHub', exact: true })
+      await expect(headerGitHub).toBeInViewport({ ratio: 1 })
+      expect(await headerGitHub.evaluate((link) => link.nextElementSibling?.getAttribute('href'))).toBe(
+        '/app',
+      )
+      if (width <= 390) {
         await expect(nav.getByRole('link').first()).toBeFocused()
         await page.keyboard.press('Escape')
         await expect(buttons(page, 'Open navigation')).toBeFocused()
       }
-      for (const where of path === '/' ? ['footer'] : ['footer', 'aside']) {
+      const headerBounds = await page.locator('.nav-wrap').evaluate((el) => ({
+        width: el.clientWidth,
+        content: el.scrollWidth,
+      }))
+      expect(headerBounds.content).toBeLessThanOrEqual(headerBounds.width + 1)
+      for (const where of path === '/' ? ['header', 'footer'] : ['header', 'footer', 'aside']) {
         const link = page.locator(where).getByRole('link', { name: 'GitHub', exact: true })
         await expect(link).toBeVisible()
         await expect(link.locator('svg:first-child')).toBeVisible()
@@ -152,7 +162,26 @@ test('navigation puts play and FAQ first, with GitHub in the footer and develope
         await expect(link).toHaveAttribute('target', '_blank')
         await expect(link).toHaveAttribute('rel', /\bnoopener\b/)
       }
-      await expect(page.locator('footer .upstream a')).toHaveCount(2)
+      const footer = page.locator('footer')
+      await expect(footer.getByRole('navigation').getByRole('link')).toHaveText([
+        'Privacy',
+        'Licenses',
+        'GitHub',
+      ])
+      await expect(footer.locator('a')).toHaveCount(4)
+      await expect(footer.locator('.footer-main')).toContainText(
+        'Microduck Farm is an independent community project.',
+      )
+      await expect(footer.locator('.language-trigger')).toBeVisible()
+      if (width === 1440) {
+        const centers = await footer.locator('.footer-main > *').evaluateAll((items) =>
+          items.map((item) => {
+            const { top, height } = item.getBoundingClientRect()
+            return top + height / 2
+          }),
+        )
+        expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(1)
+      }
     }
   }
 })
@@ -183,8 +212,8 @@ test('legal routes, fresh navigation, deep links, guides, FAQ and story panels',
     await pageSize(page)
   }
   await page.goto('/')
-  await expect(page.locator('#faq .faq-group')).toHaveCount(3)
-  const answers = page.locator('#faq details')
+  await expect(page.locator('#faq h3')).toHaveCount(0)
+  const answers = page.locator('#faq .faq-list > details')
   await expect(answers).toHaveCount(10)
   await expect(page.locator('#faq details[open]')).toHaveCount(1)
   await expect(page.locator('#faq-1')).toHaveJSProperty('open', true)
@@ -227,7 +256,9 @@ for (const [width, height] of sizes) {
         }
       })
       expect(title).toEqual({ lines: 1, overflow: 0, font: 'Anton' })
-      await expect(page.locator('footer')).toContainText('Microduck-kissqy')
+      await expect(page.locator('footer')).toContainText(
+        'Microduck Farm is an independent community project.',
+      )
       await expect(page.locator('header .language-trigger')).toHaveCount(0)
       await expect(page.locator('footer .language-trigger')).toBeVisible()
       await snap('home')

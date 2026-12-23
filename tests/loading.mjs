@@ -65,7 +65,7 @@ async function measure(browser, engine, width, height, path) {
     const poster = page.locator('.hero-img').first()
     let renderer
     if (path === '/') {
-      await expect(page.getByRole('heading', { name: 'MicroDuck Farm', level: 1 })).toHaveCount(1)
+      await expect(page.getByRole('heading', { name: 'Microduck Farm', level: 1 })).toHaveCount(1)
       await poster.evaluate((img) => img.decode())
       assert.ok(
         (await poster.evaluate((img) => img.currentSrc)).endsWith(

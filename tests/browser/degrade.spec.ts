@@ -65,7 +65,7 @@ test('poster decode failure preserves the robot, title and navigation', async ({
       page.locator('.fallback-bench img').evaluate((el) => (el as HTMLImageElement).naturalWidth),
     )
     .toBeGreaterThan(0)
-  await expect(page.getByRole('heading', { name: 'MicroDuck Farm', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Microduck Farm', level: 1 })).toBeVisible()
   await shot(page, info, 'no-poster')
   await page.locator('.hero').getByRole('link', { name: 'Try the demo', exact: true }).click()
   await click(page, 'Take control')
