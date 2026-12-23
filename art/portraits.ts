@@ -58,7 +58,7 @@ export async function portraits() {
   leg(0, 17, 4, -11)
   leg(1, -57, -10, 9)
   shoot('shoot', 680, 780, camera)
-  pose('dot', -54, 3, 17, -6, 2)
+  pose('pip', -54, 3, 17, -6, 2)
   leg(1, 24, 14, -8)
   leg(0, -27, -9, 14)
   shoot('track', 680, 780, camera)

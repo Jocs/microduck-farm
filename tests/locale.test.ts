@@ -5,14 +5,15 @@ import { interpolate, preferredLanguage } from '../src/web/locale'
 import { translator } from '../src/web/locales/zh'
 import { messages } from '../src/web/locales/messages'
 import {
-  downloads,
+  description,
+  handoff,
   faq,
   features,
   games,
   guides,
   lead,
   nav,
-  setup,
+  paths,
   strap,
   ticker,
 } from '../src/web/site/copy'
@@ -32,15 +33,23 @@ test('explicit language wins, then browser preference, script and region', () =>
 
 test('both catalogs cover site copy and preserve named placeholders', () => {
   const copy = [
+    description,
     lead,
     strap,
     ...ticker,
     ...nav.map(([title]) => title),
     ...games.flatMap(([, ...text]) => text),
-    ...features.flatMap(({ title, text, note, label, alt }) => [title, text, note, label, alt]),
-    ...Object.values(downloads).flatMap(({ name, text }) => [name, text]),
-    ...setup.flat(2),
-    ...faq.flat(),
+    ...features.flatMap(({ title, text, label, alt }) => [title, text, label, alt]),
+    ...handoff.flat(),
+    ...paths.flatMap(({ title, text, links }) => [title, text, ...links.map(([label]) => label)]),
+    ...faq.flatMap(({ title, items }) => [
+      title,
+      ...items.flatMap(({ question, answer, links }) => [
+        question,
+        answer,
+        ...links.flatMap(([label, , localizedLabel]) => [label, localizedLabel]),
+      ]),
+    ]),
     ...guides.flatMap(([, title, lines]) => [title, ...lines]),
   ]
   for (const text of copy)

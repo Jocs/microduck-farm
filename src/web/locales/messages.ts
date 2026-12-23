@@ -1,164 +1,331 @@
 // Messages are keyed by the English UI text. Values are Simplified and Traditional Chinese.
 export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Bring your MicroDucks to the farm, play from anywhere, and pass the controls to a friend.': [
-    '把你的 MicroDuck 带进农场，随时随地玩耍，也可以把控制权交给朋友。',
-    '把你的 MicroDuck 帶進農場，隨時隨地玩耍，也可以把控制權交給朋友。',
+    '把你的 MicroDuck 养在农场里，出门也能远程操控，还能把控制权交给朋友。',
+    '把你的 MicroDuck 養在農場裡，出門也能遠端操控，還能把控制權交給朋友。',
   ],
-  'Raise your ducks. Share the fun.': ['养自己的鸭子，分享快乐。', '養自己的鴨子，分享快樂。'],
-  Demo: ['演示', '演示'],
+  'Raise your ducks. Share the fun.': ['养自己的鸭子，和朋友一起玩。', '養自己的鴨子，和朋友一起玩。'],
+  'Meet Pip and Echo in a browser simulation. See through their eyes, switch ducks, and take turns with a friend. No robot or account required.':
+    [
+      '在浏览器模拟体验里认识 Pip 和 Echo。切换机械鸭，透过它们的眼睛看看周围，和朋友轮流操控。无需机械鸭或账号。',
+      '在瀏覽器模擬體驗裡認識 Pip 和 Echo。切換機械鴨，透過牠們的眼睛看看周圍，和朋友輪流操控。無需機械鴨或帳號。',
+    ],
+  'Browser simulation · No robot required · Real robot controls are disabled': [
+    '浏览器模拟体验 · 无需机械鸭 · 暂未开放实机操控',
+    '瀏覽器模擬體驗 · 無需機械鴨 · 暫未開放實機操控',
+  ],
+  Demo: ['体验演示', '體驗演示'],
   Games: ['玩法', '玩法'],
   'Get started': ['快速上手', '快速上手'],
   Docs: ['文档', '文件'],
-  'Autonomous exploration': ['自主探索', '自主探索'],
-  'Robot soccer': ['机器人足球', '機器人足球'],
-  'Laser chase': ['激光追逐', '雷射追逐'],
-  'Two-duck chorus': ['双鸭合唱', '雙鴨合唱'],
-  'First-person view': ['第一视角', '第一視角'],
-  'Live 3D pose': ['实时 3D 姿态', '即時 3D 姿態'],
-  'Switch ducks': ['切换机械鸭', '切換機械鴨'],
-  'Gamepad priority': ['手柄优先', '手把優先'],
-  Explore: ['探索', '探索'],
-  'Let your duck roam and turn away from obstacles. Take the stick to steer.': [
-    '让机械鸭自由探索，遇到障碍自动转向。拨动摇杆就能接管。',
-    '讓機械鴨自由探索，遇到障礙自動轉向。撥動搖桿就能接管。',
+  'Meet your flock': ['认识你的鸭群', '認識你的鴨群'],
+  'See through their eyes': ['看看它们的视角', '看看牠們的視角'],
+  'Take turns': ['轮流操控', '輪流操控'],
+  'Chase the dot': ['追光', '追光'],
+  'Kick a ball': ['踢球', '踢球'],
+  'Sing a duet': ['双鸭合唱', '雙鴨合唱'],
+  'Browser simulation': ['浏览器模拟体验', '瀏覽器模擬體驗'],
+  'Take control of Pip and turn its head until the purple ball is in the crosshairs. Switch to Echo for a different view.':
+    [
+      '接管 Pip，转动它的头，让紫色小球对准画面中央的准星。切换到 Echo，换个视角看看。',
+      '接管 Pip，轉動牠的頭，讓紫色小球對準畫面中央的準星。切換到 Echo，換個視角看看。',
+    ],
+  'Pick a duck.': ['选一只鸭，', '選一隻鴨，'],
+  'Find the ball.': ['找到紫色小球。', '找到紫色小球。'],
+  'Dot is offline for this simulation. Pick Pip or Echo.': [
+    'Dot 在这次模拟中设为离线。请选择 Pip 或 Echo。',
+    'Dot 在這次模擬中設為離線。請選擇 Pip 或 Echo。',
   ],
-  'Echo walking through a pine forest': ['Echo 在松林中行走', 'Echo 在松林中行走'],
-  'Auto soccer': ['自动踢球', '自動踢球'],
-  'Set the ball down. Your duck lines up a shot, picks a foot and kicks.': [
-    '摆好球，机械鸭会瞄准球门，选择用哪只脚射门。',
-    '擺好球，機械鴨會瞄準球門，選擇用哪隻腳射門。',
+  'You found it! Can a friend find it from Pip’s view?': [
+    '找到了！换朋友用 Pip 的视角试试？',
+    '找到了！換朋友用 Pip 的視角試試？',
   ],
-  'Pip shooting a ball towards a net': ['Pip 朝球门射球', 'Pip 朝球門射球'],
-  'Drag the red dot and watch your duck turn its head, then follow.': [
-    '拖动红色光点，看机械鸭先转头，再跟着走。',
-    '拖動紅色光點，看機械鴨先轉頭，再跟著走。',
+  'See how to take turns': ['看看如何轮流玩', '看看如何輪流玩'],
+  'Try {name}': ['试试 {name}', '試試 {name}'],
+  'Your turn.': ['你先玩，', '你先玩，'],
+  'Then theirs.': ['下一轮交给朋友。', '下一輪交給朋友。'],
+  'Your friend doesn’t need a robot. Invite them to try Pip, then take turns at the controls. Echo stays on your farm.':
+    [
+      '朋友没有机械鸭也能玩。邀请朋友试试 Pip，轮流操控它。Echo 仍然留在你的农场里。',
+      '朋友沒有機械鴨也能玩。邀請朋友試試 Pip，輪流操控牠。Echo 仍然留在你的農場裡。',
+    ],
+  'Simulated handoff': ['模拟交接', '模擬交接'],
+  'Pick one duck.': ['选一只鸭。', '選一隻鴨。'],
+  'Create a private invite for Pip.': ['只为 Pip 生成一份私人邀请。', '只為 Pip 產生一份私人邀請。'],
+  'Let your friend in.': ['让朋友加入。', '讓朋友加入。'],
+  'Check their device and approve the request.': [
+    '核对朋友的设备，批准访问请求。',
+    '核對朋友的裝置，批准存取要求。',
   ],
-  'A lavender duck following a red spot across the floor': [
-    '淡紫色的机械鸭追逐地上的红色光点',
-    '淡紫色的機械鴨追逐地上的紅色光點',
+  'Pass the controls.': ['交出控制权。', '交出控制權。'],
+  'When your friend asks for a turn, release control so they can take over.': [
+    '朋友申请接手后，你先停止操控并释放控制权，再由朋友接手。',
+    '朋友申請接手後，你先停止操控並釋放控制權，再由朋友接手。',
   ],
+  'You select Pip on your computer. Echo stays private.': [
+    '你在电脑上选中了 Pip，Echo 仍然只有你能看见。',
+    '你在電腦上選中了 Pip，Echo 仍然只有你能看見。',
+  ],
+  'Your friend checks Pip’s short ID and requests access. Once approved, they can view only Pip.': [
+    '朋友核对 Pip 的短 ID 后申请访问，获批后只能查看 Pip。',
+    '朋友核對 Pip 的短 ID 後申請存取，獲准後只能檢視 Pip。',
+  ],
+  'You stop driving. Your friend takes control of Pip while you watch.': [
+    '你停止操控，朋友接手 Pip，你可以在一旁观看。',
+    '你停止操控，朋友接手 Pip，你可以在一旁觀看。',
+  ],
+  'You · Viewing': ['你 · 查看中', '你 · 檢視中'],
+  'Friend · Driving': ['朋友 · 操控中', '朋友 · 操控中'],
+  Approved: ['已批准', '已批准'],
+  'One duck per invite. One driver at a time.': [
+    '每次只邀请访问一只鸭，同一时间只有一方操控它。',
+    '每次只邀請存取一隻鴨，同一時間只有一方操控牠。',
+  ],
+  'Pip → Device settings → Connect another device': [
+    'Pip → 设备设置 → 连接其他设备',
+    'Pip → 裝置設定 → 連線其他裝置',
+  ],
+  'Open the invite in a private window to try the guest view.': [
+    '在隐私窗口里打开邀请链接，试试访客视角。',
+    '在私密視窗裡開啟邀請連結，試試訪客視角。',
+  ],
+  'Open demo console': ['打开演示控制台', '開啟演示控制台'],
+  'How invites work': ['邀请说明', '邀請說明'],
+  'Sharing FAQ': ['分享常见问题', '分享常見問題'],
+  'Your farm': ['你的农场', '你的農場'],
+  'One farm,': ['每只鸭都有', '每隻鴨都有'],
+  'many points of view.': ['自己的视角。', '自己的視角。'],
+  'Meet the flock.': ['认识你的鸭群。', '認識你的鴨群。'],
+  'Give each duck a name, see who’s online, and switch from Pip’s camera to Echo’s. Check their 3D poses as they move.':
+    [
+      '给每只鸭起个名字，看看谁在线。从 Pip 切到 Echo，画面和 3D 姿态跟着变。',
+      '給每隻鴨取個名字，看看誰在線上。從 Pip 切到 Echo，畫面和 3D 姿態跟著變。',
+    ],
+  'Pip’s simulated camera and 3D pose as it turns toward the purple ball': [
+    'Pip 转向紫色小球时的模拟画面和 3D 姿态',
+    'Pip 轉向紫色小球時的模擬畫面和 3D 姿態',
+  ],
+  'Away from home?': ['出门在外？', '出門在外？'],
+  'We’re building a way to check in on Pip from your phone while your computer stays off. Real-world testing is still ahead.':
+    [
+      '出门后也能用手机看看家里的 Pip，家中电脑不用一直开着。这是远程连接的设计目标，仍待实机验证。',
+      '出門後也能用手機看看家裡的 Pip，家中電腦不用一直開著。這是遠端連線的設計目標，仍待實機驗證。',
+    ],
+  'Pip at home and a phone paired only with Pip': [
+    '家里的 Pip 和一台只配对了 Pip 的手机',
+    '家裡的 Pip 和一台只配對了 Pip 的手機',
+  ],
+  'What can your ducks': ['两只鸭能一起', '兩隻鴨能一起'],
+  'do together?': ['做什么？', '做什麼？'],
+  Duet: ['双鸭合唱', '雙鴨合唱'],
+  'Give Pip the melody and Echo the harmony. Turn up the sound and hear them sing together.': [
+    'Pip 唱主旋律，Echo 配和声。打开声音，听它们一起唱。',
+    'Pip 唱主旋律，Echo 配和聲。開啟聲音，聽牠們一起唱。',
+  ],
+  'Place the ball and watch Pip line up a shot, pick a foot, and kick.': [
+    '摆好球，看 Pip 瞄准球门，选一只脚射门。',
+    '擺好球，看 Pip 瞄準球門，選一隻腳射門。',
+  ],
+  'Laser chase': ['追光', '追光'],
+  'Drag the red dot. Watch Pip turn its head and follow.': [
+    '拖动红色光点，看 Pip 转过头跟着走。',
+    '拖曳紅色光點，看 Pip 轉過頭跟著走。',
+  ],
+  'Pip following a red spot across the floor': ['Pip 追逐地面上的红色光点', 'Pip 追逐地面上的紅色光點'],
+  Explore: ['自由探索', '自由探索'],
+  'Let Echo wander around obstacles. Take the controls whenever you like.': [
+    '让 Echo 自己绕开障碍物，四处逛逛。你随时可以接手。',
+    '讓 Echo 自己繞開障礙物，四處逛逛。你隨時可以接手。',
+  ],
+  'Play duet': ['开始合唱', '開始合唱'],
+  'Listen to the duet': ['试听合唱', '試聽合唱'],
+  'Stop listening': ['停止试听', '停止試聽'],
   Chorus: ['合唱', '合唱'],
-  'Give Pip and Echo a part each, turn on sound and start the duet.': [
-    '为 Pip 和 Echo 各选一个声部，打开声音，开始二重唱。',
-    '為 Pip 和 Echo 各選一個聲部，開啟聲音，開始二重唱。',
-  ],
+  'Auto soccer': ['自动踢球', '自動踢球'],
   'Pip and Echo singing under pink stage lights': [
     'Pip 和 Echo 在粉色舞台灯光下合唱',
     'Pip 和 Echo 在粉色舞臺燈光下合唱',
   ],
-  'Run the flock.': ['管好每一只鸭。', '管好每一隻鴨。'],
-  'Keep several ducks online together. Switch between cameras and live 3D views, drive one duck at a time or start a two-duck chorus.':
-    [
-      '多只机械鸭可以同时在线。切换摄像头和实时 3D 视图，单独操控其中一只，或让两只一起合唱。',
-      '多隻機械鴨可以同時線上。切換攝影機和即時 3D 檢視，單獨操控其中一隻，或讓兩隻一起合唱。',
-    ],
+  'Pip shooting a ball towards a net': ['Pip 朝球门射球', 'Pip 朝球門射球'],
+  'Echo walking through a pine forest': ['Echo 在松林中行走', 'Echo 在松林中行走'],
   'Try the controls': ['试试操控', '試試操控'],
-  'Pip’s camera and live joint pose beside the duck switcher': [
-    'Pip 的摄像头画面、实时关节姿态和机械鸭切换器',
-    'Pip 的攝影機畫面、即時關節姿態和機械鴨切換器',
-  ],
-  'Beyond home Wi-Fi.': ['出门也能连接。', '出門也能連線。'],
-  'Duck Bridge connects out from your duck. Once paired, a phone on another network can reach it without a computer left on at home.':
-    [
-      'Duck Bridge 从机械鸭主动连接服务。完成配对后，手机就能从其他网络接入，家里的电脑不用一直开着。',
-      'Duck Bridge 從機械鴨主動連線服務。完成配對後，手機就能從其他網路接入，家裡的電腦不用一直開著。',
-    ],
-  'Remote control awaits hardware and field tests. Real motion is disabled.': [
-    '远程控制仍需实机和现场验证，当前已停用实机运动。',
-    '遠端控制仍需實機和現場驗證，當前已停用實機運動。',
-  ],
   'How remote access works': ['了解远程连接', '瞭解遠端連線'],
-  'A duck at home connects through Duck Bridge to an authorized phone on another network': [
-    '家里的机械鸭通过 Duck Bridge 连接到其他网络上的授权手机',
-    '家裡的機械鴨透過 Duck Bridge 連線到其他網路上的授權手機',
-  ],
-  'Pick your controls.': ['选择操控方式。', '選擇操控方式。'],
-  'Try the web console now. Preview a GameSir taking over, or check the desktop and phone app release status.':
-    [
-      '立即体验网页控制台，模拟 GameSir 手柄接管，或查看桌面和手机应用的发布进度。',
-      '立即體驗網頁控制台，模擬 GameSir 手把接管，或檢視桌面和手機應用的釋出進度。',
-    ],
-  'AI Agent control via MCP is planned for a future release.': [
-    '计划在后续版本中支持 AI 助手通过 MCP 操控。',
-    '計劃在後續版本中支援 AI 助手透過 MCP 操控。',
-  ],
   'Try the gamepad handoff': ['体验手柄接管', '體驗手把接管'],
-  'The GameSir guide showing the stages of a controller connection': [
-    '展示手柄连接步骤的 GameSir 指南',
-    '展示手把連線步驟的 GameSir 指南',
+  'How would you': ['你想从', '你想從'],
+  'like to start?': ['哪一步开始？', '哪一步開始？'],
+  'I’m just curious.': ['我想先试试', '我想先試試'],
+  'Meet Pip and Echo in your browser. No sign-up or hardware needed.': [
+    '在浏览器里认识 Pip 和 Echo，无需注册，也不用准备机械鸭。',
+    '在瀏覽器裡認識 Pip 和 Echo，無需註冊，也不用準備機械鴨。',
   ],
-  'Desktop client': ['桌面客户端', '桌面客戶端'],
-  'Desktop builds are in local testing. Public installers are not available yet.': [
-    '桌面版正在本地测试，暂未提供公开安装包。',
-    '桌面版正在本地測試，暫未提供公開安裝包。',
+  'I have an invite.': ['朋友邀请了我', '朋友邀請了我'],
+  'Open the private link or enter your code. Check the duck’s name and ID, then request access.': [
+    '打开私人邀请链接或输入配对码。核对鸭子的名字和 ID，再申请访问。',
+    '開啟私人邀請連結或輸入配對碼。核對鴨子的名字和 ID，再申請存取。',
   ],
-  'Mobile app': ['手机应用', '手機應用'],
-  'The phone app is in development. It has not been released on the App Store or Google Play.': [
-    '手机应用正在开发中，尚未上架 App Store 或 Google Play。',
-    '手機應用正在開發中，尚未上架 App Store 或 Google Play。',
+  'Enter a code': ['输入配对码', '輸入配對碼'],
+  'Pairing guide': ['配对指南', '配對指南'],
+  'I have a MicroDuck.': ['我有自己的机械鸭', '我有自己的機械鴨'],
+  'Check the hardware target and setup guide before you build the app. Real robot movement is still disabled.':
+    [
+      '构建应用前，先确认目标硬件并阅读接入指南。目前仍未开放实机运动。',
+      '建置應用程式前，先確認目標硬體並閱讀接入指南。目前仍未開放實機運動。',
+    ],
+  'Check compatibility': ['查看兼容性', '檢視相容性'],
+  'For a demo invite, open the private link in a separate browser or private window. Enter only real duck codes on the regular Add a duck page.':
+    [
+      '收到模拟邀请，请在其他浏览器或隐私窗口打开邀请链接。普通添加页只接受实机配对码。',
+      '收到模擬邀請，請在其他瀏覽器或私密視窗開啟邀請連結。一般新增頁面只接受實機配對碼。',
+    ],
+  'Compatibility & availability': ['兼容性与可用性', '相容性與可用性'],
+  'Available now': ['现在可以体验', '現在可以體驗'],
+  'Try the browser demo, the full demo console, simulated pairing and control handoffs.': [
+    '浏览器模拟演示、完整模拟控制台、模拟配对与交接。',
+    '瀏覽器模擬演示、完整模擬控制台、模擬配對與交接。',
   ],
-  'Join Wi-Fi': ['连接 Wi-Fi', '連線 Wi-Fi'],
-  'Connect your phone or computer to the same Wi-Fi as your calibrated duck. Keep the duck supported.': [
-    '将手机或电脑连接到已校准的机械鸭所在的 Wi-Fi。请稳稳托住机械鸭。',
-    '將手機或電腦連線到已校準的機械鴨所在的 Wi-Fi。請穩穩托住機械鴨。',
+  'Hardware testing pending': ['硬件待验证', '硬體待驗證'],
+  'Our first target is a calibrated kissqy R3 with a Radxa ZERO 3W, 15 Feetech HD1910 servos, standard feet, V377 and control.141. Other builds and original Pollen Robotics units are unverified.':
+    [
+      '首个验证目标是已标定的 kissqy R3，配备 Radxa ZERO 3W、15 个飞特 HD1910 舵机、普通脚掌，运行 V377 与 control.141。其他硬件和 Pollen Robotics 原厂机型尚未确认兼容。',
+      '首個驗證目標是已校正的 kissqy R3，配備 Radxa ZERO 3W、15 個飛特 HD1910 伺服馬達、普通腳掌，執行 V377 與 control.141。其他硬體和 Pollen Robotics 原廠機型尚未確認相容。',
+    ],
+  'Desktop & mobile': ['桌面端与手机端', '桌面版與手機版'],
+  'You can build from source locally. Public installers aren’t available yet. First setup requires a native app. Use the web to accept invitations and visit paired ducks.':
+    [
+      '目前可参考源码本地构建。正式安装包暂未开放下载。首次接入需要原生端，网页用于接受邀请和后续访问。',
+      '目前可從原始碼在本機建置。正式安裝套件暫未開放下載。首次接入需要原生應用程式，網頁用於接受邀請和後續存取。',
+    ],
+  'Independent project': ['独立项目', '獨立專案'],
+  'MicroDuck Farm is an independent community project.': [
+    'MicroDuck Farm 是独立社区项目。',
+    'MicroDuck Farm 是獨立社群專案。',
   ],
-  'Find your duck': ['查找机械鸭', '查詢機械鴨'],
-  'In a local desktop or mobile build, choose Connect nearby. Select your duck and verify its SSH fingerprint.':
+  'Before you': ['开始玩之前，', '開始玩之前，'],
+  play: ['你可能想知道', '你可能想知道'],
+  'Start playing': ['开始试玩', '開始試玩'],
+  'Privacy details': ['隐私说明', '隱私說明'],
+  'Meet the farm': ['先试试', '先試試'],
+  'Play together': ['和朋友玩', '和朋友玩'],
+  'Your own ducks': ['连接自己的鸭', '連接自己的鴨'],
+  'What is MicroDuck Farm?': ['MicroDuck Farm 是什么？', 'MicroDuck Farm 是什麼？'],
+  'MicroDuck Farm is a digital home for your MicroDuck robots. Give each duck a name, see through its eyes, and let a friend take a turn. You can try it all with simulated ducks in your browser today.':
     [
-      '在本地构建的桌面或手机应用中选择「连接附近设备」，选中机械鸭并核对 SSH 指纹。',
-      '在本地構建的桌面或手機應用中選擇「連線附近裝置」，選中機械鴨並核對 SSH 指紋。',
+      'MicroDuck Farm 是你给机械鸭建的数字农场。你可以给每只鸭起名字，透过它的眼睛看看周围，还能让朋友接手玩一会儿。现在就能用浏览器里的模拟鸭体验这些玩法。',
+      'MicroDuck Farm 是你給機械鴨建的數位農場。你可以給每隻鴨取名字，透過牠的眼睛看看周圍，還能讓朋友接手玩一會兒。現在就能用瀏覽器裡的模擬鴨體驗這些玩法。',
     ],
-  'Install Bridge': ['安装 Bridge', '安裝 Bridge'],
-  'Check the device details, then confirm installation. Duck Bridge runs on the duck. Find it in My farm.':
-    [
-      '核对设备信息并确认安装。Duck Bridge 在机械鸭上运行，安装后可在「我的农场」中找到它。',
-      '核對裝置資訊並確認安裝。Duck Bridge 在機械鴨上執行，安裝後可在「我的農場」中找到它。',
-    ],
-  'Get an invite': ['获取邀请', '獲取邀請'],
-  'On the managing device, open Device settings → Connect another device. Share one duck at a time.': [
-    '在管理设备上打开「设备设置」→「连接其他设备」。每次只分享一只机械鸭。',
-    '在管理裝置上開啟「裝置設定」→「連線其他裝置」。每次只分享一隻機械鴨。',
+  'Do I need a robot or an account to play?': [
+    '没有机械鸭，也没有账号，能玩吗？',
+    '沒有機械鴨，也沒有帳號，能玩嗎？',
   ],
-  'Open the link': ['打开链接', '開啟連結'],
-  'On this device, open the invitation or enter its eight-digit code within five minutes. Check the duck’s name and ID.':
+  'No. Open the demo and pick Pip or Echo. You can look for the purple ball, chase a red dot, or get both ducks singing without signing up or installing anything.':
     [
-      '请在五分钟内用这台设备打开邀请链接或输入八位配对码，核对机械鸭的名称和 ID。',
-      '請在五分鐘內用這臺裝置開啟邀請連結或輸入八位配對碼，核對機械鴨的名稱和 ID。',
+      '可以。打开演示，选 Pip 或 Echo，试着找紫色小球、追光，或者让两只鸭唱首歌。无需注册，也不用安装应用。',
+      '可以。開啟演示，選 Pip 或 Echo，試著找紫色小球、追光，或者讓兩隻鴨唱首歌。無需註冊，也不用安裝應用程式。',
     ],
-  'Approve access': ['批准访问', '批准存取'],
-  'Request access, then approve this device on the manager. Your duck will appear in My farm.': [
-    '在这台设备上申请访问，再到管理设备上批准请求。机械鸭会出现在「我的农场」中。',
-    '在這臺裝置上申請存取，再到管理裝置上批准請求。機械鴨會出現在「我的農場」中。',
+  'Am I controlling a real robot in the demo?': [
+    '演示里控制的是真实机械鸭吗？',
+    '演示裡控制的是真實機械鴨嗎？',
   ],
-  'Do I need a duck?': ['需要先有一只机械鸭吗？', '需要先有一隻機械鴨嗎？'],
-  'No. Pip and Echo are ready in your browser. Dot starts offline so you can try recovery. The demo never connects to a real robot.':
+  'No. Pip and Echo are simulated, including their camera views and movements. You can practice switching ducks and handing over control. Physical movement is disabled while we test the hardware.':
     [
-      '不需要。浏览器里已经有 Pip 和 Echo。Dot 初始离线，可以用它体验恢复流程。演示不会连接真实机器人。',
-      '不需要。瀏覽器裡已經有 Pip 和 Echo。Dot 初始離線，可以用它體驗恢復流程。演示不會連線真實機器人。',
+      'Pip 和 Echo 都是模拟鸭，画面和动作也由模拟器生成。你可以练习切换视角和交接控制权。当前预览版已禁用实机运动，相关能力仍待硬件验证。',
+      'Pip 和 Echo 都是模擬鴨，畫面和動作也由模擬器產生。你可以練習切換視角和交接控制權。目前的預覽版已停用實機運動，相關功能仍待硬體驗證。',
     ],
-  'Does my computer need to stay on?': ['电脑需要一直开着吗？', '電腦需要一直開著嗎？'],
-  'The public simulation runs independently. On a compatible robot, Duck Bridge runs on the ZERO and connects out to the service. A home computer is not part of the connection path. Hardware tests are still pending.':
+  'How to invite a friend': ['查看邀请步骤', '檢視邀請步驟'],
+  'Can a friend play if they don’t own a duck?': [
+    '朋友没有机械鸭，也能玩我这只吗？',
+    '朋友沒有機械鴨，也能玩我這隻嗎？',
+  ],
+  'Yes. In the demo console, select Pip and create a private invite in its device settings. Your friend opens the link or enters the code, then you approve their device. They start in viewing mode and can ask for a turn.':
     [
-      '在线模拟可以独立运行。在兼容的机器人上，Duck Bridge 运行在 ZERO 上并主动连接服务，无需经过家里的电脑。实机测试尚未完成。',
-      '線上模擬可以獨立執行。在相容的機器人上，Duck Bridge 執行在 ZERO 上並主動連線服務，無需經過家裡的電腦。實機測試尚未完成。',
+      '可以先在模拟控制台体验。选中 Pip，在设备设置里生成私人邀请。朋友打开链接或输入配对码，等你批准这台设备后，就能先查看 Pip，再申请接手。',
+      '可以先在模擬控制台體驗。選中 Pip，在裝置設定裡產生私人邀請。朋友開啟連結或輸入配對碼，等你批准這台裝置後，就能先檢視 Pip，再申請接手。',
     ],
-  'Which hardware are you targeting?': ['目标硬件是什么？', '目標硬體是什麼？'],
-  'The first target is a calibrated kissqy R3 build with a Radxa ZERO 3W, 15 Feetech HD1910 servos, standard feet and V377 running control.141. Other boards and original factory units are outside this preview.':
+  'What can my friend see?': [
+    '朋友能看到我的整个农场和摄像头画面吗？',
+    '朋友能看到我的整個農場和攝影機畫面嗎？',
+  ],
+  'An invite for Pip gives their approved device access to Pip alone, including its camera view when available. Echo and any ducks you add later stay private. In the demo, all camera views are simulated.':
     [
-      '首个目标是已校准的 kissqy R3，配备 Radxa ZERO 3W、15 个飞特 HD1910 舵机和标准脚掌，运行 V377 和 control.141。当前预览不涵盖其他主板和原厂设备。',
-      '首個目標是已校準的 kissqy R3，配備 Radxa ZERO 3W、15 個飛特 HD1910 舵機和標準腳掌，執行 V377 和 control.141。當前預覽不涵蓋其他主機板和原廠裝置。',
+      '邀请朋友访问 Pip，对方获批的设备只能访问这次分享的 Pip，包括可用时的摄像头画面。Echo 和你以后新加的鸭子也不会随之共享。演示里的画面全部来自模拟器。',
+      '邀請朋友存取 Pip，對方獲准的裝置只能存取這次分享的 Pip，包括可用時的攝影機畫面。Echo 和你以後新增的鴨子也不會隨之分享。演示裡的畫面全部來自模擬器。',
     ],
-  'Do I need an account?': ['需要账号吗？', '需要帳號嗎？'],
-  'No. A one-time invitation adds one duck on one terminal. Each terminal keeps its own list and names. Your other ducks are never shared with it automatically.':
+  'Controls and stopping': ['操控与停止', '操控與停止'],
+  'Can we both steer the same duck?': ['我们能同时操控同一只鸭吗？', '我們能同時操控同一隻鴨嗎？'],
+  'You take turns. If you’re driving Pip, your friend can request control. Once you agree and Pip stops, your friend can take over. You can ask for the next turn the same way.':
     [
-      '不需要。每次邀请只能在一台终端上添加一只机械鸭。每台终端独立保存列表和名称，不会自动分享其他机械鸭。',
-      '不需要。每次邀請只能在一臺終端裝置上新增一隻機械鴨。每臺終端裝置獨立儲存清單和名稱，不會自動分享其他機械鴨。',
+      '同一时间只有一方能操控这只鸭。你正在操控 Pip 时，朋友可以申请接手。你同意并停止操控，系统确认交接后，就轮到朋友。想换回来时，你也可以申请接手。',
+      '同一時間只有一方能操控這隻鴨。你正在操控 Pip 時，朋友可以申請接手。你同意並停止操控，系統確認交接後，就輪到朋友。想換回來時，你也可以申請接手。',
     ],
-  'What has actually been verified?': ['目前验证了哪些功能？', '目前驗證了哪些功能？'],
-  'The simulator exercises motion requests, feedback, loss of contact, handoff and fault recovery. We also test WebRTC with synthetic video and a local relay. Real servos, sensors, Bluetooth and field networks still need hardware tests. Physical motion commands are disabled.':
+  'Manage access': ['管理访问权限', '管理存取權限'],
+  'When does my friend’s access end?': [
+    '五分钟后，朋友就不能再访问了吗？',
+    '五分鐘後，朋友就不能再存取了嗎？',
+  ],
+  'The invite link and code expire after five minutes and share one use. Once you approve a device, its access lasts beyond those five minutes. To end access, revoke that device in the duck’s settings. Taking back the controls only changes who’s driving.':
     [
-      '模拟器已测试运动请求、反馈、失联、控制权交接和故障恢复。我们还通过合成视频和本地中继测试了 WebRTC。舵机、传感器、蓝牙和现场网络仍需实机验证。实机运动指令已停用。',
-      '模擬器已測試運動請求、回饋、失聯、控制權交接和故障恢復。我們還透過合成影像和本地中繼測試了 WebRTC。舵機、感測器、藍牙和現場網路仍需實機驗證。實機運動指令已停用。',
+      '五分钟是邀请的有效期。链接和配对码共用一次兑换机会。已经批准的设备仍可继续访问。轮到你操控时，朋友的访问权也会保留。要结束共享，请在管理端进入这只鸭的设备设置，撤销朋友设备的访问权。',
+      '五分鐘是邀請的有效期。連結和配對碼共用一次兌換機會。已經批准的裝置仍可繼續存取。輪到你操控時，朋友的存取權也會保留。要結束分享，請在管理端進入這隻鴨的裝置設定，撤銷朋友裝置的存取權。',
+    ],
+  'Remote access': ['远程连接说明', '遠端連線說明'],
+  'Can I play away from home with my computer turned off?': [
+    '我出门后还能操控家里的鸭子吗？电脑要一直开着吗？',
+    '我出門後還能操控家裡的鴨子嗎？電腦要一直開著嗎？',
+  ],
+  'That’s the plan. The connection runs from the duck itself, so your home computer can stay off. The duck needs power and a network connection. Remote driving on real hardware still needs field testing and is disabled in this preview.':
+    [
+      '按设计，机械鸭自己负责联网，家里的电脑可以关机。鸭子需要通电并保持联网。异地实机操控仍待现场测试，当前预览版尚未开放。',
+      '按設計，機械鴨自己負責連網，家裡的電腦可以關機。鴨子需要通電並保持連線。異地實機操控仍待現場測試，目前的預覽版尚未開放。',
+    ],
+  'Hardware target': ['查看目标配置', '檢視目標配置'],
+  'Setup guide': ['接入指南', '接入指南'],
+  'Will MicroDuck Farm work with my robot?': ['我的机械鸭能接入吗？', '我的機械鴨能接入嗎？'],
+  'Our first hardware target is a calibrated kissqy R3 build. We haven’t verified it on a physical robot yet. Compatibility with original Pollen Robotics units and other builds is also unconfirmed. Desktop and mobile downloads aren’t available yet.':
+    [
+      '我们优先验证已完成标定的 kissqy R3 复刻版。目前还没有完成实机验证，Pollen Robotics 原厂版和其他配置的兼容性也待确认。桌面端和手机端暂未开放正式下载。',
+      '我們優先驗證已完成校正的 kissqy R3 復刻版。目前還沒有完成實機驗證，Pollen Robotics 原廠版和其他配置的相容性也待確認。桌面版和手機版暫未開放正式下載。',
+    ],
+  'Pair a duck': ['了解单鸭配对', '瞭解單鴨配對'],
+  'Can I keep several ducks on my phone and computer?': [
+    '我能养多只鸭吗？手机和电脑上看到的鸭子会一样吗？',
+    '我能養多隻鴨嗎？手機和電腦上看到的鴨子會一樣嗎？',
+  ],
+  'Yes. Pair each duck with each device where you want to see it. If you have Pip and Echo on your computer and pair only Pip with your phone, your phone will show just Pip. Each device keeps its own list and names.':
+    [
+      '可以养多只。每台设备分别保存自己的列表和名称。比如电脑里有 Pip 和 Echo，手机只配对了 Pip，就只会显示 Pip。想在手机上看到 Echo，再为它配对一次即可。',
+      '可以養多隻。每台裝置分別儲存自己的清單和名稱。比如電腦裡有 Pip 和 Echo，手機只配對了 Pip，就只會顯示 Pip。想在手機上看到 Echo，再為牠配對一次即可。',
+    ],
+  'Pip’s ready. Your turn.': ['Pip 准备好了，轮到你了。', 'Pip 準備好了，輪到你了。'],
+  'Have an invite?': ['我有邀请码', '我有邀請碼'],
+  'The link and code share one use and expire in five minutes. An approved device keeps access until you revoke it here, even if you take back the controls.':
+    [
+      '邀请链接和配对码五分钟内有效，共用一次兑换机会。收回控制权后，已批准的设备仍能访问。要结束共享，请在这里撤销该设备的访问权。',
+      '邀請連結和配對碼五分鐘內有效，共用一次兌換機會。收回控制權後，已批准的裝置仍能存取。要結束分享，請在這裡撤銷該裝置的存取權。',
+    ],
+  'As a guest, open the private link or enter the code in Add a duck. Check the duck’s name and short ID, then request access. Wait for approval.':
+    [
+      '访客打开私人链接，或在「添加一只机械鸭」中输入配对码。核对鸭子的名称和短 ID，申请访问并等待批准。',
+      '訪客開啟私人連結，或在「新增一隻機械鴨」中輸入配對碼。核對鴨子的名稱和短 ID，申請存取並等待批准。',
+    ],
+  'As the manager, match the guest’s terminal ID before approving. They can now view this duck and request control. Their access continues until revoked, even after the invitation expires.':
+    [
+      '管理端核对访客的终端 ID 后再批准。获批的访客可以查看这只鸭并申请接手。邀请过期后，访问权仍然有效，直到被撤销。',
+      '管理端核對訪客的終端 ID 後再批准。獲准的訪客可以檢視這隻鴨並申請接手。邀請過期後，存取權仍然有效，直到被撤銷。',
+    ],
+  'To practise, create an invite in the demo console and open its link in a private window. Use demo codes only in the demo console. The regular Add a duck page is for real invitations.':
+    [
+      '想先练习时，在演示控制台创建邀请，用隐私窗口打开链接。模拟配对码只在演示控制台中使用，普通添加页只接受实机邀请。',
+      '想先練習時，在演示控制台建立邀請，用私密視窗開啟連結。模擬配對碼只在演示控制台中使用，一般新增頁面只接受實機邀請。',
+    ],
+  'When a friend requests a turn, choose Stop & hand over. Wait for the stop to be confirmed before they drive. The local gamepad takes priority. After a disconnect, check the live view and pose, then take control again.':
+    [
+      '朋友申请接手时，选择「停止并交接」。确认停止后，朋友才能操控。现场手柄优先。断线重连后，请先检查画面和姿态，再重新接管。',
+      '朋友申請接手時，選擇「停止並交接」。確認停止後，朋友才能操控。現場手把優先。斷線重新連線後，請先檢查畫面和姿態，再重新接管。',
+    ],
+  'The duck needs power and a network connection. Pair your phone separately with each duck. A home computer can stay off by design. Remote driving on hardware is disabled pending field tests.':
+    [
+      '机械鸭需要通电并保持联网。手机要与每只鸭分别配对。按设计，家里的电脑可以关机。异地实机操控仍待现场测试，暂未开放。',
+      '機械鴨需要通電並保持連線。手機要與每隻鴨分別配對。按設計，家裡的電腦可以關機。異地實機操控仍待現場測試，暫未開放。',
     ],
   'Install Duck Bridge': ['安装 Duck Bridge', '安裝 Duck Bridge'],
   'Start with a calibrated kissqy R3 duck. Finish flashing, Wi-Fi setup, servo calibration and IMU checks with the upstream tools. Stop movement and AI, support the robot and keep it within reach.':
@@ -192,20 +359,10 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
       '在管理终端上打开机械鸭，选择「设备设置」→「连接其他设备」。私下分享邀请链接或八位配对码。两者在五分钟后过期，且共用一次兑换机会。',
       '在管理終端裝置上開啟機械鴨，選擇「裝置設定」→「連線其他裝置」。私下分享邀請連結或八位配對碼。兩者在五分鐘後過期，且共用一次兌換機會。',
     ],
-  'Open the link or choose Add a duck on the other terminal. Check the name and short ID. Request access, then approve that specific terminal on the manager. Repeat for each duck.':
-    [
-      '在另一台终端上打开链接或选择「添加机械鸭」。核对名称和短 ID 后申请访问，再到管理端批准这台终端。请逐只配对。',
-      '在另一臺終端裝置上開啟連結或選擇「新增機械鴨」。核對名稱和短 ID 後申請存取，再到管理端批准這臺終端裝置。請逐只配對。',
-    ],
   'Removing a duck clears this terminal’s access. A manager can revoke one guest without affecting the others. If the manager is lost, use SSH recovery on the local network. Uninstalling the service disconnects all terminals.':
     [
       '移除机械鸭会清除本机访问权限。管理端可以单独撤销某位访客的权限。若管理端丢失，可在局域网内通过 SSH 恢复。卸载服务会断开所有终端。',
       '移除機械鴨會清除本機存取權限。管理端可以單獨撤銷某位訪客的權限。若管理端丟失，可在區域網內透過 SSH 恢復。解除安裝服務會斷開所有終端裝置。',
-    ],
-  'To rehearse, open the demo and create an invitation. Use a private window for the guest. The yellow sandbox label distinguishes simulated access.':
-    [
-      '如需练习，请进入演示并创建邀请，用隐私窗口作为访客端。黄色沙盒标记表示当前是模拟访问。',
-      '如需練習，請進入演示並建立邀請，用隱私視窗作為訪客端。黃色沙盒標記表示當前是模擬存取。',
     ],
   'Control and stop': ['操控与停止', '操控與停止'],
   'Take control only with clear space and a fresh view. Check the pose, return HOME if necessary and enable walking. Select the driving area to use WASD, Q/E and the arrow keys. On touch screens, turn the phone sideways and use the two sticks.':
@@ -542,7 +699,6 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
       '請透過桌面或手機應用安裝 Duck Bridge。連線前檢查 Wi-Fi、校準狀態和 IMU。',
     ],
   'Connect nearby': ['连接附近设备', '連線附近裝置'],
-  'Setup guide': ['安装指南', '安裝指南'],
   'Console navigation': ['控制台导航', '控制台導覽'],
   Settings: ['设置', '設定'],
   'Exit demo': ['退出演示', '退出演示'],
@@ -1118,39 +1274,18 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '中斷終端裝置 #{id} 與 {name} 的連線。其他配對不受影響。',
   ],
   'Revoke access': ['撤销访问权限', '撤銷存取權限'],
-  Downloads: ['下载', '下載'],
-  'Coming soon': ['即将推出', '即將推出'],
-  'Play in your browser': ['在浏览器中体验', '在瀏覽器中體驗'],
   Connect: ['连接', '連線'],
-  'a duck.': ['机械鸭。', '機械鴨。'],
-  'Connection method': ['连接方式', '連線方式'],
-  'First setup': ['首次设置', '首次設定'],
-  'Have an invite?': ['已有邀请？', '已有邀請？'],
-  'Installation guide': ['安装指南', '安裝指南'],
-  'Get the app.': ['获取应用。', '獲取應用。'],
-  'Public downloads coming soon.': ['即将开放下载。', '即將開放下載。'],
-  'Web console': ['网页控制台', '網頁控制台'],
   'Choose a simulated duck': ['选择模拟鸭', '選擇模擬鴨'],
   'You have control': ['你已接管', '你已接管'],
-  'Dot is resting. Pick Pip or Echo.': [
-    'Dot 正在休息。请选择 Pip 或 Echo。',
-    'Dot 正在休息。請選擇 Pip 或 Echo。',
-  ],
   'Take control to move the camera.': ['接管后即可移动摄像头。', '接管後即可移動攝影機。'],
-  'Nice aim! You found the ball.': ['瞄准了！你找到了球。', '瞄準了！你找到了球。'],
   'Tap the ball or use the arrows to center it.': [
     '点按小球或用方向键将球移至准星。',
     '點按小球或用方向鍵將球移至準星。',
   ],
   'Connecting to the simulator…': ['正在连接模拟器…', '正在連線模擬器…'],
-  'Live demo': ['互动演示', '互動演示'],
-  'Pick a duck.': ['选一只鸭。', '選一隻鴨。'],
-  'Find the ball.': ['找到小球。', '找到小球。'],
   'Full demo console': ['完整演示控制台', '完整演示控制台'],
   'Simulated · No robot required': ['模拟演示 · 无需机器人', '模擬演示 · 無需機器人'],
   'Simulated games': ['模拟玩法', '模擬玩法'],
-  'Pick a': ['选择', '選擇'],
-  'mission.': ['任务。', '任務。'],
   Play: ['开始', '開始'],
   'Main navigation': ['主导航', '主導覽'],
   'Open console': ['打开控制台', '開啟控制台'],
@@ -1160,15 +1295,9 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   Privacy: ['隐私', '隱私'],
   Licenses: ['许可', '許可'],
   Console: ['控制台', '控制台'],
-  'Simulated preview · No robot required': ['模拟预览 · 无需机器人', '模擬預覽 · 無需機器人'],
   'Skip to demo': ['跳到演示', '跳到演示'],
-  'How it works': ['工作原理', '工作原理'],
-  'One farm.': ['一个农场。', '一個農場。'],
-  'Anywhere.': ['随处连接。', '隨處連線。'],
   'Fig. 0': ['图 0', '圖 0'],
   FAQ: ['常见问题', '常見問題'],
-  Good: ['你可能', '你可能'],
-  'questions.': ['想问。', '想問。'],
   'Field guide · Simulated preview': ['使用指南 · 模拟预览', '使用指南 · 模擬預覽'],
   'docs.': ['使用指南。', '使用指南。'],
   'From your first duck to a two-part chorus.': [

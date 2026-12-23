@@ -1,22 +1,23 @@
-import { LanguagePicker, useTranslation } from '../i18n'
-import { useEffect, useState } from 'react'
-import { ArrowRight, ArrowUpRight, ChevronDown, CircleDot, Gamepad2, Menu, X, Zap } from 'lucide-react'
+import { LanguagePicker, useLanguage, useTranslation } from '../i18n'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, ArrowUpRight, ChevronDown, CircleDot, Gamepad2, Menu, X, Link2 } from 'lucide-react'
 import { Brand, brand } from '../ui'
 import { route, isNative } from '../api'
-import { faq, features, guides, lead, nav, strap } from './copy'
+import { description, faq, features, guides, lead, nav, strap } from './copy'
 import { Demo } from './Demo'
 import { Workbench, Ticker, useMotion } from './Workbench'
-import { Downloads, Start } from './Connect'
+import { Start, Upstream } from './Connect'
+import { Share } from './Share'
+import { Heading } from './Heading'
 import { Games } from './Games'
 
-function GitHubLink({ onClick }: { onClick?: () => void }) {
+function GitHubLink() {
   return (
     <a
       className="github-link"
       href="https://github.com/Jocs/microduck-farm"
       target="_blank"
       rel="noopener noreferrer"
-      onClick={onClick}
     >
       <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
         <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" />
@@ -26,7 +27,54 @@ function GitHubLink({ onClick }: { onClick?: () => void }) {
   )
 }
 
+function openQuestion() {
+  if (!location.hash.startsWith('#faq-')) return
+  const target = document.getElementById(location.hash.slice(1))
+  if (!(target instanceof HTMLDetailsElement)) return
+  target.open = true
+  target.querySelector('summary')?.focus({ preventScroll: true })
+  target.scrollIntoView()
+}
+
+function usePageAnchor() {
+  const language = useLanguage()
+  useEffect(() => {
+    openQuestion()
+    // Following the current fragment again does not dispatch hashchange.
+    const revisit = (event: MouseEvent) => {
+      const link = event.target instanceof Element && event.target.closest('a')
+      if (link && link.href === location.href && !event.defaultPrevented) openQuestion()
+    }
+    window.addEventListener('hashchange', openQuestion)
+    document.addEventListener('click', revisit)
+    return () => {
+      window.removeEventListener('hashchange', openQuestion)
+      document.removeEventListener('click', revisit)
+    }
+  }, [])
+  useEffect(() => {
+    // The English prerender and the selected language can have very different
+    // heights. Resolve the initial fragment again after the translated layout.
+    const hash = location.hash
+    if (!hash) return
+    const target = document.getElementById(hash.slice(1))
+    if (!target || document.activeElement?.closest('.language-picker')) return
+    let active = true
+    const frame = requestAnimationFrame(async () => {
+      await document.fonts.ready
+      if (active && location.hash === hash && document.documentElement.lang === language) {
+        target.scrollIntoView()
+      }
+    })
+    return () => {
+      active = false
+      cancelAnimationFrame(frame)
+    }
+  }, [language])
+}
+
 function Nav() {
+  usePageAnchor()
   const tr = useTranslation()
   useEffect(() => {
     if (route() === '/docs') {
@@ -38,10 +86,32 @@ function Nav() {
     for (const meta of document.querySelectorAll(
       'meta[name="description"], meta[property="og:description"]',
     )) {
-      meta.setAttribute('content', tr(lead))
+      meta.setAttribute('content', tr(description))
     }
   }, [tr])
   const [open, set] = useState(false)
+  const toggle = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const closeMenu = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      set(false)
+      toggle.current?.focus()
+    }
+    const outside = (event: Event) => {
+      if (event.target instanceof Node && !toggle.current?.parentElement?.contains(event.target))
+        set(false)
+    }
+    document.querySelector<HTMLAnchorElement>('#main-nav a')?.focus({ preventScroll: true })
+    document.addEventListener('keydown', closeMenu)
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
+    return () => {
+      document.removeEventListener('keydown', closeMenu)
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
+    }
+  }, [open])
   return (
     <header className="site-nav">
       <div className="nav-wrap">
@@ -52,13 +122,12 @@ function Nav() {
               {tr(title)}
             </a>
           ))}
-          <Downloads />
-          <GitHubLink onClick={() => set(false)} />
         </nav>
         <a className="button yellow small" href="/app">
           {tr('Open console')} <ArrowUpRight />
         </a>
         <button
+          ref={toggle}
           className="nav-toggle icon"
           aria-expanded={open}
           aria-controls="main-nav"
@@ -76,19 +145,25 @@ function Footer() {
   return (
     <footer className="footer">
       <div className="wrap">
-        <Brand />
-        <nav aria-label={tr('Footer')}>
-          <a href="/docs#privacy">{tr('Privacy')}</a>
-          <a rel="license" href={isNative() ? 'https://microduckfarm.dev/notices.txt' : '/notices.txt'}>
-            {tr('Licenses')}
-          </a>
-          <a href="/docs">{tr('Docs')}</a>
-          <GitHubLink />
-          <a href="/app">
-            {tr('Console')} <ArrowUpRight size={15} />
-          </a>
-        </nav>
-        <LanguagePicker />
+        <div className="footer-main">
+          <Brand />
+          <nav aria-label={tr('Footer')}>
+            <a href="/docs#privacy">{tr('Privacy')}</a>
+            <a rel="license" href={isNative() ? 'https://microduckfarm.dev/notices.txt' : '/notices.txt'}>
+              {tr('Licenses')}
+            </a>
+            <a href="/docs">{tr('Docs')}</a>
+            <GitHubLink />
+            <a href="/app">
+              {tr('Open console')} <ArrowUpRight size={15} />
+            </a>
+          </nav>
+          <LanguagePicker />
+        </div>
+        <div className="credits">
+          <p>{tr('MicroDuck Farm is an independent community project.')}</p>
+          <Upstream />
+        </div>
       </div>
     </footer>
   )
@@ -111,7 +186,6 @@ function Hero() {
     <div className="hero">
       <Workbench playing={motion.playing} />
       <div className="hero-filter" />
-      <Nav />
       <div className="wrap hero-inside">
         <div className="hero-copy">
           <div className="hero-title">
@@ -132,7 +206,7 @@ function Hero() {
               ))}
           </p>
           <div className="cta">
-            <a className="button primary" href="#demo">
+            <a className="button primary" href="/#demo">
               <Gamepad2 size={26} /> {tr('Try the demo')}
             </a>
             <a className="button dark" href="/app">
@@ -141,7 +215,7 @@ function Hero() {
           </div>
           <p className="disclosure">
             <CircleDot size={16} />
-            {tr('Simulated preview · No robot required')}
+            <span>{tr('Browser simulation · No robot required · Real robot controls are disabled')}</span>
           </p>
         </div>
       </div>
@@ -149,26 +223,59 @@ function Hero() {
     </div>
   )
 }
+function Questions() {
+  const tr = useTranslation()
+  const language = useLanguage()
+  return (
+    <section className="paper section questions" id="faq">
+      <div className="wrap">
+        <Heading number="06" label="FAQ" title="Before you" accent="play" />
+        {faq.map(({ title, items }) => (
+          <div className="faq-group" key={title}>
+            <h3>{tr(title)}</h3>
+            <div>
+              {items.map(({ id, question, answer, links }) => (
+                <details id={id} key={id} open={id === 'faq-1'}>
+                  <summary>
+                    {tr(question)}
+                    <ChevronDown aria-hidden="true" />
+                  </summary>
+                  <p>{tr(answer)}</p>
+                  {links.length > 0 && (
+                    <div className="answer-links">
+                      {links.map(([label, href, localizedLabel]) => (
+                        <a className="inline-link" href={href} key={href}>
+                          {tr(language !== 'en' && localizedLabel ? localizedLabel : label)}
+                          <ArrowUpRight />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </details>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
 export function Home() {
   const tr = useTranslation()
   return (
-    <div className="website">
+    <div className="website home">
       <a className="skip" href="#demo">
         {tr('Skip to demo')}
       </a>
+      <Nav />
       <main>
         <Hero />
         <Demo />
-        <Games />
+        <Share />
         <section className="stories section rays">
           <div className="wrap">
-            <span className="kicker">
-              <span className="num">03</span> {tr('How it works')}
-            </span>
-            <h2>
-              {tr('One farm.')} <span>{tr('Anywhere.')}</span>
-            </h2>
-            {features.map(({ title, text, scene, label, alt, note, href }, i) => (
+            <Heading number="03" label="Your farm" title="One farm," accent="many points of view." />
+            {features.map(({ title, text, scene, label, alt, href }, i) => (
               <article key={scene}>
                 <a
                   href={href}
@@ -190,7 +297,6 @@ export function Home() {
                 <div>
                   <h3>{tr(title)}</h3>
                   <p>{tr(text)}</p>
-                  {note && <small className="feature-note">{tr(note)}</small>}
                   <a className="inline-link" href={href}>
                     {tr(label)}
                     <ArrowUpRight />
@@ -200,28 +306,23 @@ export function Home() {
             ))}
           </div>
         </section>
+        <Games />
         <Start />
-        <section className="paper section questions">
-          <div className="wrap split">
+        <Questions />
+        <section className="sendoff rays">
+          <div className="wrap">
             <div>
-              <span className="kicker">
-                <Zap size={18} /> {tr('FAQ')}
-              </span>
-              <h2>
-                {tr('Good')} <span>{tr('questions.')}</span>
-              </h2>
+              <h2>{tr('Pip’s ready. Your turn.')}</h2>
+              <div className="cta">
+                <a className="button primary" href="/#demo">
+                  <Gamepad2 /> {tr('Try the demo')}
+                </a>
+                <a className="button dark" href="/app/add">
+                  <Link2 /> {tr('Have an invite?')}
+                </a>
+              </div>
             </div>
-            <div>
-              {faq.map(([q, a]) => (
-                <details key={q}>
-                  <summary>
-                    {tr(q)}
-                    <ChevronDown />
-                  </summary>
-                  <p>{tr(a)}</p>
-                </details>
-              ))}
-            </div>
+            <img src="/media/pip.webp" width="680" height="780" alt="" loading="lazy" />
           </div>
         </section>
       </main>
@@ -257,6 +358,7 @@ export function Docs() {
             <a className="button small primary" href="/app/demo">
               {tr('Try the simulator')} <ArrowUpRight />
             </a>
+            <GitHubLink />
           </aside>
           <div>
             {guides.map(([id, title, paras], i) => (
@@ -278,8 +380,18 @@ export function Docs() {
                   </a>
                 )}
                 {id === 'pair' && (
-                  <a className="inline-link" href="/app/add">
-                    {tr('Add one duck')} <ArrowRight />
+                  <div className="guide-links">
+                    <a className="inline-link" href="/app/add">
+                      {tr('Add one duck')} <ArrowRight />
+                    </a>
+                    <a className="inline-link" href="/app/demo">
+                      {tr('Open demo console')} <ArrowUpRight />
+                    </a>
+                  </div>
+                )}
+                {id === 'controls' && (
+                  <a className="inline-link" href="/app/demo?panel=controller">
+                    {tr('Try the gamepad handoff')} <ArrowUpRight />
                   </a>
                 )}
               </section>

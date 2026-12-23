@@ -296,6 +296,11 @@ export function Devices({ farm }: { farm: Farm }) {
         {tr('One invitation for')} {p.name} <code>#{shortId(p.id)}</code>
         {tr('. Review the new terminal before approval.')}
       </p>
+      <p>
+        {tr(
+          'The link and code share one use and expire in five minutes. An approved device keeps access until you revoke it here, even if you take back the controls.',
+        )}
+      </p>
       {farm.demo && (
         <p className="sandbox-note">{tr('Simulated native manager · sandbox access only')}</p>
       )}

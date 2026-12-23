@@ -1,17 +1,23 @@
 import { useTranslation } from '../i18n'
-import { useEffect, useState } from 'react'
-import { ArrowUpRight, Gamepad2, RefreshCw, ScanEye, WifiOff } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, ArrowUpRight, Gamepad2, RefreshCw, ScanEye, WifiOff } from 'lucide-react'
+import { Heading } from './Heading'
 import { Farm, useFarm } from '../farm'
 import { onTarget } from '../../core/geometry'
 import { Portrait, Stop } from '../ui'
 import { AimPad, useDrive } from '../views/Input'
 import { CameraView, Pose, useVisible } from '../views/Media'
 
-function Bench({ farm, visible }: { farm: Farm; visible: boolean }) {
+function Bench({ farm }: { farm: Farm }) {
+  const { ref, visible } = useVisible<HTMLDivElement>()
   const tr = useTranslation()
   const { selected, duck: d } = useFarm(farm)
   const drive = useDrive(farm, true, true)
   const [solved, setSolved] = useState(false)
+  const nextTurn = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (solved) nextTurn.current?.scrollIntoView({ block: 'nearest' })
+  }, [solved])
   const id = farm.current
   useEffect(() => {
     if (visible) farm.camera(true, id)
@@ -25,22 +31,24 @@ function Bench({ farm, visible }: { farm: Farm; visible: boolean }) {
     if (d && farm.owns && onTarget(d)) setSolved(true)
   }, [farm, d])
   if (!selected) return null
+  const other = farm.profiles.find((p) => p.skin === (selected.skin === 'pip' ? 'echo' : 'pip'))
+  const select = (next: string) => {
+    if (next !== id) setSolved(false)
+    drive.clear()
+    void farm.select(next)
+  }
   const start = async () => {
     const r = await farm.send('claim', { confirm: true })
     if (r.stage === 'executed') drive.focus()
   }
   return (
-    <div className="game-shell">
+    <div className="game-shell" ref={ref}>
       <div className="casting" role="toolbar" aria-label={tr('Choose a simulated duck')}>
         {farm.profiles.map((p) => (
           <button
             key={p.id}
             aria-pressed={id === p.id}
-            onClick={() => {
-              if (p.id !== id) setSolved(false)
-              drive.clear()
-              void farm.select(p.id)
-            }}
+            onClick={() => select(p.id)}
             className={'duck-choice skin-' + p.skin}
           >
             <Portrait skin={p.skin} />
@@ -81,7 +89,7 @@ function Bench({ farm, visible }: { farm: Farm; visible: boolean }) {
               {!d.online ? (
                 <>
                   <WifiOff />
-                  {tr('Dot is resting. Pick Pip or Echo.')}
+                  {tr('Dot is offline for this simulation. Pick Pip or Echo.')}
                 </>
               ) : !farm.owns ? (
                 <>
@@ -91,7 +99,7 @@ function Bench({ farm, visible }: { farm: Farm; visible: boolean }) {
               ) : solved ? (
                 <>
                   <ScanEye />
-                  {tr('Nice aim! You found the ball.')}
+                  {tr('You found it! Can a friend find it from Pip’s view?')}
                 </>
               ) : (
                 tr('Tap the ball or use the arrows to center it.')
@@ -111,6 +119,16 @@ function Bench({ farm, visible }: { farm: Farm; visible: boolean }) {
               {tr('Retry')}
             </button>
           </div>
+          {solved && farm.owns && other && (
+            <div className="next-turn" ref={nextTurn}>
+              <a className="button yellow small" href="#share">
+                {tr('See how to take turns')} <ArrowRight />
+              </a>
+              <button className="text-button" onClick={() => select(other.id)}>
+                {tr('Try {name}', { name: other.name })}
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="bench-loading">{tr('Connecting to the simulator…')}</div>
@@ -135,19 +153,24 @@ export function Demo() {
       <div className="wrap">
         <div className="demo-title">
           <div>
-            <span className="kicker">
-              <span className="num">01</span> {tr('Live demo')}
-            </span>
-            <h2>
-              {tr('Pick a duck.')} <span>{tr('Find the ball.')}</span>
-            </h2>
+            <Heading
+              number="01"
+              label="Browser simulation"
+              title="Pick a duck."
+              accent="Find the ball."
+            />
+            <p className="intro">
+              {tr(
+                'Take control of Pip and turn its head until the purple ball is in the crosshairs. Switch to Echo for a different view.',
+              )}
+            </p>
           </div>
           <a href="/app/demo" className="inline-link">
             {tr('Full demo console')} <ArrowUpRight />
           </a>
         </div>
         {farm ? (
-          <Bench farm={farm} visible={visible} />
+          <Bench farm={farm} />
         ) : (
           <div className="bench-loading">{tr('Simulated · No robot required')}</div>
         )}
