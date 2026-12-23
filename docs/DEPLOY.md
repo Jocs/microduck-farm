@@ -10,9 +10,22 @@
 
 ### 当前线上版本
 
+官网和使用指南的页眉将 GitHub 放在控制台入口左侧，窄屏使用 GitHub 图标。页脚合并社区声明、隐私、许可证、GitHub 和语言切换。首页的十个常见问题统一排列，简体中文、繁体中文、英语及控制台文案统一采用 Microduck。健康接口的产品名称同步更新。
+
+本轮代码提交为 `cf2522e`，版本 0.1.0，协议 v1。预览和生产的[归档与构建摘要](evidence/release-check.json)一致，两套环境均承接 [100% 流量](evidence/current-traffic.json)。
+
+| 环境 | UTC | 部署 ID | Worker 版本 ID |
+|---|---|---|---|
+| [预览](https://preview.microduckfarm.dev) | 2026-12-23 02:50:44 | `fb5cbd34-65cb-41d1-aa5d-5f15006d9bee` | `0335ac35-81a5-43a7-9fcd-0ff6d19b7893` |
+| [生产](https://microduckfarm.dev) | 2026-12-23 02:52:15 | `a418d660-df72-4093-8ab6-e1abc5f9b5e3` | `60f0218f-411e-41dc-9172-d24e795abac1` |
+
+构建、类型检查、32 项单元测试及本地导航回归均通过。预览和生产分别通过 8 项 Chromium、WebKit 浏览器测试，以及 49 个静态文件、HTTPS、WebSocket 和模拟沙盒清理的逐项校验。查看[预览 HTTP 验收](evidence/http-preview.json)、[生产 HTTP 验收](evidence/http-production.json)和[部署历史](evidence/deployments.json)。若需要恢复上一版，可使用生产版本 `be91bb5b-acb7-423b-8b03-2e5bf2b11347`，按[回退步骤](#回退与数据)复核。
+
+### 上一版首页与共享玩法
+
 首页从 [Pip 找球](https://microduckfarm.dev/#demo)引向[模拟交接](https://microduckfarm.dev/#share)，再介绍农场、双鸭合唱和三种[上手方式](https://microduckfarm.dev/#start)。[十个常见问题](https://microduckfarm.dev/#faq)可从独立链接直接展开。首屏明确说明实机操控尚未开放，兼容性区域列出目标硬件和安装包的可用状态。英语、简体中文和繁体中文沿用页脚语言菜单。
 
-本次以生产版本 `9c6d14f2-e713-49fe-adca-e53f700fcc8c` 为基线。控制台仅补充邀请期限和授权说明，并沿用与官网共用的玩法译名。两套环境的 Worker、协议和配置都与各自的上一版一致，主分支其他控制逻辑未随本次发布。版本 0.1.0，协议 v1。预览与生产的[构建和归档](evidence/release-check.json)一致，两个环境的最终版本分别承接 [100% 流量](evidence/current-traffic.json)。
+本次以生产版本 `9c6d14f2-e713-49fe-adca-e53f700fcc8c` 为基线。控制台仅补充邀请期限和授权说明，并沿用与官网共用的玩法译名。两套环境的 Worker、协议和配置都与各自的上一版一致，主分支其他控制逻辑未随本次发布。版本 0.1.0，协议 v1。预览与生产的[构建和归档](https://github.com/Jocs/microduck-farm/blob/0e6935f/docs/evidence/release-check.json)一致，两个环境的最终版本分别承接 [100% 流量](https://github.com/Jocs/microduck-farm/blob/0e6935f/docs/evidence/current-traffic.json)。
 
 | 环境或阶段 | UTC | 部署 ID | Worker 版本 ID |
 |---|---|---|---|
@@ -20,7 +33,7 @@
 | [生产预加载](evidence/http-primed.json) | 2026-12-23 01:46:18 | `2e00a820-890b-4027-af7e-c6119bfbe6d7` | `13c1c9ea-aae8-4861-8a4f-e827ace0072b` |
 | [生产](https://microduckfarm.dev) | 2026-12-23 01:51:50 | `ce54021c-9b34-4f17-89c6-e1d9bf5f6079` | `be91bb5b-acb7-423b-8b03-2e5bf2b11347` |
 
-预加载阶段先添加 [7 个带哈希的脚本和样式文件](evidence/primed-bundles.json)，保留旧页面和 Worker。切换后，[预览](evidence/http-preview.json)和[生产](evidence/http-production.json)各核对 48 个静态文件、TLS、路由、WebSocket 和沙盒清理。若需恢复上一版页面，回退到预加载版本 `13c1c9ea-aae8-4861-8a4f-e827ace0072b`。详见[部署历史](evidence/deployments.json)和[回退步骤](#回退与数据)。
+预加载阶段先添加 [7 个带哈希的脚本和样式文件](evidence/primed-bundles.json)，保留旧页面和 Worker。切换后，[预览](https://github.com/Jocs/microduck-farm/blob/0e6935f/docs/evidence/http-preview.json)和[生产](https://github.com/Jocs/microduck-farm/blob/0e6935f/docs/evidence/http-production.json)各核对 48 个静态文件、TLS、路由、WebSocket 和沙盒清理。若需恢复上一版页面，回退到预加载版本 `13c1c9ea-aae8-4861-8a4f-e827ace0072b`。详见[部署历史](evidence/deployments.json)和[回退步骤](#回退与数据)。
 
 本地检查了 240 组浏览器、语言和宽度组合。[预览](evidence/browser-homepage-preview.json)和[生产](evidence/browser-homepage-production.json)分别通过 38 项首页相关测试，包含两个独立会话之间的单鸭邀请、批准、交接和撤销。所有交接均使用模拟鸭。首次预览中 WebKit 有一次未检测到第 9 题的焦点，单项连续复测和整组复测均通过。生产沙盒首次检查中 WebKit 未观察到模拟手柄提示，另一次 Chromium 请求因过期被拒绝。后续复测保留原有指令时效和断言。参见[多语言、布局和无障碍检查](evidence/homepage-checks.json)、[手机首屏](evidence/homepage-mobile.jpg)和[分享分镜](evidence/homepage-share.jpg)。
 

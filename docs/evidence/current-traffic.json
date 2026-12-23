@@ -1,19 +1,19 @@
 {
-  "checked": "2026-12-23T01:56:21.511Z",
+  "checked": "2026-12-23T02:52:58.366Z",
   "method": "Compared the latest Wrangler deployments, archived IDs and both public health endpoints.",
   "approvals": [
     {
       "stage": "preview",
       "hostname": "preview.microduckfarm.dev",
-      "deployment": "eef352ae-3f17-4925-abc0-bdc8d1f247c7",
-      "version": "0f63f6c2-f39a-4d10-8a14-cfbcc5f1615a",
+      "deployment": "fb5cbd34-65cb-41d1-aa5d-5f15006d9bee",
+      "version": "0335ac35-81a5-43a7-9fcd-0ff6d19b7893",
       "percentage": 100
     },
     {
       "stage": "production",
       "hostname": "microduckfarm.dev",
-      "deployment": "ce54021c-9b34-4f17-89c6-e1d9bf5f6079",
-      "version": "be91bb5b-acb7-423b-8b03-2e5bf2b11347",
+      "deployment": "a418d660-df72-4093-8ab6-e1abc5f9b5e3",
+      "version": "60f0218f-411e-41dc-9172-d24e795abac1",
       "percentage": 100
     }
   ]
