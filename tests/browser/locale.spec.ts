@@ -23,11 +23,17 @@ test('language persists across the site, docs and console without resetting a si
   await expect(page.locator('footer .language-trigger')).toHaveAccessibleName('Language · English')
   await pick(page, '简体中文')
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
-  await expect(page.locator('.tagline')).toHaveText('养自己的鸭子，分享快乐。')
+  await expect(page.locator('.tagline')).toHaveText('养自己的鸭子，和朋友一起玩。')
+  await expect(page).toHaveTitle('MicroDuck Farm — 养自己的鸭子，和朋友一起玩。')
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', await page.title())
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /认识 Pip 和 Echo/)
+  await expect(page.locator('.disclosure')).toHaveText('浏览器模拟体验 · 无需机械鸭 · 暂未开放实机操控')
   await expect(page.locator('.lead')).toHaveText(
-    '把你的 MicroDuck 带进农场，随时随地玩耍，也可以把控制权交给朋友。',
+    '把你的 MicroDuck 养在农场里，出门也能远程操控，还能把控制权交给朋友。',
   )
-  await expect(page.locator('#play h2')).toHaveText(/选择\s*任务/)
+  await expect(page.locator('#faq-2 a')).toHaveText('开始试玩')
+  await expect(page.locator('#faq-5 a')).toHaveText('隐私说明')
+  await expect(page.locator('#play h2')).toHaveText('两只鸭能一起做什么？')
   await page.locator('#main-nav').getByRole('link', { name: '文档' }).click()
   await expect(page).toHaveTitle(/安装、控制和隐私/)
   await page.getByRole('link', { name: '体验模拟器' }).click()
@@ -53,10 +59,35 @@ test('language persists across the site, docs and console without resetting a si
 
 test.describe('mobile language selection', () => {
   test.use({ locale: 'zh-TW', viewport: { width: 390, height: 844 } })
+  test('direct FAQ links stay open and clear of the header after translation', async ({ page }) => {
+    await page.goto('/#faq-9')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hant')
+    await expect(page.locator('#faq-9 summary')).toBeFocused()
+    await expect(page.locator('#faq-9 p')).toBeInViewport()
+    await page.evaluate(() => document.fonts.ready)
+    await expect
+      .poll(() =>
+        page
+          .locator('#faq-9 summary')
+          .evaluate(
+            (el) =>
+              el.getBoundingClientRect().top -
+              (document.querySelector('header')?.getBoundingClientRect().bottom ?? 0),
+          ),
+      )
+      .toBeGreaterThanOrEqual(0)
+    await page.locator('#faq-9 a[href="#compatibility"]').click()
+    await expect(page.locator('#compatibility h3')).toBeInViewport()
+    await page.locator('#compatibility a[href="#faq-9"]').click()
+    await expect(page.locator('#faq-9 p')).toBeInViewport()
+    await page.reload()
+    await expect(page.locator('#faq-9 p')).toBeInViewport()
+    await expect(page.locator('#faq-1')).toHaveJSProperty('open', true)
+  })
   test('honors browser preferences then remembers a manual choice', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hant')
-    await expect(page.locator('.tagline')).toHaveText('養自己的鴨子，分享快樂。')
+    await expect(page.locator('.tagline')).toHaveText('養自己的鴨子，和朋友一起玩。')
     await expect(page.locator('header .language-trigger')).toHaveCount(0)
     await page.getByRole('button', { name: '語言 · 繁體中文' }).click()
     await expect(page.locator('footer .language-trigger')).toBeInViewport()
@@ -104,7 +135,7 @@ test('a manual choice still works when browser storage is blocked', async ({ pag
 test('language menu supports keyboard navigation, dismissal and focus return', async ({ page }) => {
   await page.goto('/docs')
   await expect(page.locator('header .language-trigger')).toHaveCount(0)
-  await expect(page.locator('footer')).not.toContainText('kissqy')
+  await expect(page.locator('footer')).toContainText('Microduck-kissqy')
   const trigger = page.getByRole('button', { name: 'Language · English' })
   await trigger.press('ArrowDown')
   const current = page.getByRole('menuitemradio', { checked: true })

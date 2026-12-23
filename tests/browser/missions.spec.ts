@@ -1,4 +1,5 @@
 import sharp from 'sharp'
+import { observeScore } from './sound'
 import {
   test,
   expect,
@@ -79,6 +80,33 @@ test('Animated stage responds to a pointer, pauses and scrolls independently of 
   if (!brand || !cta) throw new Error('Missing compact header')
   expect(brand.x + brand.width).toBeLessThan(cta.x)
   await pageSize(page)
+})
+
+test('the featured duet is silent until requested and plays both voices for one phrase', async ({
+  page,
+}) => {
+  await page.goto('/#play')
+  await expect(page.locator('#play .mission')).toHaveCount(4)
+  expect(
+    await page
+      .locator('#play .mission')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+  ).toEqual(['chorus', 'football', 'laser', 'explore'].map((key) => '/app/demo?panel=' + key))
+  await observeScore(page)
+  await expect(buttons(page, 'Listen to the duet')).toBeVisible()
+  expect(await page.evaluate(() => window.scoreVoices)).toHaveLength(0)
+  await click(page, 'Listen to the duet')
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...new Set(window.scoreVoices.filter((_, index) => window.scorePeaks[index] > 0.001))].sort(),
+      ),
+    )
+    .toEqual(['sine', 'triangle'])
+  await click(page, 'Stop listening')
+  await click(page, 'Listen to the duet')
+  await expect(buttons(page, 'Stop listening')).toBeVisible()
+  await expect(buttons(page, 'Listen to the duet')).toBeVisible()
 })
 
 test('Four mission links, explicit control, same-pitch kick, replay and stop on a landscape phone', async ({

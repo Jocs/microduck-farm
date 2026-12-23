@@ -72,7 +72,9 @@ async function measure(browser, engine, width, height, path) {
           width <= 720 ? 'bench-mobile.webp' : 'bench.webp',
         ),
       )
-      await expect(page.getByRole('link', { name: 'Try the demo', exact: true })).toBeInViewport({
+      await expect(
+        page.locator('.hero').getByRole('link', { name: 'Try the demo', exact: true }),
+      ).toBeInViewport({
         ratio: 0.95,
       })
     } else if (path === '/app/demo') {
@@ -121,7 +123,7 @@ async function measure(browser, engine, width, height, path) {
     const row = { engine, width, height, path, readyMs, ...data, renderer }
     if (path === '/') {
       const start = await page.evaluate(() => performance.now())
-      await page.getByRole('link', { name: 'Try the demo', exact: true }).click()
+      await page.locator('.hero').getByRole('link', { name: 'Try the demo', exact: true }).click()
       await expect(page.locator('.game-panel')).toBeInViewport()
       await expect(page.locator('.pose')).toHaveAttribute('data-renderer', /ready|fallback/, {
         timeout: 15000,

@@ -33,7 +33,8 @@ async function aim(page: Page) {
   await el.click({ position: target })
   await expect(page.locator('.target-hit')).toBeVisible()
   await expect.poll(async () => Math.abs((await read(page)).angle || 0)).toBeGreaterThan(10)
-  await expect(page.locator('.game-tools')).toContainText('Nice aim')
+  await expect(page.locator('.game-tools')).toContainText('You found it!')
+  await expect(page.locator('.next-turn')).toBeInViewport({ ratio: 0.98 })
 }
 test('poster to Pip, geometry target, center, retry, Echo, Dot, full console and isolated empty list', async ({
   page,
@@ -46,10 +47,14 @@ test('poster to Pip, geometry target, center, retry, Echo, Dot, full console and
   )
   await expect(page.getByRole('heading', { name: 'MicroDuck Farm', level: 1 })).toBeVisible()
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://microduckfarm.dev/')
-  await expect(page.getByText('Simulated preview · No robot required', { exact: true })).toBeVisible()
-  await page.getByRole('link', { name: 'Try the demo', exact: true }).click()
+  await expect(
+    page.getByText('Browser simulation · No robot required · Real robot controls are disabled', {
+      exact: true,
+    }),
+  ).toBeVisible()
+  await page.locator('.hero').getByRole('link', { name: 'Try the demo', exact: true }).click()
   await expect(page).toHaveURL(/#demo$/)
-  await page.locator('.skin-pip').click()
+  await expect(page.locator('.skin-pip')).toHaveAttribute('aria-pressed', 'true')
   await click(page, 'Take control')
   await expect(page.locator('.game-caption')).toContainText('You have control')
   await aim(page)
@@ -57,7 +62,7 @@ test('poster to Pip, geometry target, center, retry, Echo, Dot, full console and
   await click(page, 'Center head')
   await expect.poll(async () => Math.abs((await read(page)).pose.yaw)).toBeLessThan(0.7)
   await click(page, 'Retry')
-  await expect(page.locator('.game-tools')).not.toContainText('Nice aim')
+  await expect(page.locator('.game-tools')).not.toContainText('You found it!')
   await page.locator('.game-views').focus()
   await page.keyboard.down('ArrowRight')
   await expect.poll(async () => (await read(page)).vel.yaw).toBeGreaterThan(0)
@@ -68,6 +73,7 @@ test('poster to Pip, geometry target, center, retry, Echo, Dot, full console and
   await expect(page.locator('.game-caption')).toContainText('Echo / View only')
   expect((await read(page, 'echo')).pose.x).not.toEqual((await read(page)).pose.x)
   await page.locator('.skin-dot').click()
+  await expect(page.locator('.game-tools')).toContainText('Dot is offline for this simulation.')
   await expect(buttons(page, 'Take control')).toBeDisabled()
   await page.getByRole('link', { name: 'Full demo console' }).click()
   await expect(page.locator('.detail-title h1')).toHaveText('Pip')
@@ -80,21 +86,73 @@ test('poster to Pip, geometry target, center, retry, Echo, Dot, full console and
     ),
   ).toBe(0)
 })
-test('GitHub links in the main menu and footer lead to the Farm repository', async ({ page }) => {
+test('finding the ball offers a handoff or a new view without creating an invite', async ({ page }) => {
+  const calls: string[] = []
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.startsWith('/api/')) calls.push(request.method())
+  })
+  await page.goto('/#demo')
+  await click(page, 'Take control')
+  await aim(page)
+  await click(page, 'Try Echo')
+  await expect(page.locator('.skin-echo')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.next-turn')).toHaveCount(0)
+  await expect(page.locator('.game-caption')).toContainText('Echo / View only')
+  // A fresh round uses the original ball position. Retry randomizes it.
+  await page.reload()
+  await click(page, 'Take control')
+  await aim(page)
+  await page.getByRole('link', { name: 'See how to take turns' }).click()
+  await expect(page).toHaveURL(/#share$/)
+  await expect(page.locator('#share h2')).toBeInViewport()
+  await expect(page.locator('.game-caption')).toContainText('View only')
+  await expect(page.locator('#share')).toContainText('One duck per invite. One driver at a time.')
+  await page.locator('#share a[href="#faq-4"]').click()
+  await expect(page.locator('#faq-4 summary')).toBeFocused()
+  await expect(page.locator('#faq-4 p')).toBeInViewport()
+  await page.keyboard.press('Space')
+  await expect(page.locator('#faq-4 p')).toBeHidden()
+  await page.locator('#share a[href="#faq-4"]').click()
+  await expect(page.locator('#faq-4 p')).toBeInViewport()
+  expect(calls).toEqual([])
+})
+
+test('navigation puts play and FAQ first, with GitHub in the footer and developer guide', async ({
+  page,
+}) => {
   for (const path of ['/', '/docs']) {
     await page.goto(path)
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 844 })
       if (width === 390) await click(page, 'Open navigation')
-      for (const name of ['Main navigation', 'Footer']) {
-        const nav = page.getByRole('navigation', { name })
-        const link = nav.getByRole('link', { name: 'GitHub', exact: true })
+      const nav = page.getByRole('navigation', { name: 'Main navigation' })
+      await expect(nav.getByRole('link')).toHaveText([
+        'Demo',
+        'Play together',
+        'Games',
+        'Get started',
+        'FAQ',
+        'Docs',
+      ])
+      expect(
+        await nav.locator('a').evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
+      ).toEqual(['/#demo', '/#share', '/#play', '/#start', '/#faq', '/docs'])
+      await expect(page.locator('header a[href="/app"]')).toBeInViewport()
+      await expect(page.locator('header')).not.toContainText(/Downloads|GitHub/)
+      if (width === 390) {
+        await expect(nav.getByRole('link').first()).toBeFocused()
+        await page.keyboard.press('Escape')
+        await expect(buttons(page, 'Open navigation')).toBeFocused()
+      }
+      for (const where of path === '/' ? ['footer'] : ['footer', 'aside']) {
+        const link = page.locator(where).getByRole('link', { name: 'GitHub', exact: true })
         await expect(link).toBeVisible()
         await expect(link.locator('svg:first-child')).toBeVisible()
         await expect(link).toHaveAttribute('href', 'https://github.com/Jocs/microduck-farm')
         await expect(link).toHaveAttribute('target', '_blank')
         await expect(link).toHaveAttribute('rel', /\bnoopener\b/)
       }
+      await expect(page.locator('footer .upstream a')).toHaveCount(2)
     }
   }
 })
@@ -125,30 +183,30 @@ test('legal routes, fresh navigation, deep links, guides, FAQ and story panels',
     await pageSize(page)
   }
   await page.goto('/')
-  const answers = page.locator('details')
-  expect(await answers.count()).toBeGreaterThanOrEqual(5)
-  for (const el of await answers.all()) {
-    await el.locator('summary').click()
-    await expect(el).toHaveAttribute('open', '')
+  await expect(page.locator('#faq .faq-group')).toHaveCount(3)
+  const answers = page.locator('#faq details')
+  await expect(answers).toHaveCount(10)
+  await expect(page.locator('#faq details[open]')).toHaveCount(1)
+  await expect(page.locator('#faq-1')).toHaveJSProperty('open', true)
+  for (const el of (await answers.all()).slice(1)) {
+    await el.locator('summary').press('Enter')
+    await expect(el).toHaveJSProperty('open', true)
   }
-  await expect(page.locator('.stories')).toContainText('AI Agent control via MCP')
-  await expect(page.locator('.stories')).toContainText('Remote control awaits hardware')
-  for (const [n, mode] of ['control', 'remote', 'controller'].entries()) {
-    await page.locator('.panel-shot').nth(n).click()
-    if (mode === 'remote') {
-      await expect(page).toHaveURL(/docs#network$/)
-      await expect(page.locator('#network')).toBeInViewport()
-      await page.goto('/')
-      continue
-    }
-    await expect(page).toHaveURL(new RegExp('panel=' + mode + '$'))
-    if (n === 0) await expect(buttons(page, 'Take control')).toBeEnabled()
-    else {
-      await expect(dialog(page)).toBeVisible()
-      await close(page)
-    }
-    await page.goto('/')
-  }
+  await expect(page.locator('#faq details[open]')).toHaveCount(10)
+  await expect(page.locator('main')).not.toContainText('MCP')
+  await expect(page.locator('.stories')).toContainText('Real-world testing is still ahead.')
+  await expect(page.locator('.panel-shot')).toHaveCount(2)
+  await page.locator('.panel-shot').first().click()
+  await expect(page).toHaveURL(/panel=control$/)
+  await expect(buttons(page, 'Take control')).toBeEnabled()
+  await page.goto('/')
+  await page.locator('.panel-shot').last().click()
+  await expect(page).toHaveURL(/docs#network$/)
+  await expect(page.locator('#network')).toBeInViewport()
+  await page.locator('#controls a[href="/app/demo?panel=controller"]').click()
+  await expect(page).toHaveURL(/panel=controller$/)
+  await expect(dialog(page)).toBeVisible()
+  await close(page)
 })
 for (const [width, height] of sizes) {
   test(
@@ -158,7 +216,7 @@ for (const [width, height] of sizes) {
       const snap = (name: string) => shot(page, info, width + '-' + name)
       await page.goto('/')
       await page.evaluate(() => document.fonts.ready)
-      const remote = page.getByRole('heading', { name: 'Beyond home Wi-Fi.', exact: true })
+      const remote = page.getByRole('heading', { name: 'Away from home?', exact: true })
       const title = await remote.evaluate((el) => {
         const text = document.createRange()
         text.selectNodeContents(el)
@@ -169,11 +227,11 @@ for (const [width, height] of sizes) {
         }
       })
       expect(title).toEqual({ lines: 1, overflow: 0, font: 'Anton' })
-      await expect(page.locator('footer')).not.toContainText('kissqy')
+      await expect(page.locator('footer')).toContainText('Microduck-kissqy')
       await expect(page.locator('header .language-trigger')).toHaveCount(0)
       await expect(page.locator('footer .language-trigger')).toBeVisible()
       await snap('home')
-      await page.getByRole('link', { name: 'Try the demo', exact: true }).click()
+      await page.locator('.hero').getByRole('link', { name: 'Try the demo', exact: true }).click()
       await page.locator('.game-panel').waitFor()
       await expect(page.locator('.pose')).toHaveAttribute('data-renderer', /ready|fallback/, {
         timeout: 15500,

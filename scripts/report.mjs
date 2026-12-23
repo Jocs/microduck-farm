@@ -40,12 +40,12 @@ function browser(stage) {
   }
   const tests = b.runs.flatMap((r) => r.tests)
   assert.ok(b.ok && b.passed === b.total && b.passed === tests.length)
-  assert.equal(b.passed, stage === 'local' ? 61 : 59)
+  assert.equal(b.passed, stage === 'local' ? 81 : 79)
   assert.ok(tests.every((t) => t.status === 'passed' && t.retry === 0))
   const expiry = tests.filter((t) => t.name.includes('expired invitation'))
   assert.equal(expiry.length, 2)
   if (stage === 'production') assert.ok(expiry.every((t) => t.elapsedMs >= 300000))
-  assert.ok(axe.length === 60 && axe.every((r) => !r.failures.length && !r.errors.length && r.checks > 0))
+  assert.ok(axe.length === 64 && axe.every((r) => !r.failures.length && !r.errors.length && r.checks > 0))
   const screens = readdirSync(root + stage).filter((x) => x.endsWith('.jpg'))
   const score = {}
   for (const engine of ['chromium', 'webkit']) {
@@ -64,8 +64,9 @@ function browser(stage) {
       'soccer-run',
       'soccer-goal',
       'tour-1440-games',
-      'tour-390-downloads',
-      'tour-844-invite-steps',
+      'tour-390-share',
+      'tour-844-compatibility',
+      'tour-390-faq',
     ]) {
       assert.ok(screens.includes(engine + '-' + view + '.jpg'), [stage, engine, view].join(' '))
     }

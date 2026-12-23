@@ -36,6 +36,9 @@ async function manager(owner: Page) {
   await expect(buttons(owner, 'Take control')).toBeEnabled()
   await tab(owner, 'Device settings')
   await click(owner, 'Generate pairing code')
+  await expect(
+    owner.getByText(/The link and code share one use and expire in five minutes/),
+  ).toContainText('An approved device keeps access until you revoke it here')
   const code = await owner.getByLabel('Pairing code').innerText()
   if (!/^\d{8}$/.test(code)) throw new Error('Expected an eight-digit one-time code')
   const id = await owner.evaluate(

@@ -33,17 +33,17 @@ for (const [width, height] of [
         await expect(page.locator('#main-nav')).toBeVisible()
         await capture('navigation')
       }
-      await expect(page.locator('#compatibility')).toHaveCount(0)
-      const downloads = buttons(page.locator('#main-nav'), 'Downloads')
-      await downloads.focus()
-      await page.keyboard.press('Enter')
-      await expect(dialog(page)).toHaveAccessibleName('Downloads')
-      await expect(dialog(page)).toContainText('macOS · Windows')
-      await expect(dialog(page)).toContainText('iOS · Android')
-      await capture('downloads')
-      await page.keyboard.press('Escape')
-      await expect(dialog(page)).toBeHidden()
-      await expect(downloads).toBeFocused()
+      await expect(page.locator('#main-nav')).not.toContainText('Downloads')
+      await page.locator('#main-nav').getByRole('link', { name: 'Play together' }).click()
+      await expect(page).toHaveURL(/#share$/)
+      await expect(page.locator('#share h2')).toBeInViewport()
+      await expect(page.locator('#share .panels li')).toHaveCount(3)
+      await expect(page.locator('#share .stamp')).toHaveText('Simulated handoff')
+      await expect(page.locator('#share a[href="/app/demo"]')).toBeVisible()
+      await expect(page.locator('#share a[href="/docs#pair"]')).toBeVisible()
+      await capture('share')
+      if (width === 844) await page.goto('/#demo')
+      if (await openMenu.isVisible()) await openMenu.click()
       await page.locator('#main-nav').getByRole('link', { name: 'Games' }).click()
       await expect(page).toHaveURL(/#play$/)
       await page.waitForLoadState('networkidle')
@@ -56,12 +56,12 @@ for (const [width, height] of [
       await expect(page.locator('#play .mission')).toHaveCount(4)
       await capture('games')
       const panels = page.locator('.stories article')
-      await expect(panels).toHaveCount(3)
+      await expect(panels).toHaveCount(2)
       // A pending WebKit fragment scroll can undo scrollIntoView when lazy
       // images finish decoding. Exercise browser input and check the framing
       // both before and after a screenshot, including on short viewports.
       await page.mouse.move(width / 2, height / 2)
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 2; i++) {
         const panel = panels.nth(i)
         const delta = await panel.evaluate((e) =>
           Math.round(e.getBoundingClientRect().top + e.clientHeight / 2 - innerHeight / 2),
@@ -80,24 +80,34 @@ for (const [width, height] of [
       await capture('start')
       await expect(page.locator('#start h2')).toBeInViewport()
       await expect(page.locator('#start li')).toHaveCount(3)
-      await expect(page.locator('#start .instruction svg')).toHaveCount(3)
-      await buttons(page, 'Have an invite?').click()
-      await expect(page.locator('.steps')).toContainText('eight-digit code')
-      await expect(page.locator('#start a[href="/app/add"]')).toBeVisible()
-      await capture('invite-steps')
-      await buttons(page, 'First setup').click()
-      await expect(page.locator('.steps')).toContainText('Install Bridge')
-      for (const name of ['Desktop client', 'Mobile app']) {
-        await buttons(page, name).click()
-        await expect(dialog(page)).toHaveAccessibleName(name)
-        await expect(dialog(page)).toContainText('Coming soon')
-        await expect(dialog(page).getByRole('link', { name: 'Play in your browser' })).toHaveAttribute(
-          'href',
-          '/app/demo',
+      await expect(page.locator('#start .paths li > svg')).toHaveCount(3)
+      if (width === 844) {
+        // At the narrow edge of the three-column layout the compatibility
+        // button used to extend past the right border of the last card.
+        await page.setViewportSize({ width: 721, height: 900 })
+        const inset = await page.locator('.paths li').evaluateAll((cards) =>
+          cards.map((card) => {
+            const button = card.querySelector('.button')?.getBoundingClientRect()
+            return button ? card.getBoundingClientRect().right - button.right : -1
+          }),
         )
-        await buttons(dialog(page), 'Close dialog').click()
-        await expect(dialog(page)).toBeHidden()
+        expect(Math.min(...inset)).toBeGreaterThan(5)
+        await page.setViewportSize({ width, height })
       }
+      await expect(page.locator('#start a[href="/app/add"]')).toBeVisible()
+      await expect(page.locator('#start .invite-tip')).toContainText('For a demo invite')
+      await page.locator('#start a[href="#compatibility"]').click()
+      await expect(page.locator('#compatibility h3')).toBeInViewport()
+      await expect(page.locator('#compatibility')).toContainText('15 Feetech HD1910')
+      await expect(page.locator('#compatibility')).toContainText(
+        'Public installers aren’t available yet.',
+      )
+      await capture('compatibility')
+      await page.locator('#compatibility a[href="#faq-9"]').click()
+      await expect(page.locator('#faq-9 p')).toBeInViewport()
+      await capture('faq')
+      await expect(page.locator('.sendoff a[href="/#demo"]')).toBeVisible()
+      await expect(page.locator('.sendoff a[href="/app/add"]')).toBeVisible()
       await page.locator('#start a[href="/docs#install"]').click()
       await expect(page.locator('#install')).toBeInViewport()
       const sections = page.locator('.docs-body section')
