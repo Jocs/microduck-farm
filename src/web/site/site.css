@@ -41,6 +41,15 @@
   font-weight: 700;
   font-size: 15px;
 }
+.github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.github-link svg:last-child {
+  margin-left: -3px;
+}
 .nav-wrap nav a:hover,
 .nav-download:hover,
 .footer a:hover {
@@ -391,9 +400,7 @@
   text-transform: uppercase;
 }
 .duck-choice small {
-  font:
-    800 14px / 1.2 "DM Sans",
-    sans-serif;
+  font: 800 14px / 1.2 var(--sans);
   display: flex;
   align-items: center;
   gap: 7px;
@@ -650,14 +657,6 @@
   gap: 24px;
   padding-block: 36px;
 }
-.footer p {
-  color: #c9c7cf;
-  white-space: nowrap;
-  font-size: clamp(14px, 4.5vw, 15px);
-}
-.footer p a {
-  text-decoration: underline;
-}
 .footer nav {
   display: flex;
   flex-wrap: wrap;
@@ -785,9 +784,6 @@
   .duck-choice .portrait {
     height: 115%;
   }
-  .footer .wrap {
-    flex-wrap: wrap;
-  }
   .stories .wrap {
     width: 86%;
   }
@@ -877,9 +873,6 @@
   }
   .split {
     gap: 5%;
-  }
-  .footer p {
-    order: 3;
   }
   .docs-body {
     display: block;
@@ -1160,6 +1153,13 @@
   .split {
     grid-template-columns: 1fr;
     gap: 23px;
+  }
+  .footer .language-picker {
+    align-self: flex-start;
+  }
+  .footer .language-menu {
+    right: auto;
+    left: 0;
   }
   .footer .wrap {
     flex-direction: column;
@@ -1460,14 +1460,5 @@
   #main-nav {
     max-height: calc(100dvh - 68px);
     overflow-y: auto;
-  }
-  #main-nav .language-picker {
-    align-self: flex-start;
-    margin-top: 8px;
-  }
-}
-@media (max-width: 1220px) and (min-width: 901px) {
-  #main-nav .language-picker :is(span, svg:last-of-type) {
-    display: none;
   }
 }

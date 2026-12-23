@@ -1525,18 +1525,14 @@ body:has(dialog[open]) {
   border-bottom: 1px solid #dad8d4;
 }
 .scroll-table th {
-  font:
-    800 12px "DM Sans",
-    sans-serif;
+  font: 800 12px var(--sans);
   background: #eae9e4;
 }
 .scroll-table td:first-child {
   padding-block: 0;
 }
 .scroll-table button {
-  font:
-    750 13px "DM Sans",
-    sans-serif;
+  font: 750 13px var(--sans);
   display: block;
   min-height: 35px;
   text-align: left;
@@ -3117,8 +3113,16 @@ body:has(dialog[open]) {
     display: none;
   }
 }
-@media (max-width: 980px) {
-  .console-header .language-picker :is(span, svg:last-of-type) {
-    display: none;
-  }
+
+.sheet-body .language-trigger {
+  padding: 0 12px;
+  gap: 10px;
+  border: var(--edge);
+  border-radius: 5px;
+  box-shadow: 2px 2px var(--ink);
+  background: var(--yellow);
+}
+.sheet-body .language-menu {
+  right: 50%;
+  transform: translateX(50%);
 }

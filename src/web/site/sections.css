@@ -313,9 +313,7 @@ body:has(.download-popup dialog[open]) {
 }
 .download-popup .button {
   display: flex;
-  font:
-    800 16px "DM Sans",
-    sans-serif;
+  font: 800 16px var(--sans);
   letter-spacing: 0;
   text-transform: none;
   padding: 12px;

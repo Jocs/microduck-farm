@@ -38,6 +38,8 @@ pnpm preview
 ## 随界面分发的依赖
 
 - 标题为 [Anton](../public/fonts/Anton-OFL.txt)，正文为 [DM Sans](../public/fonts/DM-Sans-OFL.txt)，均为 SIL Open Font License 1.1。分别来自锁定的 `@fontsource/anton` 5.3.1 的 `anton-latin-400-normal.woff2` 与 `@fontsource-variable/dm-sans` 5.3.1 的 `dm-sans-latin-wght-normal.woff2`。本地文件仅改文件名，逐字节核对一致。构建与浏览无字体外链。
+- 中文采用[未来荧黑 0.93](https://github.com/welai/glow-sans/releases/tag/v0.93)，保留[字体许可](../public/fonts/GlowSans-OFL.txt)。从 `@fontpkg/glow-sans-sc@0.93.2` 提取 Normal 系列的 Medium 与 Heavy 两款 OTF。更新中文文案后，安装 `fonttools[woff]==4.69.1`，运行 `python3 scripts/subset-glow.py <OTF 所在目录>`，重新生成简繁中文界面共用的 WOFF2 子集。
+- GitHub 仓库入口使用 [Octicons 的 mark-github-16](https://github.com/primer/octicons/blob/main/icons/mark-github-16.svg)，随站点分发 [MIT 声明](../scripts/licenses/Octicons-MIT.txt)。
 - React、React DOM、Scheduler、Three.js、meshoptimizer 解码器、Tauri API、Vite 预加载助手和 Rolldown 运行时代码保留适用的 MIT 声明。Lucide React 图标沿用 ISC 和所含 Feather 衍生部分的 MIT 声明。以[实际许可文本](../public/notices.txt)及锁定版本为准。页面页脚和[线上文本](https://microduckfarm.dev/notices.txt)均可访问。
 - 依赖变更后检查实际产物和新增来源，用 `node scripts/notices.mjs` 更新。每次 `pnpm build` 都运行 `--check`。Playwright、axe、渲染器与构建工具仅供开发测试。参考站截图仅在本机比对，不随产品发布。
 

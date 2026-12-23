@@ -90,6 +90,7 @@ test('GitHub links in the main menu and footer lead to the Farm repository', asy
         const nav = page.getByRole('navigation', { name })
         const link = nav.getByRole('link', { name: 'GitHub', exact: true })
         await expect(link).toBeVisible()
+        await expect(link.locator('svg:first-child')).toBeVisible()
         await expect(link).toHaveAttribute('href', 'https://github.com/Jocs/microduck-farm')
         await expect(link).toHaveAttribute('target', '_blank')
         await expect(link).toHaveAttribute('rel', /\bnoopener\b/)
@@ -168,20 +169,9 @@ for (const [width, height] of sizes) {
         }
       })
       expect(title).toEqual({ lines: 1, overflow: 0, font: 'Anton' })
-      const credit = page.locator('footer p')
-      await expect(credit).toHaveText('Unofficial app for kissqy’s Microduck')
-      await expect(credit.getByRole('link')).toHaveCount(2)
-      expect(
-        await credit.evaluate((el) => {
-          const box = el.getBoundingClientRect()
-          return (
-            box.height <= parseFloat(getComputedStyle(el).lineHeight) + 1 &&
-            el.scrollWidth <= el.clientWidth &&
-            box.left >= 0 &&
-            box.right <= innerWidth
-          )
-        }),
-      ).toBe(true)
+      await expect(page.locator('footer')).not.toContainText('kissqy')
+      await expect(page.locator('header .language-trigger')).toHaveCount(0)
+      await expect(page.locator('footer .language-trigger')).toBeVisible()
       await snap('home')
       await page.getByRole('link', { name: 'Try the demo', exact: true }).click()
       await page.locator('.game-panel').waitFor()

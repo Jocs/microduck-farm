@@ -1,13 +1,15 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Languages, ChevronDown } from 'lucide-react'
 import {
-  interpolate,
-  isLanguage,
-  languages,
-  preferredLanguage,
-  type Language,
-  type Translate,
-} from './locale'
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
+import { Check, Languages, ChevronDown } from 'lucide-react'
+import { interpolate, languages, preferredLanguage, type Language, type Translate } from './locale'
 
 const preferenceKey = 'farm.language'
 function readPreference(): Language {
@@ -80,27 +82,111 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
 }
 
+const choices = Object.keys(languages) as Language[]
+
 export function LanguagePicker() {
   const { language, choose, tr } = useContext(LanguageContext)
+  const [open, setOpen] = useState(false)
+  const picker = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const items = useRef<Array<HTMLButtonElement | null>>([])
+  const initial = useRef(0)
+
+  useEffect(() => {
+    if (!open) return
+    items.current[initial.current]?.focus()
+    function outside(event: Event) {
+      if (event.target instanceof Node && !picker.current?.contains(event.target)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
+    }
+  }, [open])
+
+  function show(index: number) {
+    initial.current = index
+    setOpen(true)
+  }
+  function close() {
+    setOpen(false)
+    trigger.current?.focus({ preventScroll: true })
+  }
+  function navigate(event: KeyboardEvent, index: number) {
+    const last = choices.length - 1
+    switch (event.key) {
+      case 'ArrowDown':
+        items.current[index === last ? 0 : index + 1]?.focus()
+        break
+      case 'ArrowUp':
+        items.current[index === 0 ? last : index - 1]?.focus()
+        break
+      case 'Home':
+        items.current[0]?.focus()
+        break
+      case 'End':
+        items.current[last]?.focus()
+        break
+      case 'Escape':
+        close()
+        break
+      case 'Tab':
+        close()
+        return
+      default:
+        return
+    }
+    event.preventDefault()
+    event.stopPropagation()
+  }
   return (
-    <label className="language-picker" title={tr('Language')}>
-      <Languages size={19} aria-hidden="true" />
-      <span aria-hidden="true">{languages[language]}</span>
-      <ChevronDown size={14} aria-hidden="true" />
-      <select
-        aria-label={tr('Language')}
-        value={language}
-        onChange={(event) => {
-          const next = event.currentTarget.value
-          if (isLanguage(next)) choose(next)
+    <div className="language-picker" ref={picker}>
+      <button
+        type="button"
+        ref={trigger}
+        className="language-trigger"
+        aria-label={tr('Language') + ' · ' + languages[language]}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => (open ? close() : show(choices.indexOf(language)))}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault()
+            show(event.key === 'ArrowDown' ? 0 : choices.length - 1)
+          }
         }}
       >
-        {Object.entries(languages).map(([code, label]) => (
-          <option key={code} value={code} lang={code}>
-            {label}
-          </option>
-        ))}
-      </select>
-    </label>
+        <Languages size={19} aria-hidden="true" />
+        <span>{languages[language]}</span>
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="language-menu" role="menu" aria-label={tr('Language')}>
+          {choices.map((code, index) => (
+            <button
+              key={code}
+              type="button"
+              role="menuitemradio"
+              aria-checked={language === code}
+              lang={code}
+              tabIndex={-1}
+              ref={(item) => {
+                items.current[index] = item
+              }}
+              onKeyDown={(event) => navigate(event, index)}
+              onClick={() => {
+                choose(code)
+                close()
+              }}
+            >
+              {languages[code]}
+              {language === code && <Check size={18} strokeWidth={3} aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }

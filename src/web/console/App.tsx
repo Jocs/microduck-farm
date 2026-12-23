@@ -127,7 +127,6 @@ function Header({ farm, panel, home }: { farm: Farm; panel: Switch; home: () => 
           <BookOpen />
           {tr('Docs')}
         </a>
-        <LanguagePicker />
         {farm.demo ? (
           <a className="exit" href={url('/app')}>
             <X />
@@ -451,7 +450,6 @@ function Preferences({ farm, close }: { farm: Farm; close: () => void }) {
   const tr = useTranslation()
   return (
     <Dialog title={tr('Settings')} close={close}>
-      <LanguagePicker />
       <h3>{tr('About this terminal')}</h3>
       <p>
         {tr(isNative() ? 'Native app' : 'Web browser')} ·{' '}
@@ -480,6 +478,7 @@ function Preferences({ farm, close }: { farm: Farm; close: () => void }) {
         <ChevronRight />
       </a>
       <small>{tr('MicroDuck Farm · 0.1.0 · Protocol 1')}</small>
+      <LanguagePicker />
     </Dialog>
   )
 }

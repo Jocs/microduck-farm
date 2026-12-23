@@ -40,6 +40,10 @@ for (const [name, parent, license = 'LICENSE'] of entries) {
   assert.ok(/copyright/i.test(notice), name)
   parts.push(name + ' ' + info.version + '\n' + notice)
 }
+parts.push(
+  'Glow Sans SC Normal 0.93 (Chinese UI subsets)\n' + file('public/fonts/GlowSans-OFL.txt'),
+  'GitHub Octicons (mark-github-16)\n' + file('scripts/licenses/Octicons-MIT.txt'),
+)
 const text = parts.join('\n\n' + '-'.repeat(72) + '\n\n') + '\n'
 const output = 'public/notices.txt'
 if (process.argv.includes('--check')) {
