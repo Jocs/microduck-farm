@@ -7,6 +7,8 @@
 <p align="center">
   <a href="https://microduckfarm.dev/">Website</a> ·
   <a href="https://microduckfarm.dev/#demo">Demo</a> ·
+  <a href="https://microduckfarm.dev/#share">Play together</a> ·
+  <a href="https://microduckfarm.dev/#faq">FAQ</a> ·
   <a href="https://microduckfarm.dev/app/demo">Console</a> ·
   <a href="https://microduckfarm.dev/docs">Docs</a>
 </p>
@@ -59,12 +61,16 @@ MicroDuck Farm is an independent community project for managing MicroDuck robots
 
 ### Hand control to another device
 
-1. On the first device, open **Device settings** for Pip and select **Generate pairing code**. The eight-digit code works once and expires after five minutes.
+1. On the first device, open **Device settings** for Pip and select **Generate pairing code**. The private link and eight-digit code share one use and expire after five minutes.
 2. On a second device or in a private browser window, open [Add a simulated duck](https://microduckfarm.dev/app/add?demo=1). Select **Use a demo code**, enter the code, and choose **Check invitation** → **Request access**.
 3. On the first device, verify the requester’s short ID and select **Approve**. Return to **Control** and take control of Pip.
 4. On the second device, choose **Request control**, check the confirmation box, and select **Send request**. On the first device, select **Stop & hand over**.
 
-Keep pairing codes and invitation links out of logs, screenshots, and issue reports.
+An approved device keeps access until you revoke it in **Device settings**. Taking back control leaves its access in place. Keep pairing codes and invitation links out of logs, screenshots, and issue reports.
+
+## Roadmap
+
+Support for AI agents through the Model Context Protocol (MCP) is planned for a future release.
 
 ## Development
 

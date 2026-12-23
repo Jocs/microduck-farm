@@ -1,7 +1,7 @@
 {
   "origin": "https://preview.microduckfarm.dev",
   "stage": "preview",
-  "started": "2026-12-23T00:55:16.935Z",
+  "started": "2026-12-23T01:45:04.896Z",
   "ok": true,
   "dns": [
     "172.67.206.20",
@@ -12,470 +12,463 @@
       "path": "/api/health",
       "status": 200,
       "type": "application/json",
-      "ms": 642,
+      "ms": 659,
       "size": 122
     },
     {
       "path": "/",
       "status": 200,
       "type": "text/html",
-      "ms": 446,
-      "size": 33625
+      "ms": 459,
+      "size": 49942
     },
     {
       "path": "/#demo",
       "status": 200,
       "type": "text/html",
-      "ms": 653,
-      "size": 33625
+      "ms": 1602,
+      "size": 49942
     },
     {
       "path": "/app",
       "status": 200,
       "type": "text/html",
-      "ms": 304,
-      "size": 1518
+      "ms": 497,
+      "size": 1620
     },
     {
       "path": "/app/demo",
       "status": 200,
       "type": "text/html",
-      "ms": 214,
-      "size": 1518
+      "ms": 535,
+      "size": 1620
     },
     {
       "path": "/app/add",
       "status": 200,
       "type": "text/html",
-      "ms": 209,
-      "size": 1518
+      "ms": 233,
+      "size": 1620
     },
     {
       "path": "/app/ducks/0123456789abcdef0123456789abcdef",
       "status": 200,
       "type": "text/html",
-      "ms": 228,
-      "size": 1518
+      "ms": 248,
+      "size": 1620
     },
     {
       "path": "/app/settings",
       "status": 200,
       "type": "text/html",
-      "ms": 215,
-      "size": 1518
+      "ms": 220,
+      "size": 1620
     },
     {
       "path": "/docs",
       "status": 200,
       "type": "text/html",
-      "ms": 228,
-      "size": 15321
+      "ms": 555,
+      "size": 17398
     },
     {
       "path": "/api/unknown",
       "status": 404,
       "type": "application/json",
-      "ms": 209,
+      "ms": 217,
       "size": 21
     },
     {
       "path": "/api/v1/not-implemented",
       "status": 404,
       "type": "application/json",
-      "ms": 203,
+      "ms": 253,
       "size": 21
     },
     {
       "path": "/api/demo/v1/nope",
       "status": 404,
       "type": "application/json",
-      "ms": 220,
+      "ms": 208,
       "size": 21
     },
     {
       "path": "/app/missing",
       "status": 404,
       "type": "application/json",
-      "ms": 263,
+      "ms": 255,
       "size": 21
     },
     {
       "path": "/docs/nope",
       "status": 404,
       "type": "application/json",
-      "ms": 223,
+      "ms": 211,
       "size": 21
     },
     {
       "path": "/assets/not-a-file.js",
       "status": 404,
       "type": "application/json",
-      "ms": 210,
+      "ms": 246,
       "size": 21
     },
     {
       "path": "/media/not-a-file.webp",
       "status": 404,
       "type": "application/json",
-      "ms": 207,
+      "ms": 690,
       "size": 21
     },
     {
       "path": "/ws",
       "status": 404,
       "type": "application/json",
-      "ms": 203,
+      "ms": 236,
       "size": 21
     },
     {
       "path": "/not-a-route",
       "status": 404,
       "type": "application/json",
-      "ms": 273,
+      "ms": 227,
       "size": 21
     },
     {
       "path": "/apple-touch-icon.png",
       "status": 200,
       "type": "image/png",
-      "ms": 472,
+      "ms": 271,
       "size": 24201
-    },
-    {
-      "path": "/assets/App-0u_7UHyG.js",
-      "status": 200,
-      "type": "text/javascript",
-      "ms": 686,
-      "size": 77595
-    },
-    {
-      "path": "/assets/App-CQnpdesv.js",
-      "status": 200,
-      "type": "text/javascript",
-      "ms": 765,
-      "size": 77583
     },
     {
       "path": "/assets/App-Bwz91SlJ.css",
       "status": 200,
       "type": "text/css",
-      "ms": 926,
+      "ms": 572,
       "size": 43596
     },
     {
-      "path": "/assets/Install-DxtoHK3_.js",
+      "path": "/assets/App-CQnpdesv.js",
       "status": 200,
       "type": "text/javascript",
-      "ms": 205,
-      "size": 12212
+      "ms": 690,
+      "size": 77583
     },
     {
-      "path": "/assets/Install-wgfDZRAH.js",
+      "path": "/assets/App-oez9aR8W.js",
       "status": 200,
       "type": "text/javascript",
-      "ms": 217,
-      "size": 12212
+      "ms": 857,
+      "size": 77023
     },
     {
       "path": "/assets/core-C8HHdHhl.js",
       "status": 200,
       "type": "text/javascript",
-      "ms": 241,
+      "ms": 322,
       "size": 1810
     },
     {
-      "path": "/assets/App-vDOyTiXN.css",
+      "path": "/assets/index-3vNb24u0.css",
       "status": 200,
       "type": "text/css",
-      "ms": 242,
-      "size": 43501
+      "ms": 364,
+      "size": 40853
+    },
+    {
+      "path": "/assets/Install-BX4epQdz.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 372,
+      "size": 12213
+    },
+    {
+      "path": "/assets/Install-wgfDZRAH.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 376,
+      "size": 12212
     },
     {
       "path": "/assets/index-B5kJ35-1.css",
       "status": 200,
       "type": "text/css",
-      "ms": 217,
+      "ms": 245,
       "size": 36336
-    },
-    {
-      "path": "/assets/index-DHk2yNpi.css",
-      "status": 200,
-      "type": "text/css",
-      "ms": 219,
-      "size": 35166
     },
     {
       "path": "/assets/index-CKRi78MI.js",
       "status": 200,
       "type": "text/javascript",
-      "ms": 331,
+      "ms": 559,
       "size": 315129
     },
     {
-      "path": "/assets/index-I-Z6rqBV.js",
+      "path": "/assets/index-D1dmx8o5.js",
       "status": 200,
       "type": "text/javascript",
-      "ms": 513,
-      "size": 313075
-    },
-    {
-      "path": "/assets/rig-g4bbttmw.js",
-      "status": 200,
-      "type": "text/javascript",
-      "ms": 206,
-      "size": 22752
-    },
-    {
-      "path": "/assets/rig-Dh-gjsjk.js",
-      "status": 200,
-      "type": "text/javascript",
-      "ms": 217,
-      "size": 22752
-    },
-    {
-      "path": "/assets/sandbox.worker-daobXtPQ.js",
-      "status": 200,
-      "type": "text/javascript",
-      "ms": 244,
-      "size": 25156
+      "ms": 563,
+      "size": 327004
     },
     {
       "path": "/assets/model-BKwylbP3.js",
       "status": 200,
       "type": "text/javascript",
-      "ms": 621,
+      "ms": 1447,
       "size": 648273
     },
     {
       "path": "/assets/stage-BJYIq1Nx.js",
       "status": 200,
       "type": "text/javascript",
-      "ms": 208,
+      "ms": 231,
       "size": 3239
     },
     {
-      "path": "/assets/stage--PpU21za.js",
+      "path": "/assets/rig-70f2yPKS.js",
       "status": 200,
       "type": "text/javascript",
-      "ms": 216,
+      "ms": 244,
+      "size": 22752
+    },
+    {
+      "path": "/assets/rig-Dh-gjsjk.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 268,
+      "size": 22752
+    },
+    {
+      "path": "/assets/sandbox.worker-daobXtPQ.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 570,
+      "size": 25156
+    },
+    {
+      "path": "/assets/stage-DsFCUpsM.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ms": 227,
       "size": 3239
+    },
+    {
+      "path": "/favicon.ico",
+      "status": 200,
+      "type": "image/vnd.microsoft.icon",
+      "ms": 341,
+      "size": 53575
     },
     {
       "path": "/assets/zh-2vHn83wP.js",
       "status": 200,
       "type": "text/javascript",
-      "ms": 257,
+      "ms": 342,
       "size": 101888
     },
     {
-      "path": "/assets/zh-B7zJPr9P.js",
+      "path": "/assets/zh-DCJJWsvp.js",
       "status": 200,
       "type": "text/javascript",
-      "ms": 276,
-      "size": 102335
+      "ms": 564,
+      "size": 112400
+    },
+    {
+      "path": "/fonts/DM-Sans-OFL.txt",
+      "status": 200,
+      "type": "text/plain",
+      "ms": 245,
+      "size": 4502
+    },
+    {
+      "path": "/fonts/GlowSans-OFL.txt",
+      "status": 200,
+      "type": "text/plain",
+      "ms": 245,
+      "size": 4373
     },
     {
       "path": "/fonts/Anton-OFL.txt",
       "status": 200,
       "type": "text/plain",
-      "ms": 197,
+      "ms": 245,
       "size": 4390
     },
     {
       "path": "/favicon.svg",
       "status": 200,
       "type": "image/svg+xml",
-      "ms": 199,
+      "ms": 891,
       "size": 1220
-    },
-    {
-      "path": "/favicon.ico",
-      "status": 200,
-      "type": "image/vnd.microsoft.icon",
-      "ms": 260,
-      "size": 53575
-    },
-    {
-      "path": "/fonts/DM-Sans-OFL.txt",
-      "status": 200,
-      "type": "text/plain",
-      "ms": 924,
-      "size": 4502
-    },
-    {
-      "path": "/fonts/anton.woff2",
-      "status": 200,
-      "type": "font/woff2",
-      "ms": 230,
-      "size": 18612
     },
     {
       "path": "/fonts/dm.woff2",
       "status": 200,
       "type": "font/woff2",
-      "ms": 254,
+      "ms": 281,
       "size": 36932
     },
     {
-      "path": "/fonts/GlowSans-OFL.txt",
-      "status": 200,
-      "type": "text/plain",
-      "ms": 399,
-      "size": 4373
-    },
-    {
-      "path": "/fonts/glow-heavy.woff2",
+      "path": "/fonts/anton.woff2",
       "status": 200,
       "type": "font/woff2",
-      "ms": 907,
-      "size": 311892
-    },
-    {
-      "path": "/media/chorus.webp",
-      "status": 200,
-      "type": "image/webp",
-      "ms": 269,
-      "size": 43132
-    },
-    {
-      "path": "/media/chorus-art.webp",
-      "status": 200,
-      "type": "image/webp",
-      "ms": 477,
-      "size": 108232
-    },
-    {
-      "path": "/media/bench-mobile.webp",
-      "status": 200,
-      "type": "image/webp",
-      "ms": 527,
-      "size": 91384
+      "ms": 497,
+      "size": 18612
     },
     {
       "path": "/fonts/glow-medium.woff2",
       "status": 200,
       "type": "font/woff2",
-      "ms": 803,
-      "size": 276508
+      "ms": 735,
+      "size": 280300
     },
     {
-      "path": "/media/controller.webp",
+      "path": "/fonts/glow-heavy.woff2",
       "status": 200,
-      "type": "image/webp",
-      "ms": 456,
-      "size": 47922
+      "type": "font/woff2",
+      "ms": 1224,
+      "size": 315472
     },
     {
-      "path": "/media/dot.webp",
+      "path": "/media/chorus.webp",
       "status": 200,
       "type": "image/webp",
-      "ms": 465,
-      "size": 64710
+      "ms": 278,
+      "size": 43132
+    },
+    {
+      "path": "/media/bench-mobile.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 312,
+      "size": 91384
+    },
+    {
+      "path": "/media/chorus-art.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 386,
+      "size": 108232
     },
     {
       "path": "/media/control.webp",
       "status": 200,
       "type": "image/webp",
-      "ms": 517,
+      "ms": 817,
       "size": 63244
-    },
-    {
-      "path": "/media/duck.glb",
-      "status": 200,
-      "type": "model/gltf-binary",
-      "ms": 942,
-      "size": 536720
     },
     {
       "path": "/media/echo.webp",
       "status": 200,
       "type": "image/webp",
-      "ms": 353,
+      "ms": 257,
       "size": 61496
     },
     {
-      "path": "/media/football-art.webp",
+      "path": "/media/dot.webp",
       "status": 200,
       "type": "image/webp",
-      "ms": 376,
-      "size": 104856
+      "ms": 316,
+      "size": 64710
     },
     {
-      "path": "/media/explore-art.webp",
+      "path": "/media/controller.webp",
       "status": 200,
       "type": "image/webp",
-      "ms": 399,
-      "size": 101214
+      "ms": 499,
+      "size": 47922
+    },
+    {
+      "path": "/media/duck.glb",
+      "status": 200,
+      "type": "model/gltf-binary",
+      "ms": 1861,
+      "size": 536720
     },
     {
       "path": "/media/hero-mobile.webp",
       "status": 200,
       "type": "image/webp",
-      "ms": 773,
+      "ms": 286,
       "size": 76154
     },
     {
       "path": "/media/hero.webp",
       "status": 200,
       "type": "image/webp",
-      "ms": 374,
+      "ms": 365,
       "size": 108778
     },
     {
-      "path": "/media/pip.webp",
+      "path": "/media/football-art.webp",
       "status": 200,
       "type": "image/webp",
-      "ms": 384,
-      "size": 64794
+      "ms": 365,
+      "size": 104856
     },
     {
-      "path": "/media/laser-art.webp",
+      "path": "/media/explore-art.webp",
       "status": 200,
       "type": "image/webp",
-      "ms": 393,
-      "size": 89482
+      "ms": 589,
+      "size": 101214
     },
     {
       "path": "/media/remote.webp",
       "status": 200,
       "type": "image/webp",
-      "ms": 591,
+      "ms": 263,
       "size": 79746
     },
     {
-      "path": "/notices.txt",
+      "path": "/media/laser-art.webp",
       "status": 200,
-      "type": "text/plain",
-      "ms": 369,
-      "size": 28135
+      "type": "image/webp",
+      "ms": 462,
+      "size": 88798
+    },
+    {
+      "path": "/media/pip.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ms": 484,
+      "size": 64794
     },
     {
       "path": "/media/workbench.webp",
       "status": 200,
       "type": "image/webp",
-      "ms": 515,
+      "ms": 524,
       "size": 158508
-    },
-    {
-      "path": "/og.jpg",
-      "status": 200,
-      "type": "image/jpeg",
-      "ms": 577,
-      "size": 152885
     },
     {
       "path": "/robots.txt",
       "status": 200,
       "type": "text/plain",
-      "ms": 930,
+      "ms": 199,
       "size": 101
+    },
+    {
+      "path": "/notices.txt",
+      "status": 200,
+      "type": "text/plain",
+      "ms": 217,
+      "size": 28135
     },
     {
       "path": "/sitemap.xml",
       "status": 200,
       "type": "application/xml",
-      "ms": 219,
+      "ms": 233,
       "size": 209
+    },
+    {
+      "path": "/og.jpg",
+      "status": 200,
+      "type": "image/jpeg",
+      "ms": 1113,
+      "size": 152497
     }
   ],
   "assets": [
@@ -484,60 +477,44 @@
       "sha256": "d4d271d9a4f7a0f3ffd2689c5d54510b4d2642a534f8a042e9f183023a0d5bbc"
     },
     {
-      "file": "assets/App-0u_7UHyG.js",
-      "sha256": "53504d061d14945a2d662e8d55e881f8f8e696619df8b58e08ab6d50638de613"
+      "file": "assets/App-Bwz91SlJ.css",
+      "sha256": "4269562a51bb48b465b4bd7cd426f4f76a57a04db4d36d7dcd6f2f2f83c063de"
     },
     {
       "file": "assets/App-CQnpdesv.js",
       "sha256": "35ba1ff8f0820fe680eaa2a89da77df2e566ea1226c2635ae388832456567c08"
     },
     {
-      "file": "assets/App-Bwz91SlJ.css",
-      "sha256": "4269562a51bb48b465b4bd7cd426f4f76a57a04db4d36d7dcd6f2f2f83c063de"
-    },
-    {
-      "file": "assets/Install-DxtoHK3_.js",
-      "sha256": "5a7013aebcee9cc98dad3c237e7eef3746dab9f7ea64b154eb75a08fd8d8747d"
-    },
-    {
-      "file": "assets/Install-wgfDZRAH.js",
-      "sha256": "a33077166d0f6c8550ea0878494544a93ed3763f1b94fc1a0fae26b081c3f8ea"
+      "file": "assets/App-oez9aR8W.js",
+      "sha256": "0a4ab37fb111b8314d8f7ccc6cc3cb3ce5a05ed70a59c5331545a1fd0f0395ea"
     },
     {
       "file": "assets/core-C8HHdHhl.js",
       "sha256": "a510613c3b56f5feaaa42b25db7d2ed8e335afd2625d6b7257507fd168e95c1f"
     },
     {
-      "file": "assets/App-vDOyTiXN.css",
-      "sha256": "feee48c5b8a686cb978ba1e168e1c24b253a454a06ccd9abf7c10c801c274538"
+      "file": "assets/index-3vNb24u0.css",
+      "sha256": "95e0051de1d9ac17b4b366759ba2298b389c5a280c9d864d43799d9b857e8af0"
+    },
+    {
+      "file": "assets/Install-BX4epQdz.js",
+      "sha256": "bf73e6599aa75110c2aeb7dbcb44717605cd6dc7d60325a45df2aeb1789aa7c4"
+    },
+    {
+      "file": "assets/Install-wgfDZRAH.js",
+      "sha256": "a33077166d0f6c8550ea0878494544a93ed3763f1b94fc1a0fae26b081c3f8ea"
     },
     {
       "file": "assets/index-B5kJ35-1.css",
       "sha256": "b1c02024ab3f3eeef9851cc54fd43f3877dee9a22ee9f72fcd8b1a8d905f75b1"
     },
     {
-      "file": "assets/index-DHk2yNpi.css",
-      "sha256": "ba2be513ba10ec06fdb0e39b097186257dcd06ab8d7a9471d1f3c7966d06d4a0"
-    },
-    {
       "file": "assets/index-CKRi78MI.js",
       "sha256": "7d2b7d53588e5eb8364564676001aea187e42325f90a019c3ace42b5b33c3939"
     },
     {
-      "file": "assets/index-I-Z6rqBV.js",
-      "sha256": "3bd46e83c20b3bc5ac98fbd2aedb4289aa2cb03e38b56a4e9f182df06b385669"
-    },
-    {
-      "file": "assets/rig-g4bbttmw.js",
-      "sha256": "c43ab84c16e26c40da4015d0bee1fb6ea5cad804e284666ac448976ef38f6d03"
-    },
-    {
-      "file": "assets/rig-Dh-gjsjk.js",
-      "sha256": "b4fef61c677c50a2092d771c9dfc9424acb2030f64deaa7060d25e32ad927acd"
-    },
-    {
-      "file": "assets/sandbox.worker-daobXtPQ.js",
-      "sha256": "2d29a01fdb0f95d83781e49816611342257a3af9488eb026e8b0ddb9ecae4d03"
+      "file": "assets/index-D1dmx8o5.js",
+      "sha256": "d1b0ad38fee661347473982d7b49f5c3765a37e53c6def575075562d0bd560da"
     },
     {
       "file": "assets/model-BKwylbP3.js",
@@ -548,16 +525,40 @@
       "sha256": "cb20abdfe603942058dd76c38da08eec2f6b52097a4f0a35398dd3aba605a928"
     },
     {
-      "file": "assets/stage--PpU21za.js",
-      "sha256": "421d07432c583dc98a2afb8253c066a619304772230157d1be1a3126d1505fc9"
+      "file": "assets/rig-70f2yPKS.js",
+      "sha256": "8711e30ae23959f61afd368c2106d3baa5382297a5130a7cbde49f34f7b16e60"
+    },
+    {
+      "file": "assets/rig-Dh-gjsjk.js",
+      "sha256": "b4fef61c677c50a2092d771c9dfc9424acb2030f64deaa7060d25e32ad927acd"
+    },
+    {
+      "file": "assets/sandbox.worker-daobXtPQ.js",
+      "sha256": "2d29a01fdb0f95d83781e49816611342257a3af9488eb026e8b0ddb9ecae4d03"
+    },
+    {
+      "file": "assets/stage-DsFCUpsM.js",
+      "sha256": "f024606a8a44a00e661cb0a4c6f8c62bfd5fe995f00cf3bd618b9f6ef63a7337"
+    },
+    {
+      "file": "favicon.ico",
+      "sha256": "336ae57930992e27f0ef6c438a068ff939589f42d1040417a66284b66d8934f3"
     },
     {
       "file": "assets/zh-2vHn83wP.js",
       "sha256": "01c9ad263494eef436af9ee40c107646acdeb25700d22e5ca1f840ad20c59889"
     },
     {
-      "file": "assets/zh-B7zJPr9P.js",
-      "sha256": "5b6f6b88e17e87f652405280d4ff7de2957153af3ce94547fa28b80700d88060"
+      "file": "assets/zh-DCJJWsvp.js",
+      "sha256": "50e2ea269afadc5ef46ea9401b18458b599affe2b275f06558252afa81b95eac"
+    },
+    {
+      "file": "fonts/DM-Sans-OFL.txt",
+      "sha256": "6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7"
+    },
+    {
+      "file": "fonts/GlowSans-OFL.txt",
+      "sha256": "aea92afe9ad97e3015001e2659ee3c62ac3b73ed0179943e335edd457d840b0c"
     },
     {
       "file": "fonts/Anton-OFL.txt",
@@ -568,72 +569,52 @@
       "sha256": "4ae0c66af96ecd79aaaab09b42adfd6f38390f3dec7dd80784312e8b67230e1b"
     },
     {
-      "file": "favicon.ico",
-      "sha256": "336ae57930992e27f0ef6c438a068ff939589f42d1040417a66284b66d8934f3"
-    },
-    {
-      "file": "fonts/DM-Sans-OFL.txt",
-      "sha256": "6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7"
+      "file": "fonts/dm.woff2",
+      "sha256": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543"
     },
     {
       "file": "fonts/anton.woff2",
       "sha256": "d0fa07ff63dd60cbc0e2f58e29c802dca2a5ae0276c999f59c6111ab7bbaec3b"
     },
     {
-      "file": "fonts/dm.woff2",
-      "sha256": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543"
-    },
-    {
-      "file": "fonts/GlowSans-OFL.txt",
-      "sha256": "aea92afe9ad97e3015001e2659ee3c62ac3b73ed0179943e335edd457d840b0c"
+      "file": "fonts/glow-medium.woff2",
+      "sha256": "6cc2205ba8769478b21c23a38ea5d2f31f974ab91914ad812bfcd0355d67e836"
     },
     {
       "file": "fonts/glow-heavy.woff2",
-      "sha256": "9327720cfad4ee162eed35d30067890333f1726a6d7c8edf0c2c61eb9f65f512"
+      "sha256": "bef3aae630b9039fa69fade1cd7ac4a6212e817b377d8973f8a1cb49bdc8ec5a"
     },
     {
       "file": "media/chorus.webp",
       "sha256": "0dfcc4d49b97638546818c1417f769309681cfaef08a259b9bc2590f37cbc45c"
     },
     {
-      "file": "media/chorus-art.webp",
-      "sha256": "6b183fd22393fa8850674af55a897933c1c31ae5b37421d53d89192fce213d9e"
-    },
-    {
       "file": "media/bench-mobile.webp",
       "sha256": "3f86dae521e89d921afb8149a4ad5b41f54907701617b32bc50aa4d6bff45ceb"
     },
     {
-      "file": "fonts/glow-medium.woff2",
-      "sha256": "ff8f99c9faaa37133e9afa7dd2cc798b286bde83d0f65091c065bbec1f9f543f"
-    },
-    {
-      "file": "media/controller.webp",
-      "sha256": "5b63a9d5ad466bd659d82a927f0be1a5c0c334115bbddb7678ca58bdcd3c2e8a"
-    },
-    {
-      "file": "media/dot.webp",
-      "sha256": "37a194e537d08639953501fc383355053c9eb144380339c66468bb62372cfbc9"
+      "file": "media/chorus-art.webp",
+      "sha256": "6b183fd22393fa8850674af55a897933c1c31ae5b37421d53d89192fce213d9e"
     },
     {
       "file": "media/control.webp",
       "sha256": "fcdb69cc53f1a7cd3c86e72f970bdf3b0074bb6da2ad5b87dd0584209f2961f0"
     },
     {
-      "file": "media/duck.glb",
-      "sha256": "79865098c02e7d68876ad1753433167814bf8bd37da222578f990f8b6bb852e4"
-    },
-    {
       "file": "media/echo.webp",
       "sha256": "bc8178eb6476a682e4635016dc3c6e85c10d1c335ae08acb94171c52c1f83f59"
     },
     {
-      "file": "media/football-art.webp",
-      "sha256": "126910807fc7a9c1b55a913f32a44a57a1d7af24c0e3e85c2d7ecdbb7517a091"
+      "file": "media/dot.webp",
+      "sha256": "37a194e537d08639953501fc383355053c9eb144380339c66468bb62372cfbc9"
     },
     {
-      "file": "media/explore-art.webp",
-      "sha256": "7165de10bb5e57af60f4a24ef37ca86bb097a8db77185aa9afd2f27b16e458f6"
+      "file": "media/controller.webp",
+      "sha256": "5b63a9d5ad466bd659d82a927f0be1a5c0c334115bbddb7678ca58bdcd3c2e8a"
+    },
+    {
+      "file": "media/duck.glb",
+      "sha256": "79865098c02e7d68876ad1753433167814bf8bd37da222578f990f8b6bb852e4"
     },
     {
       "file": "media/hero-mobile.webp",
@@ -644,36 +625,44 @@
       "sha256": "5594479f7ed756951ef008fec7777d1037f71f3d4fef15d413d488e33602bfa4"
     },
     {
-      "file": "media/pip.webp",
-      "sha256": "3c092e1a21651e456652d195406bb7b0513541f1956773d98db791fd9453c74c"
+      "file": "media/football-art.webp",
+      "sha256": "126910807fc7a9c1b55a913f32a44a57a1d7af24c0e3e85c2d7ecdbb7517a091"
     },
     {
-      "file": "media/laser-art.webp",
-      "sha256": "e3d5164a15f7795b50bc9fa468d2bce15c7288cc6ddbc1e66dea96290ebc2c40"
+      "file": "media/explore-art.webp",
+      "sha256": "7165de10bb5e57af60f4a24ef37ca86bb097a8db77185aa9afd2f27b16e458f6"
     },
     {
       "file": "media/remote.webp",
       "sha256": "307894b4a263d7b8f1eb8e5cb904ae1485096385ff3b48d2908b4a78749de601"
     },
     {
-      "file": "notices.txt",
-      "sha256": "bc5f47b56bb8daeeeff4539ca4eec075a080df78b4e84cf1a38b6d578fc12094"
+      "file": "media/laser-art.webp",
+      "sha256": "c7168694cc61ee84085704b69b8653c2b33cf2942a9fe5af2730310d9c7a3439"
+    },
+    {
+      "file": "media/pip.webp",
+      "sha256": "3c092e1a21651e456652d195406bb7b0513541f1956773d98db791fd9453c74c"
     },
     {
       "file": "media/workbench.webp",
       "sha256": "f443c656ce007813b609ebe69e8e77eeddb153feaffbd7a6a6bebc8fcb52a6ec"
     },
     {
-      "file": "og.jpg",
-      "sha256": "fdb0f393da72fe8dbc6dd745bd81c84ceb1be2de3b514e89fa1dc1fd0305afab"
-    },
-    {
       "file": "robots.txt",
       "sha256": "ccf76fe4ddf69fa591386c9c90773dcbe4eaa7375ec2160ff0a316d1308a271e"
     },
     {
+      "file": "notices.txt",
+      "sha256": "bc5f47b56bb8daeeeff4539ca4eec075a080df78b4e84cf1a38b6d578fc12094"
+    },
+    {
       "file": "sitemap.xml",
       "sha256": "d346207f34ab84d06d4cc0adb5b446b0e0e1ba1e6d9c5164034c37d583181bf1"
+    },
+    {
+      "file": "og.jpg",
+      "sha256": "3937bb5fd0f167ac2163a4d5e6c79789bf4debe762cefdebfa434a5ff074eb56"
     }
   ],
   "webSocket": true,
@@ -685,7 +674,7 @@
     "issuer": "Google Trust Services",
     "validTo": "Feb 20 04:45:45 2027 GMT"
   },
-  "version": "555340e2-fdb4-40d2-a833-caaa56557d0d",
+  "version": "0f63f6c2-f39a-4d10-8a14-cfbcc5f1615a",
   "productionInjectionBlocked": true,
   "upgrade": 101
 }

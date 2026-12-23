@@ -1,0 +1,143 @@
+{
+  "checked": "2026-12-23T01:56:45.496Z",
+  "build": "3dcff371f6b8c42c26b75b7b7f826fe95dba6a7b0d6561ed1b4dc2859bd6e397",
+  "preflight": {
+    "time": "2026-12-23T01:40:14.675Z",
+    "zone": "microduckfarm.dev",
+    "active": true,
+    "accountMatched": true,
+    "targets": [
+      {
+        "stage": "preview",
+        "hostname": "preview.microduckfarm.dev",
+        "worker": "microduck-farm-preview",
+        "overlappingRoutes": 0,
+        "dnsAnswers": 4,
+        "baselineVersion": "555340e2-fdb4-40d2-a833-caaa56557d0d",
+        "baselineArchiveConfirmed": true,
+        "workerMatches": true
+      },
+      {
+        "stage": "production",
+        "hostname": "microduckfarm.dev",
+        "worker": "microduck-farm",
+        "overlappingRoutes": 0,
+        "dnsAnswers": 4,
+        "baselineVersion": "9c6d14f2-e713-49fe-adca-e53f700fcc8c",
+        "baselineArchiveConfirmed": true,
+        "workerMatches": true
+      }
+    ]
+  },
+  "previousProduction": "9c6d14f2-e713-49fe-adca-e53f700fcc8c",
+  "releaseScope": "Homepage IA and supporting copy",
+  "changedConsoleFunctionality": false,
+  "physicalDeviceUsed": false,
+  "details": "Homepage, shared navigation, guides, invitation duration note, localizations and artwork. No changes to the control protocol, device code, Worker or bindings.",
+  "local": {
+    "browserTests": 38,
+    "visualTests": 10,
+    "unitTests": 28,
+    "cleanBuildMatches": true,
+    "widths": [
+      300,
+      320,
+      360,
+      375,
+      390,
+      412,
+      414,
+      415,
+      680,
+      720,
+      721,
+      722,
+      735,
+      740,
+      750,
+      760,
+      768,
+      800,
+      820,
+      844,
+      885,
+      890,
+      900,
+      901,
+      1024,
+      1040,
+      1080,
+      1081,
+      1120,
+      1150,
+      1180,
+      1220,
+      1280,
+      1284,
+      1350,
+      1366,
+      1440,
+      1600,
+      1920,
+      3440
+    ],
+    "layoutMeasurements": 240,
+    "documentOverflow": 0,
+    "headerCollisions": 0,
+    "faqContent": "All ten English and Simplified Chinese questions and answers matched the supplied IA. All three languages passed the structural and keyboard checks."
+  },
+  "public": {
+    "preview": {
+      "version": "0f63f6c2-f39a-4d10-8a14-cfbcc5f1615a",
+      "assets": 48,
+      "requests": 66,
+      "identicalWorkerAndConfiguration": true,
+      "languages": [
+        "en",
+        "zh-Hans",
+        "zh-Hant"
+      ],
+      "browsers": [
+        "chromium",
+        "webkit"
+      ],
+      "widths": [
+        390,
+        1440
+      ],
+      "auditCases": 12,
+      "accessibilityChecks": 372,
+      "axeViolations": 0,
+      "browserTests": 38
+    },
+    "production": {
+      "version": "be91bb5b-acb7-423b-8b03-2e5bf2b11347",
+      "assets": 48,
+      "requests": 66,
+      "identicalWorkerAndConfiguration": true,
+      "languages": [
+        "en",
+        "zh-Hans",
+        "zh-Hant"
+      ],
+      "browsers": [
+        "chromium",
+        "webkit"
+      ],
+      "widths": [
+        390,
+        1440
+      ],
+      "auditCases": 12,
+      "accessibilityChecks": 372,
+      "axeViolations": 0,
+      "browserTests": 38
+    }
+  },
+  "rechecks": {
+    "focus": "A WebKit check on preview initially reported the summary of FAQ 9 as unfocused. The same assertion passed on five consecutive preview runs. It also passed in 22 local cases with variable load delays.",
+    "localDelayed": 22,
+    "previewRepetitions": 5,
+    "simulation": "On production the initial WebKit run missed a simulated GameSir alert. A separate Chromium run rejected an expired control request. A fresh group reran both with the same assertions and command freshness limits. No hardware was connected."
+  }
+}

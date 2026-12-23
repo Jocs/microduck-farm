@@ -10,19 +10,23 @@
 
 ### 当前线上版本
 
-官网首屏与分享预览采用新文案，GitHub 入口带有图标。官网与文档页的语言菜单位于页脚，控制台的语言菜单位于设置面板底部。三处均支持英语、简体中文和繁体中文，首次访问跟随浏览器偏好。中文界面使用本地加载的 Glow Sans。
+首页从 [Pip 找球](https://microduckfarm.dev/#demo)引向[模拟交接](https://microduckfarm.dev/#share)，再介绍农场、双鸭合唱和三种[上手方式](https://microduckfarm.dev/#start)。[十个常见问题](https://microduckfarm.dev/#faq)可从独立链接直接展开。首屏明确说明实机操控尚未开放，兼容性区域列出目标硬件和安装包的可用状态。英语、简体中文和繁体中文沿用页脚语言菜单。
 
-本次以 `07c323a` 的线上版本为基线，仅合入上述界面变更。主分支后续的设备控制、协议与 Worker 改动未随本次上线。预览与生产的[构建摘要及归档检查](evidence/release-check.json)一致，两个环境分别由下表中的最终版本承接 [100% 流量](evidence/current-traffic.json)。应用版本 0.1.0，协议 v1。
+本次以生产版本 `9c6d14f2-e713-49fe-adca-e53f700fcc8c` 为基线。控制台仅补充邀请期限和授权说明，并沿用与官网共用的玩法译名。两套环境的 Worker、协议和配置都与各自的上一版一致，主分支其他控制逻辑未随本次发布。版本 0.1.0，协议 v1。预览与生产的[构建和归档](evidence/release-check.json)一致，两个环境的最终版本分别承接 [100% 流量](evidence/current-traffic.json)。
 
 | 环境或阶段 | UTC | 部署 ID | Worker 版本 ID |
 |---|---|---|---|
-| [隔离预览](https://preview.microduckfarm.dev) | 2026-12-23 00:55:00 | `a7ac58ba-dd28-4a04-9ebe-77cb7a0859d5` | `555340e2-fdb4-40d2-a833-caaa56557d0d` |
-| [生产预加载](evidence/http-primed.json) | 2026-12-23 00:56:51 | `549888eb-fd9d-4c25-b028-ba706227bbdd` | `d8af7ad8-b181-4b01-a9d2-009cbce8f01d` |
-| [生产](https://microduckfarm.dev) | 2026-12-23 00:57:54 | `3f83d828-0511-4af4-a2cf-cc0e5c1f1c4b` | `9c6d14f2-e713-49fe-adca-e53f700fcc8c` |
+| [隔离预览](https://preview.microduckfarm.dev) | 2026-12-23 01:44:31 | `eef352ae-3f17-4925-abc0-bdc8d1f247c7` | `0f63f6c2-f39a-4d10-8a14-cfbcc5f1615a` |
+| [生产预加载](evidence/http-primed.json) | 2026-12-23 01:46:18 | `2e00a820-890b-4027-af7e-c6119bfbe6d7` | `13c1c9ea-aae8-4861-8a4f-e827ace0072b` |
+| [生产](https://microduckfarm.dev) | 2026-12-23 01:51:50 | `ce54021c-9b34-4f17-89c6-e1d9bf5f6079` | `be91bb5b-acb7-423b-8b03-2e5bf2b11347` |
 
-生产预加载保留旧页面和 Worker，先添加 [8 个带哈希的文件](evidence/primed-bundles.json)。切换页面后，[预览](evidence/http-preview.json)和[生产](evidence/http-production.json)均核对 49 个静态资源、TLS、路由、WebSocket 和沙盒清理。参见[三种语言布局和无障碍检查](evidence/language-checks.json)、[预览浏览器复测](evidence/browser-language-preview.json)及[生产浏览器复测](evidence/browser-language-production.json)。
+预加载阶段先添加 [7 个带哈希的脚本和样式文件](evidence/primed-bundles.json)，保留旧页面和 Worker。切换后，[预览](evidence/http-preview.json)和[生产](evidence/http-production.json)各核对 48 个静态文件、TLS、路由、WebSocket 和沙盒清理。若需恢复上一版页面，回退到预加载版本 `13c1c9ea-aae8-4861-8a4f-e827ace0072b`。详见[部署历史](evidence/deployments.json)和[回退步骤](#回退与数据)。
 
-最近的生产回退版本 `d8af7ad8-b181-4b01-a9d2-009cbce8f01d` 保留了 `0c673285-babf-4f48-9d00-ab2c231225c7` 的页面。详见[部署历史](evidence/deployments.json)和[回退步骤](#回退与数据)。
+本地检查了 240 组浏览器、语言和宽度组合。[预览](evidence/browser-homepage-preview.json)和[生产](evidence/browser-homepage-production.json)分别通过 38 项首页相关测试，包含两个独立会话之间的单鸭邀请、批准、交接和撤销。所有交接均使用模拟鸭。首次预览中 WebKit 有一次未检测到第 9 题的焦点，单项连续复测和整组复测均通过。生产沙盒首次检查中 WebKit 未观察到模拟手柄提示，另一次 Chromium 请求因过期被拒绝。后续复测保留原有指令时效和断言。参见[多语言、布局和无障碍检查](evidence/homepage-checks.json)、[手机首屏](evidence/homepage-mobile.jpg)和[分享分镜](evidence/homepage-share.jpg)。
+
+### 上一版多语言界面
+
+2026-12-23 00:57:54 UTC 的生产版本 `9c6d14f2-e713-49fe-adca-e53f700fcc8c` 更新了首屏、分享预览和 GitHub 链接，官网与文档页的语言菜单移至页脚，控制台的语言菜单移至设置面板底部。参见[语言检查](evidence/language-checks.json)、[预览](evidence/browser-language-preview.json)及[生产](evidence/browser-language-production.json)记录。
 
 ### 上一版官网页脚调整
 
@@ -75,7 +79,7 @@ FARM_ORIGIN=https://microduckfarm.dev node --import tsx tests/competition.ts
 - [归档脚本](../scripts/release-assets.mjs)保存 dist、当前模块清单及 SHA-256、Worker dry-run 包、公共内核、配置与依赖锁，位置为 `artifacts/releases/<version>/`。保管目录时不需要复制 `.work`。下次发布带上上一生产版仍可能被请求的哈希模块，验证内容并拒绝同名冲突。若出现归档缺失告警，先从发布备份恢复。可重复发布前应恢复过期测试产生的本地 dist 到目标版本。
 - [版本等待](../scripts/propagation.mjs)在有上限的等待期内连续两次检查环境、版本、首页、演示、控制台和文档的 HTML，以及所有当前和保留的 JS / CSS 分块的实际字节。正式逐项校验随后单独执行。若上传已成功但查询断开，先检查 `pnpm exec wrangler deployments list --env ""` 与服务端状态，核对最近版本和 `.work/upload-production.log`，再按需执行 `node scripts/deployment.mjs production`、`node scripts/release-assets.mjs archive production` 和公共复核。不要因单个网络错误重复发布。
 - [HTTP 验收](../scripts/public-smoke.mjs)检查 DNS、TLS 主机与证书、HTML 正文及内容类型、标题、哈希资源、保护头、拒绝路径、健康版本和 WebSocket 101。测试结束撤销本次沙盒。用目标版本的 dist 作逐字节比对。
-- [公网验收](../scripts/accept-public.sh)不启本地服务器。全新 Chromium 与 WebKit 上下文验证首页、首屏转头、黄带、下载弹窗、找球、自主踢球、深链、驾驶、健康、故障、合唱、单鸭配对、竞争、撤销及停止，再检查无障碍、锁屏模拟、独立名单与网络切换。测试使用自己的随机身份。只清理自己创建的沙盒，限流计数与过期票据按对象告警回收。保留 `docs/evidence` 下的净化摘要与截图，不发布原始 trace、Headers、完整链接或内部日志。
+- [公网验收](../scripts/accept-public.sh)不启本地服务器。全新 Chromium 与 WebKit 上下文验证首页、首屏转头、黄带、找球、分享分镜、合唱试听、上手路径、兼容性、常见问题、自主踢球、深链、驾驶、健康、故障、合唱、单鸭配对、竞争、撤销及停止，再检查无障碍、锁屏模拟、独立名单与网络切换。测试使用自己的随机身份。只清理自己创建的沙盒，限流计数与过期票据按对象告警回收。保留 `docs/evidence` 下的净化摘要与截图，不发布原始 trace、Headers、完整链接或内部日志。
 - 定期检查控制时效、503、429、握手及媒体失败阶段、时长、码率和实际 relay 比例。没有实时视频上传到 Worker。对异常先撤销写权限并提示现场确认。不可通过关闭校验、重放动作或强制赋权恢复连接。
 
 ### 额外复测和限流
