@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import frames from '../../../art/stage.json'
@@ -18,6 +19,7 @@ export function useMotion() {
 }
 
 export function Workbench({ playing }: { playing: boolean }) {
+  const tr = useTranslation()
   const [failed, setFailed] = useState(false)
   const poster = useRef<HTMLImageElement>(null)
   const cutout = useRef<HTMLImageElement>(null)
@@ -58,7 +60,7 @@ export function Workbench({ playing }: { playing: boolean }) {
           src="/media/pip.webp"
           width="680"
           height="780"
-          alt="Pip, a miniature biped robot"
+          alt={tr('Pip, a miniature biped robot')}
         />
       </picture>
     )
@@ -92,7 +94,9 @@ export function Workbench({ playing }: { playing: boolean }) {
             src="/media/workbench.webp"
             width={wide.width}
             height={wide.height}
-            alt="Pip and Echo, two mechanical ducks on a workbench with a keyboard and a purple ball"
+            alt={tr(
+              'Pip and Echo, two mechanical ducks on a workbench with a keyboard and a purple ball',
+            )}
           />
         </picture>
         <div className="performer" aria-hidden="true">
@@ -116,6 +120,7 @@ export function Workbench({ playing }: { playing: boolean }) {
 }
 
 export function Ticker({ playing, toggle }: ReturnType<typeof useMotion>) {
+  const tr = useTranslation()
   const belt = useRef<HTMLElement>(null)
   const drag = useRef<{ x: number; left: number } | null>(null)
   const holdUntil = useRef(0)
@@ -188,7 +193,7 @@ export function Ticker({ playing, toggle }: ReturnType<typeof useMotion>) {
         ref={belt}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region needs keyboard focus in WebKit
         tabIndex={0}
-        aria-label="Feature highlights, scroll horizontally"
+        aria-label={tr('Feature highlights, scroll horizontally')}
         onPointerEnter={(e) => {
           hovering.current = e.pointerType === 'mouse'
         }}
@@ -222,7 +227,7 @@ export function Ticker({ playing, toggle }: ReturnType<typeof useMotion>) {
           <div key={copy} aria-hidden={copy !== 1}>
             {ticker.map((t) => (
               <span key={t}>
-                <b aria-hidden="true">★</b> {t}
+                <b aria-hidden="true">★</b> {tr(t)}
               </span>
             ))}
           </div>
@@ -231,7 +236,7 @@ export function Ticker({ playing, toggle }: ReturnType<typeof useMotion>) {
       <button
         type="button"
         onClick={toggle}
-        aria-label={playing ? 'Pause hero and ticker' : 'Play hero and ticker'}
+        aria-label={tr(playing ? 'Pause hero and ticker' : 'Play hero and ticker')}
       >
         {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
       </button>

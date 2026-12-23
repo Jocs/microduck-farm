@@ -10,7 +10,7 @@ const browser = await chromium.launch({ executablePath: chromium.executablePath(
 try {
   report.browser = browser.version()
   const manager = await browser.newPage(),
-    controller = await browser.newPage()
+    controller = await browser.newPage({ locale: 'en-US' })
   const errors = []
   for (const page of [manager, controller]) {
     page.setDefaultTimeout(20000)

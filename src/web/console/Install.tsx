@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n'
 import { Channel } from '@tauri-apps/api/core'
 import {
   ArrowRight,
@@ -75,6 +76,7 @@ const stages: Record<string, string> = {
   connect: 'Connecting to SSH',
 }
 export default function Install({ farm, close, done }: { farm: Farm; close: Close; done: Close }) {
+  const tr = useTranslation()
   const [stage, step] = useState<Stage>('nearby')
   const [address, edit] = useState('')
   const [host, setHost] = useState<Host>()
@@ -234,8 +236,8 @@ export default function Install({ farm, close, done }: { farm: Farm; close: Clos
     show('')
   }
   const progressText = progress.startsWith('upload-')
-    ? 'Transferring · ' + progress.slice(7) + '%'
-    : stages[progress]
+    ? tr('Transferring ·') + ' ' + progress.slice(7) + '%'
+    : tr(stages[progress] || '')
   const block =
     probe &&
     (!probe.supported ||
@@ -243,7 +245,7 @@ export default function Install({ farm, close, done }: { farm: Farm; close: Clos
       (!!probe.owner && probe.owner !== 'Unknown owner' && probe.owner !== 'Maintenance'))
   return (
     <Dialog
-      title={title}
+      title={tr(title)}
       close={() => {
         if (!busy) close()
       }}
@@ -252,15 +254,16 @@ export default function Install({ farm, close, done }: { farm: Farm; close: Clos
         <div className="stack">
           <div className="eyebrow">
             <Router />
-            Local network · setup
+            {tr('Local network · setup')}
           </div>
           <p>
-            Finish flashing, join Wi-Fi and verify servo calibration and IMU readings in the original
-            console. Keep the duck supported and still.
+            {tr(
+              'Finish flashing, join Wi-Fi and verify servo calibration and IMU readings in the original console. Keep the duck supported and still.',
+            )}
           </p>
           <label className="checkbox">
-            <input type="checkbox" checked={guide} onChange={(e) => ready(e.target.checked)} />I am next
-            to the duck and have finished these checks.
+            <input type="checkbox" checked={guide} onChange={(e) => ready(e.target.checked)} />
+            {tr('I am next to the duck and have finished these checks.')}
           </label>
           <button
             className="button"
@@ -268,7 +271,7 @@ export default function Install({ farm, close, done }: { farm: Farm; close: Clos
             onClick={() => void run('discovery', async () => found(await native<Found[]>('discover')))}
           >
             <Radio />
-            {nearby ? 'Search again' : 'Find nearby ducks'}
+            {tr(nearby ? 'Search again' : 'Find nearby ducks')}
           </button>
           {nearby?.map((d) => (
             <button disabled={busy} className="option" key={d.ip} onClick={() => edit(d.ip)}>
@@ -276,15 +279,16 @@ export default function Install({ farm, close, done }: { farm: Farm; close: Clos
               <span>
                 <b>{d.name}</b>
                 <small>
-                  {d.ip} · {d.id ? '#' + shortId(d.id) : 'Verify SSH identity'}
+                  {d.ip} · {tr(d.id ? '#' + shortId(d.id) : 'Verify SSH identity')}
                 </small>
               </span>
             </button>
           ))}
           {nearby?.length === 0 && (
             <p className="callout">
-              Nothing discovered. Try the address below. Guest Wi-Fi can isolate devices on the same
-              network.
+              {tr(
+                'Nothing discovered. Try the address below. Guest Wi-Fi can isolate devices on the same network.',
+              )}
             </p>
           )}
           <form
@@ -295,7 +299,7 @@ export default function Install({ farm, close, done }: { farm: Farm; close: Clos
             }}
           >
             <label className="field">
-              SSH user and local IP
+              {tr('SSH user and local IP')}
               <input
                 value={address}
                 required
@@ -307,22 +311,23 @@ export default function Install({ farm, close, done }: { farm: Farm; close: Clos
               />
             </label>
             <details>
-              <summary>How do I find the IP?</summary>
+              <summary>{tr('How do I find the IP?')}</summary>
               <div className="callout">
                 <Router />
-                Router → Connected devices → ZERO 3W → IPv4
+                {tr('Router → Connected devices → ZERO 3W → IPv4')}
               </div>
               <div className="callout">
                 <Radio />
-                Bluetooth settings → kissqy 192.168.1.42
+                {tr('Bluetooth settings → kissqy 192.168.1.42')}
               </div>
               <small>
-                Use your duck’s address. Reading the Bluetooth name does not require pairing. The default
-                SSH user in this form is radxa. Change it to match your system.
+                {tr(
+                  'Use your duck’s address. Reading the Bluetooth name does not require pairing. The default SSH user in this form is radxa. Change it to match your system.',
+                )}
               </small>
             </details>
             <button className="button primary" disabled={!guide || busy || !address.trim()}>
-              Check identity <ArrowRight />
+              {tr('Check identity')} <ArrowRight />
             </button>
           </form>
           <button
@@ -330,7 +335,7 @@ export default function Install({ farm, close, done }: { farm: Farm; close: Clos
             disabled={busy}
             onClick={() => void native('system_settings').catch((e) => fail(e.message))}
           >
-            Open network permission settings
+            {tr('Open network permission settings')}
           </button>
         </div>
       )}
@@ -346,18 +351,19 @@ export default function Install({ farm, close, done }: { farm: Farm; close: Clos
             <Fingerprint />
             {host.user}@{host.ip}
           </div>
-          <p>Compare this fingerprint with the SSH host key on the duck.</p>
+          <p>{tr('Compare this fingerprint with the SSH host key on the duck.')}</p>
           <code className="fingerprint">{host.fingerprint}</code>
           {host.changed && (
             <>
               <p className="banner error">
                 <TriangleAlert />
-                Host changed. This address may have been reused or the duck reflashed. Stop and verify it
-                on site.
+                {tr(
+                  'Host changed. This address may have been reused or the duck reflashed. Stop and verify it on site.',
+                )}
               </p>
               <label className="checkbox">
-                <input type="checkbox" checked={changed} onChange={(e) => replace(e.target.checked)} />I
-                checked the new host key independently. Replace the saved key.
+                <input type="checkbox" checked={changed} onChange={(e) => replace(e.target.checked)} />
+                {tr('I checked the new host key independently. Replace the saved key.')}
               </label>
             </>
           )}
@@ -365,12 +371,14 @@ export default function Install({ farm, close, done }: { farm: Farm; close: Clos
             <>
               <label className="checkbox">
                 <input type="checkbox" checked={confirmed} onChange={(e) => confirm(e.target.checked)} />
-                {host.trusted
-                  ? 'Recognized host. Continue with this duck.'
-                  : 'Trust this verified host on this device.'}
+                {tr(
+                  host.trusted
+                    ? 'Recognized host. Continue with this duck.'
+                    : 'Trust this verified host on this device.',
+                )}
               </label>
               <label className="field">
-                SSH password
+                {tr('SSH password')}
                 <input
                   ref={password}
                   required
@@ -381,12 +389,13 @@ export default function Install({ farm, close, done }: { farm: Farm; close: Clos
                 />
               </label>
               <small>
-                Used for this local SSH session only. A temporary read-only probe is transferred, verified
-                and removed. No service is installed yet.
+                {tr(
+                  'Used for this local SSH session only. A temporary read-only probe is transferred, verified and removed. No service is installed yet.',
+                )}
               </small>
               <button className="button primary" disabled={!confirmed || busy}>
                 <ShieldCheck />
-                Run preflight
+                {tr('Run preflight')}
               </button>
             </>
           )}
@@ -396,13 +405,15 @@ export default function Install({ farm, close, done }: { farm: Farm; close: Clos
         <div className="stack">
           <div className="eyebrow">
             <Cpu />
-            {probe.active
-              ? 'Bridge installed · ready to pair'
-              : probe.bridge
-                ? 'Repair needed'
-                : probe.supported
-                  ? 'Ready to install'
-                  : 'Check system requirements'}
+            {tr(
+              probe.active
+                ? 'Bridge installed · ready to pair'
+                : probe.bridge
+                  ? 'Repair needed'
+                  : probe.supported
+                    ? 'Ready to install'
+                    : 'Check system requirements',
+            )}
           </div>
           <dl className="readings">
             {Object.entries({
@@ -418,24 +429,31 @@ export default function Install({ farm, close, done }: { farm: Farm; close: Clos
               'Install permission': probe.privileged ? 'Available' : 'Denied',
             }).map(([k, v]) => (
               <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
+                <dt>{tr(k)}</dt>
+                <dd>{tr(v)}</dd>
               </div>
             ))}
           </dl>
           <p className="callout">
             <ShieldCheck />
-            Version unverified. Read-only access only. No firmware update or changes to calibration,
-            models or the original console.
+            {tr(
+              'Version unverified. Read-only access only. No firmware update or changes to calibration, models or the original console.',
+            )}
           </p>
-          {probe.diagnostic && <p className="error">{probe.diagnostic} · Check the original console.</p>}
+          {probe.diagnostic && (
+            <p className="error">
+              {tr(probe.diagnostic)} {tr('· Check the original console.')}
+            </p>
+          )}
           {block && (
             <p className="error">
-              {!probe.supported
-                ? 'Requires Linux ARM64, systemd 247+ and 65 MB free.'
-                : !probe.privileged
-                  ? 'Ask the duck administrator for installation permission. The installer needs non-interactive sudo.'
-                  : 'Release the active input before maintenance.'}
+              {tr(
+                !probe.supported
+                  ? 'Requires Linux ARM64, systemd 247+ and 65 MB free.'
+                  : !probe.privileged
+                    ? 'Ask the duck administrator for installation permission. The installer needs non-interactive sudo.'
+                    : 'Release the active input before maintenance.',
+              )}
             </p>
           )}
           <div className="row">
@@ -458,33 +476,35 @@ export default function Install({ farm, close, done }: { farm: Farm; close: Clos
                 disabled={!!block || busy}
                 onClick={() => chooseOp(v as Op)}
               >
-                {actions[v as Op][0]}
+                {tr(actions[v as Op][0])}
               </button>
             ))}
           </div>
           <button className="text-button" disabled={busy} onClick={() => void refresh()}>
             <RefreshCw />
-            Check again
+            {tr('Check again')}
           </button>
         </div>
       )}
       {stage === 'confirm' && (
         <div className="stack">
-          <p>{actions[op][1]}</p>
-          <p>Keep this app open. The original console, calibration and model files stay in place.</p>
+          <p>{tr(actions[op][1])}</p>
+          <p>
+            {tr('Keep this app open. The original console, calibration and model files stay in place.')}
+          </p>
           <label className="checkbox">
-            <input type="checkbox" checked={confirmed} onChange={(e) => confirm(e.target.checked)} />I am
-            on site, the duck is supported and I authorize this operation.
+            <input type="checkbox" checked={confirmed} onChange={(e) => confirm(e.target.checked)} />
+            {tr('I am on site, the duck is supported and I authorize this operation.')}
           </label>
           <button
             disabled={!confirmed || busy}
             className={'button ' + (op === 'uninstall' ? 'danger-button' : 'primary')}
             onClick={() => void execute()}
           >
-            {actions[op][0]}
+            {tr(actions[op][0])}
           </button>
           <button className="text-button" disabled={busy} onClick={() => void refresh()}>
-            Return to preflight
+            {tr('Return to preflight')}
           </button>
         </div>
       )}
@@ -508,27 +528,29 @@ export default function Install({ farm, close, done }: { farm: Farm; close: Clos
         >
           <div className="callout">
             <Check />
-            Verified duck #{shortId(id)} · manager credential stored securely.
+            {tr('Verified duck #')}
+            {shortId(id)} {tr('· manager credential stored securely.')}
           </div>
           <label className="field">
-            Name on this device
+            {tr('Name on this device')}
             <input
               value={name}
               required
               maxLength={28}
-              placeholder="e.g. Pip"
+              placeholder={tr('e.g. Pip')}
               onChange={(e) => label(e.target.value)}
             />
           </label>
           <button className="button primary" disabled={!name.trim() || busy}>
-            Open read-only health
+            {tr('Open read-only health')}
           </button>
         </form>
       )}
       {stage === 'complete' && (
         <p>
-          The original system remains installed. Other offline terminals may keep a card until they
-          reconnect.
+          {tr(
+            'The original system remains installed. Other offline terminals may keep a card until they reconnect.',
+          )}
         </p>
       )}
       {busy && (
@@ -540,12 +562,12 @@ export default function Install({ farm, close, done }: { farm: Farm; close: Clos
       {note && (
         <div role="status" className="callout">
           <Check />
-          {note}
+          {tr(note)}
         </div>
       )}
       {error && (
         <p role="alert" className="error">
-          {error}
+          {tr(error)}
         </p>
       )}
       {!busy && stage !== 'nearby' && stage !== 'name' && (
@@ -562,7 +584,7 @@ export default function Install({ farm, close, done }: { farm: Farm; close: Clos
             advance('nearby')
           }}
         >
-          {stage === 'complete' ? 'Done' : 'Reconnect or change address'}
+          {tr(stage === 'complete' ? 'Done' : 'Reconnect or change address')}
         </button>
       )}
     </Dialog>

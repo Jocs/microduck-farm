@@ -1,3 +1,4 @@
+import { LanguageProvider } from './i18n'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { Home, Docs } from './site/Site'
 import { isNative, route, url } from './api'
@@ -21,8 +22,15 @@ if (isNative()) {
       e.preventDefault()
       void navigator.clipboard
         .writeText(href)
-        .then(() => {
-          if (a) a.textContent = 'Link copied. Open it in your browser.'
+        .then(async () => {
+          if (a) {
+            const lang = document.documentElement.lang
+            const message = 'Link copied. Open it in your browser.'
+            a.textContent =
+              lang === 'zh-Hans' || lang === 'zh-Hant'
+                ? (await import('./locales/zh')).translator(lang)(message)
+                : message
+          }
         })
         .catch(() => {
           if (a) a.textContent = href
@@ -33,9 +41,15 @@ if (isNative()) {
     setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView(), 200)
 }
 if (path.startsWith('/app')) {
-  import('./console/App').then(({ App }) => createRoot(root).render(<App />))
+  import('./console/App').then(({ App }) =>
+    createRoot(root).render(
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>,
+    ),
+  )
 } else {
-  const node = path === '/docs' ? <Docs /> : <Home />
+  const node = <LanguageProvider>{path === '/docs' ? <Docs /> : <Home />}</LanguageProvider>
   if (root.hasChildNodes()) hydrateRoot(root, node)
   else createRoot(root).render(node)
 }

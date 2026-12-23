@@ -323,3 +323,35 @@ button {
   border: 0;
   margin: 0;
 }
+
+.language-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 28px;
+  min-height: 38px;
+  white-space: nowrap;
+  font:
+    700 14px "DM Sans",
+    system-ui,
+    sans-serif;
+  border-radius: 4px;
+}
+.language-picker select {
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.language-picker:focus-within {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+}
+header .language-picker:hover {
+  color: var(--yellow);
+}

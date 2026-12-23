@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n'
 import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 import {
   ArrowRight,
@@ -16,6 +17,7 @@ import { Dialog, Portrait } from '../ui'
 import type { Farm } from '../farm'
 type Close = () => void
 function Countdown({ expires }: { expires: number }) {
+  const tr = useTranslation()
   const [sec, tick] = useState(() => Math.ceil((expires - Date.now()) / 1000))
   useEffect(() => {
     const timer = setInterval(() => tick(Math.ceil((expires - Date.now()) / 1000)), 500)
@@ -24,18 +26,20 @@ function Countdown({ expires }: { expires: number }) {
   return (
     <span className="countdown">
       {sec > 0
-        ? 'Expires in ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')
-        : 'Expired · generate a new code'}
+        ? tr('Expires in') + ' ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')
+        : tr('Expired · generate a new code')}
     </span>
   )
 }
 export function PairIn({ farm, back, done }: { farm: Farm; back: Close; done: Close }) {
+  const tr = useTranslation()
   const [value, change] = useState(incoming?.value || '')
   const [preview, set] = useState<Invitation>()
   const [waiting, wait] = useState(false)
   const [busy, lock] = useState(false)
   const [error, fail] = useState('')
-  const [name, label] = useState(isNative() ? 'Native app' : 'Web browser')
+  const [customName, label] = useState<string>()
+  const name = customName ?? tr(isNative() ? 'Native app' : 'Web browser')
   const [attempt] = useState(() =>
     Array.from(crypto.getRandomValues(new Uint8Array(32)), (v) => v.toString(16).padStart(2, '0')).join(
       '',
@@ -125,19 +129,19 @@ export function PairIn({ farm, back, done }: { farm: Farm; back: Close; done: Cl
     >
       <div className="eyebrow">
         <Link size={16} />
-        {demo ? 'Simulated invitation' : 'Single-duck invitation'}
+        {tr(demo ? 'Simulated invitation' : 'Single-duck invitation')}
       </div>
       {!preview ? (
         <>
-          <p>Open the link shared by the manager or enter the eight-digit code for one duck.</p>
+          <p>{tr('Open the link shared by the manager or enter the eight-digit code for one duck.')}</p>
           {value.length === 64 ? (
             <div className="callout">
               <ShieldCheck />
-              Private link received. Previewing does not use the invitation.
+              {tr('Private link received. Previewing does not use the invitation.')}
             </div>
           ) : (
             <label className="field">
-              Pairing code
+              {tr('Pairing code')}
               <input
                 autoComplete="one-time-code"
                 name="code"
@@ -152,7 +156,7 @@ export function PairIn({ farm, back, done }: { farm: Farm; back: Close; done: Cl
             </label>
           )}
           <button className="button primary" disabled={busy || ![8, 64].includes(value.length)}>
-            Check invitation <ArrowRight />
+            {tr('Check invitation')} <ArrowRight />
           </button>
         </>
       ) : (
@@ -161,25 +165,31 @@ export function PairIn({ farm, back, done }: { farm: Farm; back: Close; done: Cl
             <Portrait skin={preview.skin} />
             <div>
               <h3>{preview.name}</h3>
-              <code>#{shortId(preview.id)}</code> · {preview.online ? 'Online' : 'Offline'}
+              <code>#{shortId(preview.id)}</code> · {tr(preview.online ? 'Online' : 'Offline')}
             </div>
           </div>
           <Countdown expires={preview.expires} />
           {waiting ? (
             <div className="callout">
               <Radio />
-              Waiting for approval. Check{' '}
-              {preview.terminal ? 'terminal #' + preview.terminal.slice(-4) + ' in ' : ''}Device settings
-              on the original terminal.
+              {tr('Waiting for approval. Check {terminal}Device settings on the original terminal.', {
+                terminal: preview.terminal
+                  ? tr('terminal #{id} in ', { id: preview.terminal.slice(-4) })
+                  : '',
+              })}
             </div>
           ) : (
             <>
               <label className="field">
-                Name this terminal
+                {tr('Name this terminal')}
                 <input value={name} onChange={(e) => label(e.target.value)} maxLength={28} required />
               </label>
               <button className="button primary" disabled={busy || !name.trim()}>
-                {farm.profiles.some((p) => p.id === preview.id) ? 'Open existing duck' : 'Request access'}{' '}
+                {tr(
+                  farm.profiles.some((p) => p.id === preview.id)
+                    ? 'Open existing duck'
+                    : 'Request access',
+                )}{' '}
                 <ArrowRight />
               </button>
             </>
@@ -188,16 +198,17 @@ export function PairIn({ farm, back, done }: { farm: Farm; back: Close; done: Cl
       )}
       {error && (
         <p role="alert" className="error">
-          {error}
+          {tr(error)}
         </p>
       )}
       <button className="text-button" type="button" onClick={back}>
-        Cancel
+        {tr('Cancel')}
       </button>
     </form>
   )
 }
 export function Devices({ farm }: { farm: Farm }) {
+  const tr = useTranslation()
   const p = farm.activeProfile
   const [ticket, show] = useState<Ticket>()
   const [data, update] = useState<Access>()
@@ -270,38 +281,41 @@ export function Devices({ farm }: { farm: Farm }) {
     return (
       <div className="callout">
         <ShieldCheck />
-        This terminal can view this duck and request control. Only its manager can invite another
-        terminal.
+        {tr(
+          'This terminal can view this duck and request control. Only its manager can invite another terminal.',
+        )}
       </div>
     )
   return (
     <section className="block stack">
       <h3>
         <Users />
-        Connect another device
+        {tr('Connect another device')}
       </h3>
       <p>
-        One invitation for {p.name} <code>#{shortId(p.id)}</code>. Review the new terminal before
-        approval.
+        {tr('One invitation for')} {p.name} <code>#{shortId(p.id)}</code>
+        {tr('. Review the new terminal before approval.')}
       </p>
-      {farm.demo && <p className="sandbox-note">Simulated native manager · sandbox access only</p>}
+      {farm.demo && (
+        <p className="sandbox-note">{tr('Simulated native manager · sandbox access only')}</p>
+      )}
       {!data?.pending && (
         <button
           className="button primary"
           disabled={busy || !!farm.chorusTargets.length || farm.stoppingChorus || farm.owns}
           onClick={() => void perform('issue')}
         >
-          {ticket ? 'Generate new code' : 'Generate pairing code'}
+          {tr(ticket ? 'Generate new code' : 'Generate pairing code')}
           <Link />
         </button>
       )}
       {(farm.owns || !!farm.chorusTargets.length || farm.stoppingChorus) && (
-        <small>Release control and end the chorus before sharing.</small>
+        <small>{tr('Release control and end the chorus before sharing.')}</small>
       )}
       {ticket && !data?.pending && (
         <div className="invitation-code">
           <div>
-            <output aria-label="Pairing code">{ticket.code}</output>
+            <output aria-label={tr('Pairing code')}>{ticket.code}</output>
             <Countdown expires={ticket.expires} />
           </div>
           <button
@@ -316,17 +330,18 @@ export function Devices({ farm }: { farm: Farm }) {
             }}
           >
             <ClipboardCopy />
-            {copy ? 'Copied' : 'Copy link'}
+            {tr(copy ? 'Copied' : 'Copy link')}
           </button>
         </div>
       )}
       {data?.pending ? (
         <div className="request stack" role="status">
           <strong>
-            <UserRoundCheck /> {data.pending.label} wants access
+            <UserRoundCheck /> {data.pending.label} {tr('wants access')}
           </strong>
           <span>
-            Check terminal #{data.pending.claim.slice(-4)} · <Countdown expires={data.pending.expires} />
+            {tr('Check terminal #')}
+            {data.pending.claim.slice(-4)} · <Countdown expires={data.pending.expires} />
           </span>
           <div className="row">
             <button
@@ -335,65 +350,68 @@ export function Devices({ farm }: { farm: Farm }) {
               onClick={() => void perform('confirm', data.pending?.claim)}
             >
               <Check />
-              Approve
+              {tr('Approve')}
             </button>
             <button
               className="button"
               disabled={busy}
               onClick={() => void perform('deny', data.pending?.claim)}
             >
-              Decline
+              {tr('Decline')}
             </button>
           </div>
         </div>
       ) : (
-        pending && !ticket && <p role="status">{pending}</p>
+        pending && !ticket && <p role="status">{tr(pending)}</p>
       )}
       {data && (
         <div>
-          <h4>Authorized terminals</h4>
+          <h4>{tr('Authorized terminals')}</h4>
           {data.terminals.map((t) => (
             <div className="terminal" key={t.id}>
               <div>
                 <b>{t.label}</b>
                 <small>
-                  #{t.id.slice(-4)} · {t.online ? 'Online' : 'Offline'}
+                  #{t.id.slice(-4)} · {tr(t.online ? 'Online' : 'Offline')}
                 </small>
               </div>
               {t.manager ? (
-                <span className="tag">Manager</span>
+                <span className="tag">{tr('Manager')}</span>
               ) : (
                 <button className="text-button danger" onClick={() => ask(t.id)}>
                   <Trash2 />
-                  Revoke
+                  {tr('Revoke')}
                 </button>
               )}
             </div>
           ))}
         </div>
       )}
-      {revoked && <p role="status">{revoked}</p>}
+      {revoked && <p role="status">{tr(revoked)}</p>}
       {syncError && !error && (
         <p className="error" role="alert">
-          {syncError}
+          {tr(syncError)}
         </p>
       )}
       {error && (
         <p className="error" role="alert">
-          {error}
+          {tr(error)}
         </p>
       )}
       {confirm && (
-        <Dialog title="Revoke access?" close={() => ask(undefined)}>
+        <Dialog title={tr('Revoke access?')} close={() => ask(undefined)}>
           <p>
-            Disconnect terminal #{confirm.slice(-4)} from {p.name}. Other pairings will stay active.
+            {tr('Disconnect terminal #{id} from {name}. Other pairings will stay active.', {
+              id: confirm.slice(-4),
+              name: p.name,
+            })}
           </p>
           <button
             className="button danger-button"
             disabled={busy}
             onClick={() => void perform('revoke', confirm)}
           >
-            Revoke access
+            {tr('Revoke access')}
           </button>
         </Dialog>
       )}

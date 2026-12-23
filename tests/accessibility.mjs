@@ -23,7 +23,11 @@ for (const engine of includeWebKit ? [chromium, webkit] : [chromium]) {
       [1440, 900],
       [390, 844],
     ]) {
-      const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })
+      const context = await browser.newContext({
+        locale: 'en-US',
+        viewport: { width, height },
+        reducedMotion: 'reduce',
+      })
       const page = await context.newPage()
       const errors = []
       page.on('pageerror', (e) => errors.push(e.name))

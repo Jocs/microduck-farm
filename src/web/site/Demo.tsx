@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n'
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Gamepad2, RefreshCw, ScanEye, WifiOff } from 'lucide-react'
 import { Farm, useFarm } from '../farm'
@@ -7,6 +8,7 @@ import { AimPad, useDrive } from '../views/Input'
 import { CameraView, Pose, useVisible } from '../views/Media'
 
 function Bench({ farm, visible }: { farm: Farm; visible: boolean }) {
+  const tr = useTranslation()
   const { selected, duck: d } = useFarm(farm)
   const drive = useDrive(farm, true, true)
   const [solved, setSolved] = useState(false)
@@ -29,7 +31,7 @@ function Bench({ farm, visible }: { farm: Farm; visible: boolean }) {
   }
   return (
     <div className="game-shell">
-      <div className="casting" role="toolbar" aria-label="Choose a simulated duck">
+      <div className="casting" role="toolbar" aria-label={tr('Choose a simulated duck')}>
         {farm.profiles.map((p) => (
           <button
             key={p.id}
@@ -46,7 +48,7 @@ function Bench({ farm, visible }: { farm: Farm; visible: boolean }) {
               {p.name}
               <small>
                 <i className={'dot ' + (p.skin === 'dot' ? 'off' : '')} />
-                {p.skin === 'dot' ? 'Offline' : 'Online'}
+                {tr(p.skin === 'dot' ? 'Offline' : 'Online')}
               </small>
             </span>
           </button>
@@ -56,17 +58,17 @@ function Bench({ farm, visible }: { farm: Farm; visible: boolean }) {
         <div className="game-panel" data-skin={selected.skin}>
           <div className="game-caption">
             <span>
-              <i className="dot" /> Simulated
+              <i className="dot" /> {tr('Simulated')}
             </span>
             <b>
-              {selected.name} / {farm.owns ? 'You have control' : d.online ? 'View only' : 'Offline'}
+              {selected.name} / {tr(farm.owns ? 'You have control' : d.online ? 'View only' : 'Offline')}
             </b>
             {farm.owns ? (
               <Stop farm={farm} before={drive.clear} />
             ) : (
               <button className="button primary small" disabled={!d.online} onClick={start}>
                 <Gamepad2 />
-                Take control
+                {tr('Take control')}
               </button>
             )}
           </div>
@@ -79,20 +81,20 @@ function Bench({ farm, visible }: { farm: Farm; visible: boolean }) {
               {!d.online ? (
                 <>
                   <WifiOff />
-                  Dot is resting. Pick Pip or Echo.
+                  {tr('Dot is resting. Pick Pip or Echo.')}
                 </>
               ) : !farm.owns ? (
                 <>
                   <Gamepad2 />
-                  Take control to move the camera.
+                  {tr('Take control to move the camera.')}
                 </>
               ) : solved ? (
                 <>
                   <ScanEye />
-                  Nice aim! You found the ball.
+                  {tr('Nice aim! You found the ball.')}
                 </>
               ) : (
-                'Tap the ball or use the arrows to center it.'
+                tr('Tap the ball or use the arrows to center it.')
               )}
             </p>
             <AimPad drive={drive} farm={farm} />
@@ -106,17 +108,18 @@ function Bench({ farm, visible }: { farm: Farm; visible: boolean }) {
               }}
             >
               <RefreshCw />
-              Retry
+              {tr('Retry')}
             </button>
           </div>
         </div>
       ) : (
-        <div className="bench-loading">Connecting to the simulator…</div>
+        <div className="bench-loading">{tr('Connecting to the simulator…')}</div>
       )}
     </div>
   )
 }
 export function Demo() {
+  const tr = useTranslation()
   const { ref, visible } = useVisible<HTMLDivElement>('150px')
   const [farm, set] = useState<Farm>()
   useEffect(() => {
@@ -133,20 +136,20 @@ export function Demo() {
         <div className="demo-title">
           <div>
             <span className="kicker">
-              <span className="num">01</span> Live demo
+              <span className="num">01</span> {tr('Live demo')}
             </span>
             <h2>
-              Pick a duck. <span>Find the ball.</span>
+              {tr('Pick a duck.')} <span>{tr('Find the ball.')}</span>
             </h2>
           </div>
           <a href="/app/demo" className="inline-link">
-            Full demo console <ArrowUpRight />
+            {tr('Full demo console')} <ArrowUpRight />
           </a>
         </div>
         {farm ? (
           <Bench farm={farm} visible={visible} />
         ) : (
-          <div className="bench-loading">Simulated · No robot required</div>
+          <div className="bench-loading">{tr('Simulated · No robot required')}</div>
         )}
       </div>
     </section>

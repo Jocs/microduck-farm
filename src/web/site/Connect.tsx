@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n'
 import { useState } from 'react'
 import {
   ArrowRight,
@@ -17,6 +18,7 @@ import { downloads, setup } from './copy'
 type Platform = keyof typeof downloads
 const icons = { desktop: Monitor, mobile: Smartphone }
 export function Downloads({ platform }: { platform?: Platform }) {
+  const tr = useTranslation()
   const [open, setOpen] = useState(false)
   const Icon = platform ? icons[platform] : Download
   const label = platform ? downloads[platform].name : 'Downloads'
@@ -29,13 +31,13 @@ export function Downloads({ platform }: { platform?: Platform }) {
         aria-haspopup="dialog"
       >
         <Icon size={18} />
-        {label}
+        {tr(label)}
         {platform && <Download size={17} />}
       </button>
       {open && (
         <div className="download-popup">
-          <Dialog title={platform ? label : 'Downloads'} close={() => setOpen(false)}>
-            <span className="stamp">Coming soon</span>
+          <Dialog title={tr(platform ? label : 'Downloads')} close={() => setOpen(false)}>
+            <span className="stamp">{tr('Coming soon')}</span>
             <div className="release-list">
               {(platform ? [platform] : (['desktop', 'mobile'] as const)).map((key) => {
                 const { name, systems, text } = downloads[key]
@@ -44,9 +46,9 @@ export function Downloads({ platform }: { platform?: Platform }) {
                   <div key={key}>
                     <PlatformIcon size={27} />
                     <div>
-                      <strong>{name}</strong>
+                      <strong>{tr(name)}</strong>
                       <small>{systems}</small>
-                      <p>{text}</p>
+                      <p>{tr(text)}</p>
                     </div>
                   </div>
                 )
@@ -54,7 +56,7 @@ export function Downloads({ platform }: { platform?: Platform }) {
             </div>
             <a href="/app/demo" className="button primary">
               <Gamepad2 />
-              Play in your browser
+              {tr('Play in your browser')}
               <ArrowUpRight />
             </a>
           </Dialog>
@@ -149,25 +151,26 @@ function Diagram({ step }: { step: number }) {
 }
 
 export function Start() {
+  const tr = useTranslation()
   const [invite, choose] = useState(false)
   return (
     <section className="section start" id="start">
       <div className="wrap">
         <span className="kicker">
-          <span className="num">04</span> Get started
+          <span className="num">04</span> {tr('Get started')}
         </span>
         <div className="step-title">
           <h2>
-            Connect <span>a duck.</span>
+            {tr('Connect')} <span>{tr('a duck.')}</span>
           </h2>
-          <fieldset className="path-switch" aria-label="Connection method">
+          <fieldset className="path-switch" aria-label={tr('Connection method')}>
             <button type="button" aria-pressed={!invite} onClick={() => choose(false)}>
               <Wifi />
-              First setup
+              {tr('First setup')}
             </button>
             <button type="button" aria-pressed={invite} onClick={() => choose(true)}>
               <Link2 />
-              Have an invite?
+              {tr('Have an invite?')}
             </button>
           </fieldset>
         </div>
@@ -177,31 +180,31 @@ export function Start() {
               <Diagram step={i + (invite ? 3 : 0)} />
               <h3>
                 <span>{i + 1}</span>
-                {name}
+                {tr(name)}
               </h3>
-              <p>{description}</p>
+              <p>{tr(description)}</p>
             </li>
           ))}
         </ol>
         <div className="step-cta">
           <a className={'button ' + (invite ? 'secondary' : 'primary')} href="/docs#install">
             <BookOpen />
-            Installation guide
+            {tr('Installation guide')}
           </a>
           <a className={'button ' + (invite ? 'primary' : 'secondary')} href="/app/add">
-            Add a duck
+            {tr('Add a duck')}
             <ArrowRight />
           </a>
         </div>
         <div className="get-apps" id="downloads">
           <div>
-            <h3>Get the app.</h3>
-            <p>Public downloads coming soon.</p>
+            <h3>{tr('Get the app.')}</h3>
+            <p>{tr('Public downloads coming soon.')}</p>
           </div>
           <div className="release-actions">
             <a href="/app" className="inline-link">
               <Check />
-              Web console
+              {tr('Web console')}
               <ArrowUpRight />
             </a>
             <Downloads platform="desktop" />

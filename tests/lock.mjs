@@ -89,6 +89,8 @@ try {
     source:
       '(' +
       (() => {
+        // The controls below are located by their English labels.
+        Object.defineProperty(navigator, 'languages', { value: ['en-US'] })
         window.locks = 0
         window.freezes = 0
         window.cameraReleases = 0

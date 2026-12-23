@@ -1,3 +1,4 @@
+import { useLanguage, useTranslation } from '../i18n'
 import { useMemo, useRef, useState } from 'react'
 import {
   Activity,
@@ -43,6 +44,7 @@ export const count = (d: Duck) =>
     ? 'Unknown'
     : (d.reportedJoints ?? d.joints.filter((j) => j.actual !== null).length) + '/15'
 export function Summary({ farm, open }: { farm: Farm; open?: () => void }) {
+  const tr = useTranslation()
   const d = farm.activeDuck
   const healthy = d.online && farm.age() <= 1000 && d.service
   return (
@@ -50,10 +52,10 @@ export function Summary({ farm, open }: { farm: Farm; open?: () => void }) {
       <div className="summary-title">
         <h3>
           <HeartPulse />
-          Health
+          {tr('Health')}
         </h3>
         {open && (
-          <button className="icon" aria-label="Health details" onClick={open}>
+          <button className="icon" aria-label={tr('Health details')} onClick={open}>
             <ChevronRight />
           </button>
         )}
@@ -70,31 +72,34 @@ export function Summary({ farm, open }: { farm: Farm; open?: () => void }) {
           <div key={k}>
             <dt>
               <Icon />
-              {k}
+              {tr(k)}
             </dt>
-            <dd>{healthy || k === 'Feedback' ? v : '—'}</dd>
+            <dd>{tr(healthy || k === 'Feedback' ? v : '—')}</dd>
           </div>
         ))}
       </dl>
       <div className={'ready ' + (healthy && !blocker(d) && d.ready ? 'good' : '')}>
         <i className={'dot ' + (!healthy || !d.ready ? 'off' : '')} />
-        {!d.online
-          ? 'Bridge offline'
-          : !d.simulated
-            ? 'Hardware · read only'
-            : blocker(d) ||
-              (!healthy
-                ? 'Check motion service'
-                : d.ready
-                  ? 'Motion ready'
-                  : !d.torque
-                    ? 'Torque off'
-                    : 'Walking disabled')}
+        {tr(
+          !d.online
+            ? 'Bridge offline'
+            : !d.simulated
+              ? 'Hardware · read only'
+              : blocker(d) ||
+                (!healthy
+                  ? 'Check motion service'
+                  : d.ready
+                    ? 'Motion ready'
+                    : !d.torque
+                      ? 'Torque off'
+                      : 'Walking disabled'),
+        )}
       </div>
     </div>
   )
 }
 export function Diagnostic({ farm, close }: { farm: Farm; close: () => void }) {
+  const tr = useTranslation()
   const [data] = useState(() => diagnostics(farm.activeDuck, farm.info(), farm.age()))
   const [saved, savedAs] = useState('')
   const [copied, set] = useState(false)
@@ -124,10 +129,12 @@ export function Diagnostic({ farm, close }: { farm: Farm; close: () => void }) {
     }
   }
   return (
-    <Dialog title="Diagnostic preview" close={close} wide>
+    <Dialog title={tr('Diagnostic preview')} close={close} wide>
       <p>
-        Review the redacted report for {farm.selected?.name}. Network addresses, credentials and video are
-        excluded.
+        {tr(
+          'Review the redacted report for {name}. Network addresses, credentials and video are excluded.',
+          { name: farm.selected?.name || '' },
+        )}
       </p>
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: The scrollable JSON requires keyboard scrolling and selection. */}
       <pre className="report" tabIndex={0}>
@@ -136,23 +143,27 @@ export function Diagnostic({ farm, close }: { farm: Farm; close: () => void }) {
       <div className="row">
         <button className="button primary" onClick={() => void action('download')}>
           <Download />
-          Save JSON
+          {tr('Save JSON')}
         </button>
         <button className="button" onClick={() => void action('copy')}>
           <ClipboardCopy />
-          {copied ? 'Copied' : 'Copy'}
+          {tr(copied ? 'Copied' : 'Copy')}
         </button>
         {navigator.canShare?.({ files: [new File([data], file, { type: 'application/json' })] }) && (
           <button className="button" onClick={() => void action('share')}>
             <Share2 />
-            Share
+            {tr('Share')}
           </button>
         )}
       </div>
-      {saved && <p role="status">Saved {saved} in Documents or Downloads.</p>}
+      {saved && (
+        <p role="status">
+          {tr('Saved')} {saved} {tr('in Documents or Downloads.')}
+        </p>
+      )}
       {error && (
         <p role="alert" className="error">
-          {error}
+          {tr(error)}
         </p>
       )}
     </Dialog>
@@ -168,7 +179,9 @@ function withEventIds(entries: Duck['logs']) {
   })
 }
 export function Logs({ farm, exportData }: { farm: Farm; exportData: () => void }) {
+  const tr = useTranslation()
   const d = farm.activeDuck
+  const language = useLanguage()
   const [level, filter] = useState('All levels')
   const [source, set] = useState('All sources')
   const [frozen, pause] = useState<Duck['logs']>()
@@ -180,22 +193,23 @@ export function Logs({ farm, exportData }: { farm: Farm; exportData: () => void 
           (e) =>
             (level === 'All levels' || e.level === level) &&
             (source === 'All sources' || e.source === source) &&
-            e.text.toLowerCase().includes(q.toLowerCase()),
+            (e.text.toLowerCase().includes(q.toLowerCase()) ||
+              tr(redact(e.text)).toLowerCase().includes(q.toLowerCase())),
         )
         .slice()
         .reverse(),
-    [frozen, d.logs, level, source, q],
+    [frozen, d.logs, level, source, q, tr],
   )
   return (
     <section className="block stack">
       <div className="row between">
         <h3>
           <Activity />
-          {farm.selected?.name} events
+          {farm.selected?.name} {tr('events')}
         </h3>
         <button className="button small" onClick={exportData}>
           <FileJson />
-          Export diagnostics
+          {tr('Export diagnostics')}
         </button>
       </div>
       <div className="row filters">
@@ -203,21 +217,25 @@ export function Logs({ farm, exportData }: { farm: Farm; exportData: () => void 
           <Search size={18} />
           <input
             type="search"
-            placeholder="Search events"
-            aria-label="Search events"
+            placeholder={tr('Search events')}
+            aria-label={tr('Search events')}
             value={q}
             onChange={(e) => search(e.target.value)}
           />
         </label>
-        <select aria-label="Log level" value={level} onChange={(e) => filter(e.target.value)}>
+        <select aria-label={tr('Log level')} value={level} onChange={(e) => filter(e.target.value)}>
           {['All levels', 'info', 'warning', 'error'].map((v) => (
-            <option key={v}>{v}</option>
+            <option key={v} value={v}>
+              {tr(v)}
+            </option>
           ))}
         </select>
-        <select aria-label="Event source" value={source} onChange={(e) => set(e.target.value)}>
+        <select aria-label={tr('Event source')} value={source} onChange={(e) => set(e.target.value)}>
           {['All sources', 'device', 'motion', 'sensor', 'camera', 'gamepad', 'bridge', 'network'].map(
             (v) => (
-              <option key={v}>{v}</option>
+              <option key={v} value={v}>
+                {tr(v)}
+              </option>
             ),
           )}
         </select>
@@ -225,51 +243,54 @@ export function Logs({ farm, exportData }: { farm: Farm; exportData: () => void 
           {frozen ? (
             <>
               <Play />
-              Resume
+              {tr('Resume')}
             </>
           ) : (
             <>
               <Pause />
-              Pause
+              {tr('Pause')}
             </>
           )}
         </button>
       </div>
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: The event history can exceed the viewport. */}
-      <section className="log-box" aria-label="Filtered event log" tabIndex={0}>
+      <section className="log-box" aria-label={tr('Filtered event log')} tabIndex={0}>
         {logs.map((e) => (
           <div key={e.key} className={'log-line ' + e.level}>
             <time>
               {e.time > 1e12
-                ? new Date(e.time).toLocaleTimeString([], { hour12: false })
+                ? new Date(e.time).toLocaleTimeString(language, { hour12: false })
                 : '+' + Math.max(0, (e.time - (d.simulated ? d.boot : 0)) / 1000).toFixed(2) + 's'}
             </time>
-            <strong>{e.source}</strong>
-            <span>{e.level}</span>
-            <p>{redact(e.text)}</p>
+            <strong>{tr(e.source)}</strong>
+            <span>{tr(e.level)}</span>
+            <p>{tr(redact(e.text))}</p>
           </div>
         ))}
-        {!logs.length && <p>No matching events.</p>}
+        {!logs.length && <p>{tr('No matching events.')}</p>}
       </section>
       <small>
-        {logs.length} events · newest first · {frozen ? 'paused' : 'live'} · up to 1,000 local events
+        {logs.length} {tr('events · newest first ·')} {tr(frozen ? 'paused' : 'live')}{' '}
+        {tr('· up to 1,000 local events')}
       </small>
     </section>
   )
 }
 function List({ entries }: { entries: Array<[string, React.ReactNode]> }) {
+  const tr = useTranslation()
   return (
     <dl className="readings">
       {entries.map(([l, v]) => (
         <div key={l}>
-          <dt>{l}</dt>
-          <dd>{v}</dd>
+          <dt>{tr(l)}</dt>
+          <dd>{typeof v === 'string' ? tr(v) : v}</dd>
         </div>
       ))}
     </dl>
   )
 }
 export function Health({ farm, exportData }: { farm: Farm; exportData: () => void }) {
+  const tr = useTranslation()
   const d = farm.activeDuck,
     info = farm.info()
   const [focus, setFocus] = useState(0)
@@ -302,17 +323,19 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
         <div className="stack">
           <h3>
             {stale ? <TriangleAlert /> : <Check />}
-            {stale ? 'Stale feedback' : d.simulated ? 'Simulated telemetry' : 'Bridge telemetry'}
+            {tr(stale ? 'Stale feedback' : d.simulated ? 'Simulated telemetry' : 'Bridge telemetry')}
           </h3>
           <p>
-            Control · {controller(d, farm)}.{' '}
-            {d.simulated
-              ? 'Values are virtual measurements.'
-              : 'Only reported values are shown. Hardware movement stays locked.'}
+            {tr('Control ·')} {tr(controller(d, farm))}.{' '}
+            {tr(
+              d.simulated
+                ? 'Values are virtual measurements.'
+                : 'Only reported values are shown. Hardware movement stays locked.',
+            )}
           </p>
           <button className="button small" onClick={exportData}>
             <FileJson />
-            Export diagnostics
+            {tr('Export diagnostics')}
           </button>
         </div>
       </div>
@@ -320,11 +343,11 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
         <div className="row between">
           <h3>
             <Activity />
-            15 joints
+            {tr('15 joints')}
           </h3>
           <label className="checkbox">
             <input type="checkbox" checked={filtered} onChange={(e) => filter(e.target.checked)} />
-            Only issues
+            {tr('Only issues')}
           </label>
         </div>
         <div className="joints">
@@ -332,17 +355,21 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
             <Pose d={d} focus={focus} stale={stale} />
             <span>
               {focus
-                ? 'Joint ' + focus + ' · ' + jointNames[d.joints.findIndex((j) => j.id === focus)]
-                : 'Select a joint to locate it'}
+                ? tr('Joint') +
+                  ' ' +
+                  focus +
+                  ' · ' +
+                  tr(jointNames[d.joints.findIndex((j) => j.id === focus)])
+                : tr('Select a joint to locate it')}
             </span>
           </div>
           {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keep horizontal scroll operable by keyboard on narrow screens. */}
-          <section className="scroll-table" aria-label="Joint measurements" tabIndex={0}>
+          <section className="scroll-table" aria-label={tr('Joint measurements')} tabIndex={0}>
             <table>
               <thead>
                 <tr>
                   {['Joint', 'Angle', 'Target', 'Δ', 'Temp', 'Volts', 'Torque', 'Age'].map((v) => (
-                    <th key={v}>{v}</th>
+                    <th key={v}>{tr(v)}</th>
                   ))}
                 </tr>
               </thead>
@@ -366,7 +393,7 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
                           aria-pressed={focus === j.id}
                           onClick={() => locate(j.id)}
                         >
-                          {j.id} {jointNames[i]} {status && <small>{status}</small>}
+                          {j.id} {tr(jointNames[i])} {status && <small>{tr(status)}</small>}
                         </button>
                       </td>
                       <td>{j.actual?.toFixed(1) ?? '—'}°</td>
@@ -376,8 +403,8 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
                       </td>
                       <td>{j.temp == null ? '—' : j.temp + '°C'}</td>
                       <td>{j.volt ?? '—'}</td>
-                      <td>{j.torque == null ? '—' : j.torque ? 'On' : 'Off'}</td>
-                      <td>{j.actual == null ? '—' : seen(delay)}</td>
+                      <td>{tr(j.torque == null ? '—' : j.torque ? 'On' : 'Off')}</td>
+                      <td>{tr(j.actual == null ? '—' : seen(delay))}</td>
                     </tr>
                   )
                 })}
@@ -387,20 +414,24 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
               known &&
               !stale &&
               d.joints.every((j) => j.actual !== null) &&
-              d.fault !== 'High temperature' && <p className="empty-log">No joint issues reported.</p>}
+              d.fault !== 'High temperature' && (
+                <p className="empty-log">{tr('No joint issues reported.')}</p>
+              )}
           </section>
         </div>
         <small>
-          {known
-            ? 'Feedback in degrees. Voltage is the median of reporting servos.'
-            : 'Individual angles unavailable from the device summary. No target pose substituted.'}
+          {tr(
+            known
+              ? 'Feedback in degrees. Voltage is the median of reporting servos.'
+              : 'Individual angles unavailable from the device summary. No target pose substituted.',
+          )}
         </small>
       </section>
       <div className="readout-grid">
         <section className="block">
           <h3>
             <Cpu />
-            ZERO & services
+            {tr('ZERO & services')}
           </h3>
           <List
             entries={[
@@ -418,7 +449,7 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
         <section className="block">
           <h3>
             <Radio />
-            IMU & range
+            {tr('IMU & range')}
           </h3>
           <List
             entries={[
@@ -435,7 +466,10 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
                 'Balance',
                 !d.imu || !d.simulated ? 'Unknown' : d.lifted ? 'Lifted' : d.fall ? 'Fallen' : 'Upright',
               ],
-              ['ToF', d.tof ? 'Nearest ' + Math.min(...d.tof) + ' mm' : 'Optional · unavailable'],
+              [
+                'ToF',
+                d.tof ? tr('Nearest') + ' ' + Math.min(...d.tof) + ' mm' : 'Optional · unavailable',
+              ],
             ]}
           />
           {d.tof && (
@@ -454,7 +488,7 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
         <section className="block">
           <h3>
             <Camera />
-            Camera
+            {tr('Camera')}
           </h3>
           <List
             entries={[
@@ -475,7 +509,9 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
               [
                 'Viewers',
                 d.viewers
-                  .map((id) => (id === farm.sid ? 'This terminal' : 'Terminal ' + id.slice(-4)))
+                  .map((id) =>
+                    id === farm.sid ? tr('This terminal') : tr('Terminal') + ' ' + id.slice(-4),
+                  )
                   .join(', ') || 'None',
               ],
               [
@@ -504,7 +540,7 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
         <section className="block">
           <h3>
             <Wifi />
-            Connection
+            {tr('Connection')}
           </h3>
           <List
             entries={[

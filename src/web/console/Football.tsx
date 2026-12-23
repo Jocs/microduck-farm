@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n'
 import { useState } from 'react'
 import { Goal, RotateCcw } from 'lucide-react'
 import { goal } from '../../core/football'
@@ -10,12 +11,13 @@ const marks = [
   ['Right', 1.48, 4.75],
 ] as const
 export function Spot({ index, select }: { index: number; select: (n: number) => void }) {
+  const tr = useTranslation()
   return (
     <fieldset className="kick-spot">
-      <legend>Ball position</legend>
+      <legend>{tr('Ball position')}</legend>
       {marks.map(([name], i) => (
         <button type="button" key={name} onClick={() => select(i)} aria-pressed={index === i}>
-          {name}
+          {tr(name)}
         </button>
       ))}
     </fieldset>
@@ -27,6 +29,7 @@ export function spot(index: number) {
 }
 
 export function Pitch({ farm }: { farm: Farm }) {
+  const tr = useTranslation()
   const d = farm.activeDuck
   const shot = d.soccer
   const [index, select] = useState(shot?.spot.x === 0 ? 2 : shot && shot.spot.x < 0 ? 1 : 0)
@@ -40,7 +43,7 @@ export function Pitch({ farm }: { farm: Farm }) {
   const started = shot.step === 'flight' || done
   return (
     <div className="pitch" data-shot={shot.step}>
-      <svg viewBox="0 0 140 138" role="img" aria-label={'Overhead view · ' + d.phase}>
+      <svg viewBox="0 0 140 138" role="img" aria-label={tr('Overhead view ·') + ' ' + tr(d.phase)}>
         <rect width="140" height="138" fill="#126655" rx="6" />
         <path d="M0 28h140M0 58h140M0 88h140M0 118h140" stroke="#167862" strokeWidth="15" />
         <g fill="none" strokeWidth="1.2" stroke="#defff2">
@@ -73,9 +76,13 @@ export function Pitch({ farm }: { farm: Farm }) {
       </svg>
       <div>
         <strong>
-          <Goal size={19} /> {shot.goals} {shot.goals === 1 ? 'goal' : 'goals'} · Shot {shot.round}
+          <Goal size={19} />{' '}
+          {tr(shot.goals === 1 ? '{goals} goal · Shot {round}' : '{goals} goals · Shot {round}', {
+            goals: shot.goals,
+            round: shot.round,
+          })}
         </strong>
-        <p>{'Using the ' + shot.foot + ' foot'}</p>
+        <p>{tr('Using the {foot} foot', { foot: tr(shot.foot) })}</p>
         {done && farm.owns ? (
           <div className="shoot-again">
             <Spot index={index} select={select} />
@@ -87,11 +94,11 @@ export function Pitch({ farm }: { farm: Farm }) {
               }}
             >
               <RotateCcw />
-              Next shot
+              {tr('Next shot')}
             </button>
           </div>
         ) : (
-          <p>Yellow marks the duck. Watch the ball and the goal line.</p>
+          <p>{tr('Yellow marks the duck. Watch the ball and the goal line.')}</p>
         )}
       </div>
     </div>

@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { LanguagePicker, useTranslation } from '../i18n'
+import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, ChevronDown, CircleDot, Gamepad2, Menu, X, Zap } from 'lucide-react'
 import { Brand, brand } from '../ui'
-import { isNative } from '../api'
+import { route, isNative } from '../api'
 import { faq, features, guides, lead, nav, strap } from './copy'
 import { Demo } from './Demo'
 import { Workbench, Ticker, useMotion } from './Workbench'
@@ -22,28 +23,37 @@ function GitHubLink({ onClick }: { onClick?: () => void }) {
 }
 
 function Nav() {
+  const tr = useTranslation()
+  useEffect(() => {
+    document.title = tr(
+      route() === '/docs'
+        ? 'Setup, control & privacy · MicroDuck Farm docs'
+        : 'MicroDuck Farm — Your flock. One console.',
+    )
+  }, [tr])
   const [open, set] = useState(false)
   return (
     <header className="site-nav">
       <div className="nav-wrap">
         <Brand />
-        <nav aria-label="Main navigation" id="main-nav" className={open ? 'shown' : ''}>
+        <nav aria-label={tr('Main navigation')} id="main-nav" className={open ? 'shown' : ''}>
           {nav.map(([title, to]) => (
             <a href={to} key={title} onClick={() => set(false)}>
-              {title}
+              {tr(title)}
             </a>
           ))}
           <Downloads />
           <GitHubLink onClick={() => set(false)} />
+          <LanguagePicker />
         </nav>
         <a className="button yellow small" href="/app">
-          Open console <ArrowUpRight />
+          {tr('Open console')} <ArrowUpRight />
         </a>
         <button
           className="nav-toggle icon"
           aria-expanded={open}
           aria-controls="main-nav"
-          aria-label={open ? 'Close navigation' : 'Open navigation'}
+          aria-label={tr(open ? 'Close navigation' : 'Open navigation')}
           onClick={() => set(!open)}
         >
           {open ? <X /> : <Menu />}
@@ -53,33 +63,34 @@ function Nav() {
   )
 }
 function Footer() {
+  const tr = useTranslation()
   return (
     <footer className="footer">
       <div className="wrap">
         <Brand />
         <p>
-          Unofficial app for{' '}
+          {tr('Unofficial app for')}{' '}
           <a rel="noreferrer" href="https://github.com/kissqy/Microduck-kissqy">
             kissqy
           </a>
-          ’s{' '}
+          {tr('’s')}{' '}
           <a
             rel="noreferrer"
             href="https://github.com/pollen-robotics/microduck"
-            aria-label="Microduck by Pollen Robotics"
+            aria-label={tr('Microduck by Pollen Robotics')}
           >
             Microduck
           </a>
         </p>
-        <nav aria-label="Footer">
-          <a href="/docs#privacy">Privacy</a>
+        <nav aria-label={tr('Footer')}>
+          <a href="/docs#privacy">{tr('Privacy')}</a>
           <a rel="license" href={isNative() ? 'https://microduckfarm.dev/notices.txt' : '/notices.txt'}>
-            Licenses
+            {tr('Licenses')}
           </a>
-          <a href="/docs">Docs</a>
+          <a href="/docs">{tr('Docs')}</a>
           <GitHubLink />
           <a href="/app">
-            Console <ArrowUpRight size={15} />
+            {tr('Console')} <ArrowUpRight size={15} />
           </a>
         </nav>
       </div>
@@ -98,6 +109,7 @@ function Burst() {
   )
 }
 function Hero() {
+  const tr = useTranslation()
   const motion = useMotion()
   return (
     <div className="hero">
@@ -114,20 +126,20 @@ function Hero() {
                 <Burst />
               </span>
             </h1>
-            <p className="tagline">{strap}</p>
+            <p className="tagline">{tr(strap)}</p>
           </div>
-          <p className="lead">{lead}</p>
+          <p className="lead">{tr(lead)}</p>
           <div className="cta">
             <a className="button primary" href="#demo">
-              <Gamepad2 size={26} /> Try the demo
+              <Gamepad2 size={26} /> {tr('Try the demo')}
             </a>
             <a className="button dark" href="/app">
-              Open console <ArrowUpRight />
+              {tr('Open console')} <ArrowUpRight />
             </a>
           </div>
           <p className="disclosure">
             <CircleDot size={16} />
-            Simulated preview · No robot required
+            {tr('Simulated preview · No robot required')}
           </p>
         </div>
       </div>
@@ -136,10 +148,11 @@ function Hero() {
   )
 }
 export function Home() {
+  const tr = useTranslation()
   return (
     <div className="website">
       <a className="skip" href="#demo">
-        Skip to demo
+        {tr('Skip to demo')}
       </a>
       <main>
         <Hero />
@@ -148,29 +161,36 @@ export function Home() {
         <section className="stories section rays">
           <div className="wrap">
             <span className="kicker">
-              <span className="num">03</span> How it works
+              <span className="num">03</span> {tr('How it works')}
             </span>
             <h2>
-              One farm. <span>Anywhere.</span>
+              {tr('One farm.')} <span>{tr('Anywhere.')}</span>
             </h2>
             {features.map(({ title, text, scene, label, alt, note, href }, i) => (
               <article key={scene}>
-                <a href={href} className="panel-shot" aria-label={'Fig. 0' + (i + 1) + ' · ' + label}>
+                <a
+                  href={href}
+                  className="panel-shot"
+                  aria-label={tr('Fig. 0') + (i + 1) + ' · ' + tr(label)}
+                >
                   <img
                     src={'/media/' + scene + '.webp'}
                     width="1120"
                     height="632"
-                    alt={alt}
+                    alt={tr(alt)}
                     loading="lazy"
                   />
-                  <span className="shot-label">Fig. 0{i + 1}</span>
+                  <span className="shot-label">
+                    {tr('Fig. 0')}
+                    {i + 1}
+                  </span>
                 </a>
                 <div>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                  {note && <small className="feature-note">{note}</small>}
+                  <h3>{tr(title)}</h3>
+                  <p>{tr(text)}</p>
+                  {note && <small className="feature-note">{tr(note)}</small>}
                   <a className="inline-link" href={href}>
-                    {label}
+                    {tr(label)}
                     <ArrowUpRight />
                   </a>
                 </div>
@@ -183,20 +203,20 @@ export function Home() {
           <div className="wrap split">
             <div>
               <span className="kicker">
-                <Zap size={18} /> FAQ
+                <Zap size={18} /> {tr('FAQ')}
               </span>
               <h2>
-                Good <span>questions.</span>
+                {tr('Good')} <span>{tr('questions.')}</span>
               </h2>
             </div>
             <div>
               {faq.map(([q, a]) => (
                 <details key={q}>
                   <summary>
-                    {q}
+                    {tr(q)}
                     <ChevronDown />
                   </summary>
-                  <p>{a}</p>
+                  <p>{tr(a)}</p>
                 </details>
               ))}
             </div>
@@ -208,31 +228,32 @@ export function Home() {
   )
 }
 export function Docs() {
+  const tr = useTranslation()
   return (
     <div className="website docs">
       <Nav />
       <main>
         <div className="docs-head rays">
           <div className="wrap">
-            <span className="kicker">Field guide · Simulated preview</span>
+            <span className="kicker">{tr('Field guide · Simulated preview')}</span>
             <h1>
-              Farm <span>docs.</span>
+              Farm <span>{tr('docs.')}</span>
             </h1>
-            <p>From your first duck to a two-part chorus.</p>
+            <p>{tr('From your first duck to a two-part chorus.')}</p>
           </div>
         </div>
         <div className="wrap docs-body">
           <aside>
-            <nav aria-label="Guide chapters">
+            <nav aria-label={tr('Guide chapters')}>
               {guides.map(([id, title], i) => (
                 <a key={id} href={'#' + id}>
                   <span>0{i + 1}</span>
-                  {title}
+                  {tr(title)}
                 </a>
               ))}
             </nav>
             <a className="button small primary" href="/app/demo">
-              Try the simulator <ArrowUpRight />
+              {tr('Try the simulator')} <ArrowUpRight />
             </a>
           </aside>
           <div>
@@ -240,10 +261,10 @@ export function Docs() {
               <section key={id} id={id}>
                 <h2>
                   <span>0{i + 1}</span>
-                  {title}
+                  {tr(title)}
                 </h2>
                 {paras.map((p) => (
-                  <p key={p}>{p}</p>
+                  <p key={p}>{tr(p)}</p>
                 ))}
                 {id === 'install' && (
                   <a
@@ -251,12 +272,12 @@ export function Docs() {
                     href="https://kissqy.github.io/Microduck-kissqy/build/start.html"
                     rel="noreferrer"
                   >
-                    Upstream setup guide <ArrowUpRight />
+                    {tr('Upstream setup guide')} <ArrowUpRight />
                   </a>
                 )}
                 {id === 'pair' && (
                   <a className="inline-link" href="/app/add">
-                    Add one duck <ArrowRight />
+                    {tr('Add one duck')} <ArrowRight />
                   </a>
                 )}
               </section>

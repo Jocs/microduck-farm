@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { Box, Camera, CameraOff, Focus, Minus, Plus, RotateCcw } from 'lucide-react'
 import { drawFrame } from '../../core/camera'
@@ -29,6 +30,7 @@ export function Pose({
   stale?: boolean
   compact?: boolean
 }) {
+  const tr = useTranslation()
   const canvas = useRef<HTMLCanvasElement>(null)
   const { ref, visible } = useVisible<HTMLDivElement>('70px')
   const [status, set] = useState('loading')
@@ -65,12 +67,11 @@ export function Pose({
         role="img"
         aria-label={
           !known
-            ? 'Reference pose · no live feedback'
-            : '3D joint feedback · yaw ' +
-              Math.round(d.pose.yaw) +
-              ' degrees, pitch ' +
-              Math.round(d.pose.pitch) +
-              ' degrees'
+            ? tr('Reference pose · no live feedback')
+            : tr('3D joint feedback · yaw {yaw} degrees, pitch {pitch} degrees', {
+                yaw: Math.round(d.pose.yaw),
+                pitch: Math.round(d.pose.pitch),
+              })
         }
       />
       {status !== 'ready' && (
@@ -79,23 +80,23 @@ export function Pose({
           src={'/media/' + d.skin + '.webp'}
           width="680"
           height="780"
-          alt="Static reference pose"
+          alt={tr('Static reference pose')}
         />
       )}
       <span className="view-label">
-        <Box size={14} /> {status === 'fallback' ? 'Static pose' : !known ? 'No feedback' : '3D pose'}
+        <Box size={14} /> {tr(status === 'fallback' ? 'Static pose' : !known ? 'No feedback' : '3D pose')}
       </span>
       {!compact && status === 'ready' && (
         <div className="tools">
-          <button aria-label="Zoom in" onClick={() => app.current?.zoom(0.84)}>
+          <button aria-label={tr('Zoom in')} onClick={() => app.current?.zoom(0.84)}>
             <Plus />
           </button>
-          <button aria-label="Zoom out" onClick={() => app.current?.zoom(1.18)}>
+          <button aria-label={tr('Zoom out')} onClick={() => app.current?.zoom(1.18)}>
             <Minus />
           </button>
           <button
-            aria-label="Reset 3D view"
-            title="Resets only the camera"
+            aria-label={tr('Reset 3D view')}
+            title={tr('Resets only the camera')}
             onClick={() => app.current?.reset()}
           >
             <RotateCcw />
@@ -104,16 +105,19 @@ export function Pose({
       )}
       {!compact && (
         <span className="view-readout">
-          {known
-            ? 'Y ' + d.pose.yaw.toFixed(1) + '°  P ' + d.pose.pitch.toFixed(1) + '°'
-            : 'Angles unavailable'}
+          {tr(
+            known
+              ? 'Y ' + d.pose.yaw.toFixed(1) + '°  P ' + d.pose.pitch.toFixed(1) + '°'
+              : 'Angles unavailable',
+          )}
         </span>
       )}
-      {(stale || !d.online) && <div className="stale">Pose frozen</div>}
+      {(stale || !d.online) && <div className="stale">{tr('Pose frozen')}</div>}
     </div>
   )
 }
 function IncomingVideo({ info, fixture }: { info: PathInfo; fixture: boolean }) {
+  const tr = useTranslation()
   const video = useRef<HTMLVideoElement>(null)
   const stream = info.stream
   const [failed, setFailed] = useState(false)
@@ -163,7 +167,7 @@ function IncomingVideo({ info, fixture }: { info: PathInfo; fixture: boolean }) 
   return (
     <>
       <video autoPlay muted playsInline ref={video} data-clock={fixture || undefined} />
-      {failed && <div className="stale">Playback unavailable</div>}
+      {failed && <div className="stale">{tr('Playback unavailable')}</div>}
     </>
   )
 }
@@ -178,6 +182,7 @@ export function CameraView({
   game?: boolean
   onAim?: (x: number, y: number) => void
 }) {
+  const tr = useTranslation()
   const canvas = useRef<HTMLCanvasElement>(null),
     info = farm.info(),
     open = farm.viewingCamera()
@@ -208,7 +213,7 @@ export function CameraView({
             ref={canvas}
             width="960"
             height="540"
-            aria-label="First-person view from the simulated head camera"
+            aria-label={tr('First-person view from the simulated head camera')}
           />
         ) : (
           <IncomingVideo info={info} fixture={d.simulated} />
@@ -216,15 +221,17 @@ export function CameraView({
       ) : null}
       <div className="view-label">
         <Camera size={14} />{' '}
-        {simulated ? 'Pov · simulated' : d.simulated ? 'WebRTC · simulated' : 'Head camera'}
+        {tr(simulated ? 'Pov · simulated' : d.simulated ? 'WebRTC · simulated' : 'Head camera')}
       </div>
       {open && (
         <span className="video-rate">
-          {simulated ? Math.min(24, d.fps || 0) : info.frameRate || 0} fps ·{' '}
-          {isLive
-            ? Math.max(0, Math.round(simulated ? d.now - d.frame : performance.now() - info.videoAt)) +
-              ' ms'
-            : 'Waiting'}
+          {simulated ? Math.min(24, d.fps || 0) : info.frameRate || 0} {tr('fps ·')}{' '}
+          {tr(
+            isLive
+              ? Math.max(0, Math.round(simulated ? d.now - d.frame : performance.now() - info.videoAt)) +
+                  ' ms'
+              : 'Waiting',
+          )}
         </span>
       )}
       {open && (
@@ -237,28 +244,31 @@ export function CameraView({
         <div className="stale">
           {stale || !open ? <CameraOff /> : <Camera />}
           {!d.online
-            ? 'Offline'
+            ? tr('Offline')
             : !d.simulated
-              ? 'Camera unavailable · V377 media unverified'
+              ? tr('Camera unavailable · V377 media unverified')
               : stale
-                ? (d.fault || 'Data expired') + ' · ' + Math.round(d.now - d.frame) + ' ms'
+                ? tr(d.fault || 'Data expired') + ' · ' + Math.round(d.now - d.frame) + ' ms'
                 : !open
-                  ? 'Preview off'
+                  ? tr('Preview off')
                   : info.videoAt
-                    ? (hasLiveFrame(info.frameReceived) ? 'Delayed video · ' : 'Frozen frame · ') +
+                    ? tr(hasLiveFrame(info.frameReceived) ? 'Delayed video ·' : 'Frozen frame ·') +
+                      ' ' +
                       Math.round(performance.now() - info.videoAt) +
                       ' ms'
                     : info.frameReceived
-                      ? 'Frame age unknown · view only'
-                      : 'Waiting for first frame'}
+                      ? tr('Frame age unknown · view only')
+                      : tr('Waiting for first frame')}
           {!open && d.online && d.simulated && (
             <button className="button small primary" onClick={() => farm.camera(true)}>
-              Open camera
+              {tr('Open camera')}
             </button>
           )}
         </div>
       )}
-      {hit && open && d.online && !stale && <strong className="target-hit">Target locked!</strong>}
+      {hit && open && d.online && !stale && (
+        <strong className="target-hit">{tr('Target locked!')}</strong>
+      )}
     </div>
   )
 }

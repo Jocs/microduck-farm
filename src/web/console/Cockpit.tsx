@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n'
 import { hasLiveFrame } from '../../core/frame-age'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -29,31 +30,33 @@ import { Summary } from './Health'
 
 export type Switch = (panel: Panel) => void
 export function QuickLinks({ farm, panel }: { farm: Farm; panel: Switch }) {
+  const tr = useTranslation()
   return (
     <div className="quick">
-      <h3>Tools</h3>
+      <h3>{tr('Tools')}</h3>
       <button onClick={() => panel('modes')}>
         <Orbit />
-        Activities <ChevronRight />
+        {tr('Activities')} <ChevronRight />
       </button>
       <button onClick={() => panel('controller')}>
         <Gamepad2 />
-        Gamepad <ChevronRight />
+        {tr('Gamepad')} <ChevronRight />
       </button>
       <button onClick={() => panel('chorus')}>
         <Music2 />
-        Chorus <ChevronRight />
+        {tr('Chorus')} <ChevronRight />
       </button>
       {farm.demo && farm.selected?.level === 'owner' && (
         <button onClick={() => panel('faults')}>
           <SlidersHorizontal />
-          Simulator lab <ChevronRight />
+          {tr('Simulator lab')} <ChevronRight />
         </button>
       )}
     </div>
   )
 }
 export function Actions({ farm, panel }: { farm: Farm; panel: Switch }) {
+  const tr = useTranslation()
   const d = farm.activeDuck
   return (
     <div className="action-buttons">
@@ -70,14 +73,14 @@ export function Actions({ farm, panel }: { farm: Farm; panel: Switch }) {
           }}
         >
           {act === 'Chirp' && <Volume2 />}
-          {d.action === act ? act + '…' : act}
+          {d.action === act ? tr(act) + '…' : tr(act)}
         </button>
       ))}
       <button
         disabled={!farm.demo || !farm.owns || !d.torque || !!d.action || !!d.mode || !d.home || d.sitting}
         onClick={() => void farm.send('walk', { enable: !d.walk })}
       >
-        {d.walk ? 'Hold stance' : 'Enable walking'}
+        {tr(d.walk ? 'Hold stance' : 'Enable walking')}
       </button>
       <button
         className="danger"
@@ -85,9 +88,9 @@ export function Actions({ farm, panel }: { farm: Farm; panel: Switch }) {
         onClick={() => panel('relax')}
       >
         <Unplug />
-        Torque off
+        {tr('Torque off')}
       </button>
-      {farm.audioIssue && <span role="status">{farm.audioIssue}</span>}
+      {farm.audioIssue && <span role="status">{tr(farm.audioIssue)}</span>}
     </div>
   )
 }
@@ -102,6 +105,7 @@ export function Cockpit({
   modal: Panel
   toHealth: () => void
 }) {
+  const tr = useTranslation()
   const d = farm.activeDuck,
     p = farm.activeProfile,
     id = p.id
@@ -167,12 +171,12 @@ export function Cockpit({
           }}
         >
           <Hand />
-          Release
+          {tr('Release')}
         </button>
       ) : (
         <button
           className="button primary small"
-          title={issue}
+          title={tr(issue)}
           disabled={!!issue || !!farm.blocked.size || !!d.requester || stale}
           onClick={() => {
             check(false)
@@ -180,7 +184,7 @@ export function Cockpit({
           }}
         >
           <Gamepad2 />
-          {d.requester === farm.sid ? 'Requested' : guest ? 'Request control' : 'Take control'}
+          {tr(d.requester === farm.sid ? 'Requested' : guest ? 'Request control' : 'Take control')}
         </button>
       )}
     </div>
@@ -196,17 +200,20 @@ export function Cockpit({
           <div className="row">
             <span className={'authority ' + (farm.owns ? 'mine' : '')}>
               <i className={'dot ' + (stale ? 'off' : '')} />
-              {farm.owns ? 'Driving' : guest ? 'Occupied' : 'View only'}
+              {tr(farm.owns ? 'Driving' : guest ? 'Occupied' : 'View only')}
             </span>
             <span className="limit">
-              {farm.owns ? 'Low speed' : d.online ? farm.info().route : 'Offline'}
+              {tr(farm.owns ? 'Low speed' : d.online ? farm.info().route : 'Offline')}
             </span>
           </div>
           {control}
         </div>
         {d.requester && farm.owns && (
           <div role="alert" className="handoff">
-            <b>Terminal #{d.requester.slice(-4)} requests control</b>
+            <b>
+              {tr('Terminal #')}
+              {d.requester.slice(-4)} {tr('requests control')}
+            </b>
             <button
               className="button small primary"
               onClick={() => {
@@ -214,13 +221,13 @@ export function Cockpit({
                 void farm.send('handoff', { value: d.requester })
               }}
             >
-              Stop & hand over
+              {tr('Stop & hand over')}
             </button>
             <button
               className="text-button"
               onClick={() => void farm.send('decline', { value: d.requester })}
             >
-              Decline
+              {tr('Decline')}
             </button>
           </div>
         )}
@@ -229,38 +236,38 @@ export function Cockpit({
           <div className="secondary-monitor">{main === 'camera' ? pose : camera}</div>
         </div>
         <div className="screen-actions">
-          <button title="Swap main view" onClick={() => set(main === 'camera' ? 'pose' : 'camera')}>
+          <button title={tr('Swap main view')} onClick={() => set(main === 'camera' ? 'pose' : 'camera')}>
             <ArrowLeftRight />
-            Swap
+            {tr('Swap')}
           </button>
           <button
             disabled={!d.simulated}
-            title={watching ? 'Close camera' : 'Open camera'}
+            title={tr(watching ? 'Close camera' : 'Open camera')}
             onClick={() => farm.camera(!watching)}
           >
             {watching ? <CameraOff /> : <Camera />}
-            {watching ? 'Close video' : 'Open video'}
+            {tr(watching ? 'Close video' : 'Open video')}
           </button>
           <button className="expand" onClick={() => expand(!wide)}>
             {wide ? <Minimize /> : <Maximize />}
-            {wide ? 'Exit full view' : 'Full view'}
+            {tr(wide ? 'Exit full view' : 'Full view')}
           </button>
         </div>
         {d.mode && <Playing farm={farm} />}
         {d.choir && (
           <div className="handoff">
             <Music2 />
-            {d.phase}
+            {tr(d.phase)}
             <button className="button small" onClick={() => panel('chorus')}>
-              Chorus controls
+              {tr('Chorus controls')}
             </button>
           </div>
         )}
         {!auto && (
           <div className="input-panel">
-            <Joystick drive={drive} name="move" label="Move" />
+            <Joystick drive={drive} name="move" label={tr('Move')} />
             <div className="input-middle">
-              <fieldset className="switch" aria-label="Right stick">
+              <fieldset className="switch" aria-label={tr('Right stick')}>
                 <button
                   aria-pressed={!head}
                   onClick={() => {
@@ -268,7 +275,7 @@ export function Cockpit({
                     turnHead(false)
                   }}
                 >
-                  Turn
+                  {tr('Turn')}
                 </button>
                 <button
                   aria-pressed={head}
@@ -278,28 +285,30 @@ export function Cockpit({
                   }}
                 >
                   <ScanEye />
-                  Head
+                  {tr('Head')}
                 </button>
               </fieldset>
               {head && <AimPad drive={drive} farm={farm} />}
               <KeyboardHint drive={drive} />
             </div>
-            <Joystick drive={drive} name="look" label={head ? 'Head' : 'Turn'} />
+            <Joystick drive={drive} name="look" label={tr(head ? 'Head' : 'Turn')} />
           </div>
         )}
         {issue && !offline && !d.choir && (
           <p className="device-limit">
-            <TriangleAlert size={16} /> {issue}
+            <TriangleAlert size={16} /> {tr(issue)}
           </p>
         )}
         {farm.owns && (!d.walk || !d.torque) && (
           <div className="handoff">
             <b>
-              {!d.torque
-                ? 'Torque off · check support'
-                : d.sitting
-                  ? 'Stand before enabling walking'
-                  : 'Ready to enable walking'}
+              {tr(
+                !d.torque
+                  ? 'Torque off · check support'
+                  : d.sitting
+                    ? 'Stand before enabling walking'
+                    : 'Ready to enable walking',
+              )}
             </b>
             <button
               className="button small"
@@ -309,13 +318,13 @@ export function Cockpit({
                 else void farm.send('walk', { enable: true })
               }}
             >
-              {!d.home || !d.torque || d.sitting ? 'Return HOME' : 'Enable walking'}
+              {tr(!d.home || !d.torque || d.sitting ? 'Return HOME' : 'Enable walking')}
             </button>
           </div>
         )}
         <Feedback farm={farm} />
         <div className="action-row">
-          <h3>Actions</h3>
+          <h3>{tr('Actions')}</h3>
           <Actions farm={farm} panel={open} />
         </div>
       </div>
@@ -325,12 +334,12 @@ export function Cockpit({
       </aside>
       {modal === 'take' && (
         <Dialog
-          title={guest ? 'Request a handoff' : 'Take control of ' + p.name + '?'}
+          title={guest ? tr('Request a handoff') : tr('Take control of {name}?', { name: p.name })}
           close={() => panel('')}
         >
           <span className="eyebrow">
             <ShieldCheck />
-            {p.name} · #{shortId(id)} · {d.simulated ? 'Simulation' : 'Live'}
+            {p.name} · #{shortId(id)} · {tr(d.simulated ? 'Simulation' : 'Live')}
           </span>
           <ul className="checklist">
             {[
@@ -341,25 +350,27 @@ export function Cockpit({
             ].map((v) => (
               <li key={v}>
                 <ShieldCheck />
-                {v}
+                {tr(v)}
               </li>
             ))}
           </ul>
           <p>
-            {guest
-              ? 'The current driver must approve. Control changes hands only after zero speed.'
-              : 'Use low speed. Release the controls to stop moving. Stop ends Farm activities without switching off torque.'}
+            {tr(
+              guest
+                ? 'The current driver must approve. Control changes hands only after zero speed.'
+                : 'Use low speed. Release the controls to stop moving. Stop ends Farm activities without switching off torque.',
+            )}
           </p>
           <label className="checkbox">
             <input type="checkbox" checked={safe} onChange={(e) => check(e.target.checked)} />
-            The area is safe and I can see the duck.
+            {tr('The area is safe and I can see the duck.')}
           </label>
           <button className="button primary" disabled={!safe || !!issue || stale} onClick={take}>
-            {guest ? 'Send request' : 'Confirm control'}
+            {tr(guest ? 'Send request' : 'Confirm control')}
           </button>
           {error && (
             <p className="error" role="alert">
-              {error}
+              {tr(error)}
             </p>
           )}
         </Dialog>

@@ -172,7 +172,9 @@ Build native clients locally with Go, the [Tauri prerequisites](https://v2.tauri
 
 ## Documentation
 
-The [online guide](https://microduckfarm.dev/docs) is in English. The engineering notes below are in Chinese.
+The website, [online guide](https://microduckfarm.dev/docs), and console support English, Simplified Chinese, and Traditional Chinese. They follow your browser language until you choose a language in the navigation menu or console settings. Your choice is saved in this browser.
+
+The engineering notes below are in Chinese.
 
 - [Architecture](docs/ARCHITECTURE.md) and [device protocol](docs/PROTOCOL.md)
 - [Hardware checklist](docs/HARDWARE.md) and [upstream compatibility](docs/UPSTREAM.md)

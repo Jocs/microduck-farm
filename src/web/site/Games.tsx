@@ -1,15 +1,17 @@
+import { useTranslation } from '../i18n'
 import { ArrowUpRight, Gamepad2 } from 'lucide-react'
 import { games } from './copy'
 
 export function Games() {
+  const tr = useTranslation()
   return (
     <section id="play" className="section games paper">
       <div className="wrap">
         <span className="kicker">
-          <span className="num">02</span> Simulated games
+          <span className="num">02</span> {tr('Simulated games')}
         </span>
         <h2>
-          Pick a <span>mission.</span>
+          {tr('Pick a')} <span>{tr('mission.')}</span>
         </h2>
         <div className="play-strip">
           {games.map(([id, title, description, alt]) => (
@@ -20,14 +22,14 @@ export function Games() {
                   width="800"
                   height="720"
                   loading="lazy"
-                  alt={alt}
+                  alt={tr(alt)}
                 />
                 <span>
-                  <Gamepad2 /> Play <ArrowUpRight />
+                  <Gamepad2 /> {tr('Play')} <ArrowUpRight />
                 </span>
               </figure>
-              <h3>{title}</h3>
-              <p>{description}</p>
+              <h3>{tr(title)}</h3>
+              <p>{tr(description)}</p>
             </a>
           ))}
         </div>

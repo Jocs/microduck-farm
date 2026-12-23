@@ -3111,3 +3111,14 @@ body:has(dialog[open]) {
     padding: 4px 7px;
   }
 }
+
+@media (max-width: 430px) {
+  .console-header .brand-sm span {
+    display: none;
+  }
+}
+@media (max-width: 980px) {
+  .console-header .language-picker :is(span, svg:last-of-type) {
+    display: none;
+  }
+}

@@ -5,6 +5,7 @@ if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(base)) throw new Error('Use the local St
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
 try {
   const page = await browser.newPage({
+    locale: 'en-US',
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 1.5,
     reducedMotion: 'reduce',

@@ -1,3 +1,4 @@
+import { useTranslation } from './i18n'
 import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
 import { X, OctagonX, Check, TriangleAlert, LoaderCircle } from 'lucide-react'
 import { url } from './api'
@@ -40,6 +41,7 @@ export function Dialog({
   headerAction?: ReactNode
   wide?: boolean
 }) {
+  const tr = useTranslation()
   const ref = useRef<HTMLDialogElement>(null)
   const pressedOutside = useRef<number | null>(null)
   function outside(e: PointerEvent<HTMLDialogElement>) {
@@ -80,7 +82,7 @@ export function Dialog({
       <header>
         <h2>{title}</h2>
         {headerAction}
-        <button className="icon" aria-label="Close dialog" onClick={close}>
+        <button className="icon" aria-label={tr('Close dialog')} onClick={close}>
           <X />
         </button>
       </header>
@@ -89,21 +91,23 @@ export function Dialog({
   )
 }
 export function Stop({ farm, before }: { farm: Farm; before?: () => void }) {
+  const tr = useTranslation()
   return (
     <button
       className="stop"
-      title="End Farm activity and request hold. This cannot stop external control."
+      title={tr('End Farm activity and request hold. This cannot stop external control.')}
       onClick={() => {
         before?.()
         void farm.send('stop')
       }}
     >
       <OctagonX size={20} />
-      Stop
+      {tr('Stop')}
     </button>
   )
 }
 export function Feedback({ farm }: { farm: Farm }) {
+  const tr = useTranslation()
   const r = farm.notices.get(farm.current)
   const pending = r?.stage === 'requested' || r?.stage === 'accepted'
   const warn = r?.stage === 'rejected' || r?.stage === 'unknown'
@@ -113,7 +117,7 @@ export function Feedback({ farm }: { farm: Farm }) {
       {r && (
         <>
           <Icon className={pending ? 'spin' : ''} size={16} />
-          <b>{r.stage}</b> {r.reason}
+          <b>{tr(r.stage)}</b> {tr(r.reason)}
         </>
       )}
     </div>

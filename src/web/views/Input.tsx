@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import {
   ChevronDown,
@@ -15,6 +16,7 @@ import type { Farm } from '../farm'
 
 type StickName = 'move' | 'look'
 export function useDrive(farm: Farm, head: boolean, game = false, enabled = true) {
+  const tr = useTranslation()
   const surface = useRef<HTMLDivElement>(null)
   const keys = useRef(new Map<string, string>())
   const sticks = useRef({ move: [0, 0], look: [0, 0] })
@@ -126,7 +128,7 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
     ref: surface,
     tabIndex: 0,
     role: 'group',
-    'aria-label': game ? 'Aim with arrow keys' : 'Driving area. Focus to enable keyboard controls.',
+    'aria-label': tr(game ? 'Aim with arrow keys' : 'Driving area. Focus to enable keyboard controls.'),
     onKeyDown: (e: KeyboardEvent) => keyboard(e, true),
     onKeyUp: (e: KeyboardEvent) => keyboard(e, false),
     onBlur: (e: React.FocusEvent) => {
@@ -162,6 +164,7 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
 }
 export type Drive = ReturnType<typeof useDrive>
 export function Joystick({ drive, name, label }: { drive: Drive; name: StickName; label: string }) {
+  const tr = useTranslation()
   const pointer = useRef(-1)
   const [x, y] = drive.coords(name)
   useEffect(() => {
@@ -189,7 +192,7 @@ export function Joystick({ drive, name, label }: { drive: Drive; name: StickName
       <fieldset
         className={'stick ' + (!drive.allowed ? 'inactive' : '')}
         data-stick={name}
-        aria-label={label + ' joystick'}
+        aria-label={tr('{label} joystick', { label })}
         onPointerDown={(e) => {
           if (!drive.allowed || pointer.current !== -1) return
           e.preventDefault()
@@ -217,6 +220,7 @@ export function Joystick({ drive, name, label }: { drive: Drive; name: StickName
   )
 }
 export function AimPad({ farm, drive }: { farm: Farm; drive: Drive }) {
+  const tr = useTranslation()
   const nudge = (x: number, y: number) => {
     const pose = farm.duck?.pose
     if (!pose) return
@@ -239,15 +243,15 @@ export function AimPad({ farm, drive }: { farm: Farm; drive: Drive }) {
           key={name}
           disabled={!drive.allowed}
           onClick={() => nudge(x, y)}
-          aria-label={'Look ' + name}
+          aria-label={tr('Look ' + name)}
         >
           <Icon />
         </button>
       ))}
       <button
         disabled={!drive.allowed}
-        title="Center the head"
-        aria-label="Center head"
+        title={tr('Center the head')}
+        aria-label={tr('Center head')}
         onClick={() => {
           drive.clear()
           void farm.send('center')
@@ -259,9 +263,10 @@ export function AimPad({ farm, drive }: { farm: Farm; drive: Drive }) {
   )
 }
 export function KeyboardHint({ drive }: { drive: Drive }) {
+  const tr = useTranslation()
   return (
     <button className="keyboard" onClick={drive.focus}>
-      <Keyboard size={17} /> Focus to drive <kbd>WASD</kbd> <kbd>Q E</kbd> <kbd>↑↓←→</kbd>
+      <Keyboard size={17} /> {tr('Focus to drive')} <kbd>WASD</kbd> <kbd>Q E</kbd> <kbd>↑↓←→</kbd>
     </button>
   )
 }
