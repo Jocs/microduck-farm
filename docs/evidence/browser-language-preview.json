@@ -1,0 +1,146 @@
+{
+  "passed": 14,
+  "total": 14,
+  "ok": true,
+  "runs": [
+    {
+      "playwright": "1.66.1",
+      "stats": {
+        "startTime": "2026-12-22T23:53:51.108Z",
+        "duration": 45727.613,
+        "expected": 14,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "file": "locale.spec.ts",
+          "name": "language persists across the site, docs and console without resetting a simulator session",
+          "browser": "chromium",
+          "start": "2026-12-22T23:53:51.381Z",
+          "elapsedMs": 4037,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "locale.spec.ts",
+          "name": "language persists across the site, docs and console without resetting a simulator session",
+          "browser": "webkit",
+          "start": "2026-12-22T23:54:14.841Z",
+          "elapsedMs": 2556,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "locale.spec.ts",
+          "name": "translated fault labels preserve simulator values and recovery",
+          "browser": "chromium",
+          "start": "2026-12-22T23:53:57.150Z",
+          "elapsedMs": 1469,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "locale.spec.ts",
+          "name": "translated fault labels preserve simulator values and recovery",
+          "browser": "webkit",
+          "start": "2026-12-22T23:54:19.131Z",
+          "elapsedMs": 1465,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "locale.spec.ts",
+          "name": "a manual choice still works when browser storage is blocked",
+          "browser": "chromium",
+          "start": "2026-12-22T23:53:58.620Z",
+          "elapsedMs": 949,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "locale.spec.ts",
+          "name": "a manual choice still works when browser storage is blocked",
+          "browser": "webkit",
+          "start": "2026-12-22T23:54:20.598Z",
+          "elapsedMs": 995,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "locale.spec.ts",
+          "name": "honors browser preferences then remembers a manual choice",
+          "browser": "chromium",
+          "start": "2026-12-22T23:53:55.698Z",
+          "elapsedMs": 1450,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "locale.spec.ts",
+          "name": "honors browser preferences then remembers a manual choice",
+          "browser": "webkit",
+          "start": "2026-12-22T23:54:17.596Z",
+          "elapsedMs": 1533,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "missions.spec.ts",
+          "name": "Four mission links, explicit control, same-pitch kick, replay and stop on a landscape phone",
+          "browser": "chromium",
+          "start": "2026-12-22T23:53:59.601Z",
+          "elapsedMs": 11086,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "missions.spec.ts",
+          "name": "Four mission links, explicit control, same-pitch kick, replay and stop on a landscape phone",
+          "browser": "webkit",
+          "start": "2026-12-22T23:54:21.620Z",
+          "elapsedMs": 11083,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "poster to Pip, geometry target, center, retry, Echo, Dot, full console and isolated empty list",
+          "browser": "chromium",
+          "start": "2026-12-22T23:54:10.695Z",
+          "elapsedMs": 2691,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "poster to Pip, geometry target, center, retry, Echo, Dot, full console and isolated empty list",
+          "browser": "webkit",
+          "start": "2026-12-22T23:54:32.711Z",
+          "elapsedMs": 2715,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "GitHub links in the main menu and footer lead to the Farm repository",
+          "browser": "chromium",
+          "start": "2026-12-22T23:54:13.389Z",
+          "elapsedMs": 1195,
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "file": "site.spec.ts",
+          "name": "GitHub links in the main menu and footer lead to the Farm repository",
+          "browser": "webkit",
+          "start": "2026-12-22T23:54:35.428Z",
+          "elapsedMs": 1388,
+          "status": "passed",
+          "retry": 0
+        }
+      ]
+    }
+  ]
+}

@@ -280,5 +280,44 @@
       "bfc8a93f-a857-4318-8da7-7eba03788dc2"
     ],
     "build": "f492098d523beefc928cfc1e2b851cbaa73657b2aec59f04748a56188b46157a"
+  },
+  {
+    "stage": "preview",
+    "address": "https://preview.microduckfarm.dev",
+    "created": "2026-12-22T23:52:51.918903Z",
+    "service": "microduck-farm-preview",
+    "deployment": "1e344905-91b0-4c15-84cf-3c6a41afc22f",
+    "version": "195c54a6-8ef3-4943-95f0-18b6ef78a658",
+    "percent": 100,
+    "previous": [
+      "8540c7ad-f9fc-4fc1-a2e1-a3808df9ad00"
+    ],
+    "build": "bb7197f4afea732a8b83aee4bdf622c67b1e91ae61d992e41ad2722a66af61f6"
+  },
+  {
+    "stage": "production",
+    "address": "https://microduckfarm.dev",
+    "created": "2026-12-22T23:55:19.87204Z",
+    "service": "microduck-farm",
+    "deployment": "70d70de1-b24e-4660-810d-442698321d9a",
+    "version": "924928e3-4c2b-4c19-a5f8-8ed91137d232",
+    "percent": 100,
+    "previous": [
+      "2a807687-49f2-4c58-975e-6308529dacf3"
+    ],
+    "build": "cbc43b9650d09c5f52ae29e477b4c1054a905db7610894d0adbf2db2ebd74b94"
+  },
+  {
+    "stage": "production",
+    "address": "https://microduckfarm.dev",
+    "created": "2026-12-22T23:57:49.004642Z",
+    "service": "microduck-farm",
+    "deployment": "af1019c4-b08e-46cf-a8f1-f49d9e53ecae",
+    "version": "0c673285-babf-4f48-9d00-ab2c231225c7",
+    "percent": 100,
+    "previous": [
+      "924928e3-4c2b-4c19-a5f8-8ed91137d232"
+    ],
+    "build": "bb7197f4afea732a8b83aee4bdf622c67b1e91ae61d992e41ad2722a66af61f6"
   }
 ]

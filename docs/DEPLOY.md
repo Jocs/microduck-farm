@@ -10,19 +10,23 @@
 
 ### 当前线上版本
 
-2026-12-22 UTC，预览与生产经 [Wrangler 复核](evidence/current-traffic.json)确认为各自服务的最新部署，各承接该环境 100% 流量。应用版本 0.1.0，协议 v1。[完整历史](evidence/deployments.json)包含每次上传时间、前一版、域名与构建摘要。
+官网和文档页的导航栏与页脚已加入 GitHub 入口。官网、文档和控制台支持英语、简体中文和繁体中文。首次访问按浏览器偏好选择语言，手动选择保存在当前浏览器中。
+
+本次以 `07c323a` 的线上版本为基线，仅合入上述界面变更。主分支后续的设备控制、协议与 Worker 改动未随本次上线。预览与生产的[构建摘要及归档检查](evidence/release-check.json)一致，两个环境分别由下表中的最终版本承接 [100% 流量](evidence/current-traffic.json)。应用版本 0.1.0，协议 v1。
 
 | 环境或阶段 | UTC | 部署 ID | Worker 版本 ID |
 |---|---|---|---|
-| [隔离预览](https://preview.microduckfarm.dev) | 17:01:13 | `f112b507-3527-4cf4-b181-9bd3fb951a80` | `8540c7ad-f9fc-4fc1-a2e1-a3808df9ad00` |
-| [生产预加载](evidence/http-primed.json) | 17:03:02 | `d56b2c1a-65df-4bb1-889c-ab54523a51de` | `bfc8a93f-a857-4318-8da7-7eba03788dc2` |
-| [生产](https://microduckfarm.dev) | 17:04:50 | `10d5c597-e48e-4fcc-8071-11e6b02cac0f` | `2a807687-49f2-4c58-975e-6308529dacf3` |
+| [隔离预览](https://preview.microduckfarm.dev) | 2026-12-22 23:52:51 | `1e344905-91b0-4c15-84cf-3c6a41afc22f` | `195c54a6-8ef3-4943-95f0-18b6ef78a658` |
+| [生产预加载](evidence/http-primed.json) | 2026-12-22 23:55:19 | `70d70de1-b24e-4660-810d-442698321d9a` | `924928e3-4c2b-4c19-a5f8-8ed91137d232` |
+| [生产](https://microduckfarm.dev) | 2026-12-22 23:57:49 | `af1019c4-b08e-46cf-a8f1-f49d9e53ecae` | `0c673285-babf-4f48-9d00-ab2c231225c7` |
 
-本次只调整官网远程标题和官网、文档页的页脚。预览与生产摘要同为 `f492098d523beefc928cfc1e2b851cbaa73657b2aec59f04748a56188b46157a`，生产归档为 `artifacts/releases/2a807687-49f2-4c58-975e-6308529dacf3/`。[发布复核](evidence/release-check.json)已检查两个归档。没有新增 Durable Object 迁移。
+生产预加载保留旧页面和 Worker，先添加 [8 个带哈希的文件](evidence/primed-bundles.json)。切换页面后，[预览](evidence/http-preview.json)和[生产](evidence/http-production.json)均核对 45 个静态资源、TLS、路由、WebSocket 和沙盒清理。参见[三种语言布局和无障碍检查](evidence/language-checks.json)、[预览浏览器复测](evidence/browser-language-preview.json)及[生产浏览器复测](evidence/browser-language-production.json)。
 
-先保留原 HTML 与 Worker，添加 [6 份新脚本和样式](evidence/primed-bundles.json)。前期预览的个别请求仍得到旧 HTML，生产预加载时个别新文件也曾短暂返回 404。确认资源可用后再切换页面。最终[预览](evidence/http-preview.json)与[生产](evidence/http-production.json)均核对 43 个静态资源、TLS、路由、WebSocket 和沙盒清理。[双浏览器排版实测](evidence/single-line.json)覆盖 300–3440 px。
+最近的生产回退版本 `924928e3-4c2b-4c19-a5f8-8ed91137d232` 保留了 `2a807687-49f2-4c58-975e-6308529dacf3` 的页面。详见[部署历史](evidence/deployments.json)和[回退步骤](#回退与数据)。
 
-最近的回退版本 `bfc8a93f-a857-4318-8da7-7eba03788dc2` 与 `815d1a1f-b49d-40c7-b778-16cf29edc956` 的页面内容相同，已修复标题但仍使用原先较长的页脚。再往前的综合验收版本为 `79bf8044-f6f4-49ad-ad9d-c69480b6488c`，见[全量结果](RESULTS.md)和[回退步骤](#回退与数据)。
+### 上一版官网页脚调整
+
+2026-12-22 17:04:50 UTC 的生产版本 `2a807687-49f2-4c58-975e-6308529dacf3` 调整了官网远程标题、官网及文档页的页脚。该版的[双浏览器排版实测](evidence/single-line.json)覆盖 300–3440 px。更早的综合验收版本为 `79bf8044-f6f4-49ad-ad9d-c69480b6488c`，见[全量结果](RESULTS.md)。
 
 ### 前一轮升级预检
 

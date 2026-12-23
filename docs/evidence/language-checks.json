@@ -1,0 +1,131 @@
+{
+  "checked": "2026-12-22T23:59:22.654Z",
+  "base": "07c323a",
+  "build": "bb7197f4afea732a8b83aee4bdf622c67b1e91ae61d992e41ad2722a66af61f6",
+  "local": {
+    "layout": {
+      "languages": [
+        "en",
+        "zh-Hans",
+        "zh-Hant"
+      ],
+      "widths": [
+        320,
+        360,
+        375,
+        390,
+        430,
+        460,
+        480,
+        650,
+        720,
+        721,
+        768,
+        844,
+        900,
+        901,
+        920,
+        960,
+        981,
+        1000,
+        1080,
+        1081,
+        1140,
+        1141,
+        1150,
+        1220,
+        1221,
+        1280,
+        1440,
+        1920
+      ],
+      "routes": [
+        "/",
+        "/docs",
+        "/app",
+        "/app/demo"
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "cases": 672,
+      "errors": [],
+      "scope": "Document and header overflow, navigation wrapping and footer credit bounds at 900 px height, 390 px for the 844 px landscape view."
+    },
+    "accessibility": {
+      "zh-Hans": {
+        "views": [
+          "/",
+          "/docs",
+          "/app",
+          "/app/add",
+          "/app/settings",
+          "/app/demo",
+          "健康",
+          "日志",
+          "设备设置",
+          "控制",
+          "safety",
+          "Invitation diagram",
+          "App availability",
+          "Soccer setup",
+          "Soccer pitch"
+        ],
+        "browsers": [
+          "chromium",
+          "webkit"
+        ],
+        "widths": [
+          1440,
+          390
+        ],
+        "passed": 60,
+        "violations": 0
+      },
+      "zh-Hant": {
+        "views": [
+          "/",
+          "/docs",
+          "/app",
+          "/app/add",
+          "/app/settings",
+          "/app/demo",
+          "健康",
+          "記錄",
+          "裝置設定",
+          "控制",
+          "safety",
+          "Invitation diagram",
+          "App availability",
+          "Soccer setup",
+          "Soccer pitch"
+        ],
+        "browsers": [
+          "chromium",
+          "webkit"
+        ],
+        "widths": [
+          1440,
+          390
+        ],
+        "passed": 60,
+        "violations": 0
+      }
+    }
+  },
+  "browser": {
+    "preview": {
+      "version": "195c54a6-8ef3-4943-95f0-18b6ef78a658",
+      "assets": 45,
+      "passed": 14,
+      "total": 14
+    },
+    "production": {
+      "version": "0c673285-babf-4f48-9d00-ab2c231225c7",
+      "assets": 45,
+      "passed": 14,
+      "total": 14
+    }
+  }
+}
