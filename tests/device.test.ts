@@ -2,7 +2,7 @@ import { crossesGoal, goal } from '../src/core/football'
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
 import { Device } from '../src/core/device'
-import { angles, onTarget, project } from '../src/core/geometry'
+import { angles, eye, onTarget, project } from '../src/core/geometry'
 import {
   type Args,
   type Operation,
@@ -10,6 +10,8 @@ import {
   command,
   diagnostics,
   failures,
+  homeDegrees,
+  jointById,
   jointIds,
   modes,
   zero,
@@ -37,7 +39,12 @@ function rig(id = 'Pip') {
   function take() {
     ok('claim', { confirm: true })
   }
-  return { unit, d: unit.d, send, ok, run, take }
+  function joint(id: number) {
+    const channel = unit.d.joints.find((j) => j.id === id)
+    assert.ok(channel, 'Missing joint ' + id)
+    return channel
+  }
+  return { unit, d: unit.d, send, ok, run, take, joint }
 }
 test('03 stable id, independent peers, restart clears commands', () => {
   const a = rig(),
@@ -67,16 +74,18 @@ test('04 target, generation, chronology, action receipt query and deduplication'
   a.take()
   const kick = a.ok('action', { value: 'Kick left' })
   assert.equal(kick.stage, 'accepted')
-  a.run(450)
-  assert.ok((a.d.joints[7].actual || 0) > 20)
-  assert.ok(Math.abs(a.d.joints[2].actual || 0) < 1)
+  a.run(175)
+  assert.ok((a.joint(22).actual || 0) < homeDegrees[22] - 20)
+  assert.ok((a.joint(23).actual || 0) > 20)
+  assert.ok((a.joint(12).actual || 0) < homeDegrees[12] - 5)
+  assert.ok((a.joint(32).actual || 0) > 15)
   assert.equal(a.send('action', { value: 'Chirp' }).stage, 'rejected')
-  a.run(600)
+  a.run(325)
   assert.equal(a.ok('query', { value: kick.id }).stage, 'executed')
   const repeat = { ...command(a.d, pilot.session, 700, 'action', { value: 'Kick left' }), id: kick.id }
   assert.equal(a.unit.command(repeat, pilot).reason, 'Duplicate action')
   assert.equal(a.unit.command({ ...repeat, seq: 699 }, pilot).reason, 'Out of order')
-  assert.equal(a.unit.command({ ...repeat, seq: 701, at: -100 }, pilot).reason, 'Expired input')
+  assert.equal(a.unit.command({ ...repeat, seq: 701, at: a.d.now - 1001 }, pilot).reason, 'Expired input')
   assert.equal(a.d.action, '')
   const original = a.unit.command(command(a.d, pilot.session, 702, 'query', { value: kick.id }), pilot)
   assert.equal(original.stage, 'executed')
@@ -119,7 +128,7 @@ test('06 measured and target differ, feedback projects to the center and freezes
     assert.ok(!onTarget(r.d))
     r.ok('aim', { yaw: look.yaw, pitch: look.pitch })
     r.run(25)
-    assert.notEqual(r.d.joints[10].actual, r.d.joints[10].target)
+    assert.notEqual(r.joint(32).actual, r.joint(32).target)
     r.run(380)
     assert.ok(onTarget(r.d))
     assert.deepEqual(
@@ -133,7 +142,158 @@ test('06 measured and target differ, feedback projects to the center and freezes
     assert.ok(r.d.now - r.d.sampled > 1000)
     r.ok('recover')
     r.ok('fault', { value: 'Joint offline' })
-    assert.equal(r.d.joints[3].actual, null)
+    assert.equal(r.joint(13).actual, null)
+  }
+})
+test('06 HOME and look commands use the V377 axes even with reordered telemetry', () => {
+  const r = rig()
+  for (const id of jointIds) assert.equal(r.joint(id).actual, homeDegrees[id])
+  r.d.joints.reverse()
+  r.take()
+  for (const [yaw, pitch] of [
+    [-72, 34],
+    [72, -44],
+    [0, 0],
+  ]) {
+    r.ok('aim', { yaw, pitch })
+    r.run(700)
+    assert.ok(Math.abs(r.d.pose.yaw - yaw) < 0.1)
+    assert.ok(Math.abs(r.d.pose.pitch - pitch) < 0.1)
+    if (yaw) assert.ok(yaw * (r.joint(32).actual ?? 0) < 0)
+    for (const { id, target } of r.d.joints) {
+      const [min, max] = jointById[id].range
+      assert.ok(target !== null && target >= min && target <= max)
+    }
+  }
+  r.ok('fault', { value: 'Joint offline' })
+  assert.deepEqual(
+    r.d.joints.filter((j) => j.actual === null).map((j) => j.id),
+    [13],
+  )
+})
+test('V377 sit settles at the official angles, leaves the head free and rises neck first', () => {
+  const r = rig()
+  r.take()
+  const p = r.d.pose
+  p.heading = 90
+  const start = eye(p)
+  const action = (value: string) => r.ok('action', { value })
+  const seat = () => {
+    for (const [i, angle] of [0, 0, 23.37, -77.35, 0].entries()) {
+      assert.ok(Math.abs((r.joint(10 + i).actual ?? Infinity) - angle) < 0.02)
+      assert.ok(Math.abs((r.joint(20 + i).actual ?? Infinity) + angle) < 0.02)
+    }
+  }
+  for (const rise of ['Stand', 'HOME']) {
+    assert.equal(action('Stand').stage, 'executed')
+    assert.equal(action('Sit').stage, 'accepted')
+    assert.equal(r.d.actionEnd - r.d.actionAt, 2000)
+    r.run(400)
+    assert.ok(eye(p).x < start.x - 0.04 && eye(p).h > start.h - 0.05)
+    r.run(350)
+    assert.ok((r.joint(13).actual ?? 0) < -45)
+    r.run(1100)
+    seat()
+    assert.equal(r.d.action, 'Sit')
+    r.run(150)
+    assert.equal(r.d.sitting, true)
+    assert.equal(r.d.walk, false)
+    assert.equal(r.send('drive', { y: 1 }).stage, 'rejected')
+    assert.ok(Math.abs(eye(p).h - start.h + 0.54) < 0.01)
+    assert.ok(Math.abs(eye(p).x - start.x + 0.625) < 0.01)
+    assert.ok(Math.abs(eye(p).z - start.z) < 0.01)
+    assert.equal(action('Sit').stage, 'executed')
+    assert.equal(r.d.action, '')
+    action('Nod')
+    r.run(390)
+    assert.ok((r.joint(31).actual ?? 0) > 56)
+    assert.ok(Math.abs((r.joint(30).actual ?? 0) - 20) < 0.05)
+    seat()
+    r.run(500)
+    r.ok('aim', { yaw: 40, pitch: 8 })
+    r.run(500)
+    assert.ok(Math.abs(p.yaw - 40) < 0.1 && Math.abs(p.pitch - 8) < 0.1)
+    seat()
+    action(rise)
+    assert.equal(r.d.actionEnd - r.d.actionAt, 1000)
+    r.run(280)
+    assert.ok((r.joint(30).actual ?? 0) < 0 && p.pitch < -25)
+    assert.ok(Math.abs(p.yaw) < 1 && (r.joint(13).actual ?? 0) < -64)
+    r.run(230)
+    assert.ok((r.joint(13).actual ?? -90) > -20)
+    r.run(490)
+    assert.equal(r.d.sitting, false)
+    assert.equal(r.d.walk, false)
+    assert.deepEqual([p.x, p.z, p.heading], [0, 0, 90])
+    assert.ok(Math.abs(eye(p).x - start.x) < 0.01)
+    assert.ok(Math.abs(eye(p).h - start.h) < 0.01)
+    assert.ok(Math.abs(p.pitch) < 1)
+  }
+})
+test('starting to sit blocks both pending and new remote handoffs until walking is restored', () => {
+  for (const elapsed of [200, 1600]) {
+    const r = rig()
+    r.take()
+    r.ok('camera', { enable: true }, web)
+    const request = () => r.send('request', { confirm: true }, web)
+    assert.equal(request().stage, 'executed')
+    r.ok('action', { value: 'Sit' })
+    assert.equal(r.d.walk, false)
+    assert.equal(r.d.ready, false)
+    r.run(elapsed)
+    assert.equal(r.send('handoff', { value: web.session }).stage, 'rejected')
+    assert.equal(r.d.owner, pilot.session)
+    assert.equal(r.d.requester, '')
+    assert.equal(r.d.action, 'Sit')
+    assert.equal(request().stage, 'rejected')
+    r.run(2000 - elapsed)
+    r.ok('action', { value: 'Stand' })
+    r.run(1000)
+    assert.equal(request().stage, 'rejected')
+    r.ok('walk', { enable: true })
+    assert.equal(request().stage, 'executed')
+    r.ok('handoff', { value: web.session })
+    r.ok('drive', { y: 0.1 }, web)
+  }
+})
+test('relative seated gaze starts at the resting pitch and explicit zero still aims level', () => {
+  const r = rig()
+  r.take()
+  r.ok('action', { value: 'Sit' })
+  r.run(2050)
+  const rest = r.d.pose.pitch
+  assert.ok(rest < -3)
+  r.ok('drive', { pitch: -0.1 })
+  r.run(200)
+  assert.ok(r.d.pose.pitch < rest - 0.4)
+  r.ok('center')
+  r.run(500)
+  assert.ok(Math.abs(r.d.pose.pitch - rest) < 0.05)
+  r.ok('drive', { yaw: 0.1 })
+  r.run(200)
+  assert.ok(r.d.pose.yaw > 0.5)
+  assert.ok(Math.abs(r.d.pose.pitch - rest) < 0.05)
+  r.ok('aim', { pitch: 0 })
+  r.run(500)
+  assert.ok(Math.abs(r.d.pose.pitch) < 0.05)
+})
+test('stopping during a settle window never replays the opposite posture', () => {
+  const r = rig()
+  for (const [value, wait, sitting] of [
+    ['Sit', 1600, true],
+    ['Stand', 850, false],
+  ] as const) {
+    r.take()
+    const id = r.ok('action', { value }).id
+    r.run(wait)
+    const height = eye(r.d.pose).h
+    r.ok('stop')
+    r.run(600)
+    assert.equal(r.send('query', { value: id }).stage, 'rejected')
+    assert.equal(r.d.action, '')
+    assert.equal(r.d.sitting, sitting)
+    assert.deepEqual(r.d.vel, zero())
+    assert.ok(Math.abs(eye(r.d.pose).h - height) < 0.01)
   }
 })
 test('07 pair, HID and virtual fault, repair, reconnect, priority, forget', () => {
@@ -262,8 +422,8 @@ test('09 simulated BLE preparation, missing audio, split parts, shared beat, wai
   assert.equal(a.d.choir?.beat, b.d.choir?.beat)
   assert.notEqual(a.d.choir?.part, b.d.choir?.part)
   assert.match(a.d.phase, /Singing/)
-  assert.ok(Math.abs(a.d.joints[10].actual || 0) > 1)
-  assert.ok((a.d.joints[10].actual || 0) * (b.d.joints[10].actual || 0) < 0)
+  assert.ok(Math.abs(a.joint(32).actual || 0) > 1)
+  assert.ok((a.joint(32).actual || 0) * (b.joint(32).actual || 0) < 0)
   const high = rig('Dot')
   high.ok('relax', { confirm: true })
   high.ok('prepare', { confirm: true })
@@ -271,11 +431,11 @@ test('09 simulated BLE preparation, missing audio, split parts, shared beat, wai
   high.ok('sync', { value: 'three', count: 3 })
   high.run(500)
   assert.equal(high.d.choir?.beat, 0)
-  assert.ok((high.d.joints[14].actual || 0) > 8)
+  assert.ok((high.joint(34).actual || 0) > 8)
   high.run(375)
   assert.equal(high.d.choir?.beat, 1)
-  assert.equal(high.d.joints[14].target, 0)
-  assert.ok((high.d.joints[14].actual ?? 19) < 1)
+  assert.equal(high.joint(34).target, 0)
+  assert.ok((high.joint(34).actual ?? 19) < 1)
   high.ok('leave', { value: 'three' })
   b.ok('leave', { value: 'show' })
   a.ok('sync', { value: 'show', count: 1 })
@@ -391,7 +551,7 @@ test('Auto soccer tracks a live ball, selects the correct leg and only scores ac
       const s = r.d.soccer
       assert.ok(s)
       const phases = new Set<string>()
-      let knee = 0,
+      let hip = 0,
         other = 0,
         flight = 0
       while (r.d.now < 12500 && s.step !== 'goal') {
@@ -399,15 +559,18 @@ test('Auto soccer tracks a live ball, selects the correct leg and only scores ac
         r.ok('pulse')
         r.unit.tick(r.d.now + ms)
         if (s.step === 'swing' || s.step === 'flight') {
-          knee = Math.max(knee, r.d.joints[x < 0 ? 7 : 2].actual ?? 0)
-          other = Math.max(other, r.d.joints[x < 0 ? 2 : 7].actual ?? 0)
+          const right = (r.joint(12).actual ?? 0) - homeDegrees[12]
+          const left = homeDegrees[22] - (r.joint(22).actual ?? 0)
+          hip = Math.max(hip, x < 0 ? left : right)
+          other = Math.max(other, Math.abs(x < 0 ? right : left))
           flight = Math.max(flight, r.d.ball.h)
         }
         if (r.d.ball.z < goal.z + goal.radius) assert.equal(s.goals, 0)
       }
       assert.deepEqual([...phases], ['scan', 'approach', 'align', 'swing', 'flight'])
       assert.equal(s.foot, x < 0 ? 'left' : 'right')
-      assert.ok(knee > 27 && other < 6)
+      // The support hip counter-rotates while the striking knee folds.
+      assert.ok(hip > 27 && other > 6 && other < 13)
       assert.ok(flight > goal.radius + 0.23)
       assert.equal(s.goals, 1)
       assert.equal(s.step, 'goal')

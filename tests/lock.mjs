@@ -71,7 +71,11 @@ async function until(expression) {
     if (await evaluate(expression)) return
     await wait(30)
   }
-  throw new Error('Unmet screen state ' + expression)
+  const snapshot = await evaluate(
+    '({locks:window.locks, cameraReleases:window.cameraReleases, duck:window.duck, ' +
+      'hidden:document.hidden, focused:document.hasFocus(), driving:document.activeElement?.matches(".screens")})',
+  )
+  throw new Error('Unmet screen state ' + expression + ' ' + JSON.stringify(snapshot))
 }
 const result = { started: new Date(), stage, complete: false, samples: [] }
 const save = () => writeFileSync('docs/evidence/lock-' + stage + '.json', JSON.stringify(result, null, 2))
@@ -131,9 +135,14 @@ try {
     await evaluate("document.querySelector('dialog input[type=checkbox]').click()")
     await until("!!button('Confirm control')")
     await evaluate("button('Confirm control').click()")
-    await until("!!button('Release')")
-    await wait(110)
-    await evaluate("document.querySelector('.screens').focus()")
+    // Ownership can arrive before React closes the confirmation dialog.
+    // Dispatch the single keydown only when keyboard control is actually enabled.
+    await until(
+      "!!button('Release') && !document.querySelector('dialog[open]') && " +
+        "!!document.querySelector('[data-stick=move]:not(.inactive)') && duck.viewers===1",
+    )
+    await evaluate("document.querySelector('.screens').focus({preventScroll:true})")
+    await until("document.hasFocus() && document.activeElement?.matches('.screens')")
     await send('Input.dispatchKeyEvent', {
       type: 'keyDown',
       key: 'w',
@@ -150,7 +159,7 @@ try {
     await send('Emulation.clearIdleOverride')
     await send('Page.bringToFront', {}, coverSession)
     await send('Page.bringToFront')
-    await until('!document.hidden')
+    await until('!document.hidden && document.hasFocus()')
     await until('duck.zero')
     await send('Input.dispatchKeyEvent', {
       type: 'keyUp',

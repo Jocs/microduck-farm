@@ -88,7 +88,7 @@ type Observed = Pick<
   | 'lastExit'
   | 'last'
   | 'ready'
-> & { watching: number; owned: boolean; part: number; angle: number | null }
+> & { watching: number; cameraReleases: number; owned: boolean; part: number; angle: number | null }
 declare global {
   interface Window {
     observed: Record<string, Observed>
@@ -144,6 +144,8 @@ async function observe(page: Page, errors: string[]) {
         choir,
         joints,
       } = m.duck
+      const previous = window.observed[skin]
+      const watching = m.duck.viewers.length
       window.observed[skin] = {
         skin,
         pose,
@@ -167,10 +169,11 @@ async function observe(page: Page, errors: string[]) {
         lastExit,
         last,
         ready,
-        watching: m.duck.viewers.length,
+        watching,
+        cameraReleases: (previous?.cameraReleases ?? 0) + (previous?.watching && !watching ? 1 : 0),
         owned: !!owner,
         part: choir?.part || 0,
-        angle: joints[10].actual,
+        angle: joints.find((j) => j.id === 32)?.actual ?? null,
       }
     }
     window.Worker = class extends Worker {

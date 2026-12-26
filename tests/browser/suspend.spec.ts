@@ -13,7 +13,11 @@ test('11 overlapping app, page and focus lifecycle events finish with one confir
         this.addEventListener(
           'message',
           ({ data }) => {
-            if (data.type === 'receipt' && data.receipt.op === 'stop' && data.receipt.stage === 'executed')
+            if (
+              data.type === 'receipt' &&
+              data.receipt.op === 'stop' &&
+              data.receipt.stage === 'executed'
+            )
               acknowledged = true
             else if (acknowledged && data.type === 'state') {
               acknowledged = false
@@ -31,6 +35,8 @@ test('11 overlapping app, page and focus lifecycle events finish with one confir
     ['farm-suspend', 'blur', 'pagehide'],
     ['blur', 'farm-suspend', 'pagehide'],
     ['farm-suspend'],
+    // Resume before the worker can deliver the stop receipt or the next generation.
+    ['farm-suspend', 'farm-resume'],
   ]) {
     await take(page)
     await page.locator('.screens').focus()
@@ -42,8 +48,11 @@ test('11 overlapping app, page and focus lifecycle events finish with one confir
     }, order)
     await zero(page)
     await page.keyboard.up('w')
-    await expect.poll(async () => (await read(page)).watching).toBe(0)
-    await page.evaluate(() => window.dispatchEvent(new Event('farm-resume')))
+    if (!order.includes('farm-resume')) {
+      await expect.poll(async () => (await read(page)).watching).toBe(0)
+      await page.evaluate(() => window.dispatchEvent(new Event('farm-resume')))
+    }
+    await expect.poll(async () => (await read(page)).cameraReleases).toBe(previous.cameraReleases + 1)
     await expect.poll(async () => (await read(page)).watching).toBe(1)
     await expect(buttons(page, 'Take control')).toBeEnabled()
     await zero(page)

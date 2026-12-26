@@ -1,6 +1,7 @@
-import { clamp, type Duck, type Point, type VectorState } from './protocol'
+import { clamp, homeDegrees, type Duck, type Point, type VectorState } from './protocol'
 export const DEG = Math.PI / 180
-export const cameraHeight = 2.19
+// Standing reference, in decimetres. The sensor is 64 mm ahead of the yaw axis.
+export const cameraHeight = 2.45
 export const horizFov = 76
 export const obstacles = [
   { x: -2.42, z: 6.24, r: 0.87 },
@@ -11,10 +12,41 @@ export const obstacles = [
 export function eye(p: VectorState) {
   const a = p.heading * DEG,
     b = (p.heading + p.yaw) * DEG
+  const forward = 0.089 + (p.shift?.forward ?? 0)
+  const left = p.shift?.left ?? 0
   return {
-    x: p.x + 0.23 * Math.sin(a) + 0.53 * Math.sin(b),
-    z: p.z + 0.23 * Math.cos(a) + 0.53 * Math.cos(b),
-    h: cameraHeight,
+    x: p.x + forward * Math.sin(a) - left * Math.cos(a) + 0.64 * Math.sin(b),
+    z: p.z + forward * Math.cos(a) + left * Math.sin(a) + 0.64 * Math.cos(b),
+    h: cameraHeight + (p.shift?.up ?? 0),
+  }
+}
+// The yaw bearing rides on the pitch linkage. Resolve the desired sight line in the
+// torso frame before splitting pitch between the two oppositely wound servos.
+export function lookJoints(yaw: number, pitch: number, lean = 0, roll = 0) {
+  const [y, p, l, r] = [yaw, pitch, lean, roll].map((n) => n * DEG)
+  const x = -Math.sin(y) * Math.cos(p)
+  const up = Math.sin(p) * Math.cos(l) + Math.cos(y) * Math.cos(p) * Math.sin(l)
+  const forward = Math.cos(y) * Math.cos(p) * Math.cos(l) - Math.sin(p) * Math.sin(l)
+  const left = x * Math.cos(r) - up * Math.sin(r)
+  const tilt = Math.atan2(up * Math.cos(r) + x * Math.sin(r), forward) / DEG
+  // For deep downward looks, move the neck forward to clear the chest.
+  // This sharing of the two hinges is a simulator pose, not a hardware stop.
+  const nod = Math.min(44, homeDegrees[31] - tilt * 0.69)
+  return {
+    30: tilt + nod,
+    31: nod,
+    32: Math.asin(clamp(left)) / DEG,
+  }
+}
+
+export function lookDirection(tilt: number, pan: number, lean: number, roll: number) {
+  const [t, y, l, r] = [tilt, pan, lean, roll].map((n) => n * DEG)
+  const left = Math.sin(y) * Math.cos(r) + Math.sin(t) * Math.cos(y) * Math.sin(r)
+  const up = Math.sin(t) * Math.cos(y) * Math.cos(r) - Math.sin(y) * Math.sin(r)
+  const forward = Math.cos(t) * Math.cos(y)
+  return {
+    yaw: Math.atan2(-left, forward * Math.cos(l) + up * Math.sin(l)) / DEG,
+    pitch: Math.asin(clamp(up * Math.cos(l) - forward * Math.sin(l))) / DEG,
   }
 }
 export function angle(n: number) {

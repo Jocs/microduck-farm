@@ -73,6 +73,22 @@ function tone(key: number, part = 1) {
   wave.start()
   wave.stop(now + 0.34)
 }
+function audioContext() {
+  if (!audio || audio.state === 'closed') audio = new AudioContext()
+  return audio
+}
+
+// Opening a cold output device can block the UI for longer than a control
+// lease. Prepare it before claiming the simulator, without enabling playback.
+export async function prepareChirp(farm: Farm) {
+  if (!farm.demo || farm.owns || (audio && audio.state !== 'closed')) return
+  try {
+    await audioContext().suspend()
+  } catch {
+    // Audio is optional. Only report failures after an explicit sound request.
+  }
+}
+
 export function sound(farm: Farm, on: boolean) {
   if (!farm.demo) return
   farm.audioIssue = ''
@@ -86,8 +102,7 @@ export function sound(farm: Farm, on: boolean) {
     farm.allowAudio = false
   }
   try {
-    if (!audio || audio.state === 'closed') audio = new AudioContext()
-    const ready = audio.resume()
+    const ready = audioContext().resume()
     farm.allowAudio = true
     void ready.catch(failed)
   } catch {
@@ -98,7 +113,7 @@ export function useScore(farm: Farm) {
   const played = useRef(new Map<string, string>())
   useEffect(() => {
     const play = () => {
-      if (!farm.allowAudio || !farm.demo) return
+      if (!farm.allowAudio || !farm.demo || audio?.state !== 'running') return
       for (const d of farm.ducks.values()) {
         const id = d.id,
           c = d.choir
@@ -161,6 +176,7 @@ export function Modes({ farm, close, preset }: Props & { preset?: Mission }) {
     setBusy(true)
     try {
       if (!farm.owns) {
+        void prepareChirp(farm)
         await farm.send('claim', { confirm: true })
         return
       }

@@ -9,6 +9,13 @@ import type { Farm } from '../farm'
 import type { PoseRenderer } from './rig'
 import { observeVisibility } from './visibility'
 import type { PathInfo } from '../transport'
+
+// A stationary sight line can jitter by a few thousandths of a degree.
+export function angleText(value: number | null) {
+  if (value === null || !Number.isFinite(value)) return '—'
+  return (Math.abs(value) < 0.05 ? 0 : value).toFixed(1)
+}
+
 export function useVisible<T extends Element>(margin = '0px') {
   const ref = useRef<T>(null)
   const [visible, show] = useState(false)
@@ -107,7 +114,7 @@ export function Pose({
         <span className="view-readout">
           {tr(
             known
-              ? 'Y ' + d.pose.yaw.toFixed(1) + '°  P ' + d.pose.pitch.toFixed(1) + '°'
+              ? 'Y ' + angleText(d.pose.yaw) + '°  P ' + angleText(d.pose.pitch) + '°'
               : 'Angles unavailable',
           )}
         </span>

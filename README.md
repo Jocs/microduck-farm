@@ -19,7 +19,7 @@
   <a href="https://microduckfarm.dev/#play">
     <picture>
       <source media="(max-width: 700px)" srcset="docs/readme/missions-narrow.webp">
-      <img src="docs/readme/missions.webp" width="100%" alt="Pick a mission. Explore, Auto soccer, Laser chase, or Chorus.">
+      <img src="docs/readme/missions.webp" width="100%" alt="Pip and Echo sing a duet above the Auto soccer, Laser chase, and Explore missions.">
     </picture>
   </a>
 </p>

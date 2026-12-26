@@ -1,25 +1,19 @@
 import type { Football } from './football'
+import joints from './joints.json' with { type: 'json' }
 /** Farm /1. Every timeout and sample time is expressed on the device clock. */
 export const version = 1
 export const driveIntervalMs = 65
-export const jointIds = [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34] as const
-export const jointNames = [
-  'R hip yaw',
-  'R hip roll',
-  'R hip pitch',
-  'R knee',
-  'R ankle',
-  'L hip yaw',
-  'L hip roll',
-  'L hip pitch',
-  'L knee',
-  'L ankle',
-  'Neck yaw',
-  'Neck pitch',
-  'Head pitch',
-  'Head roll',
-  'Bill',
-]
+// V377 display model. In the zero pose, glTF axes are left/up/forward, pivots in mm.
+// A null axis marks a fixed part. Servo 34 still reports a measurement.
+export const jointIds = joints.map((j) => j.id)
+export const jointNames = joints.map((j) => j.name)
+export const jointById: Readonly<Record<number, (typeof joints)[number]>> = Object.fromEntries(
+  joints.map((j) => [j.id, j]),
+)
+export const homeDegrees: Readonly<Record<number, number>> = Object.fromEntries(
+  joints.map((j) => [j.id, j.home]),
+)
+export const jointName = (id: number) => jointById[id]?.name ?? '—'
 export const actions = ['Sit', 'Stand', 'Chirp', 'Nod', 'Kick left', 'Kick right', 'HOME'] as const
 export const modes = ['Explore', 'Laser', 'Person', 'Football'] as const
 export const failures = [
@@ -140,6 +134,9 @@ export type VectorState = {
   pitch: number
   roll: number
   lean: number
+  // Local displacement relative to the walking origin, in decimetres.
+  // Only the simulator supplies this. Heading and odometry stay independent.
+  shift?: { left: number; forward: number; up: number }
 }
 export type Chorus = { group: string; part: number; count: number; start: number; beat: number }
 export type Duck = {

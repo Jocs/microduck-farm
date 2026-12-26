@@ -2,7 +2,6 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { model } from './model'
 import { observeVisibility } from './visibility'
-import { DEG } from '../../core/geometry'
 import type { Duck } from '../../core/protocol'
 
 export type PoseRenderer = {
@@ -16,7 +15,7 @@ export async function build(canvas: HTMLCanvasElement, fallback: () => void): Pr
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'low-power' })
   if (!gl) throw new Error('WebGL unavailable')
   const duck = await model()
-  const { root: rig, joints, torso } = duck
+  const { root: rig, links } = duck
   const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8))
   const scene = new THREE.Scene()
@@ -53,6 +52,7 @@ export async function build(canvas: HTMLCanvasElement, fallback: () => void): Pr
   let visible = true,
     closed = false,
     dirty = true,
+    fallen = false,
     frame = 0,
     w = 0,
     h = 0
@@ -68,8 +68,8 @@ export async function build(canvas: HTMLCanvasElement, fallback: () => void): Pr
       })
   }
   const reset = () => {
-    controls.target.set(0, 1.21, 0)
-    camera.position.set(3, 2.58, 5.55)
+    controls.target.set(0, 1.34, 0.04)
+    camera.position.set(3.32, 2.67, 5.88)
     controls.update()
     request()
   }
@@ -78,13 +78,16 @@ export async function build(canvas: HTMLCanvasElement, fallback: () => void): Pr
     controls.update()
     request()
   }
+  const frameView = () => {
+    camera.fov = Math.max(28, Math.min(62, (fallen ? 32 : 19) / camera.aspect))
+    camera.updateProjectionMatrix()
+  }
   const size = () => {
     w = canvas.clientWidth
     h = canvas.clientHeight
     if (!w || !h) return
     camera.aspect = w / h
-    camera.fov = Math.max(28, Math.min(48, 17 / camera.aspect))
-    camera.updateProjectionMatrix()
+    frameView()
     renderer.setSize(w, h, false)
     request()
   }
@@ -95,48 +98,55 @@ export async function build(canvas: HTMLCanvasElement, fallback: () => void): Pr
     visible = seen
     if (visible) request()
   })
-  const locator = new THREE.Mesh(
-    new THREE.SphereGeometry(0.171, 16, 12),
-    new THREE.MeshBasicMaterial({
-      color: 0xffd23f,
-      transparent: true,
-      opacity: 0.8,
-      wireframe: true,
-      depthTest: false,
-    }),
-  )
+  // The ring sits in the plane of movement. The short shaft remains visible
+  // edge-on. The welded mouth gets a point on its housing only.
+  const locator = new THREE.Group()
+  // A dark edge keeps the marker readable against both lit shells and dark motors.
+  function marker(color: number, edge: number, order: number) {
+    const material = new THREE.MeshBasicMaterial({ color, depthTest: false, depthWrite: false })
+    const radius = 0.011 + edge
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.14, radius, 8, 48), material)
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 0.4 + 2 * edge, 10), material)
+    const center = new THREE.Mesh(new THREE.SphereGeometry(0.036 + edge, 12, 8), material)
+    shaft.rotation.x = Math.PI / 2
+    for (const mesh of [ring, shaft, center]) {
+      mesh.renderOrder = order
+      locator.add(mesh)
+    }
+    return { ring, shaft, center, material }
+  }
+  const markers = [marker(0x191526, 0.009, 0), marker(0xffdf44, 0, 1)]
   locator.renderOrder = 4
   locator.visible = false
   scene.add(locator)
-  const atRest = torso.position.y
+  const forward = new THREE.Vector3(0, 0, 1)
+  const orientation = new THREE.Quaternion()
   let palette = ''
   const feed = (d: Duck, focus: number) => {
     if (closed) return
-    const unavailable = new Set(d.joints.filter((j) => j.actual === null).map((j) => j.id))
-    const key = d.skin + focus + [...unavailable].join(',')
+    if (d.fall !== fallen) {
+      fallen = d.fall
+      frameView()
+    }
+    const unavailable = duck.feedback(d)
+    const shift = d.simulated ? d.pose.shift : undefined
+    shadow.position.set(shift?.left ?? 0, 0.004, (shift?.forward ?? 0) * 0.8)
+    shadow.position.applyQuaternion(rig.quaternion)
+    const key = [d.skin, focus, ...unavailable].join(',')
     if (key !== palette) {
       palette = key
       duck.paint(d.skin, focus, unavailable)
     }
-    const radians = d.joints.map((j) => (j.actual ?? 0) * DEG)
-    rig.rotation.y = -d.pose.heading * DEG
-    torso.rotation.set(d.pose.lean * DEG, 0, -d.pose.roll * DEG)
-    torso.position.y = atRest - Math.max(0, (radians[3] + radians[8]) * 0.11)
-    for (const k of [0, 5]) {
-      joints[k].rotation.y = radians[k]
-      joints[k + 1].rotation.z = radians[k + 1]
-      joints[k + 2].rotation.x = -radians[k + 2] - torso.rotation.x
-      joints[k + 3].rotation.x = radians[k + 3]
-      joints[k + 4].rotation.x = radians[k + 4]
+    const link = links.find((item) => item.id === focus)
+    locator.visible = !!link
+    if (link) {
+      link.node.getWorldPosition(locator.position)
+      for (const { ring, shaft } of markers) ring.visible = shaft.visible = !!link.axis
+      if (link.axis) {
+        link.node.getWorldQuaternion(locator.quaternion)
+        locator.quaternion.multiply(orientation.setFromUnitVectors(forward, link.axis))
+      }
     }
-    joints[10].rotation.y = -radians[10]
-    joints[11].rotation.x = -radians[11]
-    joints[12].rotation.x = -radians[12]
-    joints[13].rotation.z = -radians[13]
-    joints[14].rotation.x = radians[14]
-    const bone = rig.getObjectByName('J' + focus)
-    locator.visible = !!bone
-    if (bone) bone.getWorldPosition(locator.position)
     request()
   }
   const lost = (e: Event) => {
@@ -157,7 +167,11 @@ export async function build(canvas: HTMLCanvasElement, fallback: () => void): Pr
       intersection.disconnect()
       canvas.removeEventListener('webglcontextlost', lost)
       controls.dispose()
-      for (const item of [locator, orbit, floor, shadow]) {
+      for (const { ring, shaft, center, material } of markers) {
+        for (const item of [ring, shaft, center]) item.geometry.dispose()
+        material.dispose()
+      }
+      for (const item of [orbit, floor, shadow]) {
         item.geometry.dispose()
         item.material.dispose()
       }

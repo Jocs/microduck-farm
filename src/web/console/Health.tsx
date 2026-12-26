@@ -20,11 +20,11 @@ import {
   Wifi,
   Zap,
 } from 'lucide-react'
-import { diagnostics, jointNames, redact, shortId, type Duck } from '../../core/protocol'
+import { diagnostics, jointById, jointName, redact, shortId, type Duck } from '../../core/protocol'
 import { blocker } from '../../core/device'
 import { isNative, native } from '../api'
 import { Dialog } from '../ui'
-import { Pose } from '../views/Media'
+import { angleText, Pose } from '../views/Media'
 import type { Farm } from '../farm'
 
 const rangeCells = Array.from({ length: 16 }, (_, i) => 'r' + Math.floor(i / 4) + 'c' + (i % 4))
@@ -343,7 +343,7 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
         <div className="row between">
           <h3>
             <Activity />
-            {tr('15 joints')}
+            {tr('15 joint signals')}
           </h3>
           <label className="checkbox">
             <input type="checkbox" checked={filtered} onChange={(e) => filter(e.target.checked)} />
@@ -355,12 +355,9 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
             <Pose d={d} focus={focus} stale={stale} />
             <span>
               {focus
-                ? tr('Joint') +
-                  ' ' +
-                  focus +
-                  ' · ' +
-                  tr(jointNames[d.joints.findIndex((j) => j.id === focus)])
+                ? tr('Joint') + ' ' + focus + ' · ' + tr(jointName(focus))
                 : tr('Select a joint to locate it')}
+              {jointById[focus]?.axis === null && ' · ' + tr('Fixed in 3D')}
             </span>
           </div>
           {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keep horizontal scroll operable by keyboard on narrow screens. */}
@@ -374,7 +371,7 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
                 </tr>
               </thead>
               <tbody>
-                {d.joints.map((j, i) => {
+                {d.joints.map((j) => {
                   const delay = age + d.sampled - j.at
                   const status = !d.online
                     ? 'Offline'
@@ -393,13 +390,13 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
                           aria-pressed={focus === j.id}
                           onClick={() => locate(j.id)}
                         >
-                          {j.id} {tr(jointNames[i])} {status && <small>{tr(status)}</small>}
+                          {j.id} {tr(jointName(j.id))} {status && <small>{tr(status)}</small>}
                         </button>
                       </td>
-                      <td>{j.actual?.toFixed(1) ?? '—'}°</td>
-                      <td>{j.target?.toFixed(1) ?? '—'}°</td>
+                      <td>{angleText(j.actual)}°</td>
+                      <td>{angleText(j.target)}°</td>
                       <td>
-                        {j.target == null || j.actual == null ? '—' : (j.target - j.actual).toFixed(1)}
+                        {j.target == null || j.actual == null ? '—' : angleText(j.target - j.actual)}
                       </td>
                       <td>{j.temp == null ? '—' : j.temp + '°C'}</td>
                       <td>{j.volt ?? '—'}</td>
@@ -458,7 +455,7 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
               [
                 'Pitch / roll',
                 d.imu && d.simulated
-                  ? d.pose.lean.toFixed(1) + '° / ' + d.pose.roll.toFixed(1) + '°'
+                  ? angleText(d.pose.lean) + '° / ' + angleText(d.pose.roll) + '°'
                   : 'Unknown',
               ],
               ['Head IMU', yes(d.headImu)],

@@ -58,7 +58,23 @@ test('04 / 06 camera release, orbit and zoom, left and right kicks, chirp, sit, 
   await page.keyboard.press('Escape')
   await expect(page.locator('.cockpit')).not.toHaveClass(/expanded/)
   await click(page, 'Swap')
+  // A real device can take longer than the lease to open. Observe when it
+  // opens without stalling the browser or changing any heartbeat deadlines.
+  const audio = await page.evaluateHandle(() => {
+    const owners: boolean[] = []
+    const Context = window.AudioContext
+    window.AudioContext = class extends Context {
+      constructor(options?: AudioContextOptions) {
+        super(options)
+        owners.push(window.observed.pip.owned)
+      }
+    }
+    return owners
+  })
+  await observeScore(page)
   await take(page)
+  const lease = (await read(page)).gen
+  expect(await page.evaluate(() => window.scoreVoices.length)).toBe(0)
   const actions = page.locator('.action-buttons')
   for (const act of ['Kick left', 'Kick right', 'Chirp', 'Nod', 'Sit', 'Stand', 'HOME']) {
     const other = buttons(actions, act === 'Sit' ? 'Chirp' : 'Sit')
@@ -80,7 +96,19 @@ test('04 / 06 camera release, orbit and zoom, left and right kicks, chirp, sit, 
     expect(await during.jsonValue()).toEqual({ action: act, disabled: true })
     await during.dispose()
     await expect.poll(async () => (await read(page)).action).toBe('')
-    await expect(other).toBeEnabled()
+    const { owned, gen, pose } = await read(page)
+    expect({ owned, gen }, act + ' should retain control').toEqual({ owned: true, gen: lease })
+    await expect(other, act + ' complete').toBeEnabled()
+    if (act === 'Chirp') {
+      expect(await audio.jsonValue()).toEqual([false])
+      expect(await page.evaluate(() => window.scoreVoices.length)).toBeGreaterThan(0)
+      await audio.dispose()
+    }
+    if (act === 'Sit' || act === 'Stand') {
+      expect(pose.shift?.up).toBeCloseTo(act === 'Sit' ? -0.54 : 0, 2)
+      expect(pose.shift?.forward).toBeCloseTo(act === 'Sit' ? -0.625 : 0, 2)
+      expect(pose.z).toBe(0)
+    }
   }
   await click(page.locator('.action-buttons'), 'Enable walking')
   await expect.poll(async () => (await read(page)).walk).toBe(true)
@@ -176,7 +204,16 @@ test('06 health, missing joint and ToF, scoped logs, pause, search and redacted 
   page,
 }, info) => {
   await tab(page, 'Health')
+  await expect(page.getByRole('heading', { name: '15 joint signals' })).toBeVisible()
   await expect(page.locator('.joints tbody tr')).toHaveCount(15)
+  for (const name of ['30 Neck pitch', '31 Head pitch', '32 Head yaw', '33 Head roll', '34 Bill']) {
+    const button = buttons(page.locator('.joints'), name)
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.joint-pose > span')).toContainText(name.replace(' ', ' · '))
+  }
+  await expect(page.locator('.joint-pose > span')).toContainText('Fixed in 3D')
+  await click(page.locator('.joints'), '34 Bill')
   await page.getByText('Only issues').click()
   await expect(page.locator('.joints tbody tr')).toHaveCount(0)
   await tab(page, 'Control')

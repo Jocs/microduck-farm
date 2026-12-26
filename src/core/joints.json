@@ -1,0 +1,137 @@
+[
+  {
+    "id": 10,
+    "name": "R hip yaw",
+    "home": 0,
+    "axis": [0, -1, 0],
+    "pivot": [-17.5, 115, 6],
+    "parent": 0,
+    "range": [-30, 25]
+  },
+  {
+    "id": 11,
+    "name": "R hip roll",
+    "home": 5,
+    "axis": [0, 0, 1],
+    "pivot": [-17.5, 102.5, 22.5],
+    "parent": 10,
+    "range": [-22, 22]
+  },
+  {
+    "id": 12,
+    "name": "R hip pitch",
+    "home": 26.24,
+    "axis": [-1, 0, 0],
+    "pivot": [-42.5, 102.5, 4],
+    "parent": 11,
+    "range": [-90, 90]
+  },
+  {
+    "id": 13,
+    "name": "R knee",
+    "home": 0.28,
+    "axis": [1, 0, 0],
+    "pivot": [-38.5, 80.5, -31.777],
+    "parent": 12,
+    "range": [-90, 90]
+  },
+  {
+    "id": 14,
+    "name": "R ankle",
+    "home": -25.95,
+    "axis": [-1, 0, 0],
+    "pivot": [-64.5, 38.5, -31.777],
+    "parent": 13,
+    "range": [-90, 90]
+  },
+  {
+    "id": 20,
+    "name": "L hip yaw",
+    "home": 0,
+    "axis": [0, -1, 0],
+    "pivot": [17.5, 115, 6],
+    "parent": 0,
+    "range": [-25, 30]
+  },
+  {
+    "id": 21,
+    "name": "L hip roll",
+    "home": -5,
+    "axis": [0, 0, 1],
+    "pivot": [17.5, 102.5, 22.5],
+    "parent": 20,
+    "range": [-22, 22]
+  },
+  {
+    "id": 22,
+    "name": "L hip pitch",
+    "home": -26.24,
+    "axis": [1, 0, 0],
+    "pivot": [42.5, 102.5, 4],
+    "parent": 21,
+    "range": [-90, 90]
+  },
+  {
+    "id": 23,
+    "name": "L knee",
+    "home": -0.28,
+    "axis": [-1, 0, 0],
+    "pivot": [38.5, 80.5, -31.777],
+    "parent": 22,
+    "range": [-90, 90]
+  },
+  {
+    "id": 24,
+    "name": "L ankle",
+    "home": 25.95,
+    "axis": [1, 0, 0],
+    "pivot": [64.5, 38.5, -31.777],
+    "parent": 23,
+    "range": [-90, 90]
+  },
+  {
+    "id": 30,
+    "name": "Neck pitch",
+    "home": 20,
+    "axis": [-1, 0, 0],
+    "pivot": [14.501, 152.442, 26],
+    "parent": 0,
+    "range": [-90, 60]
+  },
+  {
+    "id": 31,
+    "name": "Head pitch",
+    "home": 20,
+    "axis": [1, 0, 0],
+    "pivot": [14.501, 202.442, 26],
+    "parent": 30,
+    "range": [-90, 90]
+  },
+  {
+    "id": 32,
+    "name": "Head yaw",
+    "home": 0,
+    "axis": [0, 1, 0],
+    "pivot": [0.001, 221.135, 26],
+    "parent": 31,
+    "range": [-170, 170]
+  },
+  {
+    "id": 33,
+    "name": "Head roll",
+    "home": 0,
+    "axis": [0, 0, -1],
+    "pivot": [0.001, 235.635, 8.1],
+    "parent": 32,
+    "range": [-25, 25]
+  },
+  {
+    "id": 34,
+    "name": "Bill",
+    "home": 0,
+    "axis": null,
+    "pivot": [25.501, 238.635, 33.6],
+    "parent": 33,
+    "range": [-5, 30]
+  }
+]
