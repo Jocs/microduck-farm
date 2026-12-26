@@ -68,8 +68,10 @@ export function Actions({ farm, panel }: { farm: Farm; panel: Switch }) {
           }
           className={d.action === act ? 'firing' : ''}
           onClick={() => {
-            if (act === 'Chirp') sound(farm, true)
+            // Opening the audio device can block the first click. Dispatch
+            // the gesture first, still unlocking sound in the same event.
             void farm.send('action', { value: act })
+            if (act === 'Chirp') sound(farm, true)
           }}
         >
           {act === 'Chirp' && <Volume2 />}

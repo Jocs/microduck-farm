@@ -170,7 +170,7 @@ async function observe(page: Page, errors: string[]) {
         watching: m.duck.viewers.length,
         owned: !!owner,
         part: choir?.part || 0,
-        angle: joints[10].actual,
+        angle: joints.find((j) => j.id === 32)?.actual ?? null,
       }
     }
     window.Worker = class extends Worker {

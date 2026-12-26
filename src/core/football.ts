@@ -1,4 +1,5 @@
 import { angle, angles, DEG } from './geometry'
+import { kickMs, kickContactMs } from './motion'
 import { clamp, zero, type Duck, type Point } from './protocol'
 
 // The demo switches to a clear miniature pitch, with dimensions in decimetres.
@@ -6,7 +7,6 @@ import { clamp, zero, type Duck, type Point } from './protocol'
 export const goal = { z: 10, halfWidth: 1.94, height: 1.97, radius: 0.38 }
 const shotRange = 1.24
 const lateral = 0.268
-const kickTime = 0.84
 export type Football = {
   step: 'scan' | 'approach' | 'align' | 'swing' | 'flight' | 'goal' | 'miss'
   elapsed: number
@@ -122,14 +122,14 @@ export function playFootball(d: Duck, s: Football, dt: number) {
     else if (s.elapsed > 0.6) enter(s, 'swing')
   } else if (s.step === 'swing') {
     d.phase = 'Kicking · ' + s.foot + ' foot'
-    s.swing = Math.sin(Math.min(1, s.elapsed / kickTime) * Math.PI)
-    if (s.elapsed >= kickTime / 2) {
+    // Sample the contact pose even when a late tick crosses it.
+    s.swing = Math.min(1, (s.elapsed * 1000) / kickContactMs)
+    if (s.swing === 1) {
       const dx = ball.x - p.x,
         dz = ball.z - p.z
       const offAxis = dx * Math.cos(facing) - dz * Math.sin(facing) - footX
       const reach = dx * Math.sin(facing) + dz * Math.cos(facing)
       if (Math.abs(offAxis) > 0.18 || Math.abs(reach - shotRange) > 0.16) {
-        s.swing = 0
         enter(s, 'miss')
       } else {
         s.velocity = { x: Math.sin(facing) * 9.6, z: Math.cos(facing) * 9.6, h: 9.3 }
@@ -138,7 +138,7 @@ export function playFootball(d: Duck, s: Football, dt: number) {
     }
   } else if (s.step === 'flight') {
     d.phase = 'Shot on goal'
-    s.swing = Math.max(0, Math.cos(Math.min(0.5, s.elapsed / kickTime) * Math.PI))
+    s.swing = Math.max(0, 1 - (s.elapsed * 1000) / (kickMs - kickContactMs))
     fly(ball, s, dt)
     const follow = angles(p, ball)
     aim.pitch = clamp(follow.pitch, -44, 30)

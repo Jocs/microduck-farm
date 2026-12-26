@@ -43,6 +43,7 @@ export class Farm {
   private connections = new Map<string, Transport>()
   private clocks = new Map<string, DeviceClock>()
   private local?: Worker
+  private poseFrame = 0
   private controlTarget = ''
   private seq = 0
   private revision = 0
@@ -348,6 +349,24 @@ export class Farm {
         if (old?.owner === this.sessions.get(id)) this.blocked.add(id)
       }
       this.checkCamera(id, d)
+      // The local simulator can sample faster than a busy screen can paint.
+      // Consume every timestamp and receipt, but render only the newest pose.
+      // Never defer changes of ownership, action state or fault indication.
+      if (
+        this.local &&
+        !this.connections.has(id) &&
+        old?.gen === d.gen &&
+        old.owner === d.owner &&
+        old.action === d.action &&
+        old.fault === d.fault &&
+        !document.hidden
+      ) {
+        this.poseFrame ||= requestAnimationFrame(() => {
+          this.poseFrame = 0
+          this.emit()
+        })
+        return
+      }
     }
     if (m.type === 'receipt') {
       if (['release', 'stop'].includes(m.receipt.op) && ['unknown', 'rejected'].includes(m.receipt.stage))
@@ -697,6 +716,8 @@ export class Farm {
     document.removeEventListener('visibilitychange', this.visibility)
     document.removeEventListener('freeze', this.suspend)
     this.local?.terminate()
+    if (this.poseFrame) cancelAnimationFrame(this.poseFrame)
+    this.poseFrame = 0
     for (const link of this.connections.values()) link.close()
     for (const cb of this.callbacks.values()) clearTimeout(cb.timer)
     this.endings.clear()

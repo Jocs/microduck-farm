@@ -6,7 +6,7 @@
 
 | 交付物 | 来源与生成方法 | 使用范围 |
 |---|---|---|
-| Pip、Echo、Dot、控制器、球、工具台、灯光和材质 | [art/studio.py](../art/studio.py) 中的原创参数化几何、层级、布光和镜头。固定种子 81，Blender Cycles 渲染 | 自有画面用于本站及内嵌界面，不含第三方网格、产品照片、贴图或训练模型 |
+| Pip、Echo、Dot、控制器、球、工具台、灯光和材质 | [art/studio.py](../art/studio.py) 中的原创参数化几何、布光和镜头。鸭的装配尺寸、关节轴和 HOME 角度参照 [kissqy V377](https://github.com/kissqy/Microduck-kissqy/releases/tag/console-studio-v377)。固定种子 81，Blender Cycles 渲染 | 自有画面用于本站及内嵌界面，不含第三方网格、产品照片、贴图或训练模型 |
 | 主图、竖屏构图、三个选鸭头像、可动模型 | [media.mjs](../scripts/media.mjs) 用 gltfpack 压缩保留节点名的 GLB，[portraits.ts](../art/portraits.ts) 在同一套 WebGL 材质下输出首帧和角色 WebP | 分发成品在 [public/media](../public/media/)，关节运动为软件模拟。未采用原厂 CAD 或网格 |
 | 探索、球场、激光、合唱卡面与跨网图解 | [cards.mjs](../art/cards.mjs) 自绘分镜、透视背景与漫画网点，组合原创姿势。接入示意图由 [Connect.tsx](../src/web/site/Connect.tsx) 生成 | 四幅游戏卡面是玩法插画，入口指向可操作的模拟器 |
 | 第一视角、控制器、合唱分镜与分享图 | [scenes.mjs](../scripts/scenes.mjs) 操作实际本地前端和模拟器后取景，生成 control、controller、chorus 和 og.jpg | 项目自产运行画面，含下列获许可字体和 UI 图标 |
@@ -19,6 +19,8 @@
 ## 可复现流程
 
 日常构建直接使用已提交的媒体。重新制作时，在仓库根目录使用 Python 3.13 和 bpy 5.3.1。默认使用可用的 Metal 设备。无 GPU 时增加 `--cpu`。重新渲染的像素可能因设备和采样而变化。原始 PNG、GLB 中间件和虚拟环境保留在被忽略的 `.work`。
+
+当前脚本生成 `public/media/duck-v377.glb`。上一版已打开的页面可能稍后才加载三维视图，仍需带有 `J34` 的 `public/media/duck.glb`，因此保留原文件。
 
 ```sh
 pnpm install --frozen-lockfile

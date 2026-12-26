@@ -8,11 +8,12 @@ for (const name of ['workbench', 'bench-mobile']) {
     .webp({ quality: 90, effort: 6 })
     .toFile(path + name + '.webp')
 }
+// Old lazy chunks still request duck.glb and require its movable J34.
 execFileSync('node_modules/.bin/gltfpack', [
   '-i',
   '.work/raw.glb',
   '-o',
-  path + 'duck.glb',
+  path + 'duck-v377.glb',
   '-kn',
   '-km',
   '-cc',

@@ -1,8 +1,11 @@
 import { kickOff, playFootball } from './football'
+import { actionMs, bodyMotion, gesture } from './motion'
 import {
   actions,
   clamp,
   failures,
+  homeDegrees,
+  jointById,
   jointIds,
   modes,
   valid,
@@ -19,7 +22,7 @@ import {
   type Skin,
   type Source,
 } from './protocol'
-import { angle, angles, DEG, obstacles, rangeGrid } from './geometry'
+import { angle, angles, DEG, lookDirection, lookJoints, obstacles, rangeGrid } from './geometry'
 import { beatMs, loopBeats, noteAt } from './score'
 
 export const limits = { manual: 215, session: 845, video: 500, stale: 1000, grace: 20 }
@@ -78,8 +81,8 @@ function initial(id: string, skin: Skin, now: number): Duck {
     hottest: 38,
     joints: jointIds.map((id) => ({
       id,
-      actual: 0,
-      target: 0,
+      actual: homeDegrees[id],
+      target: homeDegrees[id],
       at: now,
       temp: 36,
       volt: 7.9,
@@ -178,9 +181,13 @@ export class Device {
   private requestNear = false
   private remote = false
   private gait = 0
+  // A telemetry outage hides feedback without resetting the simulated servo.
+  private readonly offlineAngles: Record<number, number> = {}
   private battery = 7.98
   private targetYaw = 0
-  private targetPitch = 0
+  // At rest the seated head follows the trunk. A directed gaze, including
+  // an explicit zero pitch, is an angle relative to the horizon.
+  private targetPitch?: number
   private seed: number
   private sessionForChoir = ''
   private choirPulse = 0
@@ -246,6 +253,11 @@ export class Device {
   stop(note: string) {
     const d = this.d
     this.clearMode(note)
+    // Cancelling during the settle window must not replay a rise or drop.
+    // Keep the nearest supported pose, even before the completion receipt.
+    if (d.action === 'Sit' || (d.sitting && (d.action === 'Stand' || d.action === 'HOME'))) {
+      d.sitting = (d.pose.shift?.up ?? 0) < -0.27
+    }
     if (d.action)
       this.record({
         id: this.actionId,
@@ -542,13 +554,21 @@ export class Device {
       if (!s.near && !['Chirp', 'Nod'].includes(act)) return no('On-site action only')
       if (!d.home && !['HOME', 'Chirp'].includes(act)) return no('Return HOME first')
       if (act.startsWith('Kick') && !d.walk) return no('Enable walking first')
+      if ((act === 'Sit' && d.sitting) || (act === 'Stand' && !d.sitting)) {
+        return ok(act + ' complete')
+      }
+      if (act === 'Sit') {
+        // A pending remote handoff must lose eligibility before descent starts.
+        d.walk = false
+        d.ready = false
+      }
+      if (act === 'Stand' || act === 'HOME') {
+        this.targetYaw = 0
+        this.targetPitch = undefined
+      }
       d.action = act
       d.actionAt = d.now
-      d.actionEnd =
-        d.now +
-        { Chirp: 510, Nod: 810, HOME: 930, Sit: 870, Stand: 880, 'Kick left': 960, 'Kick right': 960 }[
-          act
-        ]
+      d.actionEnd = d.now + (act === 'HOME' && d.sitting ? actionMs.Stand : actionMs[act])
       this.actionId = c.id
       this.log('motion', 'Requested · ' + act)
       return ack('accepted', act + ' in progress')
@@ -592,7 +612,7 @@ export class Device {
       if (op === 'retry' && !s.sandbox) return no('Simulator game only')
       this.zero()
       this.targetYaw = 0
-      this.targetPitch = 0
+      this.targetPitch = undefined
       if (op === 'retry') {
         d.ball = {
           x: (this.rng() > 0.5 ? 1 : -1) * (1.65 + this.rng() * 1.1),
@@ -691,19 +711,12 @@ export class Device {
     }
     if (d.action && d.now >= d.actionEnd) {
       const act = d.action
-      if (act === 'Sit') {
-        d.sitting = true
-        d.walk = false
-      }
+      if (act === 'Sit') d.sitting = true
       if (act === 'Stand' || act === 'HOME') {
         d.torque = true
         d.sitting = false
         d.home = true
         d.walk = false
-      }
-      if (act === 'HOME') {
-        this.targetYaw = 0
-        this.targetPitch = 0
       }
       d.action = ''
       this.record({
@@ -739,7 +752,7 @@ export class Device {
         j.temp =
           j.actual === null
             ? null
-            : d.fault === 'High temperature' && i === 3
+            : d.fault === 'High temperature' && j.id === 13
               ? 78
               : Math.round(33 + this.rng() * 4 + (moving(d) ? 7 : 0))
         j.volt = j.actual === null ? null : +(d.volts + ((i % 3) - 1) * 0.01).toFixed(2)
@@ -827,17 +840,7 @@ export class Device {
     const d = this.d,
       p = d.pose,
       v = d.vel
-    const t = (d.now - d.boot) / 1000
-    const progress = clamp((d.now - d.actionAt) / Math.max(1, d.actionEnd - d.actionAt), 0, 1)
-    const wave = Math.sin(progress * Math.PI)
-    const weight =
-      d.action === 'Sit'
-        ? progress
-        : d.action === 'Stand' || (d.action === 'HOME' && d.sitting)
-          ? 1 - progress
-          : d.sitting
-            ? 1
-            : 0
+    const ms = d.now - d.actionAt
     p.heading = angle(p.heading + v.turn * dt)
     const h = p.heading * DEG
     const nx = p.x + (v.x * Math.cos(h) + v.y * Math.sin(h)) * dt
@@ -847,41 +850,51 @@ export class Device {
       p.z = clamp(nz, -3.38, 13.38)
     }
     this.targetYaw = clamp(this.targetYaw + v.yaw * dt, -72, 72)
-    this.targetPitch = clamp(this.targetPitch + v.pitch * dt, -44, 34)
+    if (v.yaw || v.pitch) {
+      const start = this.targetPitch ?? (d.sitting ? p.pitch : 0)
+      this.targetPitch = clamp(start + v.pitch * dt, -44, 34)
+    }
     const stride = Math.min(1, Math.hypot(v.x, v.y, v.turn / 62) * 1.17)
-    this.gait += dt * (3 + stride * 6)
+    if (stride) this.gait += dt * (6 + stride * 4.7)
+    const body = bodyMotion(d, this.gait, stride)
+    // Follow the same servo response for the hips and the trunk. Never add
+    // this reversible movement to field position, including on interruption.
+    const response = 1 - Math.exp(-dt * 26)
+    p.shift ??= { left: 0, forward: 0, up: 0 }
+    for (const axis of ['left', 'forward', 'up'] as const) {
+      p.shift[axis] += (body[axis] / 100 - p.shift[axis]) * response
+      if (Math.abs(p.shift[axis]) < 0.00001) p.shift[axis] = 0
+    }
+    p.lean = d.fall ? 69 : p.lean + (body.lean - p.lean) * response
+    p.roll = d.fall ? -16 : p.roll + (body.roll - p.roll) * response
     const singing = d.choir && d.choir.count > 1 && d.now >= d.choir.start
     const music = d.choir ? ((d.now - d.choir.start) / beatMs) * Math.PI : 0
     const note = singing && d.choir ? noteAt(d.choir.part, d.choir.beat) : 0
     const sway = singing ? Math.cos(music / 2 + ((d.choir?.part || 1) - 1) * Math.PI) : 0
-    const kickL = d.action === 'Kick left' ? wave : d.soccer?.foot === 'left' ? d.soccer.swing : 0,
-      kickR = d.action === 'Kick right' ? wave : d.soccer?.foot === 'right' ? d.soccer.swing : 0
-    p.lean = d.fall ? 69 : weight * 8 + stride * 3 + Math.sin(t * 1.9) * 0.45
-    p.roll = d.fall
-      ? -16
-      : Math.cos(this.gait) * stride * 3 + (kickL - kickR) * 6 + Math.sin(t * 1.33) * 0.24
     const yaw = this.targetYaw + sway * 13
-    const pitch =
-      this.targetPitch + (d.action === 'Nod' ? -wave * 24 : 0) + (singing ? Math.sin(music) * 6 : 0)
+    const pitch = (this.targetPitch ?? 0) + (singing ? Math.sin(music) * 6 : 0)
     const bill = note
       ? Math.max(0, Math.sin(music * 2)) * clamp(12 + (note - 48) / 4, 12, 19)
       : d.action === 'Chirp'
-        ? wave * 18
+        ? Math.sin((ms / actionMs.Chirp) * Math.PI) * 18
         : 0
     this.battery = Math.max(7.1, this.battery - dt * (0.000017 + 0.00018 * stride))
-    const targets: number[] = []
-    for (let i = 0; i < 2; i++) {
-      const k = i ? kickL : kickR
-      const phase = this.gait + i * Math.PI,
-        lift = Math.max(0, Math.sin(phase)) * stride,
-        step = Math.cos(phase) * stride
-      const hip = step * 15 + lift * 9 + k * 39 - weight * 33
-      const knee = lift * 21 + weight * 53 - k * 12
-      targets.push(v.turn * 0.092, -p.roll * 0.67 + v.x * 7, hip, knee, -hip - knee * 0.62 + k * 13)
+    // Convert the simulated camera direction to the two pitch hinges followed by yaw.
+    // The camera looks right for positive yaw. Servo 32 turns left for positive angles.
+    // Sit/stand already includes the neck's response to trunk pitch.
+    const lean = (d.sitting || d.action === 'Sit') && this.targetPitch === undefined ? 0 : p.lean
+    const head = d.fall ? lookJoints(0, 0) : lookJoints(yaw, pitch, lean, p.roll)
+    const targets: Record<number, number> = {
+      ...body.joints,
+      30: head[30] + body.neck,
+      31: head[31] + body.nod + gesture(d.action, ms),
+      32: head[32] + body.pan,
+      33: -p.roll * 0.72 + sway * 8 + body.tilt,
+      34: bill,
     }
-    targets.push(yaw, pitch * 0.31, pitch * 0.69 - p.lean, -p.roll * 0.72 + sway * 8, bill)
-    for (const [i, j] of d.joints.entries()) {
-      if ((i === 3 && d.fault === 'Joint offline') || !d.service) {
+    for (const j of d.joints) {
+      if ((j.id === 13 && d.fault === 'Joint offline') || !d.service) {
+        if (j.actual !== null) this.offlineAngles[j.id] = j.actual
         j.actual = null
         j.target = null
         j.torque = null
@@ -891,12 +904,17 @@ export class Device {
       }
       j.at = d.now
       j.torque = d.torque
-      j.target = +targets[i].toFixed(2)
-      const prev = j.actual ?? 0
-      j.actual = +(prev + (j.target - prev) * (1 - Math.exp(-dt * (i > 9 ? 17 : 26)))).toFixed(3)
+      // Reference ranges constrain generated poses only. Never trim measured feedback.
+      const [min, max] = jointById[j.id].range
+      j.target = +clamp(targets[j.id], min, max).toFixed(2)
+      const prev = j.actual ?? this.offlineAngles[j.id] ?? homeDegrees[j.id]
+      const gain = j.id >= 30 ? 1 - Math.exp(-dt * 17) : response
+      j.actual = +(prev + (j.target - prev) * gain).toFixed(3)
     }
-    p.yaw = d.joints[10].actual ?? p.yaw
-    if (d.joints[11].actual !== null) p.pitch = d.joints[11].actual + (d.joints[12].actual ?? 0) + p.lean
+    const [neck, nod, pan] = [30, 31, 32].map((id) => d.joints.find((j) => j.id === id)?.actual ?? null)
+    if (neck !== null && nod !== null && pan !== null) {
+      Object.assign(p, lookDirection(neck - nod, pan, p.lean, p.roll))
+    }
     if (d.tof) d.tof = rangeGrid(p)
   }
 }

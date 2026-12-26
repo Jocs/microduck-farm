@@ -8,7 +8,13 @@ Farm 用原创机械鸭、工具台、相机环与小球建立自己的场景。
 
 ## 模型与交互
 
-复查参考页的 Choose your colour 和 Microduck Arena 后，重建了鸭头拱形外壳、单镜头面罩、橙色扁喙、颈部连杆、独立腿部关节和宽脚板。Pip、Echo 与 Dot 的壳色和镜头色各自固定。保留深色外轮廓、亮色轮辋、金属高光和漫画半调，三只鸭在首页、空列表、控制台、合唱与健康视图使用同一套模型和材质。
+[HOME 站姿三视图与关节编号](evidence/iterations/microduck-v377.jpg) · [坐下和起身的侧视分解图](evidence/iterations/microduck-v377-sit-stand.webp)
+
+Pip、Echo 与 Dot 以 [kissqy Console Studio V377](https://github.com/kissqy/Microduck-kissqy/releases/tag/console-studio-v377) 的零位、HOME 站姿和各段尺寸为参照。拱形头罩、扁喙、双轴俯仰连杆、后折膝和脚板保持同一组比例。外壳分为暖白、青蓝、淡紫三色，深色面罩上保留单镜头，青色灯条、洋红刻线和金属轮缘点缀壳体。首页、选鸭头像、任务卡、控制台、合唱与健康视图共用这套模型。
+
+[关节表](../src/core/joints.json) 同时供建模脚本、模拟器和前端读取。轴心以零位的毫米坐标记录，三个分量依次朝鸭的左侧、上方和正前方。GLB 用分米，转角用度。角度范围仅用于限制模拟动作，不能作为实机限位。[模型测试](../tests/rig.test.ts) 加载压缩后的交付文件，核对各轴心、转动正方向、父子关系、站姿尺寸和脚底接触。关节标记中的短轴指向转轴，圆环表示转动平面。
+
+[动作曲线](../src/core/motion.ts) 参考 V377 的 HD1910 动作策略和 [Pollen 的 XL330 起坐策略](https://huggingface.co/pollen-robotics/microduck-policies/blob/main/manifest.json) 在本地物理仿真中的变化，按交付模型的脚底和膝部接触点调整。坐下时先后移，屈膝后脚尖抬起，支撑由脚底转到脚跟和膝部。坐稳时采用[官方坐姿基准](https://github.com/pollen-robotics/microduck_rl/blob/main/src/mjlab_microduck/tasks/microduck_sitstand_env_cfg.py#L93-L116)，两侧髋俯仰为 ±23.37°，膝为 ∓77.35°，髋横滚和踝回零。模型躯干原点离地约 64 mm。起身时先低头、前探，再伸膝站直。点头和转头可以在坐姿下单独进行。以上为显示模型的模拟结果，未经真机验证。
 
 [Blender](../art/studio.py) 生成工作台和关节几何。[镜头参数](../art/stage.json) 对齐宽屏与手机场景。[模型着色](../src/web/views/model.ts) 供头像、首屏和姿态视图共用。[首屏交互](../src/web/site/stage.ts) 把指针位置转换成有角度限制的颈部和头部动作，离屏暂停。关闭动效、节省流量或无 WebGL 时保留首帧。斜带允许拖动、原生触屏滚动和方向键，暂停键同时管理前景与斜带。
 

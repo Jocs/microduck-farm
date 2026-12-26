@@ -81,6 +81,12 @@ test('04 / 06 camera release, orbit and zoom, left and right kicks, chirp, sit, 
     await during.dispose()
     await expect.poll(async () => (await read(page)).action).toBe('')
     await expect(other).toBeEnabled()
+    if (act === 'Sit' || act === 'Stand') {
+      const { pose } = await read(page)
+      expect(pose.shift?.up).toBeCloseTo(act === 'Sit' ? -0.54 : 0, 2)
+      expect(pose.shift?.forward).toBeCloseTo(act === 'Sit' ? -0.625 : 0, 2)
+      expect(pose.z).toBe(0)
+    }
   }
   await click(page.locator('.action-buttons'), 'Enable walking')
   await expect.poll(async () => (await read(page)).walk).toBe(true)
@@ -176,7 +182,16 @@ test('06 health, missing joint and ToF, scoped logs, pause, search and redacted 
   page,
 }, info) => {
   await tab(page, 'Health')
+  await expect(page.getByRole('heading', { name: '15 joint signals' })).toBeVisible()
   await expect(page.locator('.joints tbody tr')).toHaveCount(15)
+  for (const name of ['30 Neck pitch', '31 Head pitch', '32 Head yaw', '33 Head roll', '34 Bill']) {
+    const button = buttons(page.locator('.joints'), name)
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.joint-pose > span')).toContainText(name.replace(' ', ' · '))
+  }
+  await expect(page.locator('.joint-pose > span')).toContainText('Fixed in 3D')
+  await click(page.locator('.joints'), '34 Bill')
   await page.getByText('Only issues').click()
   await expect(page.locator('.joints tbody tr')).toHaveCount(0)
   await tab(page, 'Control')

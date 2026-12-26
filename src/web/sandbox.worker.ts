@@ -26,14 +26,24 @@ self.onmessage = (
     if (!['drive', 'pulse'].includes(c.op)) publish(device)
   }
 }
-let cycle = 0
-setInterval(() => {
-  cycle = (cycle + 1) % 20
+// A 500 ms kick has only three samples before contact at the idle rate.
+// Sample foreground motion at the reference policy cadence. Inactive ducks
+// still get a one-second update, independent of the foreground trajectory.
+let listAt = 0
+function tick() {
+  const time = now()
+  const all = time >= listAt
+  if (all) listAt = time + 1000
+  let delay = 50
   for (const { device } of units.values()) {
     const d = device.d
-    if (cycle === 0 || d.id === selected || d.owner || d.choir || d.action) {
-      device.tick(now())
+    if (all || d.id === selected || d.owner || d.choir || d.action) {
+      device.tick(time)
       publish(device)
+      if (d.id === selected && (d.action || d.soccer?.swing || d.vel.x || d.vel.y || d.vel.turn))
+        delay = 20
     }
   }
-}, 50)
+  setTimeout(tick, delay)
+}
+tick()

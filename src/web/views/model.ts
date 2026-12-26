@@ -2,13 +2,14 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import type { Skin } from '../../core/protocol'
+import { bindRig } from './kinematics'
 
 let shared: Promise<THREE.Group> | undefined
 function load() {
   if (!shared) {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
     shared = loader
-      .loadAsync('/media/duck.glb')
+      .loadAsync('/media/duck-v377.glb')
       .then((r) => r.scene)
       .catch((e) => {
         shared = undefined
@@ -44,20 +45,24 @@ void main() {
   vec3 key = normalize(vec3(-.57, .88, .6));
   float k = dot(n, key);
   float sky = n.y * .5 + .5;
-  float ndv = max(0.,dot(v,n));
-  float shade = .13 + .26*sky + .38*smoothstep(-.12,-.08,k) + .42*max(0.,k);
-  vec3 fill = mix(vec3(.83,.78,1.),vec3(1.07,1.,.97),smoothstep(-.18,.28,k));
+  float ndv = clamp(dot(v,n), 0., 1.);
+  float shade = .14 + .29*sky + .32*smoothstep(-.21,.05,k) + .42*max(0.,k);
+  vec3 fill = mix(vec3(.76,.74,1.),vec3(1.07,1.,.97),smoothstep(-.18,.28,k));
   vec3 color = paint * shade * fill;
   vec3 R = reflect(-v,n);
   float strip = smoothstep(.955,.968, dot(R,normalize(vec3(-.62,.78,-.14))));
   float shine = pow(max(0.,dot(R,key)),34.);
   float edge = pow(1.-ndv,2.2);
-  float cyan = smoothstep(.68,.71, dot(n,normalize(vec3(.9,.4,-.12))));
-  float rim = smoothstep(.73,.78,dot(n,normalize(vec3(-.6,.7,-.3))));
+  float cyan = smoothstep(.63,.82, dot(n,normalize(vec3(.9,.4,-.12))));
+  float rim = smoothstep(.65,.84,dot(n,normalize(vec3(-.6,.7,-.3))));
   color += (metal*.44 + .38) * (strip*.54 + shine*.67)*gloss;
-  color += vec3(.22,.75,1.) * (.12 + edge*1.35) * cyan;
-  color += vec3(1.,.54,.21) * (rim * .76 + edge * sky * .26);
-  color += vec3(.063,.075,.121) * metal * smoothstep(.06,.09,abs(R.y));
+  // Let cool studio light skim the paint without bleaching the orange trim.
+  color += vec3(.015,.76,1.) * (.065 + edge*.6) * cyan * (1. - .62*max(0., paint.r-paint.g));
+  color += vec3(1.,.05,.36) * (rim * .28 + edge * sky * .24);
+  color += vec3(.052,.064,.114) * metal * smoothstep(.025,.22,abs(R.y));
+  // The front glass catches a thin, moving reflection of the cyan softbox.
+  float glass = smoothstep(.75,.89,gloss) * (1. - metal);
+  color += glass * vec3(.04,.28,.65) * pow(max(0.,dot(R,normalize(vec3(-.21,.51,.82)))),15.) * .55;
   color *= .38 + .62*smoothstep(.02,.16,ndv);
   gl_FragColor = vec4(color + signal,1.);
   #include <colorspace_fragment>
@@ -74,27 +79,21 @@ void main() {
 }
 `
 const palettes: Record<Skin, Record<string, number>> = {
-  pip: { Shell: 0xffefd4, Standby: 0xffc31f },
-  echo: { Shell: 0x61dafa, Standby: 0xffec25, Edge: 0x369fc0 },
+  pip: { Shell: 0xfff3df, Standby: 0xffc31f },
+  echo: { Shell: 0x56dcfa, Standby: 0xffec25, Sole: 0xb2f6ff, Pulse: 0xff4da3 },
   dot: {
     Shell: 0xc0a0ff,
     Standby: 0x22fafa,
-    Edge: 0x9b73cd,
+    Sole: 0x90bfff,
+    Pulse: 0xff78cc,
     Bill: 0xffc21c,
     Heel: 0xf48d0d,
     'Camera bezel': 0xffdf61,
   },
 }
 
-export async function model(stroke = 0.011) {
-  const root = (await load()).clone(true)
-  function find(name: string) {
-    const part = root.getObjectByName(name)
-    if (!part) throw new Error('Incomplete rig')
-    return part
-  }
-  const joints = Array.from({ length: 15 }, (_, i) => find('J' + (Math.floor(i / 5) + 1) + (i % 5)))
-  const torso = find('Torso')
+export async function model(stroke = 0.0075) {
+  const rig = bindRig((await load()).clone(true))
   const outline = new THREE.ShaderMaterial({
     vertexShader: inkVertex,
     fragmentShader: 'void main(){gl_FragColor=vec4(.033,.026,.075,1.);}',
@@ -103,13 +102,9 @@ export async function model(stroke = 0.011) {
   })
   const surfaces: { source: THREE.MeshStandardMaterial; material: THREE.ShaderMaterial; id: number }[] =
     []
-  const meshes: THREE.Mesh[] = []
-  root.traverse((o) => {
-    if (o instanceof THREE.Mesh) meshes.push(o)
-  })
-  for (const o of meshes) {
+  for (const o of rig.meshes) {
     let node: THREE.Object3D | null = o
-    while (node && !/^J\d+$/.test(node.name)) node = node.parent
+    while (node && !/^[JS]\d+$/.test(node.name)) node = node.parent
     const id = node ? Number(node.name.slice(1)) : 0
     const source = o.material as THREE.MeshStandardMaterial
     const material = new THREE.ShaderMaterial({
@@ -124,12 +119,7 @@ export async function model(stroke = 0.011) {
     })
     surfaces.push({ source, material, id })
     o.material = material
-    if (
-      stroke &&
-      ['Shell', 'Bill', 'Graphite', 'Elastomer', 'Housing', 'Camera bezel', 'Heel', 'Gunmetal'].includes(
-        source.name,
-      )
-    ) {
+    if (stroke && ['Shell', 'Bill', 'Housing', 'Camera bezel', 'Sole'].includes(source.name)) {
       o.add(new THREE.Mesh(o.geometry, outline))
     }
   }
@@ -140,7 +130,7 @@ export async function model(stroke = 0.011) {
       const signal: THREE.Color = material.uniforms.signal.value
       color.set(colors[source.name] ?? source.color)
       signal.copy(source.emissive)
-      if (source.name === 'Standby') signal.copy(color).multiplyScalar(0.91)
+      if (source.name === 'Standby' || source.name === 'Pulse') signal.copy(color).multiplyScalar(0.84)
       if (unavailable.has(id)) {
         color.set(0x656271)
         signal.set(0)
@@ -149,9 +139,7 @@ export async function model(stroke = 0.011) {
   }
   paint('pip')
   return {
-    root,
-    torso,
-    joints,
+    ...rig,
     paint,
     dispose() {
       for (const { material } of surfaces) material.dispose()

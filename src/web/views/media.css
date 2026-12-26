@@ -193,7 +193,7 @@
 .pose {
   container-type: inline-size;
 }
-@container (max-width: 283px) {
+@container (max-width: 320px) {
   .pose .tools {
     flex-direction: column;
     top: 6px;
