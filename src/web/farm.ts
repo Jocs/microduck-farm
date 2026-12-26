@@ -50,6 +50,7 @@ export class Farm {
   private listeners = new Set<() => void>()
   private ticker = 0
   private viewing = new Set<string>()
+  private cameraStops = new Map<string, { sid: string; boot: number }>()
   private consent = false
   audioIssue = ''
   private stopped = false
@@ -219,7 +220,7 @@ export class Farm {
     if (document.hidden || this.appInactive) this.suspend()
     else if (this.suspended) {
       this.suspended = false
-      for (const id of this.viewing) this.connections.get(id)?.requestCamera(true)
+      for (const id of this.viewing) this.connections.get(id)?.requestCamera(this.wantsCamera(id))
       this.tick()
     }
   }
@@ -229,8 +230,13 @@ export class Farm {
     this.controlTarget = ''
     void this.stopChorus()
     for (const [id, d] of this.ducks) {
-      if (this.sessions.get(id) === d.owner) void this.send('stop', {}, id)
-      else if (this.sessions.get(id) === d.requester) void this.send('release', {}, id)
+      const sid = this.sessions.get(id)
+      // A freeze can delay the stop reply and all subsequent telemetry until
+      // after resume. Keep the close pending even if the camera was just opening.
+      if (sid && (d.viewers.includes(sid) || this.viewing.has(id)))
+        this.cameraStops.set(id, { sid, boot: d.boot })
+      if (sid === d.owner) void this.send('stop', {}, id)
+      else if (sid === d.requester) void this.send('release', {}, id)
       this.connections.get(id)?.requestCamera(false)
       this.checkCamera(id, d)
     }
@@ -246,14 +252,24 @@ export class Farm {
       return pending.result
     this.endings.delete(id)
   }
-  private checkCamera(id: string, d: Duck) {
+  private wantsCamera(id: string) {
+    return !this.suspended && !document.hidden && this.viewing.has(id) && !this.cameraStops.has(id)
+  }
+  private checkCamera(id: string, d: Duck, fresh = false) {
     const sid = this.sessions.get(id)
     // Stopping increments the generation. Wait for the new state before
     // changing subscriptions, otherwise a late close uses the old generation.
     if (!d.online || !sid || this.ending(id, d)) return
-    const enable = !this.suspended && !document.hidden && this.viewing.has(id)
-    if (enable === d.viewers.includes(sid)) return
     if ([...this.callbacks.values()].some((cb) => cb.id === id && cb.op === 'camera')) return
+    const subscribed = d.viewers.includes(sid)
+    const stop = this.cameraStops.get(id)
+    // A cached sample before an in-flight subscribe cannot confirm its close.
+    if (stop && (stop.sid !== sid || stop.boot !== d.boot || (fresh && !subscribed))) {
+      this.cameraStops.delete(id)
+      if (this.wantsCamera(id)) this.connections.get(id)?.requestCamera(true)
+    }
+    const enable = this.wantsCamera(id)
+    if (enable === subscribed) return
     if (enable && (d.fault === 'Camera busy' || (!this.demo && !this.info(id).stream))) return
     void this.send('camera', { enable }, id)
   }
@@ -348,7 +364,7 @@ export class Farm {
       if (d.fault === 'Network loss' || d.fault === 'Bridge crash') {
         if (old?.owner === this.sessions.get(id)) this.blocked.add(id)
       }
-      this.checkCamera(id, d)
+      this.checkCamera(id, d, true)
       // The local simulator can sample faster than a busy screen can paint.
       // Consume every timestamp and receipt, but render only the newest pose.
       // Never defer changes of ownership, action state or fault indication.
@@ -422,11 +438,7 @@ export class Farm {
     if (
       !this.demo &&
       ['drive', 'claim', 'request', 'handoff', 'aim', 'pulse', 'action'].includes(op) &&
-      (this.suspended ||
-        document.hidden ||
-        !this.viewing.has(id) ||
-        !hasLiveFrame(this.info(id).videoAt) ||
-        this.age(id) > 1000)
+      (!this.wantsCamera(id) || !hasLiveFrame(this.info(id).videoAt) || this.age(id) > 1000)
     )
       return reject('Check live video and current telemetry before driving.')
     if (op === 'claim' || op === 'request') {
@@ -478,7 +490,7 @@ export class Farm {
   camera(open: boolean, id = this.current) {
     if (open) this.viewing.add(id)
     else this.viewing.delete(id)
-    this.connections.get(id)?.requestCamera(open && !this.suspended && !document.hidden)
+    this.connections.get(id)?.requestCamera(this.wantsCamera(id))
     const d = this.ducks.get(id)
     if (d && !open && !this.demo && d.owner === this.sessions.get(id)) void this.release(id)
     if (d) this.checkCamera(id, d)
@@ -574,6 +586,7 @@ export class Farm {
     this.ducks.delete(id)
     this.routes.delete(id)
     this.viewing.delete(id)
+    this.cameraStops.delete(id)
     this.notices.delete(id)
     this.local?.postMessage({ op: 'remove', id })
     if (this.current === id) {
@@ -721,6 +734,7 @@ export class Farm {
     for (const link of this.connections.values()) link.close()
     for (const cb of this.callbacks.values()) clearTimeout(cb.timer)
     this.endings.clear()
+    this.cameraStops.clear()
     this.callbacks.clear()
     this.connections.clear()
   }
