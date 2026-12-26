@@ -25,7 +25,7 @@ import type { Farm } from '../farm'
 import { Dialog, Feedback } from '../ui'
 import { AimPad, Joystick, KeyboardHint, useDrive } from '../views/Input'
 import { CameraView, Pose } from '../views/Media'
-import { type Panel, Playing, sound } from './Activities'
+import { type Panel, Playing, prepareChirp, sound } from './Activities'
 import { Summary } from './Health'
 
 export type Switch = (panel: Panel) => void
@@ -68,8 +68,6 @@ export function Actions({ farm, panel }: { farm: Farm; panel: Switch }) {
           }
           className={d.action === act ? 'firing' : ''}
           onClick={() => {
-            // Opening the audio device can block the first click. Dispatch
-            // the gesture first, still unlocking sound in the same event.
             void farm.send('action', { value: act })
             if (act === 'Chirp') sound(farm, true)
           }}
@@ -183,6 +181,7 @@ export function Cockpit({
           onClick={() => {
             check(false)
             open('take')
+            if (!guest) void prepareChirp(farm)
           }}
         >
           <Gamepad2 />
