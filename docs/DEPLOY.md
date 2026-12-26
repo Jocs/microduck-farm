@@ -10,16 +10,29 @@
 
 ### 当前线上版本
 
+[PR #1](https://github.com/Jocs/microduck-farm/pull/1) 合并到 `167ba43`。官网和控制台共用参照 kissqy V377 装配比例的 3D 模型，包含 14 个活动关节。模拟坐下用时 2 秒，起身用时 1 秒。[起坐分解图](evidence/iterations/microduck-v377-sit-stand.webp)展示了躯干位移和足部支撑的变化。本次仅验证模拟动作，实机运动写入保持关闭。
+
+版本 0.1.0，协议 v1。预览和生产的[构建摘要和发布归档](evidence/release-check.json)一致，各自承接 [100% 流量](evidence/current-traffic.json)。保留上一版模型和 9 个旧版脚本及样式文件，供尚未刷新的页面加载。
+
+| 环境 | UTC | 部署 ID | Worker 版本 ID |
+|---|---|---|---|
+| [预览](https://preview.microduckfarm.dev) | 2026-12-26 11:19:27 | `07c2c36f-eee2-4134-8059-cf550d7d2213` | `6db7131d-0c42-4cca-b813-6eb4872ad1aa` |
+| [生产](https://microduckfarm.dev) | 2026-12-26 11:20:47 | `56d3382a-6a5c-46dd-bd3a-bf9df4b86710` | `d979f88d-90d5-49a0-8a6b-389650826a57` |
+
+[预览](evidence/http-preview.json)和[生产](evidence/http-production.json)各核对 51 个静态文件，TLS、WebSocket、模拟遥测和沙盒清理检查均通过。两套环境各通过 8 项 Chromium 和 WebKit 测试，覆盖首页跟随、起坐、踢球、关节反馈和快速恢复。切换初期新模型曾短暂返回 404，随后两个域名均返回与构建一致的模型。需要回退时，按[回退步骤](#回退与数据)复核上一生产版本 `60f0218f-411e-41dc-9172-d24e795abac1`。详见[部署历史](evidence/deployments.json)。
+
+### 上一版导航和品牌
+
 官网和使用指南的页眉将 GitHub 放在控制台入口左侧，窄屏使用 GitHub 图标。页脚合并社区声明、隐私、许可证、GitHub 和语言切换。首页的十个常见问题统一排列，简体中文、繁体中文、英语及控制台文案统一采用 Microduck。健康接口的产品名称同步更新。
 
-本轮代码提交为 `cf2522e`，版本 0.1.0，协议 v1。预览和生产的[归档与构建摘要](evidence/release-check.json)一致，两套环境均承接 [100% 流量](evidence/current-traffic.json)。
+本轮代码提交为 `cf2522e`，版本 0.1.0，协议 v1。预览和生产的[归档与构建摘要](https://github.com/Jocs/microduck-farm/blob/090f166/docs/evidence/release-check.json)一致，两套环境均承接 [100% 流量](https://github.com/Jocs/microduck-farm/blob/090f166/docs/evidence/current-traffic.json)。
 
 | 环境 | UTC | 部署 ID | Worker 版本 ID |
 |---|---|---|---|
 | [预览](https://preview.microduckfarm.dev) | 2026-12-23 02:50:44 | `fb5cbd34-65cb-41d1-aa5d-5f15006d9bee` | `0335ac35-81a5-43a7-9fcd-0ff6d19b7893` |
 | [生产](https://microduckfarm.dev) | 2026-12-23 02:52:15 | `a418d660-df72-4093-8ab6-e1abc5f9b5e3` | `60f0218f-411e-41dc-9172-d24e795abac1` |
 
-构建、类型检查、32 项单元测试及本地导航回归均通过。预览和生产分别通过 8 项 Chromium、WebKit 浏览器测试，以及 49 个静态文件、HTTPS、WebSocket 和模拟沙盒清理的逐项校验。查看[预览 HTTP 验收](evidence/http-preview.json)、[生产 HTTP 验收](evidence/http-production.json)和[部署历史](evidence/deployments.json)。若需要恢复上一版，可使用生产版本 `be91bb5b-acb7-423b-8b03-2e5bf2b11347`，按[回退步骤](#回退与数据)复核。
+构建、类型检查、32 项单元测试及本地导航回归均通过。预览和生产分别通过 8 项 Chromium、WebKit 浏览器测试，以及 49 个静态文件、HTTPS、WebSocket 和模拟沙盒清理的逐项校验。查看[预览 HTTP 验收](https://github.com/Jocs/microduck-farm/blob/090f166/docs/evidence/http-preview.json)、[生产 HTTP 验收](https://github.com/Jocs/microduck-farm/blob/090f166/docs/evidence/http-production.json)和[部署历史](evidence/deployments.json)。若需要恢复上一版，可使用生产版本 `be91bb5b-acb7-423b-8b03-2e5bf2b11347`，按[回退步骤](#回退与数据)复核。
 
 ### 上一版首页与共享玩法
 
