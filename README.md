@@ -46,7 +46,7 @@ MicroDuck Farm is an independent community project for managing MicroDuck robots
 </p>
 
 > [!IMPORTANT]
-> All movement is simulated. Duck Bridge supports read-only firmware probes. Physical hardware remains untested and motion commands are disabled. Never rely on **STOP** as a hardware emergency stop. See the [hardware checklist](docs/HARDWARE.md) before connecting a device.
+> The browser demo uses simulated ducks. Hardware is read-only by default. Bridge 0.2.1 supports optional [on-site control from a Mac](docs/LOCAL-CONTROL.md) for one V377 firmware build. Each session needs the operator's approval on that Mac. An operator verified walking, strafing and turning on [one duck](docs/HARDWARE.md). **STOP** releases Farm input. Braking time and distance remain unmeasured. Always confirm the duck is stationary on site.
 
 ## Getting Started
 
@@ -93,7 +93,7 @@ Open [Vite on port 5173](http://127.0.0.1:5173/) for live edits. It proxies API 
 | [src/core/](src/core/) | Device state, control leases, protocol, and simulated behaviors |
 | [src/worker/](src/worker/) | Cloudflare Worker and Durable Objects for pairing and signaling |
 | [src/simulator/](src/simulator/) | Standalone simulated ducks with synthetic video |
-| [bridge/](bridge/) | Go device service, watchdog, and read-only firmware probes |
+| [bridge/](bridge/) | Go device service, watchdog, firmware probes and optional on-site controls |
 | [src-tauri/](src-tauri/) | Desktop and mobile clients, local discovery, SSH setup, and credential storage |
 
 ### Run a standalone duck
@@ -156,6 +156,16 @@ See the [test report](docs/TESTS.md) and [measurements](docs/RESULTS.md) for the
 ### Native clients and Duck Bridge
 
 Build native clients locally with Go, the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), and the SDK for your target. Each client bundles the web UI and the Linux ARM64 bridge. Public installers are not yet available.
+
+For first setup, choose **Connect nearby**, enter the duck’s SSH username and private IPv4 address, verify the host fingerprint and run preflight. With the duck supported and all inputs idle, choose **Install Bridge**. When both services are ready, choose **Pair this terminal**, name the duck and open read-only health. If prompted, enter the duck account’s sudo password separately for each operation. The app does not save it. First setup needs no invitation code.
+
+For an existing 0.1.0 or 0.1.1 pairing, open **Health → Original console status → Upgrade Bridge** or **Device settings → Upgrade or manage Bridge**. With the duck supported, walking policy off and all inputs idle, verify the SSH identity and run preflight. On a compatible Mac, leave **Enable on-site controls from this Mac** unchecked for read-only access. Checking it registers the Mac's public key for this duck. Upgrading restarts both Farm services and preserves the pairing. After reconnecting, check the Bridge version and the original console's HOME, walking policy and input status.
+
+If Bridge 0.2.x is already installed, open **Control**. An enrolled Mac on 0.2.0 offers **Upgrade Bridge** to install 0.2.1 with the existing pairing. Support the duck, disable walking and disconnect the physical gamepad before maintenance. Choose **Retry LAN connection** if the app is still using WebRTC. If **Enroll this Mac** appears, check **Enable on-site controls from this Mac** on the first screen. Enter only the SSH username (usually `radxa`). Farm uses the paired duck's authenticated LAN address. Verify its SSH host key, run preflight and confirm enrollment. This preserves the original pairing. The 3D reference and video panel identify missing joint angles and video. Use the original console for live video.
+
+For [on-site control](docs/LOCAL-CONTROL.md), start with **Control → Take control** on the registered Mac. If joystick mode is unknown after a restart, choose **Copy address** and open the original web console on port 8091 in a browser. It opens on the Control tab. Leave the sticks centered and wait for Farm to report Drive. You can skip this step when Take control is available.
+
+Approval alone sends no stick or button input. With Bridge 0.2.1, walking and turning use the full V377 range. Keyboard movement uses full travel. Active control has no fixed duration and releases after two idle minutes. For five minutes after owner verification, a new session on the same duck and LAN connection needs a fresh native confirmation. Legacy clients and 0.2.0 keep the 25% limit and two-minute session cap. Only the operator at the duck may authorize a session or use the gamepad. Browser, remote, mobile and guest sessions stay read-only on hardware.
 
 | Target | Command | Output |
 | --- | --- | --- |

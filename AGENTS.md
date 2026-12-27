@@ -32,4 +32,4 @@ Follow the imperative commit subjects in Git history, such as `fix(worker): igno
 
 ## Hardware Boundaries
 
-Keep physical motion writes disabled. Use the simulator for movement tests and distinguish simulated results from hardware observations. See [the hardware checklist](docs/HARDWARE.md) before working with a device.
+Physical motion writes are disabled by default. Only the user, present on site, may authorize one control session for a specific paired duck in the Mac client and operate that duck personally. Require fresh authorization after release, switching ducks, losing the connection or ending the session. Browsers, guests, mobile clients and remote links remain read-only for hardware. Never issue physical movement commands from an agent, test or automation. Use the simulator for movement tests and distinguish simulated results from hardware observations. See [the hardware checklist](docs/HARDWARE.md) before working with a device.
