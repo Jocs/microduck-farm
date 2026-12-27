@@ -62,13 +62,17 @@ browser.stdio[4].on('data', (chunk) => {
 })
 async function evaluate(expression) {
   const { exceptionDetails, result } = await send('Runtime.evaluate', { expression, returnByValue: true })
-  if (exceptionDetails) throw new Error('No page result: ' + exceptionDetails.text)
+  if (exceptionDetails)
+    throw new Error(
+      'No page result: ' + (exceptionDetails.exception?.description || exceptionDetails.text),
+    )
   return result.value
 }
-async function until(expression) {
-  const deadline = performance.now() + 8000
+async function until(expression, timeout = 8000) {
+  const deadline = performance.now() + timeout
   while (performance.now() < deadline) {
-    if (await evaluate(expression)) return
+    const value = await evaluate(expression)
+    if (value) return value
     await wait(30)
   }
   const snapshot = await evaluate(
@@ -106,6 +110,15 @@ try {
           Array.from(document.querySelectorAll('button')).find(
             (b) => b.textContent.trim() === name && !b.disabled,
           )
+        // Check and click in the same renderer task. A stale sample can disable
+        // a previously enabled control between two separate CDP calls.
+        window.clickReady = (element) => {
+          if (!element || element.disabled || document.hidden || !document.hasFocus()) return false
+          element.click()
+          return true
+        }
+        window.fresh = () =>
+          window.duck && performance.timeOrigin + performance.now() - window.duck.time < 250
         window.Worker = class extends Worker {
           constructor(...args) {
             super(...args)
@@ -114,6 +127,7 @@ try {
                 if (window.duck?.viewers && !d.viewers.length) window.cameraReleases++
                 window.duck = {
                   gen: d.gen,
+                  owned: !!d.owner,
                   viewers: d.viewers.length,
                   velocity: d.vel.y,
                   zero: !d.owner && !d.mode && !d.action && !Object.values(d.vel).some(Boolean),
@@ -128,29 +142,32 @@ try {
       ')()',
   })
   await send('Page.navigate', { url: origin + '/app/demo' })
-  await until("!!window.button?.('Take control')")
+  // Let the initial 3D load settle before measuring the first active lease.
+  await until(
+    "!!window.button?.('Take control') && !document.querySelector('.screens .pose[data-renderer=loading]')",
+    20000,
+  )
   for (let i = 1; i <= 20; i++) {
-    await evaluate("button('Take control').click()")
-    await until("!!document.querySelector('dialog input[type=checkbox]')")
-    await evaluate("document.querySelector('dialog input[type=checkbox]').click()")
-    await until("!!button('Confirm control')")
-    await evaluate("button('Confirm control').click()")
+    await until("fresh() && duck.zero && duck.viewers===1 && clickReady(button('Take control'))")
+    await until("clickReady(document.querySelector('dialog[open] input[type=checkbox]'))")
+    await until("fresh() && clickReady(button('Confirm control'))")
     // Ownership can arrive before React closes the confirmation dialog.
     // Dispatch the single keydown only when keyboard control is actually enabled.
     await until(
-      "!!button('Release') && !document.querySelector('dialog[open]') && " +
+      "fresh() && duck.owned && !!button('Release') && !document.querySelector('dialog[open]') && " +
         "!!document.querySelector('[data-stick=move]:not(.inactive)') && duck.viewers===1",
     )
     await evaluate("document.querySelector('.screens').focus({preventScroll:true})")
-    await until("document.hasFocus() && document.activeElement?.matches('.screens')")
+    await until(
+      "fresh() && duck.owned && document.hasFocus() && document.activeElement?.matches('.screens')",
+    )
     await send('Input.dispatchKeyEvent', {
       type: 'keyDown',
       key: 'w',
       code: 'KeyW',
       windowsVirtualKeyCode: 87,
     })
-    await until('duck.velocity>0&&duck.viewers===1')
-    const before = await evaluate('duck')
+    const before = await until('fresh() && duck.owned && duck.velocity>0 && duck.viewers===1 && duck')
     assert.ok(before.velocity > 0)
     await send('Emulation.setIdleOverride', { isUserActive: false, isScreenUnlocked: false })
     await send('Page.setWebLifecycleState', { state: 'frozen' })

@@ -1,7 +1,7 @@
 /** Recompute the acceptance summary from observed samples. No network or shell access. */
 import { strict as assert } from 'node:assert'
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { buildDigest } from './build-digest.mjs'
 import { measurements } from './results.mjs'
 
@@ -40,7 +40,7 @@ function browser(stage) {
   }
   const tests = b.runs.flatMap((r) => r.tests)
   assert.ok(b.ok && b.passed === b.total && b.passed === tests.length)
-  assert.equal(b.passed, stage === 'local' ? 81 : 79)
+  assert.equal(b.passed, stage === 'local' ? 107 : 105)
   assert.ok(tests.every((t) => t.status === 'passed' && t.retry === 0))
   const expiry = tests.filter((t) => t.name.includes('expired invitation'))
   assert.equal(expiry.length, 2)
@@ -343,7 +343,10 @@ function native() {
   const android = read('android')
   const kotlin = read('android-kotlin')
   assert.equal(vm.ok, true)
-  assert.equal(vm.checks.length, 14)
+  assert.equal(vm.checks.length, 20)
+  assert.equal(vm.simulatedPad.originalDriveAxes, 6)
+  assert.ok(vm.simulatedPad.timeoutMs >= 180 && vm.simulatedPad.timeoutMs < 300)
+  assert.ok(vm.simulatedPad.killMs < 300 && vm.simulatedPad.frames >= 7)
   assert.equal(vm.bridgeRestartsMs.length, 20)
   assert.ok(
     ios.passedTests >= 2 &&
@@ -486,7 +489,7 @@ assert.deepEqual(digest('preview'), digest('production'))
 assert.deepEqual(digest('local'), digest('production'))
 assert.equal(read('manager').ok, true)
 for (const [name, total] of [
-  ['device', 29],
+  ['device', 49],
   ['worker', 2],
 ]) {
   const tap = readFileSync(root + name + '.tap', 'utf8')
@@ -494,7 +497,7 @@ for (const [name, total] of [
     tap.includes('# pass ' + total + '\n') && tap.includes('# fail 0\n') && tap.includes('# skipped 0\n'),
   )
 }
-assert.ok(readFileSync(root + 'rust.log.txt', 'utf8').includes('4 passed; 0 failed'))
+assert.match(readFileSync(root + 'rust.log.txt', 'utf8'), /test result: ok\. 10 passed; 0 failed/)
 const result = {
   generatedAt: new Date().toISOString(),
   scope: 'Simulated preview. Public Worker and isolated software tests only.',

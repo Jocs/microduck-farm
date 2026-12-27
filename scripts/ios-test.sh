@@ -7,4 +7,6 @@ if [ ! -s .work/sim-id ]; then
 fi
 S=$(cat .work/sim-id)
 xcrun simctl bootstatus "$S" -b
-xcodebuild test -project src-tauri/ios/Farm.xcodeproj -scheme Farm -destination "platform=iOS Simulator,id=$S" -configuration Debug -parallel-testing-enabled NO -derivedDataPath "$PWD/.work/ios-static" RUST_LIBRARY_DIR="$PWD/src-tauri/target/aarch64-apple-ios-sim/debug" ARCHS=arm64
+# FarmTests locates English accessibility labels. Set the test language
+# explicitly so a fresh simulator can inherit any host language.
+xcodebuild test -project src-tauri/ios/Farm.xcodeproj -scheme Farm -destination "platform=iOS Simulator,id=$S" -testLanguage en -testRegion US -configuration Debug -parallel-testing-enabled NO -derivedDataPath "$PWD/.work/ios-static" RUST_LIBRARY_DIR="$PWD/src-tauri/target/aarch64-apple-ios-sim/debug" ARCHS=arm64
