@@ -40,6 +40,7 @@ import {
   Relax,
   useScore,
 } from './Activities'
+import { DocsLink } from './DocsLink'
 import { Cockpit, type Switch } from './Cockpit'
 import { controller, Diagnostic, Health, Logs, voltage } from './Health'
 import { Devices, PairIn } from './Pair'
@@ -124,10 +125,10 @@ function Header({ farm, panel, home }: { farm: Farm; panel: Switch; home: () => 
             {tr('Settings')}
           </button>
         </nav>
-        <a href={url('/docs')} className="docs-link">
+        <DocsLink section="" className="docs-link">
           <BookOpen />
           {tr('Docs')}
-        </a>
+        </DocsLink>
         {farm.demo ? (
           <a className="exit" href={url('/app')}>
             <X />
@@ -464,22 +465,22 @@ function Preferences({ farm, close }: { farm: Farm; close: () => void }) {
           'No account or list sync. Pair one duck at a time. Diagnostics stay local unless you share a file.',
         )}
       </div>
-      <a className="option" href={url('/docs#controls')}>
+      <DocsLink className="option" section="controls">
         <CircleHelp />
         <span>
           <b>{tr('Controls and safety')}</b>
           <small>{tr('Stop, HOME and torque off')}</small>
         </span>
         <ChevronRight />
-      </a>
-      <a className="option" href={url('/docs#privacy')}>
+      </DocsLink>
+      <DocsLink className="option" section="privacy">
         <FileText />
         <span>
           <b>{tr('Privacy guide')}</b>
           <small>{tr('Credentials, video and access')}</small>
         </span>
         <ChevronRight />
-      </a>
+      </DocsLink>
       <small>{tr('Microduck Farm · 0.1.0 · Protocol 1')}</small>
       <LanguagePicker />
     </Dialog>

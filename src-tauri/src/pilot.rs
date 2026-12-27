@@ -15,12 +15,36 @@ const MISSING: &str = "Enable on-site controls when installing Bridge from this 
 const DOMAIN: &[u8] = b"microduck-farm/local-pilot/v1\n";
 
 const ORIGINAL_DOMAIN: &[u8] = b"microduck-farm/local-pilot/v2/kissqy-v377\n";
+const GAMEPAD_DOMAIN: &[u8] = b"microduck-farm/local-pilot/v3/gamepad-v377\n";
+
+// The scope is included in the native prompt, quick-confirmation cache,
+// signed payload and signature domain. Never widen an existing approval.
+#[derive(Clone, Copy, PartialEq)]
+#[repr(i32)]
+pub enum Scope {
+    Legacy,
+    Original,
+    Gamepad,
+}
+
+impl Scope {
+    pub fn from_duck(duck: &serde_json::Value) -> Self {
+        if duck["pilot"]["originalDrive"] != true {
+            Self::Legacy
+        } else if duck["pilot"]["gamepad"] == true {
+            Self::Gamepad
+        } else {
+            Self::Original
+        }
+    }
+}
+
 const RECHECK: Duration = Duration::from_secs(5 * 60);
 
 unsafe extern "C" {
     fn farm_watch_pilot();
     fn farm_pilot_epoch() -> u64;
-    fn farm_confirm_pilot(short_id: *const c_char, original: i32, quick: i32) -> i32;
+    fn farm_confirm_pilot(short_id: *const c_char, scope: i32, quick: i32) -> i32;
 }
 
 fn key(app: &AppHandle, create: bool) -> Result<SigningKey, String> {
@@ -49,7 +73,7 @@ pub struct Verification {
     signer: Arc<SigningKey>,
     duck: String,
     session: String,
-    original: bool,
+    scope: Scope,
     epoch: u64,
     pub until: Instant,
 }
@@ -68,11 +92,11 @@ impl Verification {
     fn current(&self) -> bool {
         Instant::now() < self.until && self.epoch == epoch()
     }
-    fn matches(&self, id: &str, session: &str, original: bool, fingerprint: &str) -> bool {
+    fn matches(&self, id: &str, session: &str, scope: Scope, fingerprint: &str) -> bool {
         self.current()
             && self.duck == id
             && self.session == session
-            && self.original == original
+            && self.scope == scope
             && hex::encode(Sha256::digest(self.signer.verifying_key().as_bytes())) == fingerprint
     }
 }
@@ -152,7 +176,7 @@ impl Gate {
         v.matches(
             id,
             session,
-            p["originalDrive"] == true,
+            Scope::from_duck(duck),
             p["fingerprint"].as_str()?,
         )
         .then(|| v.clone())
@@ -173,12 +197,17 @@ impl Permit {
         generation: u64,
         original: bool,
     ) -> Self {
+        let scope = if original {
+            Scope::Original
+        } else {
+            Scope::Legacy
+        };
         Self {
             verified: Verification {
                 signer: Arc::new(signer),
                 duck: id.into(),
                 session,
-                original,
+                scope,
                 epoch: epoch(),
                 until: Instant::now() + RECHECK,
             },
@@ -195,7 +224,7 @@ impl Permit {
         session: String,
         generation: u64,
         fingerprint: &str,
-        original: bool,
+        scope: Scope,
         recent: Option<Verification>,
     ) -> Result<Self, String> {
         if !vault::valid_id(id) {
@@ -204,7 +233,7 @@ impl Permit {
         let quick = recent.is_some();
         let start = epoch();
         let mut verified = match recent {
-            Some(v) if v.matches(id, &session, original, fingerprint) => v,
+            Some(v) if v.matches(id, &session, scope, fingerprint) => v,
             Some(_) => return Err(DENIED.into()),
             None => {
                 let signer = key(app, false)?;
@@ -215,7 +244,7 @@ impl Permit {
                     signer: Arc::new(signer),
                     duck: id.into(),
                     session,
-                    original,
+                    scope,
                     epoch: start,
                     until: Instant::now() + RECHECK,
                 }
@@ -225,7 +254,7 @@ impl Permit {
         // SAFETY: the six validated hex digits live until the call returns.
         // Neither the dialog text nor its decision comes from the WebView.
         let valid = tokio::task::spawn_blocking(move || unsafe {
-            farm_confirm_pilot(short.as_ptr(), i32::from(original), i32::from(quick)) == 1
+            farm_confirm_pilot(short.as_ptr(), scope as i32, i32::from(quick)) == 1
         })
         .await
         .map_err(|_| DENIED)?;
@@ -244,10 +273,16 @@ impl Permit {
 
     pub fn sign(self, session: &str, generation: u64, body: &[u8]) -> Result<String, String> {
         let claim: serde_json::Value = serde_json::from_slice(body).map_err(|_| DENIED)?;
-        let data = if self.verified.original {
-            serde_json::json!({"confirm":true,"value":"kissqy-v377"})
-        } else {
-            serde_json::json!({"confirm":true})
+        let (domain, data) = match self.verified.scope {
+            Scope::Gamepad => (
+                GAMEPAD_DOMAIN,
+                serde_json::json!({"confirm":true,"value":"gamepad-v377"}),
+            ),
+            Scope::Original => (
+                ORIGINAL_DOMAIN,
+                serde_json::json!({"confirm":true,"value":"kissqy-v377"}),
+            ),
+            Scope::Legacy => (DOMAIN, serde_json::json!({"confirm":true})),
         };
         if self.expired()
             || session != self.verified.session
@@ -260,11 +295,6 @@ impl Permit {
         {
             return Err(DENIED.into());
         }
-        let domain = if self.verified.original {
-            ORIGINAL_DOMAIN
-        } else {
-            DOMAIN
-        };
         Ok(hex::encode(
             self.verified
                 .signer
@@ -290,6 +320,19 @@ mod tests {
         )
     }
     #[test]
+    fn full_gamepad_requires_its_own_scope() {
+        let claim = json!({"op":"claim","duck":ID,"session":SESSION,"gen":7,"data":{"confirm":true,"value":"gamepad-v377"}});
+        let body = serde_json::to_vec(&claim).unwrap();
+        assert!(sample(true).sign(SESSION, 7, &body).is_err());
+        let mut pad = sample(true);
+        pad.verified.scope = Scope::Gamepad;
+        let expected = pad.verified.signer.sign(&[GAMEPAD_DOMAIN, &body].concat());
+        assert_eq!(
+            pad.sign(SESSION, 7, &body).unwrap(),
+            hex::encode(expected.to_bytes())
+        );
+    }
+    #[test]
     fn quick_confirmation_is_local_non_sliding_and_requires_a_clean_release() {
         let verified = sample(true).verified;
         let until = verified.until;
@@ -306,6 +349,7 @@ mod tests {
         assert!(gate.quick("other", SESSION, &other).is_none());
         for (name, value) in [
             ("originalDrive", json!(false)),
+            ("gamepad", json!(true)),
             ("enrolled", json!(false)),
             ("released", json!(false)),
             ("blocked", json!("fault")),

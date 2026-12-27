@@ -165,7 +165,8 @@ export class Farm {
     const id = this.current,
       session = this.sid,
       generation = this.activeDuck.gen,
-      originalDrive = this.duck?.pilot?.originalDrive === true
+      originalDrive = this.duck?.pilot?.originalDrive === true,
+      gamepad = this.duck?.pilot?.gamepad === true
     const ready = () =>
       !signal.aborted &&
       !this.stopped &&
@@ -177,17 +178,25 @@ export class Farm {
       this.duck?.gen === generation &&
       this.localPilot(id) &&
       (this.duck?.pilot?.originalDrive === true) === originalDrive &&
+      (this.duck?.pilot?.gamepad === true) === gamepad &&
       (!quick || this.duck?.pilot?.quickConfirm === true) &&
       !this.duck?.owner &&
       !this.duck?.pilot?.blocked &&
       !this.blocked.size &&
       !!readMotion(this.activeDuck, this.age())
     if (!ready()) throw new Error('Check the original console and current feedback.')
-    await native('local_authorize', { id, session, generation, options: { originalDrive, quick } })
+    await native('local_authorize', {
+      id,
+      session,
+      generation,
+      options: { originalDrive, gamepad, quick },
+    })
     if (!ready()) throw new Error('Mac authorization cancelled or expired.')
     return this.send(
       'claim',
-      originalDrive ? { confirm: true, value: 'kissqy-v377' } : { confirm: true },
+      originalDrive
+        ? { confirm: true, value: gamepad ? 'gamepad-v377' : 'kissqy-v377' }
+        : { confirm: true },
       id,
     )
   }
@@ -298,9 +307,11 @@ export class Farm {
     void this.stopChorus()
     for (const [id, d] of this.ducks) {
       const sid = this.sessions.get(id)
+      // A physical video feed requires a new click after a background transition.
+      if (d.camera) this.viewing.delete(id)
       // A freeze can delay the stop reply and all subsequent telemetry until
       // after resume. Keep the close pending even if the camera was just opening.
-      if (sid && (d.viewers.includes(sid) || this.viewing.has(id)))
+      if (!d.camera && sid && (d.viewers.includes(sid) || this.viewing.has(id)))
         this.cameraStops.set(id, { sid, boot: d.boot })
       if (sid === d.owner) void this.send('stop', {}, id)
       else if (sid === d.requester) void this.send('release', {}, id)
@@ -322,6 +333,8 @@ export class Farm {
     return !this.suspended && !document.hidden && this.viewing.has(id) && !this.cameraStops.has(id)
   }
   private checkCamera(id: string, d: Duck, fresh = false) {
+    // The Bridge negotiates video independently of the motion command queue.
+    if (d.camera) return
     const sid = this.sessions.get(id)
     // Stopping increments the generation. Wait for the new state before
     // changing subscriptions, otherwise a late close uses the old generation.
@@ -396,6 +409,7 @@ export class Farm {
     }
     if (m.type === 'offline') {
       const d = this.ducks.get(id)
+      if (d?.camera) this.viewing.delete(id)
       if (d) {
         if (d.owner === this.sessions.get(id) || this.chorusTargets.includes(id)) this.blocked.add(id)
         this.ducks.set(id, { ...d, online: false, ready: false })
@@ -592,14 +606,28 @@ export class Farm {
   camera(open: boolean, id = this.current) {
     if (open) this.viewing.add(id)
     else this.viewing.delete(id)
-    this.connections.get(id)?.requestCamera(this.wantsCamera(id))
     const d = this.ducks.get(id)
-    if (d && !open && !this.demo && d.owner === this.sessions.get(id)) void this.release(id)
+    this.connections.get(id)?.requestCamera(this.wantsCamera(id), !!d?.camera)
+    if (d && !open && !this.demo && !this.localPilot(id) && d.owner === this.sessions.get(id))
+      void this.release(id)
     if (d) this.checkCamera(id, d)
     this.emit()
   }
   viewingCamera(id = this.current) {
     return this.viewing.has(id)
+  }
+  get cameraRotation() {
+    if (!this.duck?.camera || this.duck.simulated) return 0
+    const angle = this.selected?.cameraRotation
+    // Correct the stock head camera mount, including profiles saved before this setting existed.
+    return angle === 0 || angle === 180 || angle === 270 ? angle : 90
+  }
+  rotateVideo() {
+    if (!this.duck?.camera || this.duck.simulated) return
+    const next = { 0: 90, 90: 180, 180: 270, 270: 0 } as const
+    this.activeProfile.cameraRotation = next[this.cameraRotation]
+    this.save()
+    this.emit()
   }
   async release(id = this.current) {
     const d = this.ducks.get(id)

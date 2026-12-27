@@ -1,6 +1,7 @@
 import { LinkStats } from '../core/connection'
 import { type Command, type Notice, type Profile, valid } from '../core/protocol'
 import { APIError, base, isNative, native, unit } from './api'
+import { BridgeVideo, gatherOffer, type VideoSignal } from './bridge-video'
 
 export type PathInfo = {
   state: string
@@ -9,6 +10,7 @@ export type PathInfo = {
   /** Local Mac UI only. Never read an address from a duck status or save it in the profile. */
   consoleUrl?: string
   delay: number | null
+  cameraError?: 'Video connection failed' | 'No video frames received'
   frameReceived: number
   videoAt: number
   frameRate: number
@@ -59,6 +61,8 @@ export class Transport {
   private lanSession = ''
   private sendingFrame = ''
   private wantsVideo = false
+  private bridgeVideo?: BridgeVideo
+  private iceServers: RTCIceServer[] = []
   private stream: MediaStream | null = null
   info = pathInfo()
   private demo: boolean
@@ -84,7 +88,11 @@ export class Transport {
             onsiteMac?: boolean
           }
         >('local_open', { id }).catch(() => null)
-        if (this.closed || this.incarnation !== i) return
+        if (this.closed || this.incarnation !== i) {
+          if (packet?.available)
+            void native('local_close', { id, session: packet.session }).catch(() => undefined)
+          return
+        }
         this.info.onsiteMac = packet?.onsiteMac === true
         if (packet?.available) {
           this.authenticated = i
@@ -98,13 +106,20 @@ export class Transport {
           const poll = async () => {
             if (this.closed || this.incarnation !== i) return
             try {
-              const notice = await native<Notice>('local_status', { id })
+              const started = performance.now()
+              const notice = await native<Notice>('local_status', { id, session: packet.session })
               if (this.closed || this.incarnation !== i) return
               const age = notice.type === 'state' ? notice.duck.now - notice.duck.sampled : 0
               const piloting = notice.type === 'state' && notice.duck.pilot?.enrolled
               this.timeoutTimer = window.setTimeout(
                 () => void poll(),
-                piloting ? (notice.duck.owner ? 85 : 220) : lanPollDelay(age),
+                notice.type === 'state' && notice.duck.feedback && !document.hidden
+                  ? Math.max(5, 50 - (performance.now() - started))
+                  : piloting
+                    ? notice.duck.owner
+                      ? 85
+                      : 220
+                    : lanPollDelay(age),
               )
               this.notify(notice)
             } catch {
@@ -211,6 +226,7 @@ export class Transport {
       'turn',
     )
     if (attempt !== this.negotiation || this.closed) return
+    this.iceServers = config.iceServers
     const pc = new RTCPeerConnection({ iceServers: config.iceServers })
     this.pc = pc
     if (this.wantsVideo) pc.addTransceiver('video', { direction: 'recvonly' })
@@ -232,7 +248,11 @@ export class Transport {
     }
     dc.onmessage = (e) => {
       if (pc !== this.pc) return
-      const notice: Notice = JSON.parse(e.data)
+      const notice: Notice | VideoSignal = JSON.parse(e.data)
+      if (notice.type === 'camera') {
+        this.bridgeVideo?.answer(notice)
+        return
+      }
       if (notice.type === 'state') this.received = performance.now()
       this.notify(notice)
     }
@@ -240,17 +260,7 @@ export class Transport {
       if (pc === this.pc && ['disconnected', 'failed', 'closed'].includes(pc.connectionState))
         this.retry(config.relay ? 'Direct and relay failed' : 'Peer unavailable · relay not configured')
     }
-    await pc.setLocalDescription(await pc.createOffer())
-    if (pc.iceGatheringState !== 'complete')
-      await new Promise<void>((resolve) => {
-        const timer = setTimeout(resolve, 5500)
-        pc.onicegatheringstatechange = () => {
-          if (pc.iceGatheringState === 'complete') {
-            clearTimeout(timer)
-            resolve()
-          }
-        }
-      })
+    await gatherOffer(pc)
     if (pc === this.pc && this.ws?.readyState === 1)
       this.ws.send(JSON.stringify({ type: 'rtc', sdp: pc.localDescription }))
   }
@@ -299,10 +309,26 @@ export class Transport {
       }
     })
     const { bitrate, relayPercent } = this.metrics.sample(performance.now(), relay, bytes)
-    this.info.bitrate = this.wantsVideo ? bitrate : 0
+    if (!this.bridgeVideo) this.info.bitrate = this.wantsVideo ? bitrate : 0
     this.info.relayPercent = relayPercent
   }
-  requestCamera(open: boolean) {
+  requestCamera(open: boolean, bridge = false) {
+    if (bridge && open) {
+      this.bridgeVideo ??= new BridgeVideo(this.info, async (request) => {
+        if (this.lanSession)
+          return native<VideoSignal>('local_camera', {
+            id: this.profile.id,
+            session: this.lanSession,
+            request,
+          })
+        if (this.dc?.readyState !== 'open') throw new Error('Video session closed')
+        this.dc.send(JSON.stringify(request))
+      })
+      this.bridgeVideo.open(this.lanSession ? [] : this.iceServers)
+      return
+    }
+    if (!open) this.bridgeVideo?.close()
+
     this.wantsVideo = open
     if (!open) {
       this.info.stream = null
@@ -354,6 +380,9 @@ export class Transport {
   }
   private stopMedia() {
     ++this.negotiation
+    this.bridgeVideo?.close()
+    this.bridgeVideo = undefined
+    this.iceServers = []
     clearInterval(this.statsTimer)
     const pc = this.pc
     this.pc = undefined

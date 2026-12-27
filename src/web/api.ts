@@ -52,7 +52,10 @@ export function unit<T>(demo: boolean, id: string, path: string, data: Record<st
   return api<T>(demo, 'd/' + id + '/' + path, data)
 }
 export function route() {
-  if (isNative()) return new URLSearchParams(location.search).get('route') || '/app'
+  if (isNative()) {
+    const target = new URLSearchParams(location.search).get('route') ?? ''
+    return /^\/app(?:[/?]|$)/.test(target) ? target : '/app'
+  }
   return location.pathname.replace(/\/$/, '') || '/'
 }
 export function url(path: string) {

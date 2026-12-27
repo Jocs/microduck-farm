@@ -132,6 +132,10 @@ class FarmVaultPlugin(private val host: Activity) : Plugin(host) {
                     check(prefs.edit().putString(slot, encode(slot, value)).commit())
                 }
                 "erase" -> check(prefs.edit().remove(slot).commit())
+                "docs" -> {
+                    require(slot.matches(Regex("""https://microduckfarm[.]dev/docs(#(gamepad|controls|privacy))?""")))
+                    host.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(slot)))
+                }
                 "settings" -> host.startActivity(Intent(
                     Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + host.packageName)
                 ))

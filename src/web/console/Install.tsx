@@ -93,7 +93,9 @@ export default function Install({
   const tr = useTranslation()
   const [stage, step] = useState<Stage>('nearby')
   const [target] = useState(() => ({ id: farm.current, name: farm.selected?.name }))
-  const [upgradeDrive] = useState(() => enrollment && farm.duck?.bridge === '0.2.0' && farm.localPilot())
+  const [upgradeDrive] = useState(
+    () => enrollment && ['0.2.0', '0.2.1'].includes(farm.duck?.bridge ?? '') && farm.localPilot(),
+  )
   const [address, edit] = useState(enrollment ? 'radxa' : '')
   const [host, setHost] = useState<Host>()
   const [nearby, found] = useState<Found[]>()
@@ -292,7 +294,8 @@ export default function Install({
     : tr(stages[progress] || '')
   const needsSudo = probe && !probe.privileged && probe.sudoAvailable
   const updateAvailable = probe?.active && probe.target && probe.target !== probe.bridge
-  const enrollOp = probe?.bridge === '0.2.0' && probe.target === '0.2.1' ? 'upgrade' : 'repair'
+  const enrollOp =
+    probe && ['0.2.0', '0.2.1'].includes(probe.bridge) && probe.target === '0.3.0' ? 'upgrade' : 'repair'
   const enrollmentBlocked =
     enrollment &&
     (!probe?.macPilotAvailable ||
@@ -342,7 +345,7 @@ export default function Install({
             <small>
               {tr(
                 upgradeDrive
-                  ? 'Keep the pairing and restart Bridge. After the upgrade, walking and turning use the full range. Take control separately.'
+                  ? 'Keep this pairing and restart Bridge for live joint feedback, camera preview and V377 controls. Walking and turning use the full range. Take control separately.'
                   : 'Keep the existing pairing. Registration restarts Bridge. Each control session needs separate Mac approval.',
               )}
             </small>

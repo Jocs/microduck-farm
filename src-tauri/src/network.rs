@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use std::{
     collections::HashMap,
     net::{Ipv4Addr, SocketAddr},
-    sync::Mutex,
+    sync::{Arc, Mutex, Weak},
     time::Duration,
 };
 use tauri::{AppHandle, State};
@@ -19,7 +19,10 @@ const LOST: &str = "LAN authentication failed or the duck is unreachable.";
 const INVALID: &str = "Invalid request.";
 type Result<T> = std::result::Result<T, String>;
 #[derive(Default)]
-pub struct Links(Mutex<HashMap<String, Link>>);
+pub struct Links {
+    active: Mutex<HashMap<String, Link>>,
+    opening: Mutex<HashMap<String, Weak<tokio::sync::Mutex<()>>>>,
+}
 #[derive(Clone)]
 struct Link {
     client: Client,
@@ -118,8 +121,29 @@ impl Link {
     }
 }
 impl Links {
+    // Serialize discovery and credential updates per duck. A slow open must
+    // never replace a subsequent connection or revive a forgotten profile.
+    // Camera, status, control and close do not wait on this lock.
+    fn open_lock(&self, id: &str) -> Result<Arc<tokio::sync::Mutex<()>>> {
+        let mut opening = self.opening.lock().map_err(|_| LOST)?;
+        opening.retain(|_, lock| lock.strong_count() > 0);
+        let slot = opening.entry(id.to_owned()).or_default();
+        if let Some(lock) = slot.upgrade() {
+            return Ok(lock);
+        }
+        let lock = Arc::new(tokio::sync::Mutex::new(()));
+        *slot = Arc::downgrade(&lock);
+        Ok(lock)
+    }
+    fn for_session(&self, id: &str, session: &str) -> Result<Link> {
+        let link = self.get(id)?;
+        if link.session != session {
+            return Err(LOST.into());
+        }
+        Ok(link)
+    }
     fn get(&self, id: &str) -> Result<Link> {
-        self.0
+        self.active
             .lock()
             .map_err(|_| LOST)?
             .get(id)
@@ -148,7 +172,8 @@ impl Links {
         (d["id"] == id
             && d["simulated"] == false
             && (d["pilot"]["enrolled"] == false
-                || (d["bridge"] == "0.2.0" && d["pilot"]["enrolled"] == true))
+                || (matches!(d["bridge"].as_str(), Some("0.2.0" | "0.2.1"))
+                    && d["pilot"]["enrolled"] == true))
             && d["owner"] == ""
             && self.get(id).ok()?.session == link.session)
             .then_some(link.ip)
@@ -156,7 +181,7 @@ impl Links {
     async fn drop_link(&self, id: &str, session: Option<&str>) {
         // A late close from a previous WebView connection must not tear down
         // a replacement between checking its session and removing the link.
-        let link = self.0.lock().ok().and_then(|mut links| {
+        let link = self.active.lock().ok().and_then(|mut links| {
             if let Some(sid) = session
                 && links.get(id)?.session != sid
             {
@@ -185,6 +210,7 @@ pub async fn local_open(app: AppHandle, links: State<'_, Links>, id: String) -> 
     // A live pinned Link is still required for every local operation.
     let unavailable = json!({"available":false,"onsiteMac":cfg!(target_os = "macos")});
     let key = slot(false, &id)?;
+    let _opening = links.open_lock(&id)?.lock_owned().await;
     let mut access = Access::load(&app, &key)?;
     if access.root.is_empty() || crate::allow_local(&app, false).is_err() {
         return Ok(unavailable);
@@ -206,16 +232,30 @@ pub async fn local_open(app: AppHandle, links: State<'_, Links>, id: String) -> 
         return Ok(unavailable);
     };
     let response = link.open_reply();
-    let prior = links.0.lock().map_err(|_| LOST)?.insert(id, link);
+    let prior = links.active.lock().map_err(|_| LOST)?.insert(id, link);
     if let Some(prior) = prior {
         prior.close().await;
     }
     Ok(response)
 }
 #[tauri::command]
-pub async fn local_status(links: State<'_, Links>, id: String) -> Result<Value> {
-    let link = links.get(&id)?;
+pub async fn local_camera(
+    links: State<'_, Links>,
+    id: String,
+    session: String,
+    request: Value,
+) -> Result<Value> {
+    let link = links.for_session(&id, &session)?;
+    if request["type"] != "camera" || request.to_string().len() > 52000 {
+        return Err(INVALID.into());
+    }
+    link.request("camera", &request).await
+}
+#[tauri::command]
+pub async fn local_status(links: State<'_, Links>, id: String, session: String) -> Result<Value> {
+    let link = links.for_session(&id, &session)?;
     let mut packet = link.request("state", &json!({})).await?;
+    links.for_session(&id, &session)?;
     #[cfg(target_os = "macos")]
     let quick = link
         .gate
@@ -248,6 +288,8 @@ pub async fn local_lock(links: State<'_, Links>, id: String) -> Result<()> {
 #[serde(rename_all = "camelCase")]
 pub struct ApprovalOptions {
     original_drive: bool,
+    #[serde(default)]
+    gamepad: bool,
     quick: bool,
 }
 #[tauri::command]
@@ -277,6 +319,7 @@ pub async fn local_authorize(
         || d["pilot"]["enrolled"] != true
         || d["pilot"]["blocked"] != ""
         || request.original_drive != (d["pilot"]["originalDrive"] == true)
+        || request.gamepad != (d["pilot"]["gamepad"] == true)
     {
         return Err("Check the original console and current feedback.".into());
     }
@@ -300,7 +343,7 @@ pub async fn local_authorize(
         session.clone(),
         generation,
         d["pilot"]["fingerprint"].as_str().ok_or(INVALID)?,
-        request.original_drive,
+        crate::pilot::Scope::from_duck(d),
         recent,
     )
     .await?;
@@ -392,10 +435,13 @@ pub async fn local_intent(links: State<'_, Links>, id: String, command: Value) -
 }
 #[tauri::command]
 pub async fn forget(app: AppHandle, links: State<'_, Links>, id: String, demo: bool) -> Result<()> {
-    if !demo {
-        links.drop_link(&id, None).await
+    let key = slot(demo, &id)?;
+    if demo {
+        return store(&app, &key, None);
     }
-    store(&app, &slot(demo, &id)?, None)
+    let _opening = links.open_lock(&id)?.lock_owned().await;
+    links.drop_link(&id, None).await;
+    store(&app, &key, None)
 }
 fn route(path: &str, demo: bool) -> Result<Option<(&str, &str)>> {
     if matches!(path, "claim" | "peek") || demo && path == "register" {
@@ -505,6 +551,17 @@ pub async fn service(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn opening_one_duck_only_serializes_its_own_retries() {
+        let links = Links::default();
+        let first = links.open_lock("one").unwrap().lock_owned().await;
+        let retry = links.open_lock("one").unwrap();
+        assert!(retry.try_lock().is_err());
+        assert!(links.open_lock("two").unwrap().try_lock().is_ok());
+        drop(first);
+        assert!(retry.try_lock().is_ok());
+    }
     #[cfg(target_os = "macos")]
     #[tokio::test]
     async fn mac_approval_is_scoped_to_the_signed_lan_claim() {
@@ -553,7 +610,11 @@ mod tests {
         assert_eq!(opened["consoleUrl"], "http://127.0.0.1:8091/");
         assert_eq!(opened["session"], link.session);
         let paired = Links::default();
-        paired.0.lock().unwrap().insert(id.into(), link.clone());
+        paired
+            .active
+            .lock()
+            .unwrap()
+            .insert(id.into(), link.clone());
         assert!(paired.enrollment_ip(id).await.is_none());
         let generation = state["duck"]["gen"].as_u64().unwrap();
         let permit =
@@ -665,7 +726,11 @@ mod tests {
         );
         let first = Link::start_port(ip, port, id, &access).await.unwrap();
         let links = Links::default();
-        links.0.lock().unwrap().insert(id.into(), first.clone());
+        links
+            .active
+            .lock()
+            .unwrap()
+            .insert(id.into(), first.clone());
         assert!(links.nearby(&"0".repeat(32)).await.is_none());
         assert!(links.enrollment_ip(&"0".repeat(32)).await.is_none());
         assert_eq!(links.enrollment_ip(id).await, Some(ip));
@@ -696,9 +761,14 @@ mod tests {
         assert!(first.request("state", &json!({})).await.is_err());
         let second = Link::start_port(ip, port, id, &access).await.unwrap();
         assert_ne!(first.session, second.session);
-        links.0.lock().unwrap().insert(id.into(), second.clone());
+        links
+            .active
+            .lock()
+            .unwrap()
+            .insert(id.into(), second.clone());
         links.drop_link(id, Some(&first.session)).await;
-        assert_eq!(links.get(id).unwrap().session, second.session);
+        assert!(links.for_session(id, &first.session).is_err());
+        assert!(links.for_session(id, &second.session).is_ok());
         assert_eq!(
             second.request("state", &json!({})).await.unwrap()["duck"]["owner"],
             ""

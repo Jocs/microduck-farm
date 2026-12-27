@@ -1,6 +1,21 @@
 import XCTest
 
 final class FarmTests: XCTestCase {
+    func testGuideLeavesConsole() {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        app.launch()
+        let web = app.webViews.firstMatch
+        XCTAssertTrue(web.buttons["Add a duck"].waitForExistence(timeout: 20))
+        let docs = web.links["Docs"]
+        XCTAssertTrue(docs.waitForExistence(timeout: 8))
+        docs.tap()
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 8) || app.state == .runningBackgroundSuspended)
+        app.activate()
+        XCTAssertTrue(web.buttons["Add a duck"].waitForExistence(timeout: 8))
+    }
+
     func testChorusStop() throws {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait

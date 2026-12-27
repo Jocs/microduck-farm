@@ -1,7 +1,7 @@
-import { execFileSync } from 'node:child_process'
-import { mkdirSync, readFileSync, readdirSync, mkdtempSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { strict as assert } from 'node:assert'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import sharp from 'sharp'
 
 const logs = '.work/ios-static/Logs/Test'
@@ -16,7 +16,18 @@ const tool = (...args) =>
 tool('export', 'attachments', '--output-path', folder)
 const summary = JSON.parse(tool('get', 'test-results', 'summary'))
 assert.equal(summary.failedTests, 0)
-assert.equal(summary.passedTests, 2)
+const results = JSON.parse(tool('get', 'test-results', 'tests'))
+const passed = new Set()
+function collectPassed(nodes) {
+  for (const node of nodes) {
+    if (node.nodeType === 'Test Case' && node.result === 'Passed') passed.add(node.nodeIdentifier)
+    if (node.children) collectPassed(node.children)
+  }
+}
+collectPassed(results.testNodes)
+for (const test of ['testBundledFarm', 'testChorusStop', 'testGuideLeavesConsole']) {
+  assert.ok(passed.has(`FarmTests/${test}()`), `Missing passing iOS test: ${test}`)
+}
 const timeline = JSON.parse(
   tool('get', 'test-results', 'activities', '--test-id', 'FarmTests/testBundledFarm()'),
 )

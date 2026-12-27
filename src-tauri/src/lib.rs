@@ -37,12 +37,12 @@ const CHECK_MAC: &str =
     "Preflight must confirm this Mac and a compatible device before enrollment.";
 const CHECK_TARGET: &str = "Check the paired duck on authenticated LAN before enrollment.";
 fn enrollment_op(probe: &Value) -> Option<&'static str> {
-    if probe["active"] != true || probe["target"] != "0.2.1" {
+    if probe["active"] != true || probe["target"] != "0.3.0" {
         return None;
     }
     match probe["bridge"].as_str()? {
-        "0.2.0" => Some("upgrade"),
-        "0.2.1" => Some("repair"),
+        "0.2.0" | "0.2.1" => Some("upgrade"),
+        "0.3.0" => Some("repair"),
         _ => None,
     }
 }
@@ -306,6 +306,63 @@ async fn export_diagnostics(app: AppHandle, data: String) -> Result<String> {
     }
     Ok(name)
 }
+// The embedded app only needs fixed sections of the public guide. Do not expose
+// a general URL or shell launcher to the WebView.
+fn guide_url(section: &str) -> Result<String> {
+    let fragment = match section {
+        "" => "",
+        "gamepad" => "#gamepad",
+        "controls" => "#controls",
+        "privacy" => "#privacy",
+        _ => return Err("Unknown guide section.".into()),
+    };
+    Ok(format!("https://microduckfarm.dev/docs{fragment}"))
+}
+
+#[tauri::command]
+async fn open_docs(_app: AppHandle, section: String) -> Result<()> {
+    let url = guide_url(&section)?;
+    #[cfg(target_os = "macos")]
+    let opened = std::process::Command::new("/usr/bin/open")
+        .arg(url)
+        .status()
+        .is_ok_and(|s| s.success());
+    #[cfg(windows)]
+    let opened = std::process::Command::new("explorer.exe")
+        .arg(url)
+        .spawn()
+        .is_ok();
+    #[cfg(target_os = "android")]
+    let opened = vault::call(&_app, "docs", &url, None).is_ok();
+    #[cfg(target_os = "ios")]
+    let opened = open_ios_url(&_app, url);
+    #[cfg(not(any(target_os = "ios", target_os = "macos", windows, target_os = "android")))]
+    let opened = std::process::Command::new("xdg-open")
+        .arg(url)
+        .status()
+        .is_ok_and(|s| s.success());
+    if opened {
+        Ok(())
+    } else {
+        Err("Could not open the guide.".into())
+    }
+}
+
+#[cfg(target_os = "ios")]
+fn open_ios_url(app: &AppHandle, target: String) -> bool {
+    app.run_on_main_thread(move || {
+        use objc2::{class, msg_send, runtime::AnyObject};
+        use objc2_foundation::NSString;
+        // Only an app-defined settings URL or a validated guide section.
+        unsafe {
+            let url: *mut AnyObject = msg_send![class!(NSURL), URLWithString:&*NSString::from_str(&target)];
+            let app: *mut AnyObject = msg_send![class!(UIApplication), sharedApplication];
+            let opts: *mut AnyObject = msg_send![class!(NSDictionary), dictionary];
+            let _: () = msg_send![app, openURL:url, options:opts, completionHandler:std::ptr::null_mut::<AnyObject>()];
+        }
+    }).is_ok()
+}
+
 #[tauri::command]
 async fn system_settings(_app: AppHandle) -> Result<()> {
     #[cfg(target_os = "macos")]
@@ -320,18 +377,8 @@ async fn system_settings(_app: AppHandle) -> Result<()> {
         .is_ok();
     #[cfg(target_os = "android")]
     let result = vault::call(&_app, "settings", "", None).is_ok();
-    #[cfg(target_os="ios")]
- let result=_app.run_on_main_thread(||{
-  use objc2::{class,msg_send,runtime::AnyObject};
-  use objc2_foundation::NSString;
-  // UIKit's application settings URL. No user data or arbitrary URL is accepted.
-  unsafe{
-   let url:*mut AnyObject=msg_send![class!(NSURL),URLWithString:&*NSString::from_str("app-settings:")];
-   let app:*mut AnyObject=msg_send![class!(UIApplication),sharedApplication];
-   let opts:*mut AnyObject=msg_send![class!(NSDictionary),dictionary];
-   let _:()=msg_send![app,openURL:url,options:opts,completionHandler:std::ptr::null_mut::<AnyObject>()];
-  }
- }).is_ok();
+    #[cfg(target_os = "ios")]
+    let result = open_ios_url(&_app, "app-settings:".into());
     #[cfg(not(any(target_os = "ios", target_os = "macos", windows, target_os = "android")))]
     let result = false;
     if result {
@@ -384,11 +431,13 @@ pub fn run() {
         maintain,
         end_maintenance,
         system_settings,
+        open_docs,
         export_diagnostics,
         network::service,
         network::forget,
         network::local_open,
         network::local_status,
+        network::local_camera,
         network::local_authorize,
         network::local_lock,
         network::local_intent,
@@ -402,13 +451,24 @@ pub fn run() {
 mod enrollment_tests {
     use super::*;
     #[test]
+    fn guide_opener_only_accepts_known_sections() {
+        assert_eq!(
+            guide_url("privacy").unwrap(),
+            "https://microduckfarm.dev/docs#privacy"
+        );
+        for bad in ["//other.example", "privacy?key=123", "/app", "file:///tmp"] {
+            assert!(guide_url(bad).is_err());
+        }
+    }
+    #[test]
     fn bound_maintenance_allows_only_the_probed_transition() {
         for (installed, target, active, expected) in [
-            ("0.2.0", "0.2.1", true, Some("upgrade")),
-            ("0.2.1", "0.2.1", true, Some("repair")),
-            ("0.2.0", "0.2.1", false, None),
+            ("0.2.0", "0.3.0", true, Some("upgrade")),
+            ("0.2.1", "0.3.0", true, Some("upgrade")),
+            ("0.3.0", "0.3.0", true, Some("repair")),
+            ("0.2.0", "0.3.0", false, None),
             ("0.2.1", "0.2.0", true, None),
-            ("0.1.0", "0.2.1", true, None),
+            ("0.1.0", "0.3.0", true, None),
         ] {
             let probe = json!({"active":active,"target":target,"bridge":installed});
             assert_eq!(enrollment_op(&probe), expected);

@@ -16,7 +16,7 @@ function deferred<T>() {
 
 function fixture(
   t: TestContext,
-  invoke?: (command: string) => unknown,
+  invoke?: (command: string, args: { session?: string }) => unknown,
   level: 'native' | 'guest' = 'guest',
 ) {
   const messages: Notice[] = []
@@ -116,11 +116,12 @@ test('LAN requests are serialized and closing discards a late response', async (
   const consoleUrl = 'http://192.168.222.234:8091/'
   const { link, timers, messages } = fixture(
     t,
-    (command) => {
+    (command, args) => {
       if (command === 'local_open')
         return { available: true, session: 'test', onsiteMac: true, consoleUrl }
       if (command === 'local_close') return
       assert.equal(command, 'local_status')
+      assert.equal(args.session, 'test')
       reads[index].resolve()
       return responses[index++].promise
     },
@@ -148,6 +149,40 @@ test('LAN requests are serialized and closing discards a late response', async (
   await setImmediate()
   assert.equal(messages.length, 2)
   assert.equal(timers.size, 0)
+})
+
+test('a late LAN open closes only its own session after a retry', async (t) => {
+  const old = deferred<unknown>()
+  const started = deferred<void>()
+  const current = deferred<void>()
+  let calls = 0
+  const closed: (string | undefined)[] = []
+  const { link, timers, messages } = fixture(t, (op, { session }) => {
+    if (op === 'local_open') {
+      if (++calls === 1) {
+        started.resolve()
+        return old.promise
+      }
+      return { available: true, session: 'new' }
+    }
+    if (op === 'local_close') return closed.push(session)
+    assert.equal(op, 'local_status')
+    assert.equal(session, 'new')
+    current.resolve()
+    return new Promise(() => {})
+  })
+  await started.promise
+  link.retry()
+  const [retry] = timers.values()
+  retry.fn()
+  await current.promise
+  old.resolve({ available: true, session: 'old' })
+  await setImmediate()
+  assert.deepEqual(closed, ['old'])
+  assert.deepEqual(
+    messages.filter((m) => m.type === 'connected'),
+    [{ type: 'connected', session: 'new' }],
+  )
 })
 
 test('a delayed authorization check cannot revoke a reconnected terminal', async (t) => {

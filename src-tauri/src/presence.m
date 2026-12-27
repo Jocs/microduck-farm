@@ -26,15 +26,20 @@ uint64_t farm_pilot_epoch(void) {
 
 // Called on a blocking worker. The WebView cannot provide a decision or supply
 // prompt text. Every claim requires an explicit action on a native surface.
-int farm_confirm_pilot(const char *short_id, int original, int quick) {
+int farm_confirm_pilot(const char *short_id, int scope, int quick) {
     @autoreleasepool {
         NSString *duck = [NSString stringWithUTF8String:short_id];
         BOOL chinese = [NSLocale.preferredLanguages.firstObject hasPrefix:@"zh"];
-        NSString *limits = original
+        NSString *limits = scope
             ? (chinese ? @"行走和转向为原装全行程。连续操作不限时，空闲 2 分钟释放。"
                        : @"Full walking and turning range. Control ends after 2 minutes of inactivity.")
             : (chinese ? @"旧版 Bridge 限制行程为 25%，每次最长 2 分钟。"
                        : @"Older Bridge limits travel to 25% and each session to 2 minutes.");
+        if (scope == 2) {
+            limits = [limits stringByAppendingString:(chinese
+                ? @" 此次手柄可捡物、翻滚、右踢、起坐和装死。确认后可卸力或关机。"
+                : @" Includes pickup, roll, right kick, sit/stand and play dead. Torque release and shutdown require confirmation.")];
+        }
         NSString *title = [NSString stringWithFormat:(chinese
             ? @"现场接管 Microduck #%@？" : @"Take on-site control of Microduck #%@?"), duck];
         __block BOOL approved = NO;

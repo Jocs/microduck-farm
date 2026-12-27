@@ -22,7 +22,7 @@ import { useEffect, useRef, useState } from 'react'
 import { blocker, choirBlock, padSteps } from '../../core/device'
 import { type Failure, failures, type Mode, modes, shortId } from '../../core/protocol'
 import { noteAt, tempo } from '../../core/score'
-import { url } from '../api'
+import { DocsLink } from './DocsLink'
 import type { Farm } from '../farm'
 import { useTranslation } from '../i18n'
 import { Dialog, Feedback, Portrait } from '../ui'
@@ -866,7 +866,7 @@ export function Controller({ farm, close }: Props) {
           {tr(
             'Use the on-site desktop or mobile manager. Hardware repair is locked until the V377 interfaces are verified.',
           )}{' '}
-          <a href={url('/docs#gamepad')}>{tr('Guide')}</a>
+          <DocsLink section="gamepad">{tr('Guide')}</DocsLink>
         </div>
       ) : busy ? (
         <p>{tr('Stop driving and end the chorus before connecting a controller.')}</p>
