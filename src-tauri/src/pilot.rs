@@ -16,33 +16,45 @@ const DOMAIN: &[u8] = b"microduck-farm/local-pilot/v1\n";
 
 const ORIGINAL_DOMAIN: &[u8] = b"microduck-farm/local-pilot/v2/kissqy-v377\n";
 const GAMEPAD_DOMAIN: &[u8] = b"microduck-farm/local-pilot/v3/gamepad-v377\n";
+const GAMEPAD_LEFT_KICK_DOMAIN: &[u8] = b"microduck-farm/local-pilot/v4/gamepad-v377-lb\n";
 
 // The scope is included in the native prompt, quick-confirmation cache,
 // signed payload and signature domain. Never widen an existing approval.
 #[derive(Clone, Copy, PartialEq)]
 #[repr(i32)]
 pub enum Scope {
-    Legacy,
-    Original,
-    Gamepad,
+    Legacy = 0,
+    Original = 1,
+    Gamepad = 2,
+    GamepadLeftKick = 3,
 }
 
 impl Scope {
-    pub fn from_duck(duck: &serde_json::Value) -> Self {
-        if duck["pilot"]["originalDrive"] != true {
-            Self::Legacy
-        } else if duck["pilot"]["gamepad"] == true {
-            Self::Gamepad
-        } else {
-            Self::Original
+    pub fn from_flags(original: bool, gamepad: bool, left_kick: bool) -> Option<Self> {
+        match (original, gamepad, left_kick) {
+            (false, false, false) => Some(Self::Legacy),
+            (true, false, false) => Some(Self::Original),
+            (true, true, false) => Some(Self::Gamepad),
+            (true, true, true) => Some(Self::GamepadLeftKick),
+            _ => None,
         }
+    }
+    pub fn from_duck(duck: &serde_json::Value) -> Option<Self> {
+        let pilot = duck["pilot"].as_object()?;
+        // Older Bridges omit newer capability flags. Reject malformed ones.
+        let flag = |name| {
+            pilot
+                .get(name)
+                .map_or(Some(false), serde_json::Value::as_bool)
+        };
+        Self::from_flags(flag("originalDrive")?, flag("gamepad")?, flag("leftKick")?)
     }
 }
 
 const RECHECK: Duration = Duration::from_secs(5 * 60);
 
 unsafe extern "C" {
-    fn farm_watch_pilot();
+    fn farm_watch_pilot(session_event: extern "C" fn(u8, bool));
     fn farm_pilot_epoch() -> u64;
     fn farm_confirm_pilot(short_id: *const c_char, scope: i32, quick: i32) -> i32;
 }
@@ -80,7 +92,7 @@ pub struct Verification {
 
 pub fn observe() {
     // SAFETY: called once on the main thread during application setup.
-    unsafe { farm_watch_pilot() }
+    unsafe { farm_watch_pilot(vault::session::event) }
 }
 
 fn epoch() -> u64 {
@@ -176,7 +188,7 @@ impl Gate {
         v.matches(
             id,
             session,
-            Scope::from_duck(duck),
+            Scope::from_duck(duck)?,
             p["fingerprint"].as_str()?,
         )
         .then(|| v.clone())
@@ -195,13 +207,8 @@ impl Permit {
         id: &str,
         session: String,
         generation: u64,
-        original: bool,
+        scope: Scope,
     ) -> Self {
-        let scope = if original {
-            Scope::Original
-        } else {
-            Scope::Legacy
-        };
         Self {
             verified: Verification {
                 signer: Arc::new(signer),
@@ -274,6 +281,10 @@ impl Permit {
     pub fn sign(self, session: &str, generation: u64, body: &[u8]) -> Result<String, String> {
         let claim: serde_json::Value = serde_json::from_slice(body).map_err(|_| DENIED)?;
         let (domain, data) = match self.verified.scope {
+            Scope::GamepadLeftKick => (
+                GAMEPAD_LEFT_KICK_DOMAIN,
+                serde_json::json!({"confirm":true,"value":"gamepad-v377-lb"}),
+            ),
             Scope::Gamepad => (
                 GAMEPAD_DOMAIN,
                 serde_json::json!({"confirm":true,"value":"gamepad-v377"}),
@@ -316,7 +327,11 @@ mod tests {
             ID,
             SESSION.into(),
             7,
-            original,
+            if original {
+                Scope::Original
+            } else {
+                Scope::Legacy
+            },
         )
     }
     #[test]
@@ -331,6 +346,61 @@ mod tests {
             pad.sign(SESSION, 7, &body).unwrap(),
             hex::encode(expected.to_bytes())
         );
+    }
+    #[test]
+    fn left_kick_requires_its_exact_claim_and_a_separate_signature_domain() {
+        let pad = |scope| {
+            let mut p = sample(true);
+            p.verified.scope = scope;
+            p
+        };
+        let claim = |data| {
+            serde_json::to_vec(
+                &json!({"op":"claim","duck":ID,"session":SESSION,"gen":7,"data":data}),
+            )
+            .unwrap()
+        };
+        let body = claim(json!({"confirm":true,"value":"gamepad-v377-lb"}));
+        for scope in [Scope::Legacy, Scope::Original, Scope::Gamepad] {
+            assert!(pad(scope).sign(SESSION, 7, &body).is_err());
+        }
+        let permit = pad(Scope::GamepadLeftKick);
+        let domain: &[u8] = b"microduck-farm/local-pilot/v4/gamepad-v377-lb\n";
+        let expected = permit.verified.signer.sign(&[domain, &body].concat());
+        assert_eq!(
+            permit.sign(SESSION, 7, &body).unwrap(),
+            hex::encode(expected.to_bytes())
+        );
+        for data in [
+            json!({"confirm":true,"value":"gamepad-v377"}),
+            json!({"confirm":false,"value":"gamepad-v377-lb"}),
+            json!({"confirm":true,"value":"gamepad-v377-lb","extra":true}),
+        ] {
+            assert!(
+                pad(Scope::GamepadLeftKick)
+                    .sign(SESSION, 7, &claim(data))
+                    .is_err()
+            );
+        }
+    }
+    #[test]
+    fn quick_confirmation_cannot_cross_left_kick_scope() {
+        let mut verified = sample(true).verified;
+        let key = hex::encode(Sha256::digest(verified.signer.verifying_key().as_bytes()));
+        let mut duck = json!({"id":ID,"owner":"","pilot":{"enrolled":true,"released":true,"blocked":"",
+            "input":"","pending":"","originalDrive":true,"gamepad":true,"fingerprint":key}});
+        let mut gate = Gate::default();
+        for scope in [Scope::Gamepad, Scope::GamepadLeftKick] {
+            verified.scope = scope;
+            gate.recent = Some(verified.clone());
+            for enabled in [false, true] {
+                duck["pilot"]["leftKick"] = json!(enabled);
+                assert_eq!(
+                    gate.quick(ID, SESSION, &duck).is_some(),
+                    enabled == (scope == Scope::GamepadLeftKick)
+                );
+            }
+        }
     }
     #[test]
     fn quick_confirmation_is_local_non_sliding_and_requires_a_clean_release() {

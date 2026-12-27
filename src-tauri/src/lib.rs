@@ -23,6 +23,39 @@ struct Maintenance {
 struct CheckedHost {
     fingerprint: String,
     enroll_for: Option<String>,
+    trust: HostTrust,
+}
+#[derive(PartialEq)]
+enum HostTrust {
+    New,
+    Recognized,
+    Changed,
+}
+impl CheckedHost {
+    fn new(fingerprint: String, saved: Option<&str>, enroll_for: Option<String>) -> Self {
+        let trust = match saved {
+            None => HostTrust::New,
+            Some(old) if old == fingerprint => HostTrust::Recognized,
+            Some(_) => HostTrust::Changed,
+        };
+        Self {
+            fingerprint,
+            enroll_for,
+            trust,
+        }
+    }
+
+    // This one-use native result controls replacement. SSH still checks the
+    // actual peer's key during login before sending the password.
+    fn confirm(&self, fingerprint: &str, confirmed: bool, replace: bool) -> Result<bool> {
+        if !confirmed
+            || self.fingerprint != fingerprint
+            || (self.trust == HostTrust::Changed && !replace)
+        {
+            return Err(CHECK.into());
+        }
+        Ok(self.trust != HostTrust::Recognized)
+    }
 }
 struct MaintenanceSession {
     client: ssh::Session,
@@ -36,14 +69,17 @@ const SIGN_IN: &str = "Sign in again to read the actual installation state.";
 const CHECK_MAC: &str =
     "Preflight must confirm this Mac and a compatible device before enrollment.";
 const CHECK_TARGET: &str = "Check the paired duck on authenticated LAN before enrollment.";
+fn can_upgrade_enrolled(bridge: &Value) -> bool {
+    matches!(bridge.as_str(), Some("0.2.0" | "0.2.1" | "0.3.0" | "0.3.1"))
+}
 fn enrollment_op(probe: &Value) -> Option<&'static str> {
-    if probe["active"] != true || probe["target"] != "0.3.0" {
+    if probe["active"] != true || probe["target"] != "0.3.2" {
         return None;
     }
-    match probe["bridge"].as_str()? {
-        "0.2.0" | "0.2.1" => Some("upgrade"),
-        "0.3.0" => Some("repair"),
-        _ => None,
+    if can_upgrade_enrolled(&probe["bridge"]) {
+        Some("upgrade")
+    } else {
+        (probe["bridge"] == probe["target"]).then_some("repair")
     }
 }
 fn record_probe(result: &mut Value) -> bool {
@@ -96,21 +132,18 @@ async fn check_host(
     } else {
         ssh::parse(&address)?
     };
-    let old = vault::read(&app, &format!("host-{ip}"))?;
-    let fingerprint = ssh::fingerprint(ip, 22).await?;
-    let changed = old.as_ref().is_some_and(|s| s != &fingerprint);
+    // Serialize the snapshot with any sign-in still committing its host key.
     let mut hosts = state.hosts.lock().await;
     hosts.clear();
-    hosts.insert(
-        ip,
-        CheckedHost {
-            fingerprint: fingerprint.clone(),
-            enroll_for,
-        },
-    );
-    Ok(
-        json!({"user":user,"ip":ip,"fingerprint":fingerprint,"changed":changed,"trusted":old.is_some()&&!changed}),
-    )
+    let old = vault::read(&app, &format!("host-{ip}"))?;
+    let checked = CheckedHost::new(ssh::fingerprint(ip, 22).await?, old.as_deref(), enroll_for);
+    let response = json!({
+        "user": user, "ip": ip, "fingerprint": checked.fingerprint,
+        "changed": checked.trust == HostTrust::Changed,
+        "trusted": checked.trust == HostTrust::Recognized,
+    });
+    hosts.insert(ip, checked);
+    Ok(response)
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -138,25 +171,23 @@ async fn sign_in(
     } = login;
     let secret = Zeroizing::new(password);
     let (user, ip) = ssh::parse(&address)?;
-    let checked = state.hosts.lock().await.remove(&ip).ok_or(CHECK)?;
-    if !confirmed || checked.fingerprint != fingerprint {
-        return Err(CHECK.into());
-    }
+    let mut hosts = state.hosts.lock().await;
+    let checked = hosts.remove(&ip).ok_or(CHECK)?;
+    let save_host = checked.confirm(&fingerprint, confirmed, replace)?;
     if let Some(id) = &checked.enroll_for
         && enrollment_ip(&app, id).await? != ip
     {
         return Err(CHECK_TARGET.into());
     }
-    let host = format!("host-{ip}");
-    if !replace && vault::read(&app, &host)?.is_some_and(|s| s != fingerprint) {
-        return Err(CHECK.into());
-    }
     let mut link = state.link.lock().await;
     if let Some(mut old) = link.take() {
         old.client.disconnect().await
     }
-    let mut client = ssh::Session::login(ip, 22, user, secret, fingerprint.clone()).await?;
-    vault::store(&app, &host, Some(&fingerprint))?;
+    let mut client = ssh::Session::login(ip, 22, user, secret, fingerprint).await?;
+    if save_host {
+        vault::store(&app, &format!("host-{ip}"), Some(&checked.fingerprint))?;
+    }
+    drop(hosts);
     let mut result = client
         .run("probe", |event| {
             let _ = progress.send(event.into());
@@ -249,7 +280,8 @@ async fn maintain(
             credential,
             ip: Some(client.ip),
         }
-        .save(&app, &key)?;
+        .save(&app, &key)
+        .await?;
         return Ok(json!({"id":id}));
     }
     if !matches!(op.as_str(), "probe" | "uninstall") {
@@ -387,16 +419,42 @@ async fn system_settings(_app: AppHandle) -> Result<()> {
         Err("Open system settings and allow Local Network access.".into())
     }
 }
+// Keep the OS close/minimize/zoom buttons, resize handles and fullscreen support.
+#[cfg(target_os = "macos")]
+pub fn configure_mac_window(window: &mut tauri::utils::config::WindowConfig) {
+    window.title_bar_style = tauri::TitleBarStyle::Overlay;
+    window.hidden_title = true;
+    window.traffic_light_position =
+        Some(tauri::utils::config::LogicalPosition { x: 12.0, y: 12.0 });
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let context = tauri::generate_context!();
+    #[cfg(target_os = "macos")]
+    let context = {
+        let mut context = context;
+        for window in &mut context.config_mut().app.windows {
+            if window.label == "main" {
+                configure_mac_window(window);
+            }
+        }
+        context
+    };
     let app = tauri::Builder::default()
         .manage(Maintenance::default())
         .manage(network::Links::default());
+    // The mobile and desktop WebViews share a bundle. A narrow desktop
+    // window must not enter the phone's orientation-driven controls.
+    #[cfg(mobile)]
+    let app = app.append_invoke_initialization_script("\nwindow.__FARM_MOBILE__ = true;\n");
     #[cfg(target_os = "macos")]
-    let app = app.setup(|_| {
-        pilot::observe();
-        Ok(())
-    });
+    let app = app
+        .append_invoke_initialization_script("\nwindow.__FARM_MACOS__ = true;\n")
+        .setup(|_| {
+            pilot::observe();
+            Ok(())
+        });
     #[cfg(target_os = "android")]
     let app = app.plugin(
         tauri::plugin::Builder::<tauri::Wry>::new("farm-vault")
@@ -433,9 +491,16 @@ pub fn run() {
         system_settings,
         open_docs,
         export_diagnostics,
+        vault::retry_storage,
         network::service,
         network::forget,
         network::local_open,
+        #[cfg(target_os = "macos")]
+        network::local_prepare_webpad,
+        #[cfg(target_os = "macos")]
+        network::local_cancel_webpad,
+        #[cfg(target_os = "macos")]
+        network::local_open_console,
         network::local_status,
         network::local_camera,
         network::local_authorize,
@@ -443,13 +508,28 @@ pub fn run() {
         network::local_intent,
         network::local_close
     ])
-    .run(tauri::generate_context!())
+    .run(context)
     .expect("MicroDuck Farm could not start");
 }
 
 #[cfg(test)]
 mod enrollment_tests {
     use super::*;
+    #[test]
+    fn host_check_only_saves_new_or_explicitly_replaced_fingerprints() {
+        for (saved, replace, expected) in [
+            (None, false, Ok(true)),
+            (Some("current"), false, Ok(false)),
+            (Some("current"), true, Ok(false)),
+            (Some("previous"), false, Err(CHECK.to_owned())),
+            (Some("previous"), true, Ok(true)),
+        ] {
+            let checked = CheckedHost::new("current".into(), saved, None);
+            assert_eq!(checked.confirm("current", true, replace), expected);
+            assert!(checked.confirm("current", false, replace).is_err());
+            assert!(checked.confirm("other", true, replace).is_err());
+        }
+    }
     #[test]
     fn guide_opener_only_accepts_known_sections() {
         assert_eq!(
@@ -463,12 +543,16 @@ mod enrollment_tests {
     #[test]
     fn bound_maintenance_allows_only_the_probed_transition() {
         for (installed, target, active, expected) in [
-            ("0.2.0", "0.3.0", true, Some("upgrade")),
-            ("0.2.1", "0.3.0", true, Some("upgrade")),
-            ("0.3.0", "0.3.0", true, Some("repair")),
-            ("0.2.0", "0.3.0", false, None),
+            ("0.2.0", "0.3.2", true, Some("upgrade")),
+            ("0.2.1", "0.3.2", true, Some("upgrade")),
+            ("0.3.0", "0.3.2", true, Some("upgrade")),
+            ("0.3.1", "0.3.2", true, Some("upgrade")),
+            ("0.3.2", "0.3.2", true, Some("repair")),
+            ("0.3.1", "0.3.2", false, None),
+            ("0.3.1", "0.3.1", true, None),
+            ("0.3.3", "0.3.2", true, None),
             ("0.2.1", "0.2.0", true, None),
-            ("0.1.0", "0.3.0", true, None),
+            ("0.1.0", "0.3.2", true, None),
         ] {
             let probe = json!({"active":active,"target":target,"bridge":installed});
             assert_eq!(enrollment_op(&probe), expected);

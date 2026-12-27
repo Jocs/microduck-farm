@@ -15,7 +15,8 @@ const UNREACHABLE: &str =
 const INTERRUPTED: &str =
     "Transfer interrupted. Reconnect and check the installed version before retrying.";
 const CHANGED: &str = "Host identity changed. Verify the duck and its SSH fingerprint on site.";
-const ARCHIVE: &[u8] = include_bytes!("../../artifacts/duck-bridge-linux-arm64.gz");
+// Keep one copy of the Bridge payload for both hashing and transmission.
+static ARCHIVE: &[u8] = include_bytes!("../../artifacts/duck-bridge-linux-arm64.gz");
 const SUMS: &str = include_str!("../../artifacts/SHA256SUMS");
 const TRANSFER: &str = include_str!("transfer.sh");
 const SUDO_PROMPT: &[u8] = b"[farm-sudo]";

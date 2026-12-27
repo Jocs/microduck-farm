@@ -1,13 +1,24 @@
 import type { Skin } from '../core/protocol'
 export const isNative = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
+export const isDesktop = () => isNative() && !('__FARM_MOBILE__' in window)
+export const isMacWindow = () => isDesktop() && '__FARM_MACOS__' in window
 export async function native<T>(op: string, args: Record<string, unknown> = {}) {
   if (!isNative()) throw new Error('Use the installed app for on-site maintenance.')
   const { invoke } = await import('@tauri-apps/api/core')
   try {
     return await invoke<T>(op, args)
   } catch (e) {
+    if (e instanceof Error) throw e
     throw new Error(String(e))
   }
+}
+const storageDenied = 'Secure storage unavailable. Unlock this device and check app permissions.'
+export function isStorageDenied(error: unknown) {
+  return isNative() && error instanceof Error && error.message === storageDenied
+}
+// Only a user action may clear the native denial for this one credential.
+export function retryStorage(demo: boolean, id: string) {
+  return native<void>('retry_storage', { id, demo })
 }
 export class APIError extends Error {
   constructor(

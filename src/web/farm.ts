@@ -13,7 +13,16 @@ import {
   type Skin,
   uid,
 } from '../core/protocol'
-import { api, type Invitation, isNative, native, type Ticket, unit } from './api'
+import {
+  api,
+  type Invitation,
+  isNative,
+  isStorageDenied,
+  native,
+  retryStorage,
+  type Ticket,
+  unit,
+} from './api'
 import { type PathInfo, pathInfo, Transport } from './transport'
 
 const storeKey = (demo: boolean) => (demo ? 'farm.sandbox.1' : 'farm.devices.1')
@@ -161,12 +170,21 @@ export class Farm {
     this.notices.delete(this.current)
     this.emit()
   }
+  private async lockPilot(id: string, session: string) {
+    try {
+      await native('local_lock', { id, session })
+    } catch {
+      // An old prompt cannot invalidate a replacement LAN connection.
+      if (!this.stopped && this.sessions.get(id) === session) this.connections.get(id)?.retry()
+    }
+  }
   async authorizePilot(signal: AbortSignal, quick = false) {
     const id = this.current,
       session = this.sid,
       generation = this.activeDuck.gen,
       originalDrive = this.duck?.pilot?.originalDrive === true,
-      gamepad = this.duck?.pilot?.gamepad === true
+      gamepad = this.duck?.pilot?.gamepad === true,
+      leftKick = gamepad && this.duck?.pilot?.leftKick === true
     const ready = () =>
       !signal.aborted &&
       !this.stopped &&
@@ -179,26 +197,32 @@ export class Farm {
       this.localPilot(id) &&
       (this.duck?.pilot?.originalDrive === true) === originalDrive &&
       (this.duck?.pilot?.gamepad === true) === gamepad &&
+      (this.duck?.pilot?.leftKick === true) === leftKick &&
       (!quick || this.duck?.pilot?.quickConfirm === true) &&
       !this.duck?.owner &&
       !this.duck?.pilot?.blocked &&
       !this.blocked.size &&
       !!readMotion(this.activeDuck, this.age())
     if (!ready()) throw new Error('Check the original console and current feedback.')
-    await native('local_authorize', {
-      id,
-      session,
-      generation,
-      options: { originalDrive, gamepad, quick },
-    })
-    if (!ready()) throw new Error('Mac authorization cancelled or expired.')
-    return this.send(
-      'claim',
-      originalDrive
-        ? { confirm: true, value: gamepad ? 'gamepad-v377' : 'kissqy-v377' }
-        : { confirm: true },
-      id,
-    )
+    const cancel = () => void this.lockPilot(id, session)
+    signal.addEventListener('abort', cancel, { once: true })
+    try {
+      await native('local_authorize', {
+        id,
+        session,
+        generation,
+        options: { originalDrive, gamepad, leftKick, quick },
+      })
+      if (!ready()) {
+        // A permit may have arrived after cancellation or a telemetry change.
+        await this.lockPilot(id, session)
+        throw new Error('Mac authorization cancelled or expired.')
+      }
+      const value = leftKick ? 'gamepad-v377-lb' : gamepad ? 'gamepad-v377' : 'kissqy-v377'
+      return await this.send('claim', originalDrive ? { confirm: true, value } : { confirm: true }, id)
+    } finally {
+      signal.removeEventListener('abort', cancel)
+    }
   }
   get pairingRevision() {
     return this.pairEvent
@@ -212,6 +236,26 @@ export class Farm {
   }
   info(id = this.current) {
     return this.routes.get(id) || pathInfo()
+  }
+  pauseStorage(id: string) {
+    const info = this.routes.get(id)
+    if (!info || info.storagePaused) return
+    info.storagePaused = 'request'
+    this.emit()
+  }
+  async resumeStorage(id: string) {
+    const info = this.routes.get(id)
+    if (!info?.storagePaused) return
+    await retryStorage(this.demo, id)
+    if (this.stopped || info !== this.routes.get(id)) return
+    const connection = this.connections.get(id)
+    if (connection) connection.resumeStorage()
+    else {
+      delete info.storagePaused
+      const profile = this.profiles.find((p) => p.id === id)
+      if (profile && profile.link !== 'local') this.connect(profile)
+    }
+    this.emit()
   }
   private save() {
     if (!this.temporary)
@@ -504,12 +548,18 @@ export class Farm {
         cb.fn(m.receipt)
         if (
           (!silent.has(cb.op) || m.receipt.stage === 'rejected') &&
+          !(
+            this.blocked.has(id) &&
+            this.notices.get(id)?.stage === 'unknown' &&
+            m.receipt.stage !== 'unknown'
+          ) &&
           !(m.receipt.stage === 'accepted' && this.ducks.get(id)?.pilot?.completed === reply) &&
           (cb.op !== 'query' || this.notices.get(id)?.id === reply)
         )
           this.notices.set(id, m.receipt)
       } else if (
         m.receipt.stage === 'rejected' &&
+        !(m.receipt.op === 'drive' && m.receipt.reason === 'No active button press to renew.') &&
         ['drive', 'aim', 'target'].includes(m.receipt.op) &&
         this.ducks.get(id)?.owner === this.sessions.get(id)
       ) {
@@ -642,9 +692,7 @@ export class Farm {
     if (id === this.current || !this.profiles.some((p) => p.id === id)) return
     const source = this.current
     this.camera(false, source)
-    const clearVerification = this.localPilot(source)
-      ? native('local_lock', { id: source }).catch(() => this.connections.get(source)?.retry())
-      : null
+    const clearVerification = this.localPilot(source) ? this.lockPilot(source, this.sid) : null
     await this.release(source)
     await clearVerification
     if (source !== this.current) return
@@ -684,7 +732,13 @@ export class Farm {
     } else if (p.level === 'native') {
       existing.level = 'native'
       existing.name = p.name
-      this.connections.get(p.id)?.retry()
+      const connection = this.connections.get(p.id)
+      if (connection && !connection.info.storagePaused) connection.retry()
+      else {
+        // Native binding has already stored a replacement grant for this duck.
+        connection?.close()
+        this.connect(existing)
+      }
     }
     this.save()
     this.emit()
@@ -736,19 +790,26 @@ export class Farm {
       throw new Error('End the chorus before removing a member.')
     await this.release(id)
     if (this.blocked.has(id)) throw new Error('Stop unconfirmed. Check on site before removing.')
-    if (p?.link === 'sandbox' || (p?.link === 'bridge' && p.level === 'guest')) {
-      await this.connections.get(id)?.leave()
-      try {
-        await unit(this.demo, id, p.level === 'owner' ? 'wipe' : 'remove')
-      } catch (e) {
-        if (!(e instanceof Error && /revoked|Unknown duck/.test(e.message))) {
-          this.connect(p)
-          throw e
+    if (!p) return
+    // Retrying a confirmed removal must not reopen the device in the background.
+    if (this.info(id).storagePaused && p.link !== 'local') await retryStorage(this.demo, id)
+    try {
+      if (p.link === 'sandbox' || (p.link === 'bridge' && p.level === 'guest')) {
+        await this.connections.get(id)?.leave()
+        this.connections.delete(id)
+        try {
+          await unit(this.demo, id, p.level === 'owner' ? 'wipe' : 'remove')
+        } catch (e) {
+          if (!(e instanceof Error && /revoked|Unknown duck/.test(e.message))) throw e
         }
       }
-    }
-    if (p?.link !== 'local' && isNative()) {
-      await native('forget', { id, demo: this.demo })
+      if (p.link !== 'local' && isNative()) await native('forget', { id, demo: this.demo })
+    } catch (e) {
+      if (isStorageDenied(e)) {
+        this.pauseStorage(id)
+        if (!this.connections.has(id)) this.message(id, { type: 'offline' })
+      } else if (!this.connections.has(id)) this.connect(p)
+      throw e
     }
     this.forget(id)
   }

@@ -1,0 +1,10 @@
+{
+  "identifier": "mac-window",
+  "description": "Drag and double-click the original window using the custom Mac header.",
+  "platforms": ["macOS"],
+  "windows": ["main"],
+  "permissions": [
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize"
+  ]
+}

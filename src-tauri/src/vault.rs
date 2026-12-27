@@ -1,10 +1,13 @@
+#[cfg(target_os = "macos")]
+pub(crate) mod session;
+
 use serde::{Deserialize, Serialize};
 use std::net::Ipv4Addr;
 use tauri::AppHandle;
 use zeroize::{Zeroize, Zeroizing};
 const SERVICE: &str = "dev.microduckfarm.app.v1";
 const DENIED: &str = "Secure storage unavailable. Unlock this device and check app permissions.";
-#[derive(Default, Deserialize, Serialize)]
+#[derive(Clone, Default, Deserialize, Serialize)]
 pub struct Access {
     pub credential: String,
     pub root: String,
@@ -28,17 +31,54 @@ pub fn valid_id(id: &str) -> bool {
             .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
 }
 impl Access {
-    pub fn save(&self, app: &AppHandle, key: &str) -> Result<(), String> {
-        let s = Zeroizing::new(serde_json::to_string(self).map_err(|_| DENIED)?);
+    fn save_record(app: &AppHandle, key: &str, record: Option<&Self>) -> Result<(), String> {
+        let Some(record) = record else {
+            return store(app, key, None);
+        };
+        let s = Zeroizing::new(serde_json::to_string(record).map_err(|_| DENIED)?);
         store(app, key, Some(&s))
     }
-    pub fn load(app: &AppHandle, key: &str) -> Result<Self, String> {
+    fn load_record(app: &AppHandle, key: &str) -> Result<Self, String> {
         let value = Zeroizing::new(
             read(app, key)?.ok_or("Authorization missing or revoked. Add this duck again.")?,
         );
         serde_json::from_str(&value).map_err(|_| DENIED.into())
     }
+    pub async fn load(app: &AppHandle, key: &str) -> Result<Self, String> {
+        #[cfg(target_os = "macos")]
+        return session::load(app, key).await;
+        #[cfg(not(target_os = "macos"))]
+        Self::load_record(app, key)
+    }
+    pub async fn save(self, app: &AppHandle, key: &str) -> Result<(), String> {
+        #[cfg(target_os = "macos")]
+        return session::save(app, key, Some(self), false).await;
+        #[cfg(not(target_os = "macos"))]
+        Self::save_record(app, key, Some(&self))
+    }
+    pub async fn refresh(self, app: &AppHandle, key: &str) -> Result<(), String> {
+        #[cfg(target_os = "macos")]
+        return session::save(app, key, Some(self), true).await;
+        #[cfg(not(target_os = "macos"))]
+        self.save(app, key).await
+    }
+    pub async fn delete(app: &AppHandle, key: &str) -> Result<(), String> {
+        #[cfg(target_os = "macos")]
+        return session::save(app, key, None, false).await;
+        #[cfg(not(target_os = "macos"))]
+        Self::save_record(app, key, None)
+    }
 }
+#[tauri::command]
+pub fn retry_storage(id: String, demo: bool) -> Result<(), String> {
+    let key = slot(demo, &id)?;
+    #[cfg(target_os = "macos")]
+    session::retry(&key)?;
+    #[cfg(not(target_os = "macos"))]
+    let _ = key;
+    Ok(())
+}
+
 #[cfg(any(target_os = "macos", target_os = "ios"))]
 pub fn read(_: &AppHandle, key: &str) -> Result<Option<String>, String> {
     match security_framework::passwords::get_generic_password(SERVICE, key) {

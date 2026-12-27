@@ -1,14 +1,17 @@
 import { LinkStats } from '../core/connection'
 import { type Command, type Notice, type Profile, valid } from '../core/protocol'
-import { APIError, base, isNative, native, unit } from './api'
+import { APIError, base, isNative, isStorageDenied, native, unit } from './api'
 import { BridgeVideo, gatherOffer, type VideoSignal } from './bridge-video'
 
 export type PathInfo = {
   state: string
   route: string
   onsiteMac?: boolean
+  storagePaused?: 'request' | 'connection'
   /** Local Mac UI only. Never read an address from a duck status or save it in the profile. */
   consoleUrl?: string
+  /** At most one automatic check per LAN session and device boot, even across tab changes. */
+  webpadBoot?: number
   delay: number | null
   cameraError?: 'Video connection failed' | 'No video frames received'
   frameReceived: number
@@ -78,6 +81,7 @@ export class Transport {
   }
   private async connect() {
     if (this.closed) return
+    if (this.info.storagePaused) return this.retry()
     const i = ++this.incarnation
     this.update(this.retries ? 'Reconnecting' : 'Connecting')
     const id = this.profile.id
@@ -87,7 +91,11 @@ export class Transport {
           ({ available: true; session: string; consoleUrl?: string | null } | { available: false }) & {
             onsiteMac?: boolean
           }
-        >('local_open', { id }).catch(() => null)
+        >('local_open', { id }).catch((error) => {
+          // Falling back to a socket ticket would read the same credential.
+          if (isStorageDenied(error)) throw error
+          return null
+        })
         if (this.closed || this.incarnation !== i) {
           if (packet?.available)
             void native('local_close', { id, session: packet.session }).catch(() => undefined)
@@ -130,6 +138,7 @@ export class Transport {
           return
         }
       }
+      if (this.info.storagePaused) return this.retry()
       const ticket = isNative() ? await unit<{ key: string }>(this.demo, id, 'socket-ticket') : null
       if (this.closed || this.incarnation !== i) return
       const suffix = base(this.demo) + 'd/' + id + '/ws'
@@ -158,8 +167,8 @@ export class Transport {
           clearTimeout(this.timeoutTimer)
           this.timeoutTimer = window.setTimeout(() => this.retry('Connection timed out'), 15000)
           const attempt = this.negotiation
-          void this.rtc(attempt).catch(() => {
-            if (attempt === this.negotiation) this.retry('Media negotiation failed')
+          void this.rtc(attempt).catch((error) => {
+            if (attempt === this.negotiation) this.retry('Media negotiation failed', error)
           })
           return
         }
@@ -199,13 +208,14 @@ export class Transport {
       if (e instanceof Error && /revoked|authorization missing|unknown duck/i.test(e.message)) {
         this.notify({ type: 'revoked' })
         this.close()
-      } else this.retry('Check network')
+      } else this.retry('Check network', e)
     }
   }
   private async diagnose(i: number) {
     try {
       await unit(this.demo, this.profile.id, 'status')
     } catch (e) {
+      if (isStorageDenied(e) && i >= this.authenticated) return this.retry('Check network', e)
       if (
         e instanceof APIError &&
         [403, 404].includes(e.status) &&
@@ -402,6 +412,7 @@ export class Transport {
   private teardown() {
     ++this.incarnation
     delete this.info.consoleUrl
+    delete this.info.webpadBoot
     clearTimeout(this.timeoutTimer)
     clearTimeout(this.retryTimer)
     this.stopMedia()
@@ -416,10 +427,17 @@ export class Transport {
     this.ws?.close()
     this.ws = undefined
   }
-  retry(reason = 'Reconnecting') {
+  retry(reason = 'Reconnecting', error?: unknown) {
     if (this.closed) return
     this.teardown()
     this.info.route = 'Negotiating'
+    if (this.info.storagePaused || isStorageDenied(error)) {
+      this.info.storagePaused = 'connection'
+      this.info.failure = 'Secure storage paused'
+      this.update(this.info.failure)
+      this.notify({ type: 'offline' })
+      return
+    }
     if (!['Reconnecting', 'Opening video'].includes(reason)) this.info.failure = reason
     this.update(reason)
     this.notify({ type: 'offline' })
@@ -427,6 +445,16 @@ export class Transport {
       () => void this.connect(),
       Math.min(12000, 420 * 2 ** this.retries++),
     )
+  }
+  resumeStorage() {
+    if (this.closed || !this.info.storagePaused) return
+    const reconnect = this.info.storagePaused === 'connection'
+    delete this.info.storagePaused
+    // A failed terminal-list lookup does not invalidate an existing LAN link.
+    if (!reconnect) return
+    this.info.failure = ''
+    this.retries = 0
+    void this.connect()
   }
   async leave() {
     const ws = this.ws

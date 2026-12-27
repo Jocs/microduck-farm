@@ -1,7 +1,7 @@
 use crate::{
     discovery,
     ssh::local,
-    vault::{Access, slot, store, valid_id},
+    vault::{Access, slot, valid_id},
 };
 use reqwest::{Certificate, Client, header::SET_COOKIE, redirect::Policy};
 use serde_json::{Value, json};
@@ -13,6 +13,9 @@ use std::{
 };
 use tauri::{AppHandle, State};
 use zeroize::Zeroizing;
+#[cfg(target_os = "macos")]
+mod webpad;
+
 const CLOUD: &str = "https://microduckfarm.dev";
 const OFFLINE: &str = "Unable to reach Farm. Check the connection and try again.";
 const LOST: &str = "LAN authentication failed or the duck is unreachable.";
@@ -33,6 +36,8 @@ struct Link {
     auth: std::sync::Arc<Zeroizing<String>>,
     #[cfg(target_os = "macos")]
     gate: std::sync::Arc<Mutex<crate::pilot::Gate>>,
+    #[cfg(target_os = "macos")]
+    webpad: Arc<webpad::Check>,
 }
 impl Link {
     fn new(ip: Ipv4Addr, port: u16, id: &str, access: &Access) -> Result<Self> {
@@ -61,6 +66,8 @@ impl Link {
             auth: std::sync::Arc::new(Zeroizing::new(access.credential.clone())),
             #[cfg(target_os = "macos")]
             gate: Default::default(),
+            #[cfg(target_os = "macos")]
+            webpad: Default::default(),
         })
     }
     async fn request(&self, path: &str, data: &Value) -> Result<Value> {
@@ -90,13 +97,16 @@ impl Link {
     async fn start(ip: Ipv4Addr, id: &str, access: &Access) -> Result<Self> {
         Self::start_port(ip, 47631, id, access).await
     }
+    fn console_url(&self) -> String {
+        format!("http://{}:8091/", self.ip)
+    }
     fn open_reply(&self) -> Value {
         // Only the pinned peer selects the address. This never opens the
         // upstream webpad or sends it a session, credential or command.
         let mac = cfg!(target_os = "macos");
         json!({
             "available": true, "session": self.session, "onsiteMac": mac,
-            "consoleUrl": mac.then(|| format!("http://{}:8091/", self.ip))
+            "consoleUrl": mac.then(|| self.console_url())
         })
     }
     async fn close(self) {
@@ -142,6 +152,37 @@ impl Links {
         }
         Ok(link)
     }
+    fn lock_session(&self, id: &str, session: &str) -> Result<()> {
+        let link = self.for_session(id, session)?;
+        #[cfg(target_os = "macos")]
+        link.gate.lock().map_err(|_| LOST)?.clear();
+        #[cfg(not(target_os = "macos"))]
+        let _ = link;
+        Ok(())
+    }
+    #[cfg(target_os = "macos")]
+    fn current_gate<'a>(
+        &self,
+        link: &'a Link,
+        revision: u64,
+    ) -> Result<std::sync::MutexGuard<'a, crate::pilot::Gate>> {
+        let current = self.for_session(&link.id, &link.session)?;
+        if !local(link.ip) || link.ip != current.ip || !Arc::ptr_eq(&current.gate, &link.gate) {
+            return Err(LOST.into());
+        }
+        let gate = link.gate.lock().map_err(|_| LOST)?;
+        if gate.revision != revision {
+            return Err("Mac authorization cancelled or expired.".into());
+        }
+        Ok(gate)
+    }
+    #[cfg(target_os = "macos")]
+    fn check_webpad_session(&self, link: &Link, revision: u64) -> Result<()> {
+        if self.current_gate(link, revision)?.permit.is_some() {
+            return Err(LOST.into());
+        }
+        Ok(())
+    }
     fn get(&self, id: &str) -> Result<Link> {
         self.active
             .lock()
@@ -172,8 +213,7 @@ impl Links {
         (d["id"] == id
             && d["simulated"] == false
             && (d["pilot"]["enrolled"] == false
-                || (matches!(d["bridge"].as_str(), Some("0.2.0" | "0.2.1"))
-                    && d["pilot"]["enrolled"] == true))
+                || (crate::can_upgrade_enrolled(&d["bridge"]) && d["pilot"]["enrolled"] == true))
             && d["owner"] == ""
             && self.get(id).ok()?.session == link.session)
             .then_some(link.ip)
@@ -211,7 +251,7 @@ pub async fn local_open(app: AppHandle, links: State<'_, Links>, id: String) -> 
     let unavailable = json!({"available":false,"onsiteMac":cfg!(target_os = "macos")});
     let key = slot(false, &id)?;
     let _opening = links.open_lock(&id)?.lock_owned().await;
-    let mut access = Access::load(&app, &key)?;
+    let mut access = Access::load(&app, &key).await?;
     if access.root.is_empty() || crate::allow_local(&app, false).is_err() {
         return Ok(unavailable);
     }
@@ -224,8 +264,13 @@ pub async fn local_open(app: AppHandle, links: State<'_, Links>, id: String) -> 
         && let Some(host) = hosts.first()
         && let Ok(l) = Link::start(host.ip, &id, &access).await
     {
-        access.ip = Some(host.ip);
-        access.save(&app, &key)?;
+        if access.ip != Some(host.ip) {
+            access.ip = Some(host.ip);
+            if let Err(error) = access.refresh(&app, &key).await {
+                l.close().await;
+                return Err(error);
+            }
+        }
         link = Some(l)
     }
     let Some(link) = link else {
@@ -274,14 +319,129 @@ pub async fn local_status(links: State<'_, Links>, id: String, session: String) 
     }
     Ok(packet)
 }
+
+// An empty input mode on a freshly booted V377 is ambiguous. Allow only
+// inspection of an otherwise idle pad. Never treat it as a drive mode or
+// relax the independent approval and input checks.
+#[cfg(target_os = "macos")]
+fn idle_webpad_status(d: &Value, id: &str, elapsed: Duration) -> bool {
+    let pilot = &d["pilot"];
+    let m = &d["motionReport"];
+    let (Some(now), Some(sampled), Some(source_age)) = (
+        d["now"].as_u64(),
+        d["sampled"].as_u64(),
+        m["sourceAgeMs"].as_f64(),
+    ) else {
+        return false;
+    };
+    now >= sampled
+        && source_age >= 0.0
+        && source_age + (now - sampled) as f64 + elapsed.as_secs_f64() * 1000.0 <= 1000.0
+        && d["id"] == id
+        && d["simulated"] == false
+        && d["online"] == true
+        && d["service"] == true
+        && d["app"] == "1.0.377"
+        && d["firmware"] == "65d6914-feetech-ft6-control.141"
+        && d["phase"] == "control"
+        && d["owner"] == ""
+        && d["requester"] == ""
+        && matches!(d["external"].as_str(), Some("" | "Unknown owner"))
+        && d["imu"] == true
+        && d["reportedJoints"] == 15
+        && d["volts"]
+            .as_f64()
+            .is_some_and(|v| (7.0..=8.5).contains(&v))
+        && d["hottest"].as_f64().is_some_and(|t| t < 60.0)
+        && pilot["enrolled"] == true
+        && pilot["input"] == ""
+        && pilot["pending"] == ""
+        && pilot["blocked"]
+            == "Release other inputs and select walking mode in the original console."
+        && m["input"] == ""
+        && m["controlled"] == false
+        && m["gamepad"] == false
+        && m["active"] == "none"
+        && m["homed"].is_boolean()
+        && m["policyEnabled"] == false
+}
+
+#[cfg(target_os = "macos")]
+fn check_webpad_link(
+    window: &tauri::Window,
+    links: &Links,
+    link: &Link,
+    revision: u64,
+) -> Result<()> {
+    if window.label() != "main" || !window.is_focused().unwrap_or(false) {
+        return Err(INVALID.into());
+    }
+    links.check_webpad_session(link, revision)
+}
+
+#[cfg(target_os = "macos")]
+async fn idle_webpad_link(
+    window: &tauri::Window,
+    links: &Links,
+    id: &str,
+    session: &str,
+) -> Result<(Link, u64)> {
+    let link = links.for_session(id, session)?;
+    // A duck switch invalidates the gate even if its background link stays up.
+    let revision = link.gate.lock().map_err(|_| LOST)?.revision;
+    check_webpad_link(window, links, &link, revision)?;
+    let started = std::time::Instant::now();
+    let state = link.request("state", &json!({})).await?;
+    check_webpad_link(window, links, &link, revision)?;
+    if !idle_webpad_status(&state["duck"], id, started.elapsed()) {
+        return Err("Check the original console and current feedback.".into());
+    }
+    Ok((link, revision))
+}
+
+#[cfg(target_os = "macos")]
 #[tauri::command]
-pub async fn local_lock(links: State<'_, Links>, id: String) -> Result<()> {
-    let link = links.get(&id)?;
-    #[cfg(target_os = "macos")]
-    link.gate.lock().map_err(|_| LOST)?.clear();
-    #[cfg(not(target_os = "macos"))]
-    let _ = link;
+pub async fn local_prepare_webpad(
+    window: tauri::Window,
+    links: State<'_, Links>,
+    id: String,
+    session: String,
+) -> Result<()> {
+    webpad::prepare(&window, &links, &id, &session).await
+}
+
+#[cfg(target_os = "macos")]
+#[tauri::command]
+pub fn local_cancel_webpad(links: State<'_, Links>, id: String, session: String) -> Result<()> {
+    links.for_session(&id, &session)?.webpad.cancel();
     Ok(())
+}
+
+// Explicit fallback only. Neither the WebView nor the status payload may
+// choose the scheme, host, port or path passed to the system browser.
+#[cfg(target_os = "macos")]
+#[tauri::command]
+pub async fn local_open_console(
+    window: tauri::Window,
+    links: State<'_, Links>,
+    id: String,
+    session: String,
+) -> Result<()> {
+    let (link, _) = idle_webpad_link(&window, &links, &id, &session).await?;
+    if std::process::Command::new("/usr/bin/open")
+        .arg(link.console_url())
+        .output()
+        .is_ok_and(|result| result.status.success())
+    {
+        Ok(())
+    } else {
+        Err("Could not open the original web console.".into())
+    }
+}
+
+#[tauri::command]
+pub fn local_lock(links: State<'_, Links>, id: String, session: String) -> Result<()> {
+    links.lock_session(&id, &session)
 }
 #[cfg(target_os = "macos")]
 #[derive(Default, serde::Deserialize)]
@@ -290,7 +450,17 @@ pub struct ApprovalOptions {
     original_drive: bool,
     #[serde(default)]
     gamepad: bool,
+    #[serde(default)]
+    left_kick: bool,
     quick: bool,
+}
+#[cfg(target_os = "macos")]
+impl ApprovalOptions {
+    fn scope_for(&self, duck: &Value) -> Option<crate::pilot::Scope> {
+        use crate::pilot::Scope;
+        let requested = Scope::from_flags(self.original_drive, self.gamepad, self.left_kick)?;
+        (Scope::from_duck(duck)? == requested).then_some(requested)
+    }
 }
 #[tauri::command]
 #[cfg(target_os = "macos")]
@@ -305,26 +475,32 @@ pub async fn local_authorize(
 ) -> Result<()> {
     static PROMPT: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
     let _prompt = PROMPT.try_lock().map_err(|_| INVALID)?;
-    let link = links.get(&id)?;
+    let link = links.for_session(&id, &session)?;
+    // Capture the revision before awaiting the Bridge. A switch or cancel
+    // during that read must invalidate the request before any native prompt.
+    let start_revision = link.gate.lock().map_err(|_| LOST)?.revision;
     let approved_window = || window.label() == "main" && window.is_focused().unwrap_or(false);
-    if !approved_window() || link.session != session {
+    if !approved_window() {
         return Err(INVALID.into());
     }
     let request = options.unwrap_or_default();
     let check = link.request("state", &json!({})).await?;
     let d = &check["duck"];
+    const CHECK_FEEDBACK: &str = "Check the original console and current feedback.";
     if d["id"] != id
         || d["gen"] != generation
         || d["owner"] != ""
         || d["pilot"]["enrolled"] != true
         || d["pilot"]["blocked"] != ""
-        || request.original_drive != (d["pilot"]["originalDrive"] == true)
-        || request.gamepad != (d["pilot"]["gamepad"] == true)
     {
-        return Err("Check the original console and current feedback.".into());
+        return Err(CHECK_FEEDBACK.into());
+    }
+    let scope = request.scope_for(d).ok_or(CHECK_FEEDBACK)?;
+    if !approved_window() {
+        return Err("Mac authorization cancelled or expired.".into());
     }
     let (revision, recent) = {
-        let mut gate = link.gate.lock().map_err(|_| LOST)?;
+        let mut gate = links.current_gate(&link, start_revision)?;
         let recent = if request.quick {
             Some(
                 gate.quick(&id, &session, d)
@@ -343,7 +519,7 @@ pub async fn local_authorize(
         session.clone(),
         generation,
         d["pilot"]["fingerprint"].as_str().ok_or(INVALID)?,
-        crate::pilot::Scope::from_duck(d),
+        scope,
         recent,
     )
     .await?;
@@ -355,16 +531,10 @@ pub async fn local_authorize(
         }
         tokio::time::sleep(Duration::from_millis(30)).await;
     }
-    if links.get(&id)?.session != session || !approved_window() {
+    if !approved_window() {
         return Err("Mac authorization cancelled or expired.".into());
     }
-    {
-        let mut gate = link.gate.lock().map_err(|_| LOST)?;
-        if gate.revision != revision {
-            return Err("Mac authorization cancelled or expired.".into());
-        }
-        gate.permit = Some(permit);
-    }
+    links.current_gate(&link, revision)?.permit = Some(permit);
     let pending = std::sync::Arc::downgrade(&link.gate);
     tokio::spawn(async move {
         tokio::time::sleep(Duration::from_secs(4)).await;
@@ -437,11 +607,11 @@ pub async fn local_intent(links: State<'_, Links>, id: String, command: Value) -
 pub async fn forget(app: AppHandle, links: State<'_, Links>, id: String, demo: bool) -> Result<()> {
     let key = slot(demo, &id)?;
     if demo {
-        return store(&app, &key, None);
+        return Access::delete(&app, &key).await;
     }
     let _opening = links.open_lock(&id)?.lock_owned().await;
     links.drop_link(&id, None).await;
-    store(&app, &key, None)
+    Access::delete(&app, &key).await
 }
 fn route(path: &str, demo: bool) -> Result<Option<(&str, &str)>> {
     if matches!(path, "claim" | "peek") || demo && path == "register" {
@@ -468,6 +638,21 @@ fn route(path: &str, demo: bool) -> Result<Option<(&str, &str)>> {
     }
     Err(INVALID.into())
 }
+// If secure storage refuses a brand new demo grant, the local simulator
+// remains the owner. Only roll back the just-created, still unshared room.
+fn created_sandbox(
+    demo: bool,
+    path: &str,
+    status: reqwest::StatusCode,
+    requested: Option<&str>,
+    returned: &str,
+) -> bool {
+    demo && path == "register"
+        && status == reqwest::StatusCode::CREATED
+        && valid_id(returned)
+        && requested == Some(returned)
+}
+
 #[tauri::command]
 pub async fn service(
     app: AppHandle,
@@ -490,7 +675,7 @@ pub async fn service(
     let mut access = None;
     if let Some((id, _)) = scope {
         let key = slot(demo, id)?;
-        let auth = Access::load(&app, &key)?;
+        let auth = Access::load(&app, &key).await?;
         req = req.bearer_auth(&auth.credential);
         access = Some(auth)
     }
@@ -517,17 +702,30 @@ pub async fn service(
         let id = out["id"].as_str().ok_or(INVALID)?;
         let key = slot(demo, id)?;
         let secret = secret.ok_or("Credential exchange failed.")?;
-        Access {
+        let grant = Access {
             credential: secret.as_str().into(),
             root: String::new(),
             ip: None,
+        };
+        if let Err(error) = grant.save(&app, &key).await {
+            if created_sandbox(demo, &path, status, data.get("id").map(String::as_str), id) {
+                // Use the transient response only, never retry a denied Keychain
+                // request. An unreachable temporary room expires on the server.
+                let _ = client
+                    .post(format!("{CLOUD}/api/demo/v1/d/{id}/wipe"))
+                    .header("X-Farm-Native", "1")
+                    .bearer_auth(secret.as_str())
+                    .json(&json!({}))
+                    .send()
+                    .await;
+            }
+            return Err(error);
         }
-        .save(&app, &key)?;
     }
     if let Some((id, op)) = scope {
         let key = slot(demo, id)?;
         if matches!(op, "wipe" | "remove") {
-            store(&app, &key, None)?
+            Access::delete(&app, &key).await?
         }
         if op == "status"
             && !demo
@@ -543,7 +741,7 @@ pub async fn service(
         {
             Certificate::from_pem(root.as_bytes()).map_err(|_| LOST)?;
             auth.root = root;
-            auth.save(&app, &key)?
+            auth.refresh(&app, &key).await?
         }
     }
     Ok(out)
@@ -551,6 +749,170 @@ pub async fn service(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn approval_options_must_match_all_bridge_capabilities() {
+        use crate::pilot::Scope;
+        for (flags, scope) in [
+            (json!({"originalDrive":false}), Scope::Legacy),
+            (json!({"originalDrive":true}), Scope::Original),
+            (json!({"originalDrive":true,"gamepad":true}), Scope::Gamepad),
+            (
+                json!({"originalDrive":true,"gamepad":true,"leftKick":true}),
+                Scope::GamepadLeftKick,
+            ),
+        ] {
+            let mut options = flags.clone();
+            options["quick"] = json!(false);
+            let request: ApprovalOptions = serde_json::from_value(options).unwrap();
+            let mut duck = json!({"pilot":flags});
+            assert!(request.scope_for(&duck) == Some(scope));
+            duck["pilot"]["leftKick"] = json!(!request.left_kick);
+            assert!(request.scope_for(&duck).is_none());
+            duck["pilot"]["leftKick"] = json!("true");
+            assert!(request.scope_for(&duck).is_none());
+        }
+        let inconsistent =
+            json!({"originalDrive":true,"gamepad":false,"leftKick":true,"quick":true});
+        let request: ApprovalOptions = serde_json::from_value(inconsistent.clone()).unwrap();
+        assert!(request.scope_for(&json!({"pilot":inconsistent})).is_none());
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn webpad_requires_fresh_idle_v377_with_only_the_input_mode_missing() {
+        let id = "0123456789abcdef0123456789abcdef";
+        let mut d = json!({
+            "id": id, "online": true, "service": true, "simulated": false,
+            "app": "1.0.377", "firmware": "65d6914-feetech-ft6-control.141",
+            "phase": "control", "owner": "", "requester": "", "external": "Unknown owner",
+            "now": 2000, "sampled": 1800, "imu": true, "reportedJoints": 15,
+            "volts": 7.4, "hottest": 41,
+            "motionReport": {"input": "", "controlled": false, "gamepad": false,
+                "active": "none", "sourceAgeMs": 700, "homed": false, "policyEnabled": false},
+            "pilot": {"enrolled": true, "pending": "", "input": "",
+                "blocked": "Release other inputs and select walking mode in the original console."}
+        });
+        for version in ["0.2.0", "0.2.1", "0.3.0", "0.3.1", "0.3.2"] {
+            d["bridge"] = json!(version);
+            assert!(idle_webpad_status(&d, id, Duration::from_millis(100)));
+        }
+        assert!(!idle_webpad_status(&d, id, Duration::from_millis(101)));
+        assert!(!idle_webpad_status(&d, "other", Duration::ZERO));
+        for (path, value) in [
+            ("/owner", json!("occupied")),
+            ("/external", json!("Original console")),
+            ("/simulated", json!(true)),
+            ("/service", json!(false)),
+            ("/phase", json!("maintenance")),
+            ("/firmware", json!("control.141")),
+            ("/sampled", json!(2001)),
+            ("/imu", json!(null)),
+            ("/reportedJoints", json!(14)),
+            ("/volts", json!(6.9)),
+            ("/volts", json!(8.6)),
+            ("/hottest", json!(60)),
+            ("/pilot/enrolled", json!(false)),
+            ("/pilot/blocked", json!("")),
+            ("/pilot/input", json!("drive")),
+            ("/pilot/pending", json!("home")),
+            ("/motionReport/input", json!("head")),
+            ("/motionReport/input", json!(null)),
+            ("/motionReport/controlled", json!(true)),
+            ("/motionReport/gamepad", json!(true)),
+            ("/motionReport/active", json!("explore")),
+            ("/motionReport/policyEnabled", json!(true)),
+            ("/motionReport/sourceAgeMs", json!(-1)),
+            ("/motionReport", json!(null)),
+        ] {
+            let mut blocked = d.clone();
+            *blocked.pointer_mut(path).unwrap() = value;
+            assert!(!idle_webpad_status(&blocked, id, Duration::ZERO), "{path}");
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    fn mac_link_fixture() -> Link {
+        Link {
+            client: Client::builder().no_proxy().build().unwrap(),
+            ip: [192, 168, 1, 12].into(),
+            port: 47631,
+            id: "0123456789abcdef0123456789abcdef".into(),
+            session: "local session".into(),
+            auth: Default::default(),
+            gate: Default::default(),
+            webpad: Default::default(),
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn cancelled_preflight_and_late_prompt_cannot_restore_a_permit() {
+        use crate::pilot::{Permit, Scope};
+        let link = mac_link_fixture();
+        let links = Links::default();
+        let store = |l: Link| {
+            links.active.lock().unwrap().insert(l.id.clone(), l);
+        };
+        store(link.clone());
+        // Switch while the preflight read is outstanding.
+        let start = link.gate.lock().unwrap().revision;
+        links.lock_session(&link.id, &link.session).unwrap();
+        assert!(links.current_gate(&link, start).is_err());
+        // Cancel after a prompt has started or its answer has just arrived.
+        let approval = link.gate.lock().unwrap().revision;
+        let permit = Permit::fixture(
+            ed25519_dalek::SigningKey::from_bytes(&[5; 32]),
+            &link.id,
+            link.session.clone(),
+            7,
+            Scope::GamepadLeftKick,
+        );
+        links.current_gate(&link, approval).unwrap().permit = Some(permit);
+        links.lock_session(&link.id, &link.session).unwrap();
+        assert!(link.gate.lock().unwrap().permit.is_none());
+        assert!(links.current_gate(&link, approval).is_err());
+        // A late cancellation for the old session must not lock its replacement.
+        let replacement = Link {
+            session: "new session".into(),
+            ..mac_link_fixture()
+        };
+        store(replacement.clone());
+        assert!(links.lock_session(&link.id, &link.session).is_err());
+        assert!(links.current_gate(&replacement, 0).is_ok());
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn webpad_target_cannot_follow_a_replaced_or_locked_link() {
+        let link = mac_link_fixture();
+        let links = Links::default();
+        let store = |l: Link| {
+            links.active.lock().unwrap().insert(l.id.clone(), l);
+        };
+        assert_eq!(link.console_url(), "http://192.168.1.12:8091/");
+        store(link.clone());
+        links.check_webpad_session(&link, 0).unwrap();
+        link.gate.lock().unwrap().clear();
+        assert!(links.check_webpad_session(&link, 0).is_err());
+        links.check_webpad_session(&link, 1).unwrap();
+        let mut replacement = link.clone();
+        replacement.session = "new session".into();
+        store(replacement);
+        assert!(links.check_webpad_session(&link, 1).is_err());
+        store(Link {
+            gate: Default::default(),
+            ..link.clone()
+        });
+        assert!(links.check_webpad_session(&link, 1).is_err());
+        let remote = Link {
+            ip: [203, 0, 113, 7].into(),
+            ..link
+        };
+        store(remote.clone());
+        assert!(links.check_webpad_session(&remote, 1).is_err());
+    }
 
     #[tokio::test]
     async fn opening_one_duck_only_serializes_its_own_retries() {
@@ -565,7 +927,7 @@ mod tests {
     #[cfg(target_os = "macos")]
     #[tokio::test]
     async fn mac_approval_is_scoped_to_the_signed_lan_claim() {
-        use crate::pilot::Permit;
+        use crate::pilot::{Permit, Scope};
         use ed25519_dalek::SigningKey;
         use std::io::{BufRead, BufReader, Write};
         use std::process::{Command, Stdio};
@@ -617,8 +979,15 @@ mod tests {
             .insert(id.into(), link.clone());
         assert!(paired.enrollment_ip(id).await.is_none());
         let generation = state["duck"]["gen"].as_u64().unwrap();
-        let permit =
-            || Permit::fixture(signer.clone(), id, link.session.clone(), generation, false);
+        let permit = || {
+            Permit::fixture(
+                signer.clone(),
+                id,
+                link.session.clone(),
+                generation,
+                Scope::Legacy,
+            )
+        };
         let make = |seq| {
             json!({"v":1,"op":"claim","seq":seq,"id":format!("test-{seq}"),"gen":generation,
             "at":state["duck"]["now"],"ttl":950,"duck":id,"session":link.session,"data":{"confirm":true}})
@@ -650,7 +1019,13 @@ mod tests {
         let mut original = make(5);
         original["gen"] = json!(generation);
         original["data"]["value"] = json!("kissqy-v377");
-        let p = Permit::fixture(signer, id, link.session.clone(), generation, true);
+        let p = Permit::fixture(
+            signer.clone(),
+            id,
+            link.session.clone(),
+            generation,
+            Scope::Original,
+        );
         let proof = p
             .sign(
                 &link.session,
@@ -662,9 +1037,51 @@ mod tests {
         assert_eq!(result["receipt"]["stage"], "executed");
         let s = link.request("state", &json!({})).await.unwrap();
         assert_eq!(s["duck"]["pilot"]["originalDrive"], true);
+        assert_eq!(s["duck"]["pilot"]["leftKick"], false);
+        release["seq"] = json!(6);
+        release["id"] = json!("test-6");
+        release["gen"] = s["duck"]["gen"].clone();
+        let result = link.request("intent", &release).await.unwrap();
+        assert_eq!(result["receipt"]["stage"], "executed");
+        let latest = link.request("state", &json!({})).await.unwrap();
+        let generation = latest["duck"]["gen"].as_u64().unwrap();
+        let scope = Scope::from_duck(&latest["duck"]).unwrap();
+        assert!(scope == Scope::GamepadLeftKick);
+        let mut pad = make(7);
+        pad["gen"] = json!(generation);
+        pad["data"]["value"] = json!("gamepad-v377-lb");
+        let proof = Permit::fixture(signer, id, link.session.clone(), generation, scope)
+            .sign(
+                &link.session,
+                generation,
+                &serde_json::to_vec(&pad).unwrap(),
+            )
+            .unwrap();
+        let result = link.submit("intent", &pad, Some(proof)).await.unwrap();
+        assert_eq!(result["receipt"]["stage"], "executed");
+        let s = link.request("state", &json!({})).await.unwrap();
+        assert_eq!(s["duck"]["pilot"]["leftKick"], true);
         link.request("close", &json!({})).await.unwrap();
         child.stdin.take();
         assert!(child.wait().unwrap().success());
+    }
+    #[test]
+    fn failed_save_can_only_undo_the_matching_new_demo_registration() {
+        use reqwest::StatusCode;
+        let id = "0123456789abcdef0123456789abcdef";
+        let new = StatusCode::CREATED;
+        assert!(created_sandbox(true, "register", new, Some(id), id));
+        assert!(!created_sandbox(false, "register", new, Some(id), id));
+        assert!(!created_sandbox(true, "claim", new, Some(id), id));
+        assert!(!created_sandbox(
+            true,
+            "register",
+            StatusCode::OK,
+            Some(id),
+            id
+        ));
+        assert!(!created_sandbox(true, "register", new, Some("other"), id));
+        assert!(!created_sandbox(true, "register", new, Some(".."), ".."));
     }
     #[test]
     fn no_proxy_or_maintenance_via_service() {
