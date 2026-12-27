@@ -5,10 +5,12 @@ import { useTranslation } from '../i18n'
 export function DocsLink({
   section,
   className,
+  label,
   children,
 }: {
   section: '' | 'gamepad' | 'controls' | 'privacy'
   className?: string
+  label?: string
   children: ReactNode
 }) {
   const tr = useTranslation()
@@ -18,6 +20,8 @@ export function DocsLink({
   return (
     <a
       href={href}
+      aria-label={label}
+      title={label}
       className={className}
       onClick={(e) => {
         if (!isNative()) return

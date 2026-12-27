@@ -68,6 +68,8 @@ const actions = {
   ],
 } as const
 type Op = keyof typeof actions
+const enrollmentTarget = '0.3.2'
+const upgradeVersions = ['0.2.0', '0.2.1', '0.3.0', '0.3.1']
 const stages: Record<string, string> = {
   upload: 'Transferring the package',
   checking: 'Checking the archive and executable',
@@ -94,7 +96,7 @@ export default function Install({
   const [stage, step] = useState<Stage>('nearby')
   const [target] = useState(() => ({ id: farm.current, name: farm.selected?.name }))
   const [upgradeDrive] = useState(
-    () => enrollment && ['0.2.0', '0.2.1'].includes(farm.duck?.bridge ?? '') && farm.localPilot(),
+    () => enrollment && upgradeVersions.includes(farm.duck?.bridge ?? '') && farm.localPilot(),
   )
   const [address, edit] = useState(enrollment ? 'radxa' : '')
   const [host, setHost] = useState<Host>()
@@ -294,12 +296,12 @@ export default function Install({
     : tr(stages[progress] || '')
   const needsSudo = probe && !probe.privileged && probe.sudoAvailable
   const updateAvailable = probe?.active && probe.target && probe.target !== probe.bridge
-  const enrollOp =
-    probe && ['0.2.0', '0.2.1'].includes(probe.bridge) && probe.target === '0.3.0' ? 'upgrade' : 'repair'
+  const enrollOp = probe && upgradeVersions.includes(probe.bridge) ? 'upgrade' : 'repair'
   const enrollmentBlocked =
     enrollment &&
     (!probe?.macPilotAvailable ||
       !probe.active ||
+      probe.target !== enrollmentTarget ||
       (enrollOp === 'repair' && probe.bridge !== probe.target) ||
       (upgradeDrive && enrollOp !== 'upgrade') ||
       target.id !== farm.current)

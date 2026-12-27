@@ -12,10 +12,50 @@ import {
   Users,
 } from 'lucide-react'
 import { shortId } from '../../core/protocol'
-import { type Access, api, incoming, type Invitation, isNative, type Ticket, unit } from '../api'
+import {
+  type Access,
+  api,
+  incoming,
+  type Invitation,
+  isDesktop,
+  isNative,
+  isStorageDenied,
+  retryStorage,
+  type Ticket,
+  unit,
+} from '../api'
 import { Dialog, Portrait } from '../ui'
 import type { Farm } from '../farm'
 type Close = () => void
+export function StorageRetry({ retry, compact }: { retry: () => Promise<void>; compact?: boolean }) {
+  const tr = useTranslation()
+  const [busy, setBusy] = useState(false)
+  const [error, fail] = useState('')
+  return (
+    <div className={compact ? 'stack' : 'banner issue storage-retry'} role="alert">
+      {!compact && <span>{tr('Secure storage paused. Unlock your device and retry when ready.')}</span>}
+      <button
+        type="button"
+        className={compact ? 'text-button' : 'button small'}
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true)
+          fail('')
+          try {
+            await retry()
+          } catch (e) {
+            fail((e as Error).message)
+          } finally {
+            setBusy(false)
+          }
+        }}
+      >
+        {tr('Retry secure storage')}
+      </button>
+      {error && <span className="error">{tr(error)}</span>}
+    </div>
+  )
+}
 function Countdown({ expires }: { expires: number }) {
   const tr = useTranslation()
   const [sec, tick] = useState(() => Math.ceil((expires - Date.now()) / 1000))
@@ -36,6 +76,7 @@ export function PairIn({ farm, back, done }: { farm: Farm; back: Close; done: Cl
   const [value, change] = useState(incoming?.value || '')
   const [preview, set] = useState<Invitation>()
   const [waiting, wait] = useState(false)
+  const [paused, pause] = useState(false)
   const [busy, lock] = useState(false)
   const [error, fail] = useState('')
   const [customName, label] = useState<string>()
@@ -81,13 +122,14 @@ export function PairIn({ farm, back, done }: { farm: Farm; back: Close; done: Cl
       }
       change('')
     } catch (e) {
-      fail((e as Error).message)
+      if (isStorageDenied(e)) pause(true)
+      else fail((e as Error).message)
     } finally {
       lock(false)
     }
   }
   useEffect(() => {
-    if (!waiting || !preview) return
+    if (!waiting || !preview || paused) return
     let active = true,
       timeout = 0
     const poll = async () => {
@@ -106,6 +148,7 @@ export function PairIn({ farm, back, done }: { farm: Farm; back: Close; done: Cl
         if (active) timeout = window.setTimeout(poll, 1650)
       } catch (e) {
         if (!active) return
+        if (isStorageDenied(e)) return pause(true)
         if (/revoked|missing|expired|denied/i.test((e as Error).message)) {
           fail('Request declined or expired. Ask the manager to try again.')
           wait(false)
@@ -118,13 +161,13 @@ export function PairIn({ farm, back, done }: { farm: Farm; back: Close; done: Cl
       active = false
       clearTimeout(timeout)
     }
-  }, [waiting, preview, demo])
+  }, [waiting, preview, demo, paused])
   return (
     <form
       className="stack"
       onSubmit={(e) => {
         e.preventDefault()
-        if (!waiting) void (preview ? request() : lookup())
+        if (!waiting && !paused) void (preview ? request() : lookup())
       }}
     >
       <div className="eyebrow">
@@ -169,7 +212,15 @@ export function PairIn({ farm, back, done }: { farm: Farm; back: Close; done: Cl
             </div>
           </div>
           <Countdown expires={preview.expires} />
-          {waiting ? (
+          {paused ? (
+            <StorageRetry
+              retry={async () => {
+                await retryStorage(demo, preview.id)
+                pause(false)
+                if (!waiting) await request()
+              }}
+            />
+          ) : waiting ? (
             <div className="callout">
               <Radio />
               {tr('Waiting for approval. Check {terminal}Device settings on the original terminal.', {
@@ -219,23 +270,35 @@ export function Devices({ farm }: { farm: Farm }) {
   const [confirm, ask] = useState<string>()
   const [revoked, note] = useState('')
   const [copy, copied] = useState(false)
+  const desktop = isDesktop()
   const ready = p.link !== 'local' && p.level !== 'guest'
+  const paused = farm.info(p.id).storagePaused
   const pairingRevision = farm.pairingRevision
   const load = useCallback(async () => {
-    if (!ready) return
+    if (!ready || farm.info(p.id).storagePaused) return
     try {
       update(await unit(farm.demo, p.id, 'terminals'))
       syncFail('')
     } catch (e) {
-      syncFail((e as Error).message)
+      if (isStorageDenied(e)) farm.pauseStorage(p.id)
+      else syncFail((e as Error).message)
     }
-  }, [ready, farm.demo, p.id])
+  }, [ready, farm, p.id])
   useEffect(() => {
-    if (!ready || pairingRevision !== farm.pairingRevision) return
-    void load()
-    const timer = setInterval(load, 7000)
-    return () => clearInterval(timer)
-  }, [ready, farm, pairingRevision, load])
+    if (!ready || paused || pairingRevision !== farm.pairingRevision) return
+    let active = true,
+      timer = 0
+    const poll = async () => {
+      // A system permission prompt can outlive the normal refresh interval.
+      await load()
+      if (active) timer = window.setTimeout(poll, 7000)
+    }
+    void poll()
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [ready, paused, farm, pairingRevision, load])
   const perform = async (op: 'issue' | 'confirm' | 'deny' | 'revoke', id?: string) => {
     lock(true)
     fail('')
@@ -265,7 +328,10 @@ export function Devices({ farm }: { farm: Farm }) {
       }
       await load()
     } catch (e) {
-      fail((e as Error).message)
+      if (isStorageDenied(e)) {
+        ask(undefined)
+        farm.pauseStorage(p.id)
+      } else fail((e as Error).message)
     } finally {
       lock(false)
     }
@@ -277,6 +343,7 @@ export function Devices({ farm }: { farm: Farm }) {
       '=' +
       ticket.ticket
     : ''
+  if (paused) return <StorageRetry retry={() => farm.resumeStorage(p.id)} />
   if (p.level === 'guest')
     return (
       <div className="callout">
@@ -287,20 +354,45 @@ export function Devices({ farm }: { farm: Farm }) {
       </div>
     )
   return (
-    <section className="block stack">
+    <section className="block stack device-sharing">
       <h3>
         <Users />
         {tr('Connect another device')}
       </h3>
-      <p>
-        {tr('One invitation for')} {p.name} <code>#{shortId(p.id)}</code>
-        {tr('. Review the new terminal before approval.')}
-      </p>
-      <p>
-        {tr(
-          'The link and code share one use and expire in five minutes. An approved device keeps access until you revoke it here, even if you take back the controls.',
-        )}
-      </p>
+      {desktop ? (
+        <ol className="pair-steps">
+          <li>
+            <strong>{tr('Share a single invitation')}</strong>
+            <p>
+              {tr('The link and code for {name} share one use and expire in five minutes.', {
+                name: p.name + ' #' + shortId(p.id),
+              })}
+            </p>
+          </li>
+          <li>
+            <strong>{tr('Verify the terminal')}</strong>
+            <p>{tr('Match the terminal ID on both devices before you approve the request.')}</p>
+          </li>
+          <li>
+            <strong>{tr('Manage access')}</strong>
+            <p>
+              {tr('Taking back control leaves access in place. Revoke the terminal below to end access.')}
+            </p>
+          </li>
+        </ol>
+      ) : (
+        <>
+          <p>
+            {tr('One invitation for')} {p.name} <code>#{shortId(p.id)}</code>
+            {tr('. Review the new terminal before approval.')}
+          </p>
+          <p>
+            {tr(
+              'The link and code share one use and expire in five minutes. An approved device keeps access until you revoke it here, even if you take back the controls.',
+            )}
+          </p>
+        </>
+      )}
       {farm.demo && (
         <p className="sandbox-note">{tr('Simulated native manager · sandbox access only')}</p>
       )}
@@ -369,10 +461,20 @@ export function Devices({ farm }: { farm: Farm }) {
       ) : (
         pending && !ticket && <p role="status">{tr(pending)}</p>
       )}
-      {data && (
-        <div>
-          <h4>{tr('Authorized terminals')}</h4>
-          {data.terminals.map((t) => (
+      {(data || (desktop && p.link === 'local')) && (
+        <div className="device-terminals">
+          <h4>
+            {desktop && <ShieldCheck />}
+            {tr('Authorized terminals')}
+          </h4>
+          {desktop && p.link === 'local' && (
+            <div className="terminal">
+              <b>{tr('This terminal')}</b>
+              <span className="tag">{tr('Manager')}</span>
+            </div>
+          )}
+          {desktop && data && !data.terminals.length && <small>{tr('No authorized terminals.')}</small>}
+          {data?.terminals.map((t) => (
             <div className="terminal" key={t.id}>
               <div>
                 <b>{t.label}</b>

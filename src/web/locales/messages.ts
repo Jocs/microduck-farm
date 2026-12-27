@@ -363,10 +363,10 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
       '移除 Microduck 會清除本機存取權限。管理端可以單獨撤銷某位訪客的權限。若管理端丟失，可在區域網內透過 SSH 恢復。解除安裝服務會斷開所有終端裝置。',
     ],
   'Control and stop': ['操控与停止', '操控與停止'],
-  'On V377 with Bridge 0.3.0, open Control to start or close the camera preview. The 3D model follows measured joint angles and body tilt. Check Health for missing angles, servo voltage, control frequency and separate ZERO and servo temperatures.':
+  'On V377 with Bridge 0.3.0 or later, open Control to start or close the camera preview. The 3D model follows measured joint angles and body tilt. Check Health for missing angles, servo voltage, control frequency and separate ZERO and servo temperatures.':
     [
-      'V377 搭配 Bridge 0.3.0 时，在「控制」页打开或关闭摄像头预览。3D 模型跟随实测关节角度和机身倾角。「健康」页显示缺失的关节、舵机总线电压、控制频率、ZERO 温度和最高舵机温度。',
-      'V377 搭配 Bridge 0.3.0 時，在「控制」頁開啟或關閉攝影機預覽。3D 模型跟隨實測關節角度和機身傾角。「健康」頁顯示缺失的關節、伺服馬達匯流排電壓、控制頻率、ZERO 溫度和最高伺服馬達溫度。',
+      'V377 搭配 Bridge 0.3.0 或更高版本时，在「控制」页打开或关闭摄像头预览。3D 模型跟随实测关节角度和机身倾角。「健康」页显示缺失的关节、舵机总线电压、控制频率、ZERO 温度和最高舵机温度。',
+      'V377 搭配 Bridge 0.3.0 或更新版本時，在「控制」頁開啟或關閉攝影機預覽。3D 模型跟隨實測關節角度和機身傾角。「健康」頁顯示缺失的關節、伺服馬達匯流排電壓、控制頻率、ZERO 溫度和最高伺服馬達溫度。',
     ],
   'Hardware starts in view-only mode. Only the operator beside a supported duck can approve each control session on its enrolled Mac over authenticated LAN. A disconnect or a change of duck requires new approval.':
     [
@@ -677,6 +677,20 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Device settings': ['设备设置', '裝置設定'],
   'This device · 0 ducks': ['本机 · 0 只 Microduck', '本機 · 0 隻 Microduck'],
   'My farm': ['我的农场', '我的農場'],
+  'Expand sidebar': ['展开侧栏', '展開側欄'],
+  'Collapse sidebar': ['折叠侧栏', '收合側欄'],
+  'App settings': ['应用设置', '應用程式設定'],
+  'Paired here': ['本机配对', '本機配對'],
+  'Current duck': ['当前鸭子', '目前的鴨子'],
+  'More actions for {name}': ['{name} 的更多操作', '{name} 的更多操作'],
+  'Control & health': ['控制与健康', '控制與健康'],
+  'Needs attention': ['需关注', '需留意'],
+  'Last update': ['最近更新', '最近更新'],
+  'View health': ['查看健康', '查看健康'],
+  'No ducks in the demo.': ['演示农场暂无鸭子。', '示範農場暫無鴨子。'],
+  Time: ['时间', '時間'],
+  Level: ['级别', '等級'],
+  Event: ['事件', '事件'],
   'Meet your first duck.': ['认识你的第一只 Microduck。', '認識你的第一隻 Microduck。'],
   'Have an invitation? Add one duck using a private link or an eight-digit code from its manager.': [
     '收到邀请了？用管理端提供的私密链接或八位配对码，就可以添加一只 Microduck。',
@@ -739,6 +753,7 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'First setup requires a native app.': ['首次设置需要原生应用。', '首次設定需要原生應用。'],
   'On this terminal': ['在本机上', '在本機上'],
   'Save name': ['保存名称', '儲存名稱'],
+  'Device capabilities': ['设备能力明细', '裝置能力明細'],
   'Hardware & policy': ['硬件与策略', '硬體與策略'],
   '· Bridge': ['· Bridge', '· Bridge'],
   'Model unknown': ['型号未知', '型號未知'],
@@ -868,9 +883,9 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '请在这台 Mac 安装或修复 Bridge 时勾选现场操纵。',
     '請在這台 Mac 安裝或修復 Bridge 時勾選現場操縱。',
   ],
-  'Install Bridge 0.3.0 with on-site controls enabled for this Mac.': [
-    '要在本机操纵，请安装 Bridge 0.3.0 并勾选允许这台 Mac 申请现场操纵。',
-    '要在本機操縱，請安裝 Bridge 0.3.0 並勾選允許這台 Mac 申請現場操縱。',
+  'Install Bridge 0.3.2 with on-site controls enabled for this Mac.': [
+    '要在本机操纵，请安装 Bridge 0.3.2 并勾选允许这台 Mac 申请现场操纵。',
+    '要在本機操縱，請安裝 Bridge 0.3.2 並勾選允許這台 Mac 申請現場操縱。',
   ],
   'Approve this duck on the paired Mac.': [
     '请在已配对的 Mac 上授权接管这只鸭子。',
@@ -888,6 +903,12 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Virtual gamepad': ['模拟手柄', '模擬手把'],
   'Active input': ['当前输入', '目前輸入'],
   'I have confirmed the duck is stationary on site': ['我已在现场确认机身停稳', '我已在現場確認機身停穩'],
+  'Driving locked': ['驾驶已锁定', '駕駛已鎖定'],
+  'Confirming a stop only clears the lock. Take control again to drive.': [
+    '确认停稳只会解除锁定，操纵前需重新接管。',
+    '確認停穩只會解除鎖定，操縱前需重新接管。',
+  ],
+  'Last action rejected.': ['上次动作被拒绝。', '上次動作遭拒。'],
   'On-site · Mac': ['现场 · Mac', '現場 · Mac'],
   'Hold to call': ['按住长叫', '按住長叫'],
   'Short call': ['短叫', '短叫'],
@@ -903,24 +924,23 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Session authorized': ['本次已授权', '本次已授權'],
   'Awaiting authorization': ['等待授权', '等候授權'],
   'Walking policy disabled': ['步行策略已关闭', '步行策略已關閉'],
-  'Bridge 0.2.0 limits walking and turning to 25%. Upgrade to 0.3.0 for full range and idle release.': [
-    'Bridge 0.2.0 只支持 25% 行程。升级至 0.3.0 后，行走和转向恢复原装全行程，空闲 2 分钟释放。',
-    'Bridge 0.2.0 只支援 25% 行程。升級至 0.3.0 後，行走和轉向恢復原裝全行程，閒置 2 分鐘釋放。',
+  'Bridge 0.2.0 limits walking and turning to 25%. Upgrade to 0.3.2 for full range and idle release.': [
+    'Bridge 0.2.0 只支持 25% 行程。升级至 0.3.2 后，行走和转向恢复原装全行程，空闲 2 分钟释放。',
+    'Bridge 0.2.0 只支援 25% 行程。升級至 0.3.2 後，行走和轉向恢復原裝全行程，閒置 2 分鐘釋放。',
+  ],
+  'Upgrade to Bridge 0.3.2 to fix sit/stand and add left kicks.': [
+    '升级 Bridge 至 0.3.2 以修复起坐并支持左脚踢。',
+    '升級 Bridge 至 0.3.2 以修復起坐並支援左腳踢。',
+  ],
+  'Upgrade to Bridge 0.3.2 to see voltage and servo temperature when protection ends control.': [
+    '升级 Bridge 至 0.3.2，查看触发保护时的电压和舵机温度。',
+    '升級 Bridge 至 0.3.2，查看觸發保護時的電壓和伺服馬達溫度。',
   ],
   'Keep this pairing and restart Bridge for live joint feedback, camera preview and V377 controls. Walking and turning use the full range. Take control separately.':
     [
       '升级保留配对并重启 Bridge，接入实时关节反馈、摄像头预览和 V377 手柄。行走和转向使用全行程，升级后仍需本人接管。',
       '升級保留配對並重新啟動 Bridge，接入即時關節回饋、攝影機預覽和 V377 手把。行走和轉向使用全行程，升級後仍需本人接管。',
     ],
-  'Full walking and turning range. WASD and Q/E apply full input. Control ends after 2 minutes idle, on switching ducks, leaving Farm or losing the connection.':
-    [
-      '行走和转向使用原装全行程，WASD 和 Q/E 相当于满杆。连续操作不限时，空闲 2 分钟自动释放。切换鸭子、离开 Farm 或断连也会结束控制。',
-      '行走和轉向使用原裝全行程，WASD 和 Q/E 相當於滿桿。連續操作不限時，閒置 2 分鐘自動釋放。切換鴨子、離開 Farm 或斷線也會結束控制。',
-    ],
-  'Verify once on this Mac. For 5 minutes, confirm each new session on this duck with one click.': [
-    '首次由 Mac 验证。5 分钟内在同一连接上再次接管这只鸭子，只需点一次确认。',
-    '首次由 Mac 驗證。5 分鐘內在同一連線上再次接管這隻鴨子，只需按一次確認。',
-  ],
   'Waiting for Mac confirmation…': ['请在 Mac 上确认本次接管…', '請在 Mac 上確認本次接管…'],
   'Take control to confirm on this Mac. No new password needed.': [
     '点击「接管控制」，在 Mac 上确认即可，无需再次输入密码。',
@@ -967,6 +987,11 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '关机会关闭 ZERO 并断开 Farm。请持续托稳鸭子，确认安全后再松手。',
     '關機會關閉 ZERO 並中斷 Farm 連線。請持續托穩鴨子，確認安全後再放手。',
   ],
+  'LT holds a call. RT chirps. LB kicks left and RB kicks right. Hold X for repeated rolls. Release a stick to center it.':
+    [
+      '按住 LT 长叫，点 RT 短叫，LB 左脚踢球，RB 右脚踢球。按住 X 可连续前滚翻。松开摇杆自动回中。',
+      '按住 LT 長叫，點按 RT 短叫，LB 左腳踢球，RB 右腳踢球。按住 X 可連續前滾翻。鬆開搖桿自動回中。',
+    ],
   'LT holds a call. RT chirps. RB kicks right. Hold X for repeated rolls. Release a stick to center it.':
     [
       '按住 LT 长叫，点 RT 短叫，RB 右脚踢球。按住 X 可连续前滚翻。松开摇杆自动回中。',
@@ -984,11 +1009,6 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     [
       '回到 HOME、启用步行并读到有效模型后可使用动作键。使用 Select 前请关闭步行策略。卸力或关机前务必托稳鸭子。',
       '回到 HOME、啟用步行並讀到有效模型後可使用動作鍵。使用 Select 前請關閉步行策略。卸力或關機前務必托穩鴨子。',
-    ],
-  'This gamepad supports physical skills, torque release and shutdown. Check clearance and keep the duck supported for Select.':
-    [
-      '本次手柄可触发捡物、前滚翻、右踢、起坐、装死、卸力和关机。请确保四周有足够空间，按 Select 前请托稳鸭子。',
-      '本次手把可觸發撿物、前滾翻、右踢、起坐、裝死、卸力和關機。請確保四周有足夠空間，按 Select 前請托穩鴨子。',
     ],
   'Gamepad model or binding unavailable. Check the original console.': [
     '未确认手柄动作模型或按键映射，请检查原装中控。',
@@ -1012,22 +1032,7 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   ],
   'Waiting for feedback': ['等待读数', '等候讀數'],
   'Waiting for original console feedback.': ['正在等待原装中控回读状态。', '正在等候原裝中控回讀狀態。'],
-  'Older Bridge limits travel to 25% and each session to 2 minutes. Switching ducks, leaving Farm or disconnecting also ends control.':
-    [
-      '旧版 Bridge 只支持 25% 行程，每次最长 2 分钟。切换鸭子、离开 Farm 或断连也会结束控制。',
-      '舊版 Bridge 只支援 25% 行程，每次最長 2 分鐘。切換鴨子、離開 Farm 或斷線也會結束控制。',
-    ],
-  'Keep the duck in sight. Check its footing, calibration and clear space. Keep the original console available. Stop releases Farm input only.':
-    [
-      '保持真机在视线内，确认支撑、标定和周围空间。请备好原装中控，停止仅释放 Farm 输入。',
-      '保持真機在視線內，確認支撐、標定和周圍空間。請備好原裝中控，停止僅釋放 Farm 輸入。',
-    ],
-  'I am on site, have verified this duck and can stop it independently.': [
-    '我在现场，已核对这只鸭子，并能独立停止它。',
-    '我在現場，已核對這隻鴨子，並能獨立停止牠。',
-  ],
   'Waiting for Mac approval…': ['等待 Mac 验证…', '等候 Mac 驗證…'],
-  'Authorize on this Mac': ['在这台 Mac 上授权', '在這台 Mac 上授權'],
   'This console or firmware is not supported for local driving.': [
     '当前中控或固件版本不支持现场操纵。',
     '目前中控或韌體版本不支援現場操縱。',
@@ -1040,6 +1045,42 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '请在现场检查舵机温度和电压。',
     '請在現場檢查伺服器溫度和電壓。',
   ],
+  'Farm input released. Driving locked.': [
+    'Farm 输入已释放，驾驶已锁定。',
+    'Farm 輸入已釋放，駕駛已鎖定。',
+  ],
+  'Check on site that the duck is stationary. After unlocking, take control again to drive.': [
+    '请在现场确认机身停稳后再解锁。操纵前需重新接管。',
+    '請在現場確認機身停穩後再解鎖。操控前需重新接管。',
+  ],
+  'Voltage or temperature protection triggered. Driving locked.': [
+    '触发电压或温度保护，驾驶已锁定。',
+    '觸發電壓或溫度保護，駕駛已鎖定。',
+  ],
+  'No readings recorded at the time. Check servo temperature, voltage and standstill on site.': [
+    '缺少触发时的读数。请在现场检查舵机温度和电压，确认机身停稳。',
+    '缺少觸發時的讀數。請在現場檢查伺服馬達溫度和電壓，確認機身停穩。',
+  ],
+  'When protection triggered · {voltage} · {temperature}.': [
+    '触发保护时 · {voltage} · {temperature}。',
+    '觸發保護時 · {voltage} · {temperature}。',
+  ],
+  'Voltage reading missing': ['电压读数缺失', '電壓讀數缺失'],
+  'Servo temperature reading missing': ['舵机温度读数缺失', '伺服馬達溫度讀數缺失'],
+  'Low voltage {value} V (minimum 7.0 V)': [
+    '电压过低 {value} V（下限 7.0 V）',
+    '電壓過低 {value} V（下限 7.0 V）',
+  ],
+  'High voltage {value} V (maximum 8.5 V)': [
+    '电压过高 {value} V（上限 8.5 V）',
+    '電壓過高 {value} V（上限 8.5 V）',
+  ],
+  'Voltage {value} V': ['电压 {value} V', '電壓 {value} V'],
+  'High peak servo temperature {value} °C (must be below 60 °C)': [
+    '最高舵机温度过高 {value} °C（需低于 60 °C）',
+    '最高伺服馬達溫度過高 {value} °C（需低於 60 °C）',
+  ],
+  'Peak servo temperature {value} °C': ['最高舵机温度 {value} °C', '最高伺服馬達溫度 {value} °C'],
   'Control unavailable': ['暂不可接管', '暫時無法接管'],
   'Voltage reading unavailable.': ['暂无电压读数。', '暫無電壓讀數。'],
   'Servo temperature unavailable.': ['暂无舵机温度读数。', '暫無伺服馬達溫度讀數。'],
@@ -1211,10 +1252,17 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '现场操纵需要使用已配对的 Mac，通过已认证的局域网连接。',
     '現場操控需使用已配對的 Mac，透過已認證的區域網路連線。',
   ],
-  'Joystick mode unknown. Open the original web console (8091) in a browser. Control is the default tab. Leave the sticks centered and do not press Start.':
+  'Checking joystick mode…': ['正在检测摇杆模式…', '正在偵測搖桿模式…'],
+  'Retry check': ['重试检测', '重試偵測'],
+  'Open original console': ['打开原装中控', '開啟原廠中控'],
+  'Could not open the original console. Check the connection or copy the address.': [
+    '未能打开原装中控。请检查连接或复制地址。',
+    '無法開啟原廠中控。請檢查連線或複製網址。',
+  ],
+  'Joystick mode unknown. Retry or open the original console. Center the sticks and do not press Start.':
     [
-      '摇杆模式未知。用浏览器打开原装网页中控（8091），默认就是「操控」页。保持摇杆回中，不按 Start，等 Farm 显示「行走」。',
-      '搖桿模式未知。用瀏覽器開啟原廠網頁中控（8091），預設就是「操控」頁。保持搖桿回中，不按 Start，等 Farm 顯示「行走」。',
+      '摇杆模式未知。请重试检测或打开原装中控。保持摇杆回中，不按 Start。',
+      '搖桿模式未知。請重試偵測或開啟原廠中控。保持搖桿置中，不按 Start。',
     ],
   'Original web console address': ['原装网页中控地址', '原廠網頁中控網址'],
   'Copy address': ['复制地址', '複製網址'],
@@ -1688,6 +1736,20 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '本機可檢視這隻 Microduck 並申請控制權。只有管理端可以邀請其他終端裝置。',
   ],
   'Connect another device': ['连接其他设备', '連線其他裝置'],
+  'Share a single invitation': ['分享一次性邀请', '分享單次邀請'],
+  'The link and code for {name} share one use and expire in five minutes.': [
+    '{name} 的链接和配对码共用一次邀请，5 分钟内有效。',
+    '{name} 的連結和配對碼共用一次邀請，5 分鐘內有效。',
+  ],
+  'Verify the terminal': ['核对新终端', '核對新終端裝置'],
+  'Match the terminal ID on both devices before you approve the request.': [
+    '确认两台设备上显示的终端编号一致，再批准申请。',
+    '確認兩台裝置上顯示的終端編號相同，再核准申請。',
+  ],
+  'Taking back control leaves access in place. Revoke the terminal below to end access.': [
+    '收回控制权后，对方仍能访问。要结束分享，请在下方撤销该终端的访问权。',
+    '收回控制權後，對方仍可存取。要結束分享，請在下方撤銷該終端裝置的存取權。',
+  ],
   'One invitation for': ['本次仅邀请访问', '本次僅邀請存取'],
   '. Review the new terminal before approval.': ['。批准前请核对新终端。', '。批准前請核對新終端裝置。'],
   'Simulated native manager · sandbox access only': [
@@ -1708,8 +1770,10 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'wants access': ['申请访问', '申請存取'],
   'Check terminal #': ['核对终端 #', '核對終端裝置 #'],
   Approve: ['批准', '批准'],
+  'No authorized terminals.': ['暂无已授权终端。', '暫無已授權終端裝置。'],
   'Authorized terminals': ['已授权终端', '已授權終端裝置'],
   Manager: ['管理端', '管理端'],
+  Guest: ['访客', '訪客'],
   Revoke: ['撤销', '撤銷'],
   'Revoke access?': ['撤销访问权限吗？', '撤銷存取權限嗎？'],
   'Disconnect terminal #{id} from {name}. Other pairings will stay active.': [
@@ -1807,6 +1871,16 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '无法使用本地存储。更改仅在本次访问期间有效。',
     '無法使用本地儲存。更改僅在本次存取期間有效。',
   ],
+  'Secure storage unavailable. Unlock this device and check app permissions.': [
+    '无法访问安全存储，请解锁本机并检查应用权限。',
+    '無法存取安全儲存空間，請解鎖本機並檢查應用程式權限。',
+  ],
+  'Secure storage paused': ['安全存储访问已暂停', '安全儲存存取已暫停'],
+  'Secure storage paused. Unlock your device and retry when ready.': [
+    '已暂停访问安全存储。请解锁本机后重试，在 Mac 上请允许访问钥匙串。',
+    '已暫停存取安全儲存空間。請解鎖本機後重試，在 Mac 上請允許存取鑰匙圈。',
+  ],
+  'Retry secure storage': ['重试安全存储访问', '重試安全儲存存取'],
   'Waiting for telemetry': ['等待遥测数据', '等待遙測資料'],
   'Select a duck on this terminal': ['请选择本机上的一只 Microduck', '請選擇本機上的一隻 Microduck'],
   'Simulator interrupted. Reset the demo to reconnect.': [

@@ -7,18 +7,34 @@ fn main() {
         thread,
         time::{Duration, Instant},
     };
-    use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+    use tauri::{Manager, TitleBarStyle, WebviewWindowBuilder};
 
     let mut context = tauri::generate_context!();
-    context.config_mut().app.windows.clear();
+    // Use the production window geometry without automatically creating a
+    // second window or installing the device command handlers.
+    let mut window = std::mem::take(&mut context.config_mut().app.windows)
+        .into_iter()
+        .find(|w| w.label == "main")
+        .expect("Missing main window configuration");
+    farm_native::configure_mac_window(&mut window);
+    assert!(window.decorations && window.hidden_title);
+    assert_eq!(window.title_bar_style, TitleBarStyle::Overlay);
+    assert_eq!(
+        window.traffic_light_position.as_ref().map(|p| (p.x, p.y)),
+        Some((12.0, 12.0))
+    );
+    window.label = "sandbox-check".into();
     tauri::Builder::default()
-        .setup(|app| {
-            let view = WebviewWindowBuilder::new(app, "sandbox-check", WebviewUrl::default())
+        .append_invoke_initialization_script("\nwindow.__FARM_MACOS__ = true;\n")
+        .setup(move |app| {
+            let view = WebviewWindowBuilder::from_config(app, &window)?
                 .title("MicroDuck Farm · isolated sandbox test")
-                .inner_size(1320.0, 850.0)
                 .incognito(true)
+                .initialization_script("localStorage.setItem('farm.language', 'en');")
                 .focused(false)
                 .build()?;
+            assert!(view.is_decorated()?);
+            assert_eq!(view.inner_size()?.height, view.outer_size()?.height);
             thread::spawn(move || {
                 let mut step = 0;
                 let mut deadline = Instant::now() + Duration::from_secs(22);

@@ -41,6 +41,11 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
     current.current = zero()
     setRender((v) => v + 1)
   }, [farm])
+  const clearForLayout = useCallback(() => {
+    // Resizing invalidates live stick positions, but must not interrupt
+    // the finite zero-speed hold that lets V377 finish standing back up.
+    if (current.current.value !== 'play_dead') clear()
+  }, [clear])
   const update = (button?: Held) => {
     const independent = button === 'power_hold' || button === 'call'
     if (independent ? !canCall : !allowed) {
@@ -85,8 +90,11 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
       timer.current = window.setInterval(() => {
         // V377 play-dead needs zero-speed updates during the handoff to Walk.
         // Neither a held frame nor a delayed timer can start a new button edge.
-        if (button === 'play_dead' && !confirmed && farm.duck?.pilot?.input === 'play_dead')
-          confirmed = performance.now()
+        if (button === 'play_dead') {
+          const active = farm.duck?.pilot?.input === 'play_dead'
+          if (confirmed && !active) return clear()
+          if (!confirmed && active) confirmed = performance.now()
+        }
         if (
           (button === 'play_dead' &&
             (confirmed ? performance.now() - confirmed >= 5200 : performance.now() - started >= 1100)) ||
@@ -198,6 +206,7 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
   }
   return {
     clear,
+    clearForLayout,
     reset,
     bind,
     aim,

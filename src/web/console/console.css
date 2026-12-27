@@ -158,6 +158,13 @@
   color: #a31926;
   font-weight: 700;
 }
+.storage-retry {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.storage-retry .button {
+  white-space: normal;
+}
 .callout,
 .banner,
 .sandbox-note {

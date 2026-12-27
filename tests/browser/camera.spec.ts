@@ -1,9 +1,9 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import { Device } from '../../src/core/device'
 import type { Duck } from '../../src/core/protocol'
 import type { VideoSignal } from '../../src/web/bridge-video'
 
-test('Bridge video is opt-in, closes on demand and never requests motion', async ({ page }) => {
+async function cameraFixture(page: Page) {
   const id = 'd'.repeat(32)
   const duck: Duck = {
     ...new Device(id, 'pip', 1).d,
@@ -101,6 +101,48 @@ test('Bridge video is opt-in, closes on demand and never requests motion', async
     })
   }, duck)
   await page.goto('/app')
+}
+
+test('desktop video persists across layout changes and closes on leaving Control', async ({ page }) => {
+  await cameraFixture(page)
+  await page.getByRole('tab', { name: 'Control' }).click()
+  const open = page.getByRole('button', { name: 'Open camera' })
+  const state = page.locator('html')
+  await expect(page.locator('.primary-monitor .pose')).toBeVisible()
+  await expect(page.locator('.secondary-monitor')).toBeHidden()
+  await expect(state).not.toHaveAttribute('data-camera')
+  await open.click()
+  const video = page.locator('.camera video')
+  await expect(page.locator('.primary-monitor .camera video')).toHaveJSProperty('videoWidth', 320)
+  const stream = await video.evaluateHandle((el) => (el as HTMLVideoElement).srcObject)
+  await page.getByRole('button', { name: /^Rotate video/ }).click()
+  await page.getByRole('button', { name: 'Swap', exact: true }).click()
+  await expect(page.locator('.secondary-monitor .camera video')).toBeVisible()
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click()
+  for (const [width, height] of [
+    [844, 390],
+    [390, 844],
+    [1320, 850],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await expect(page.locator('.desktop-title h1')).toHaveText('Control')
+    await expect(page.locator('.rotate-video')).toContainText('180°')
+    expect(await video.evaluate((el, s) => (el as HTMLVideoElement).srcObject === s, stream)).toBe(true)
+  }
+  await stream.dispose()
+  await page.getByRole('tab', { name: 'Health' }).click()
+  await expect(state).toHaveAttribute('data-camera', 'closed')
+  await page.getByRole('tab', { name: 'Control' }).click()
+  await expect(open).toBeVisible()
+  await expect(video).toHaveCount(0)
+  await expect(state).not.toHaveAttribute('data-intent')
+})
+
+test('mobile Bridge video is opt-in, closes on demand and never requests motion', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.assign(window, { __FARM_MOBILE__: true })
+  })
+  await cameraFixture(page)
   await page.getByRole('tab', { name: 'Control' }).click()
   const video = page.locator('.camera video')
   const open = page.getByRole('button', { name: 'Open video' })

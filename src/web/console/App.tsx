@@ -24,9 +24,9 @@ import {
   X,
   Zap,
 } from 'lucide-react'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { type Skin, shortId } from '../../core/protocol'
-import { go, incoming, isNative, route, url } from '../api'
+import { go, incoming, isDesktop, isMacWindow, isNative, route, url } from '../api'
 import { Farm, useFarm } from '../farm'
 import { LanguagePicker, useLanguage, useTranslation } from '../i18n'
 import { Brand, Dialog, Feedback, Portrait, Stop } from '../ui'
@@ -42,26 +42,38 @@ import {
 } from './Activities'
 import { DocsLink } from './DocsLink'
 import { Cockpit, type Switch } from './Cockpit'
-import { controller, Diagnostic, Health, Logs, voltage } from './Health'
-import { Devices, PairIn } from './Pair'
+import { controller, Diagnostic, Health, Logs, Readings, voltage } from './Health'
+import { Devices, PairIn, StorageRetry } from './Pair'
+import { pilotLock, stopWarning, supplyReadings } from './supply'
+import {
+  DesktopHeading,
+  DesktopSidebar,
+  desktopLink,
+  desktopPage,
+  FarmOverview,
+  tabs,
+  type DesktopPage,
+  type Tab,
+} from './Desktop'
 import './console.css'
+import './desktop.css'
 
 const Install = lazy(() => import('./Install'))
-const tabs = ['Control', 'Health', 'Logs', 'Device settings'] as const
-type Tab = (typeof tabs)[number]
-function Empty({ add, install }: { add: () => void; install: () => void }) {
+function Empty({ add, install, desktop }: { add: () => void; install: () => void; desktop?: boolean }) {
   const tr = useTranslation()
   return (
     <div className="empty-farm">
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">
-            <Monitor size={16} />
-            {tr('This device · 0 ducks')}
-          </span>
-          <h1>{tr('My farm')}</h1>
+      {!desktop && (
+        <div className="page-heading">
+          <div>
+            <span className="eyebrow">
+              <Monitor size={16} />
+              {tr('This device · 0 ducks')}
+            </span>
+            <h1>{tr('My farm')}</h1>
+          </div>
         </div>
-      </div>
+      )}
       <section className="welcome">
         <div>
           <h2>{tr('Meet your first duck.')}</h2>
@@ -345,25 +357,46 @@ function Add({
 }
 function DeviceSettings({ farm, panel }: { farm: Farm; panel: Switch }) {
   const tr = useTranslation()
+  const language = useLanguage()
   const p = farm.activeProfile,
-    d = farm.activeDuck
+    d = farm.duck
   const [name, set] = useState(p.name),
     [saved, mark] = useState(false)
+  const desktop = isDesktop()
+  const policy = tr(
+    d?.simulated
+      ? 'Simulation only. No real movement.'
+      : farm.localPilot()
+        ? 'On-site Mac only · authorize each session'
+        : 'Hardware · read only',
+  )
   return (
     <div className="settings-grid">
-      <div className="stack">
+      <div className="stack settings-column">
         <form
-          className="block stack"
+          className="block stack device-name"
           onSubmit={(e) => {
             e.preventDefault()
             farm.rename(name)
             mark(true)
           }}
         >
-          <h3>
-            <Settings />
-            {tr('On this terminal')}
-          </h3>
+          {desktop ? (
+            <div className="device-profile">
+              <span className={'desktop-avatar skin-' + p.skin}>
+                <Portrait skin={p.skin} />
+              </span>
+              <div>
+                <h3>{tr('On this terminal')}</h3>
+                <code>#{shortId(p.id)}</code>
+              </div>
+            </div>
+          ) : (
+            <h3>
+              <Settings />
+              {tr('On this terminal')}
+            </h3>
+          )}
           <label className="field">
             {tr('Duck name')}
             <input
@@ -377,7 +410,7 @@ function DeviceSettings({ farm, panel }: { farm: Farm; panel: Switch }) {
             />
           </label>
           <div className="row between">
-            <code>#{shortId(p.id)}</code>
+            {!desktop && <code>#{shortId(p.id)}</code>}
             <button className="button small" disabled={!name.trim()}>
               {saved ? (
                 <>
@@ -390,39 +423,74 @@ function DeviceSettings({ farm, panel }: { farm: Farm; panel: Switch }) {
             </button>
           </div>
         </form>
-        <section className="block stack">
+        <section className="block stack device-hardware">
           <h3>
             <Cpu />
             {tr('Hardware & policy')}
           </h3>
-          <p>
-            {d.firmware} · {d.app} {tr('· Bridge')} {d.bridge}
-          </p>
-          <p>
-            {tr(d.model || 'Model unknown')} ·{' '}
-            {tr(
-              d.simulated
-                ? 'Simulation only. No real movement.'
-                : farm.localPilot()
-                  ? 'On-site Mac only · authorize each session'
-                  : 'Hardware · read only',
-            )}
-          </p>
-          {d.availability &&
-            Object.entries(d.availability).map(([k, v]) => (
-              <small key={k}>
-                {tr(k)} · {tr(v)}
-              </small>
-            ))}
-          {!!d.skills?.length && (
-            <small>
-              {tr('Reported skills ·')} {d.skills.map((skill) => tr(skill)).join(', ')}
-            </small>
+          {d ? (
+            <>
+              {desktop ? (
+                <Readings
+                  entries={[
+                    ['Firmware', d.firmware],
+                    ['Device app', d.app],
+                    ['Bridge', d.bridge],
+                    ['Policy', d.model || 'Model unknown'],
+                    ['Path', farm.info().route],
+                    ['Control', policy],
+                  ]}
+                />
+              ) : (
+                <>
+                  <p>
+                    {d.firmware} · {d.app} {tr('· Bridge')} {d.bridge}
+                  </p>
+                  <p>
+                    {tr(d.model || 'Model unknown')} · {policy}
+                  </p>
+                </>
+              )}
+              {desktop && d.availability ? (
+                <details className="device-capabilities">
+                  <summary>{tr('Device capabilities')}</summary>
+                  <Readings entries={Object.entries(d.availability)} />
+                </details>
+              ) : (
+                d.availability &&
+                Object.entries(d.availability).map(([k, v]) => (
+                  <small key={k}>
+                    {tr(k)} · {tr(v)}
+                  </small>
+                ))
+              )}
+              {!!d.skills?.length && (
+                <small>
+                  {tr('Reported skills ·')} {d.skills.map((skill) => tr(skill)).join(', ')}
+                </small>
+              )}
+              <button className="button small" onClick={() => panel('controller')}>
+                <Gamepad2 />
+                {tr('Gamepad guide')}
+              </button>
+            </>
+          ) : (
+            <>
+              <Readings
+                entries={[
+                  ['Status', farm.info().state],
+                  ['Last seen', p.lastSeen > 0 ? new Date(p.lastSeen).toLocaleString(language) : '—'],
+                  ['This terminal', p.level === 'guest' ? 'Guest' : 'Manager'],
+                  ['Path', farm.info().route],
+                ]}
+              />
+              {!farm.info().storagePaused && (
+                <button className="button small" onClick={() => farm.retry()}>
+                  {tr('Retry connection')}
+                </button>
+              )}
+            </>
           )}
-          <button className="button small" onClick={() => panel('controller')}>
-            <Gamepad2 />
-            {tr('Gamepad guide')}
-          </button>
           {p.level === 'native' && isNative() && (
             <button className="button small" onClick={() => panel('install')}>
               {tr('Upgrade or manage Bridge')}
@@ -430,9 +498,9 @@ function DeviceSettings({ farm, panel }: { farm: Farm; panel: Switch }) {
           )}
         </section>
       </div>
-      <div className="stack">
+      <div className="stack settings-column">
         <Devices farm={farm} />
-        <section className="block stack">
+        <section className="block stack remove-duck">
           <h3>{tr('Remove from this device')}</h3>
           <p>
             {tr(
@@ -505,11 +573,15 @@ function Console({
   farm,
   initial,
   initialTab,
+  desktop,
+  returnPage,
   mission,
 }: {
   farm: Farm
   initial: Panel
-  initialTab: Tab
+  initialTab: DesktopPage
+  desktop: boolean
+  returnPage?: DesktopPage
   mission?: Mission
 }) {
   const language = useLanguage()
@@ -519,10 +591,31 @@ function Console({
     p = f.selected,
     d = f.duck
   const [modal, set] = useState<Panel>(initial)
-  const [tab, change] = useState<Tab>(initialTab)
+  const [tab, change] = useState<DesktopPage>(initialTab)
+  const [drawer, setDrawer] = useState(false)
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [removeId, setRemoveId] = useState('')
+  const [removing, setRemoving] = useState(false)
+  const removeProfile = modal === 'remove' && f.profiles.find((profile) => profile.id === removeId)
+  // A remote revocation may remove the target while confirmation is open.
+  useEffect(() => {
+    if (modal === 'remove' && !removeProfile) set('')
+  }, [modal, removeProfile])
+  const selecting = useRef(false)
+  const overview = desktop && (tab === 'My farm' || !p)
+  const demoHome = desktop && farm.demo ? desktopLink(true, returnPage) : '/app/demo'
+  const navigate = (page: DesktopPage) => {
+    setDrawer(false)
+    change(page)
+  }
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each duck and section has its own content.
+  useEffect(() => {
+    if (desktop) window.scrollTo(0, 0)
+  }, [desktop, tab, p?.id])
   const [error, fail] = useState('')
   const [smallList, list] = useState(false)
   useEffect(() => {
+    if (desktop) return
     const narrow = matchMedia('(orientation:landscape) and (max-height:540px) and (min-width:600px)')
     const rotate = () => {
       if (narrow.matches) change('Control')
@@ -530,14 +623,17 @@ function Console({
     }
     narrow.addEventListener('change', rotate)
     return () => narrow.removeEventListener('change', rotate)
-  }, [])
+  }, [desktop])
   useScore(farm)
-  const open: Switch = (m) => {
+  const open = (m: Panel, target = farm.current) => {
+    setDrawer(false)
+    if (m === 'remove') setRemoveId(target)
     setPreset(undefined)
     fail('')
     set(m)
   }
   const close = () => {
+    if (removing) return
     if (
       (modal === 'add' && route().startsWith('/app/add')) ||
       (modal === 'settings' && route() === '/app/settings')
@@ -546,21 +642,38 @@ function Console({
         go('/app')
         return
       }
-      history.replaceState(null, '', url(farm.demo ? '/app/demo' : '/app'))
+      history.replaceState(null, '', url(farm.demo ? demoHome : '/app'))
     }
     open('')
   }
   const finishAdd = () => {
     open('')
-    change(farm.demo ? 'Control' : 'Health')
-    history.replaceState(null, '', url(farm.demo ? '/app/demo' : '/app/ducks/' + farm.current))
+    const stayOnFarm = overview && !route().startsWith('/app/add')
+    change(stayOnFarm ? 'My farm' : farm.demo ? 'Control' : 'Health')
+    if (stayOnFarm)
+      requestAnimationFrame(() => {
+        document.querySelector('.farm-row.selected')?.scrollIntoView({ block: 'nearest' })
+      })
+    history.replaceState(null, '', url(farm.demo ? demoHome : '/app/ducks/' + farm.current))
   }
   const install = () => (isNative() ? open('install') : go('/docs#install'))
-  const select = async (id: string) => {
+  const select = async (id: string, next?: Tab) => {
+    if (selecting.current) return
+    selecting.current = true
     list(false)
-    await farm.select(id)
-    change(matchMedia('(max-width: 650px) and (orientation:portrait)').matches ? 'Health' : 'Control')
-    history.replaceState(null, '', url(farm.demo ? '/app/demo' : '/app/ducks/' + id))
+    setDrawer(false)
+    try {
+      await farm.select(id)
+      if (farm.current !== id) return
+      if (desktop) {
+        if (next) change(next)
+        else if (overview) change('Health')
+      } else
+        change(matchMedia('(max-width: 650px) and (orientation:portrait)').matches ? 'Health' : 'Control')
+      history.replaceState(null, '', url(farm.demo ? demoHome : '/app/ducks/' + id))
+    } finally {
+      selecting.current = false
+    }
   }
   useEffect(() => {
     farm.start()
@@ -572,8 +685,10 @@ function Console({
         ? tr('Simulated console')
         : modal === 'add'
           ? tr('Add a duck')
-          : p?.name || tr('My farm')) + ' · Microduck Farm'
-  }, [farm, p?.name, modal, tr])
+          : overview
+            ? tr('My farm')
+            : p?.name || tr('My farm')) + ' · Microduck Farm'
+  }, [farm, p?.name, modal, overview, tr])
   const home = () => {
     if (!p) return
     if (matchMedia('(max-width: 900px)').matches) list(!smallList)
@@ -590,74 +705,142 @@ function Console({
     />
   )
   const all = farm.profiles.length
+  const lockedId = desktop && f.blocked.size === 1 ? f.blocked.values().next().value : f.current
+  const lock = lockedId && pilotLock(f, lockedId)
+  const notice = f.alert && (
+    <div className="banner notice" role="status">
+      {tr(f.alert)}
+      <button
+        className="icon"
+        aria-label={tr('Dismiss')}
+        onClick={() => {
+          f.alert = ''
+          f.emit()
+        }}
+      >
+        <X />
+      </button>
+    </div>
+  )
   return (
     <div
       className={
-        'console ' + (farm.demo ? 'simulation' : 'live') + ' ' + (tab === 'Control' ? 'in-control' : '')
+        'console ' +
+        (farm.demo ? 'simulation' : 'live') +
+        (desktop ? ' desktop' : tab === 'Control' ? ' in-control' : '') +
+        (isMacWindow() ? ' mac' : '')
       }
     >
-      <Header farm={f} panel={open} home={home} />
-      {f.alert && (
-        <div className="banner notice" role="status">
-          {tr(f.alert)}
-          <button
-            className="icon"
-            aria-label={tr('Dismiss')}
-            onClick={() => {
-              f.alert = ''
-              f.emit()
-            }}
-          >
-            <X />
-          </button>
-        </div>
-      )}
-      {p ? (
-        <div className="workspace">
-          {roster}
-          <main className="detail">
+      {!desktop && <Header farm={f} panel={open} home={home} />}
+      {!desktop && notice}
+      {desktop || p ? (
+        <div className={desktop ? 'desktop-workspace' : 'workspace'}>
+          {desktop ? (
+            <DesktopSidebar
+              farm={f}
+              page={overview ? 'My farm' : tab}
+              navigate={navigate}
+              select={select}
+              open={open}
+              drawer={drawer}
+              setDrawer={setDrawer}
+              setPickerOpen={setPickerOpen}
+              returnPage={returnPage}
+            />
+          ) : (
+            roster
+          )}
+          <main className={desktop ? 'desktop-main' : 'detail'} inert={drawer}>
             <div className="sticky-head">
-              <div className="detail-title">
-                <div className="duck-title">
-                  <button
-                    className="switch-duck"
-                    aria-label={tr('Switch duck')}
-                    onClick={() => list(true)}
-                  >
-                    <ChevronsUpDown />
-                  </button>
-                  <h1>{p.name}</h1>
-                  <code>#{shortId(p.id)}</code>
-                  <span className={'status ' + (!d?.online ? 'offline' : '')}>
-                    <i className={'dot ' + (!d?.online ? 'off' : '')} />
-                    {tr(
-                      !d
-                        ? 'Connecting'
-                        : !d.online
-                          ? 'Offline'
-                          : d.simulated && !farm.demo
-                            ? 'Simulated'
-                            : 'Online',
-                    )}
-                  </span>
-                </div>
-                <div className="status-strip">
-                  <span>{tr(d?.online ? d.mode || d.action || d.phase || 'Waiting' : 'Waiting')}</span>
-                  <b>{tr(d ? controller(d, farm) : 'View only')}</b>
-                  <span className={f.age() > 1000 ? 'old' : ''}>
-                    {tr(d?.online ? Math.round(f.age()) + ' ms' : 'No data')}
-                  </span>
-                </div>
-                <button className="landscape-menu" onClick={() => list(true)}>
-                  {tr('Menu')}
-                </button>
-                <Stop farm={f} />
-              </div>
+              {desktop ? (
+                <DesktopHeading
+                  farm={f}
+                  page={overview ? 'My farm' : tab}
+                  open={open}
+                  showMenu={() => setDrawer(true)}
+                />
+              ) : (
+                p && (
+                  <div className="detail-title">
+                    <div className="duck-title">
+                      <button
+                        className="switch-duck"
+                        aria-label={tr('Switch duck')}
+                        onClick={() => list(true)}
+                      >
+                        <ChevronsUpDown />
+                      </button>
+                      <h1>{p.name}</h1>
+                      <code>#{shortId(p.id)}</code>
+                      <span className={'status ' + (!d?.online ? 'offline' : '')}>
+                        <i className={'dot ' + (!d?.online ? 'off' : '')} />
+                        {tr(
+                          !d
+                            ? 'Connecting'
+                            : !d.online
+                              ? 'Offline'
+                              : d.simulated && !farm.demo
+                                ? 'Simulated'
+                                : 'Online',
+                        )}
+                      </span>
+                    </div>
+                    <div className="status-strip">
+                      <span>
+                        {tr(d?.online ? d.mode || d.action || d.phase || 'Waiting' : 'Waiting')}
+                      </span>
+                      <b>{tr(d ? controller(d, farm) : 'View only')}</b>
+                      <span className={f.age() > 1000 ? 'old' : ''}>
+                        {tr(d?.online ? Math.round(f.age()) + ' ms' : 'No data')}
+                      </span>
+                    </div>
+                    <button className="landscape-menu" onClick={() => list(true)}>
+                      {tr('Menu')}
+                    </button>
+                    <Stop farm={f} />
+                  </div>
+                )
+              )}
+              {desktop && notice}
               {f.blocked.size > 0 && (
-                <div className="banner error" role="alert">
+                <div className="banner error" role="alert" id="stop-warning">
                   <TriangleAlert />
-                  {tr('Stop unconfirmed. Check on site. Driving locked.')}
-                  {f.canConfirmStop() && (
+                  {lock ? (
+                    <div className="pilot-lock-note">
+                      <strong>{tr(lock.title)}</strong>
+                      {lock.trip ? (
+                        <>
+                          <div>{supplyReadings(lock.trip, tr)}</div>
+                          {lock.reason ===
+                            'Drive input expired. Check the duck before taking control again.' &&
+                            tr(lock.reason)}
+                          {tr(
+                            'Check on site that the duck is stationary. After unlocking, take control again to drive.',
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          {lock.reason && <span>{tr(lock.reason)} </span>}
+                          {tr('Confirming a stop only clears the lock. Take control again to drive.')}
+                        </>
+                      )}
+                    </div>
+                  ) : (
+                    tr(stopWarning)
+                  )}
+                  {desktop &&
+                    f.profiles
+                      .filter((profile) => f.blocked.has(profile.id))
+                      .map((profile) => (
+                        <button
+                          key={profile.id}
+                          className="text-button"
+                          onClick={() => select(profile.id, 'Control')}
+                        >
+                          {profile.name} #{shortId(profile.id)}
+                        </button>
+                      ))}
+                  {!overview && f.canConfirmStop() && (
                     <button
                       type="button"
                       className="button small"
@@ -668,7 +851,7 @@ function Console({
                   )}
                 </div>
               )}
-              {d?.fault && (
+              {!overview && p && d?.fault && (
                 <div className="banner issue" role="alert">
                   <TriangleAlert />
                   <div>
@@ -682,21 +865,46 @@ function Console({
                   )}
                 </div>
               )}
-              <div className="tabs" role="tablist" aria-label={tr('Duck details')}>
-                {tabs.map((t, i) => {
-                  const Icon = [Gamepad2, HeartPulse, FileText, Settings][i]
-                  return (
-                    <button key={t} role="tab" aria-selected={t === tab} onClick={() => change(t)}>
-                      <Icon />
-                      {tr(t)}
-                    </button>
-                  )
-                })}
-              </div>
+              {!desktop && (
+                <div className="tabs" role="tablist" aria-label={tr('Duck details')}>
+                  {tabs.map((t, i) => {
+                    const Icon = [Gamepad2, HeartPulse, FileText, Settings][i]
+                    return (
+                      <button key={t} role="tab" aria-selected={t === tab} onClick={() => change(t)}>
+                        <Icon />
+                        {tr(t)}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
             </div>
-            {d ? (
-              <div className="tab-content" role="tabpanel">
-                {!d.online && !d.fault && (
+            {!overview && p && tab !== 'Device settings' && f.info(p.id).storagePaused && (
+              <StorageRetry key={p.id} retry={() => f.resumeStorage(p.id)} />
+            )}
+            {overview || !p ? (
+              p ? (
+                <FarmOverview farm={farm} select={select} remove={(id) => open('remove', id)} />
+              ) : farm.demo ? (
+                <div className="empty-farm stack">
+                  <h2>{tr('No ducks in the demo.')}</h2>
+                  <button className="button primary" onClick={() => open('add')}>
+                    <Plus />
+                    {tr('Add a simulated duck')}
+                  </button>
+                </div>
+              ) : (
+                <Empty desktop add={() => open('add')} install={install} />
+              )
+            ) : d || (desktop && tab === 'Device settings') ? (
+              <div
+                className="tab-content"
+                role="tabpanel"
+                aria-labelledby={
+                  desktop && tab !== 'My farm' ? 'desktop-tab-' + tabs.indexOf(tab) : undefined
+                }
+              >
+                {d && !d.online && !d.fault && !f.info().storagePaused && (
                   <div className="banner issue">
                     <WifiOff /> {p.name} {tr('is offline.')}{' '}
                     {p.lastSeen
@@ -715,6 +923,8 @@ function Console({
                 )}
                 {tab === 'Control' ? (
                   <Cockpit
+                    desktop={desktop}
+                    navigationOpen={drawer || pickerOpen}
                     key={p.id}
                     farm={f}
                     panel={open}
@@ -722,9 +932,15 @@ function Console({
                     toHealth={() => change('Health')}
                   />
                 ) : tab === 'Health' ? (
-                  <Health key={p.id} farm={f} exportData={() => open('report')} upgrade={open} />
+                  <Health
+                    desktop={desktop}
+                    key={p.id}
+                    farm={f}
+                    exportData={() => open('report')}
+                    upgrade={open}
+                  />
                 ) : tab === 'Logs' ? (
-                  <Logs key={p.id} farm={f} exportData={() => open('report')} />
+                  <Logs desktop={desktop} key={p.id} farm={f} exportData={() => open('report')} />
                 ) : (
                   <DeviceSettings key={p.id} farm={f} panel={open} />
                 )}
@@ -745,11 +961,13 @@ function Console({
                     {tr('Upgrade or manage Bridge')}
                   </button>
                 )}
-                {tab === 'Device settings' && <Devices farm={farm} />}
+                {tab === 'Device settings' && <Devices key={p.id} farm={farm} />}
                 <div className="row">
-                  <button className="button" onClick={() => f.retry()}>
-                    {tr('Retry connection')}
-                  </button>
+                  {!f.info().storagePaused && (
+                    <button className="button" onClick={() => f.retry()}>
+                      {tr('Retry connection')}
+                    </button>
+                  )}
                   <button className="text-button danger" onClick={() => open('remove')}>
                     {tr('Remove from this device')}
                   </button>
@@ -836,23 +1054,30 @@ function Console({
           {error && <p role="alert">{tr(error)}</p>}
         </Dialog>
       )}
-      {p && modal === 'remove' && (
-        <Dialog title={tr('Remove {name}?', { name: p.name })} close={close}>
+      {removeProfile && (
+        <Dialog title={tr('Remove {name}?', { name: removeProfile.name })} close={close}>
+          <code>#{shortId(removeProfile.id)}</code>
           <p>
             {tr(
-              'End this session and clear this duck from your list. This does not uninstall the Bridge.',
+              removeProfile.level === 'owner' && removeProfile.link === 'sandbox'
+                ? 'This manager owns the temporary simulation. Removing it also closes its guest sessions.'
+                : 'End this session and clear this duck from your list. This does not uninstall the Bridge.',
             )}
           </p>
           <button
             className="button danger-button"
+            disabled={removing}
             onClick={async () => {
+              setRemoving(true)
               try {
-                await farm.remove()
-                close()
-                change('Control')
-                history.replaceState(null, '', url(farm.demo ? '/app/demo' : '/app'))
+                await farm.remove(removeProfile.id)
+                open('')
+                change(desktop ? 'My farm' : 'Control')
+                history.replaceState(null, '', url(farm.demo ? demoHome : '/app'))
               } catch (e) {
                 fail((e as Error).message)
+              } finally {
+                setRemoving(false)
               }
             }}
           >
@@ -896,9 +1121,17 @@ export function App() {
           : demo && ['controller', 'chorus'].includes(panel || '')
             ? (panel as Panel)
             : ''
-    const portrait = matchMedia('(max-width: 650px) and (orientation:portrait)').matches
-    const initialTab: Tab = (!demo || portrait) && panel !== 'control' && !mission ? 'Health' : 'Control'
-    return { farm, initial, initialTab, mission }
+    const desktop = isDesktop()
+    const portrait = !desktop && matchMedia('(max-width: 650px) and (orientation:portrait)').matches
+    const initialTab: DesktopPage =
+      desktop && (!farm.selected || farm.alert)
+        ? 'My farm'
+        : desktop && !demo
+          ? (desktopPage(panel) ?? 'Health')
+          : (!demo || portrait) && panel !== 'control' && !mission
+            ? 'Health'
+            : 'Control'
+    return { farm, initial, initialTab, mission, desktop, returnPage: desktopPage(q.get('returnTo')) }
   })
   return <Console {...state} />
 }

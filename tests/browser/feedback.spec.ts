@@ -89,7 +89,7 @@ test('native console keeps guide links external and follows measured angles', as
   await expect(guide).toHaveAttribute('href', 'https://microduckfarm.dev/docs')
   await guide.click()
   await expect(page.locator('html')).toHaveAttribute('data-guide', 'docs')
-  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByRole('button', { name: 'App settings', exact: true }).click()
   await page.getByRole('link', { name: /Controls and safety/ }).click()
   await expect(page.locator('html')).toHaveAttribute('data-guide', 'docscontrols')
   await page.keyboard.press('Escape')

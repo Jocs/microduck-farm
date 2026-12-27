@@ -7,11 +7,11 @@ import {
   RotateCcw,
   TriangleAlert,
 } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent } from 'react'
+import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import type { Farm } from '../farm'
 import { useTranslation } from '../i18n'
 import { Dialog, Stop } from '../ui'
-import { AimPad, Joystick, KeyboardHint, type Drive } from '../views/Input'
+import { AimPad, type Drive, Joystick, KeyboardHint } from '../views/Input'
 import { sound } from './Activities'
 
 type Common = {
@@ -213,6 +213,7 @@ export function Gamepad({
   const sim = d.simulated
   const demo = sim && farm.demo
   const pilot = d.pilot
+  const leftKick = demo || (farm.localPilot() && pilot?.leftKick === true)
   const [confirm, setConfirm] = useState<'power' | 'play' | ''>('')
   const [repeat, setRepeat] = useState<'Chirp' | 'Forward roll' | ''>('')
   const holding = sim ? repeat : drive.input.value
@@ -228,6 +229,24 @@ export function Gamepad({
     drive.clear()
     if (sim && value === 'Chirp') sound(farm, true)
     void farm.send('action', sim || value === 'Chirp' ? { value } : { value, confirm: true })
+  }
+  const bumper = (key: 'LB' | 'RB') => {
+    const label = key === 'LB' ? 'Kick left' : 'Kick right'
+    const op = key === 'LB' ? 'kick_left' : 'kick_right'
+    const title = key + ' ' + tr(label)
+    return (
+      <button
+        className={'pilot-key bumper ' + key.toLowerCase()}
+        type="button"
+        title={title}
+        aria-label={title}
+        disabled={blocked || !skill(op)}
+        onKeyDown={preventRepeat}
+        onClick={() => actionKey(sim ? label : op)}
+      >
+        <kbd>{key}</kbd>
+      </button>
+    )
   }
   const center = () => {
     setRepeat('')
@@ -293,45 +312,38 @@ export function Gamepad({
             d="M15 211 99 237M15 249 79 268M605 211 521 237M605 249 541 268M149 45Q310 58 471 45"
           />
         </svg>
-        <HoldButton
-          className="pilot-key trigger"
-          label={'LT ' + tr('Hold to call')}
-          disabled={!canCall || locked || (!trigger && busy)}
-          active={trigger}
-          press={() => {
-            if (sim) {
-              actionKey('Chirp')
-              setRepeat('Chirp')
-            } else drive.hold('call')
-          }}
-          release={center}
-        >
-          <kbd>LT</kbd> <span>{tr('Hold to call')}</span>
-        </HoldButton>
-        <button
-          className="pilot-key trigger short"
-          type="button"
-          title={'RT ' + tr('Short call')}
-          aria-label={'RT ' + tr('Short call')}
-          onKeyDown={preventRepeat}
-          disabled={!canCall || blocked}
-          onClick={() => actionKey('Chirp')}
-        >
-          <kbd>RT</kbd> <span>{tr('Short call')}</span>
-        </button>
-        <button
-          className="pilot-key bumper"
-          type="button"
-          title={'RB ' + tr('Kick right')}
-          aria-label={'RB ' + tr('Kick right')}
-          disabled={blocked || !skill('kick_right')}
-          onKeyDown={preventRepeat}
-          onClick={() => actionKey(sim ? 'Kick right' : 'kick_right')}
-        >
-          <kbd>RB</kbd> <span>{tr('Kick right')}</span>
-        </button>
-        <div className="pad-brand" aria-hidden="true">
-          MICRO<span>DUCK</span>
+        <div className="pad-shoulders">
+          <HoldButton
+            className="pilot-key trigger"
+            label={'LT ' + tr('Hold to call')}
+            disabled={!canCall || locked || (!trigger && busy)}
+            active={trigger}
+            press={() => {
+              if (sim) {
+                actionKey('Chirp')
+                setRepeat('Chirp')
+              } else drive.hold('call')
+            }}
+            release={center}
+          >
+            <kbd>LT</kbd> <span>{tr('Hold to call')}</span>
+          </HoldButton>
+          {leftKick && bumper('LB')}
+          <div className="pad-brand" aria-hidden="true">
+            MICRO<span>DUCK</span>
+          </div>
+          {bumper('RB')}
+          <button
+            className="pilot-key trigger short"
+            type="button"
+            title={'RT ' + tr('Short call')}
+            aria-label={'RT ' + tr('Short call')}
+            onKeyDown={preventRepeat}
+            disabled={!canCall || blocked}
+            onClick={() => actionKey('Chirp')}
+          >
+            <kbd>RT</kbd> <span>{tr('Short call')}</span>
+          </button>
         </div>
         <div className="pad-center">
           <button
@@ -473,6 +485,12 @@ export function Gamepad({
           <kbd>Start</kbd>
           {tr(action)}
         </span>
+        {leftKick && (
+          <span>
+            <kbd>LB</kbd>
+            {tr('Kick left')}
+          </span>
+        )}
         <span>
           <kbd>RB</kbd>
           {tr('Kick right')}
@@ -505,7 +523,15 @@ export function Gamepad({
   )
 }
 
-export function PadInfo({ simulated, legacy }: { simulated?: boolean; legacy?: boolean }) {
+export function PadInfo({
+  simulated,
+  legacy,
+  leftKick,
+}: {
+  simulated?: boolean
+  legacy?: boolean
+  leftKick?: boolean
+}) {
   const tr = useTranslation()
   return (
     <details className="pad-info">
@@ -515,7 +541,9 @@ export function PadInfo({ simulated, legacy }: { simulated?: boolean; legacy?: b
       </summary>
       <p>
         {tr(
-          'LT holds a call. RT chirps. RB kicks right. Hold X for repeated rolls. Release a stick to center it.',
+          simulated || leftKick
+            ? 'LT holds a call. RT chirps. LB kicks left and RB kicks right. Hold X for repeated rolls. Release a stick to center it.'
+            : 'LT holds a call. RT chirps. RB kicks right. Hold X for repeated rolls. Release a stick to center it.',
         )}
       </p>
       <p>{tr('B, Home, double Y, roller mode and stick clicks are physical-only or unbound in V377.')}</p>

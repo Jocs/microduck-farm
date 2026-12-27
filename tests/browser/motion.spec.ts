@@ -8,7 +8,7 @@ async function fixture(
   old = false,
   onsiteMac = true,
   fallback = false,
-  previous?: '0.2.0' | '0.2.1',
+  previous?: '0.2.0' | '0.2.1' | '0.3.0' | '0.3.1',
 ) {
   const id = 'a'.repeat(32)
   const duck: Duck = {
@@ -58,8 +58,8 @@ async function fixture(
         macClient: true,
         macPilotAvailable: true,
         active: true,
-        bridge: upgrade ? d.bridge : '0.3.0',
-        target: '0.3.0',
+        bridge: upgrade ? d.bridge : '0.3.2',
+        target: '0.3.2',
         app: '1.0.377',
         firmware: '65d6914-feetech-ft6-control.141',
         owner: 'Unknown owner',
@@ -167,7 +167,7 @@ async function fixture(
               if (fallback || upgrade) {
                 state.pilot = {
                   enrolled: upgrade || mode === 'enrolled',
-                  originalDrive: d.bridge === '0.3.0',
+                  originalDrive: d.bridge !== '0.2.0',
                   blocked: '',
                   pending: '',
                   input: '',
@@ -175,6 +175,7 @@ async function fixture(
                   notice: '',
                 }
               }
+              if (mode === 'occupied') state.owner = 'occupied'
               if (mode === 'stale') state.sampled -= 940
               if (mode === 'changed' && state.motionReport) {
                 state.motionReport = {
@@ -233,6 +234,10 @@ async function expectNoConsolePanel(page: Page) {
 }
 
 test('read-only hardware reports current console flags and expires stale data', async ({ page }) => {
+  // This scenario also exercises native phone rotation and the landscape menu.
+  await page.addInitScript(() => {
+    Object.assign(window, { __FARM_MOBILE__: true })
+  })
   await fixture(page)
   const status = services(page)
   await expect(status).toBeVisible()
@@ -240,6 +245,9 @@ test('read-only hardware reports current console flags and expires stale data', 
   await expect(reading(status, 'Bridge')).toContainText('0.1.1')
   await expect(status.getByRole('button', { name: 'Upgrade Bridge' })).toBeVisible()
   const phone = await page.context().newPage()
+  await phone.addInitScript(() => {
+    Object.assign(window, { __FARM_MOBILE__: true })
+  })
   await fixture(phone, false, false)
   const readonly = services(phone)
   await expect(readonly).toBeVisible()
@@ -421,7 +429,7 @@ test('paired Mac finds Bridge maintenance on fallback and retries LAN before off
   await expect(page.locator('html')).not.toHaveAttribute('data-intent', 'unexpected')
 })
 
-for (const previous of ['0.2.0', '0.2.1'] as const) {
+for (const previous of ['0.2.0', '0.2.1', '0.3.0', '0.3.1'] as const) {
   test(
     'an enrolled Mac upgrades ' + previous + ' from Control without binding again or taking control',
     async ({ page }) => {
@@ -441,9 +449,18 @@ for (const previous of ['0.2.0', '0.2.1'] as const) {
       await expect(values).toHaveText(['Not homed', 'On', 'Body'])
       await change(page, '')
       await expect(values).toHaveText(['Homed', 'Off', 'Drive'])
-      await expect(page.locator('.control-access')).toContainText(
-        previous === '0.2.0' ? '25%' : 'live joint feedback',
-      )
+      const reason = {
+        '0.2.0': '25%',
+        '0.2.1': 'live joint feedback',
+        '0.3.0': 'Upgrade to Bridge 0.3.2 to fix sit/stand and add left kicks.',
+        '0.3.1': 'voltage and servo temperature when protection ends control',
+      }
+      await expect(page.locator('.control-access')).toContainText(reason[previous])
+      if (previous === '0.3.0' || previous === '0.3.1') {
+        await change(page, 'occupied')
+        await expect(upgrade).toHaveCount(0)
+        await change(page, '')
+      }
       await upgrade.click()
       const dialog = page.getByRole('dialog')
       await expect(dialog).toHaveAccessibleName('Upgrade Bridge')
@@ -458,7 +475,7 @@ for (const previous of ['0.2.0', '0.2.1'] as const) {
       await dialog.getByRole('checkbox', { name: /Trust this verified/ }).check()
       await dialog.getByLabel('SSH password').fill('fixture-ssh')
       await dialog.getByRole('button', { name: 'Run preflight' }).click()
-      await expect(dialog).toContainText(previous + ' → 0.3.0')
+      await expect(dialog).toContainText(previous + ' → 0.3.2')
       const proceed = dialog.getByRole('button', { name: 'Upgrade Bridge', exact: true })
       await expect(proceed).toBeDisabled()
       await expect(
@@ -471,7 +488,7 @@ for (const previous of ['0.2.0', '0.2.1'] as const) {
       await dialog.getByRole('checkbox', { name: /I am on site/ }).check()
       await dialog.getByLabel('sudo password on the duck').fill('fixture-sudo')
       await proceed.click()
-      await expect(dialog).toContainText('Bridge 0.3.0')
+      await expect(dialog).toContainText('Bridge 0.3.2')
       await expect(dialog).toContainText('Enrollment confirmed by Bridge.')
       await dialog.getByRole('button', { name: 'Back to Control' }).click()
       await expect(upgrade).toHaveCount(0)

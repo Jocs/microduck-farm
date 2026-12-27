@@ -16,7 +16,8 @@ import {
   Unplug,
   Volume2,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { blocker } from '../../core/device'
 import { hasLiveFrame } from '../../core/frame-age'
 import { actions, readMotion, shortId } from '../../core/protocol'
@@ -29,7 +30,8 @@ import { type Panel, Playing, prepareChirp, sound } from './Activities'
 import { SimulatorPad } from './Gamepad'
 import { Summary } from './Health'
 import { ControlAccess, controlAccess } from './MotionReadback'
-import { OnsitePad, pilotBlockText } from './OnsitePad'
+import { OnsitePad, pilotBlockText, useWebpadPreparation } from './OnsitePad'
+import './desktop-control.css'
 
 export type Switch = (panel: Panel) => void
 export function QuickLinks({ farm, panel }: { farm: Farm; panel: Switch }) {
@@ -102,20 +104,25 @@ export function Cockpit({
   panel,
   modal,
   toHealth,
+  desktop = false,
+  navigationOpen = false,
 }: {
   farm: Farm
   panel: Switch
   modal: Panel
   toHealth: () => void
+  desktop?: boolean
+  navigationOpen?: boolean
 }) {
   const tr = useTranslation()
   const d = farm.activeDuck,
     p = farm.activeProfile,
     id = p.id
-  const [main, set] = useState(d.simulated ? 'camera' : 'pose')
+  const [main, setMain] = useState(d.simulated && !desktop ? 'camera' : 'pose')
   const [head, turnHead] = useState(d.simulated)
   const [authorizing, setAuthorizing] = useState(false)
   const approval = useRef<AbortController | null>(null)
+  const [granted, setGranted] = useState<{ session: string; generation: number }>()
   const [wide, expand] = useState(false)
   const [safe, check] = useState(false)
   const [error, fail] = useState('')
@@ -126,7 +133,17 @@ export function Cockpit({
   const age = farm.age()
   const report = pilot ? readMotion(d, age) : null
   const releasing = pilot && farm.releasing
-  const blockText = releasing ? tr('Waiting for stop') : pilot ? pilotBlockText(d, report, tr) : ''
+  const stopLocked = !d.simulated && farm.blocked.has(id)
+  // The claim receipt and the state transferring ownership arrive independently.
+  const awaitingOwner = pilot && !d.owner && granted?.session === farm.sid && granted.generation === d.gen
+  const webpad = useWebpadPreparation(farm, report, pilot && !modal && !auto && !navigationOpen)
+  const blockText = releasing
+    ? tr('Waiting for stop')
+    : webpad.checking
+      ? tr('Checking joystick mode…')
+      : pilot
+        ? pilotBlockText(d, report, tr)
+        : ''
   const livePad =
     pilot &&
     !releasing &&
@@ -134,20 +151,62 @@ export function Cockpit({
     report.policyEnabled != null &&
     !d.pilot?.blocked &&
     !d.pilot?.pending
-  const drive = useDrive(farm, head, false, (d.simulated || livePad) && !modal && !auto)
-  const sessionLabel = releasing
-    ? 'Waiting for stop'
-    : farm.owns
-      ? pilot
-        ? 'Session authorized'
-        : 'Driving'
-      : d.owner
-        ? 'Occupied'
-        : blockText
-          ? 'Control unavailable'
-          : pilot
-            ? 'Awaiting authorization'
-            : 'View only'
+  const drive = useDrive(
+    farm,
+    head,
+    false,
+    (d.simulated || livePad) && !modal && !auto && !navigationOpen,
+  )
+  const cockpit = useRef<HTMLDivElement>(null)
+  const [actionsHost, setActionsHost] = useState<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    if (navigationOpen) drive.clear()
+  }, [navigationOpen, drive.clear])
+  useLayoutEffect(() => {
+    if (!desktop || !cockpit.current) return
+    setActionsHost(document.getElementById('desktop-control-actions'))
+    // A captured pointer must not be interpreted against a new joystick centre.
+    // Ignore height-only changes within the page, such as a feedback receipt.
+    const el = cockpit.current
+    let width = el.clientWidth
+    const observer = new ResizeObserver(() => {
+      if (width === el.clientWidth) return
+      width = el.clientWidth
+      drive.clearForLayout()
+    })
+    // Joysticks capture pointers without taking focus. A second touch or
+    // keyboard navigation must cancel that input before the sidebar opens.
+    const navigating = (event: Event) => {
+      if (!(event.target instanceof Element)) return
+      if (event.target.closest('.desktop-toggle')) drive.clearForLayout()
+      else if (event.target.closest('.desktop-sidebar, .desktop-menu')) drive.clear()
+    }
+    observer.observe(el)
+    window.addEventListener('resize', drive.clearForLayout)
+    document.addEventListener('pointerdown', navigating, true)
+    document.addEventListener('focusin', navigating)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', drive.clearForLayout)
+      document.removeEventListener('pointerdown', navigating, true)
+      document.removeEventListener('focusin', navigating)
+    }
+  }, [desktop, drive.clear, drive.clearForLayout])
+  const sessionLabel = stopLocked
+    ? 'Driving locked'
+    : releasing
+      ? 'Waiting for stop'
+      : farm.owns
+        ? pilot
+          ? 'Session authorized'
+          : 'Driving'
+        : d.owner
+          ? 'Occupied'
+          : blockText
+            ? 'Control unavailable'
+            : pilot
+              ? 'Awaiting authorization'
+              : 'View only'
   const inputLabel = !farm.owns
     ? d.online
       ? farm.info().route
@@ -179,6 +238,24 @@ export function Cockpit({
       ? controlAccess(farm).reason
       : blocker(d) || (!remoteReady ? 'Open live video to drive' : '')
   const guest = d.simulated && d.owner && !farm.owns
+  useLayoutEffect(() => {
+    if (!pilot || modal || navigationOpen) return
+    // The native prompt can briefly take focus. Leaving this control surface
+    // or suspending the app must invalidate any approval still in flight.
+    const cancel = () => approval.current?.abort()
+    const hidden = () => {
+      if (document.hidden) cancel()
+    }
+    window.addEventListener('farm-suspend', cancel)
+    window.addEventListener('pagehide', cancel)
+    document.addEventListener('visibilitychange', hidden)
+    return () => {
+      cancel()
+      window.removeEventListener('farm-suspend', cancel)
+      window.removeEventListener('pagehide', cancel)
+      document.removeEventListener('visibilitychange', hidden)
+    }
+  }, [pilot, modal, navigationOpen])
   useEffect(() => {
     if (farm.demo) farm.camera(true, id)
     return () => {
@@ -188,9 +265,8 @@ export function Cockpit({
     }
   }, [id, farm])
   useEffect(() => {
-    if (modal !== 'take') approval.current?.abort()
     if (pilot && !farm.owns) turnHead(false)
-    if (pilot && farm.owns && modal && modal !== 'take') void farm.release(id)
+    if (pilot && farm.owns && modal) void farm.release(id)
   }, [pilot, modal, id, farm, farm.owns])
   useEffect(() => {
     if (!farm.owns) check(false)
@@ -201,7 +277,10 @@ export function Cockpit({
   }, [farm.owns, modal, drivingSurface])
   useEffect(() => {
     function exit(e: KeyboardEvent) {
-      if (e.key === 'Escape') expand(false)
+      if (e.key === 'Escape') {
+        if (desktop && wide) drive.clear()
+        expand(false)
+      }
       if (e.key === 'Escape' && !e.defaultPrevented && farm.localPilot(id) && farm.owns && !modal) {
         e.preventDefault()
         drive.clear()
@@ -210,36 +289,49 @@ export function Cockpit({
     }
     window.addEventListener('keydown', exit)
     return () => window.removeEventListener('keydown', exit)
-  }, [farm, id, modal, drive.clear])
+  }, [farm, id, modal, drive.clear, desktop, wide])
   const open = (next: Panel) => {
+    approval.current?.abort()
     drive.clear()
     panel(next)
   }
-  const take = async (useQuick = false) => {
+  const take = async () => {
+    if (approval.current || awaitingOwner || (pilot && (modal || navigationOpen))) return
     drive.clear()
     fail('')
-    if (authorizing) return
     const request = new AbortController()
+    const session = farm.sid
     approval.current = request
     setAuthorizing(true)
     try {
       const r = pilot
-        ? await farm.authorizePilot(request.signal, useQuick)
+        ? await farm.authorizePilot(request.signal, quick)
         : await farm.send(guest ? 'request' : 'claim', { confirm: true })
       if (request.signal.aborted) {
         if (pilot) void farm.release(id)
         return
       }
-      if (r.stage === 'executed') {
-        focusAfterClaim.current = !guest && !pilot
+      if (r.stage !== 'executed') fail(r.reason)
+      else if (pilot) setGranted({ session, generation: d.gen })
+      else {
+        focusAfterClaim.current = !guest
         panel('')
-      } else fail(r.reason)
+      }
     } catch (e) {
       if (!request.signal.aborted) fail(e instanceof Error ? e.message : String(e))
     } finally {
+      approval.current = null
       setAuthorizing(false)
     }
   }
+  const approvalText =
+    pilot && !farm.owns && !stopLocked
+      ? authorizing
+        ? tr(quick ? 'Waiting for Mac confirmation…' : 'Waiting for Mac approval…')
+        : awaitingOwner
+          ? tr('Waiting for feedback')
+          : tr(error)
+      : ''
   const control = (
     <div className="ownership">
       {farm.owns ? (
@@ -257,20 +349,22 @@ export function Cockpit({
       ) : (
         <button
           className="button primary small"
-          title={blockText || tr(issue)}
-          aria-describedby={blockText ? 'pilot-tips' : undefined}
+          title={blockText || approvalText || tr(issue)}
+          aria-describedby={stopLocked ? 'stop-warning' : pilot ? 'pilot-tips' : undefined}
           disabled={
             !!issue ||
             !!farm.blocked.size ||
             !!d.requester ||
             stale ||
             authorizing ||
+            awaitingOwner ||
             (!d.simulated && !!d.owner)
           }
           onClick={() => {
+            if (pilot) return void take()
             check(false)
+            fail('')
             open('take')
-            if (quick) void take(true)
             if (!guest && d.simulated) void prepareChirp(farm)
           }}
         >
@@ -288,19 +382,182 @@ export function Cockpit({
     />
   )
   const pose = <Pose d={d} summaryAge={age} />
-  return (
-    <div className={'cockpit ' + (wide ? 'expanded' : '') + (farm.owns ? ' piloting' : '')}>
-      <div className={!d.simulated ? 'machine hardware' : d.soccer ? 'machine pitch-active' : 'machine'}>
-        <div className="drive-bar">
-          <div className="row">
-            <span className={'authority ' + (farm.owns ? 'mine' : '')}>
-              <i className={'dot ' + (stale ? 'off' : '')} />
-              {tr(sessionLabel)}
-            </span>
-            <span className="limit">{tr(inputLabel)}</span>
-          </div>
-          {control}
+  const dual = !desktop || watching
+  const primary = dual ? main : 'pose'
+  const swap = () => setMain(main === 'camera' ? 'pose' : 'camera')
+  // Keep the desktop video element in place while toggling picture-in-picture.
+  // Moving it in the DOM can pause playback in a native webview.
+  const cameraFirst = !desktop && primary === 'camera'
+  const monitorView = (name: 'camera' | 'pose') => {
+    const preview = name !== primary
+    return (
+      <div className={preview ? 'secondary-monitor' : 'primary-monitor'} hidden={preview && !dual}>
+        {name === 'camera' ? camera : pose}
+        {desktop && preview && dual && (
+          <button className="swap-preview" title={tr('Swap main view')} onClick={swap}>
+            <ArrowLeftRight size={18} />
+          </button>
+        )}
+      </div>
+    )
+  }
+  const driveBar = (
+    <div className="drive-bar">
+      <div className="row">
+        {desktop && d.simulated && !auto && (
+          <h3>
+            <Gamepad2 />
+            {tr('Virtual gamepad')}
+          </h3>
+        )}
+        <span className={'authority ' + (farm.owns && !stopLocked ? 'mine' : '')}>
+          <i className={'dot ' + (stale || stopLocked ? 'off' : '')} />
+          {tr(sessionLabel)}
+        </span>
+        <span className="limit">{tr(inputLabel)}</span>
+      </div>
+      {desktop && actionsHost ? createPortal(control, actionsHost) : control}
+    </div>
+  )
+  const monitor = (
+    <>
+      <div className="screens" data-main={primary} {...(d.simulated ? drive.bind : {})}>
+        {monitorView(cameraFirst ? 'camera' : 'pose')}
+        {monitorView(cameraFirst ? 'pose' : 'camera')}
+      </div>
+      <div className="screen-actions">
+        {dual && (
+          <button title={tr('Swap main view')} onClick={swap}>
+            <ArrowLeftRight />
+            {tr('Swap')}
+          </button>
+        )}
+        {d.simulated || d.camera ? (
+          <button
+            title={tr(watching ? 'Close camera' : 'Open camera')}
+            onClick={() => {
+              if (desktop && !watching) setMain('camera')
+              farm.camera(!watching)
+            }}
+          >
+            {watching ? <CameraOff /> : <Camera />}
+            {tr(watching ? 'Close video' : desktop ? 'Open camera' : 'Open video')}
+          </button>
+        ) : (
+          <span>{tr('For live video, check the original console.')}</span>
+        )}
+        {watching && !d.simulated && d.camera && (
+          <button
+            className="rotate-video"
+            title={rotateLabel}
+            aria-label={rotateLabel}
+            onClick={() => farm.rotateVideo()}
+          >
+            <RotateCw />
+            <span>{tr('Rotate')}</span>
+            {rotation}°
+          </button>
+        )}
+        <button
+          className="expand"
+          aria-label={tr(wide ? 'Exit full view' : 'Full view')}
+          onClick={() => {
+            if (desktop) drive.clearForLayout()
+            expand(!wide)
+          }}
+        >
+          {wide ? <Minimize /> : <Maximize />}
+          <span>{tr(wide ? 'Exit full view' : 'Full view')}</span>
+        </button>
+      </div>
+    </>
+  )
+  const receipt = farm.notices.get(id)
+  // A declined action does not by itself revoke control. Show the latest
+  // rejection by the buttons, without replacing live input or safety advice.
+  const rejectedAction =
+    pilot &&
+    farm.owns &&
+    !stopLocked &&
+    !blockText &&
+    !d.pilot?.pending &&
+    !d.pilot?.input &&
+    !drive.held() &&
+    receipt?.op === 'action' &&
+    receipt.stage === 'rejected'
+      ? receipt.reason
+      : ''
+  const inputs = (
+    <>
+      {pilot && (
+        <OnsitePad
+          farm={farm}
+          drive={drive}
+          head={head}
+          changeHead={turnHead}
+          blockText={blockText || approvalText}
+          rejectedAction={rejectedAction}
+          retry={webpad.retry}
+        />
+      )}
+      {pilot && !stopLocked && !rejectedAction && !approvalText && <Feedback farm={farm} />}
+      {d.mode && <Playing farm={farm} />}
+      {d.choir && (
+        <div className="handoff">
+          <Music2 />
+          {tr(d.phase)}
+          <button className="button small" onClick={() => panel('chorus')}>
+            {tr('Chorus controls')}
+          </button>
         </div>
+      )}
+      {d.simulated && !auto && (
+        <SimulatorPad
+          farm={farm}
+          drive={drive}
+          head={head}
+          changeHead={turnHead}
+          relax={() => open('relax')}
+        />
+      )}
+      {d.simulated && issue && !offline && !d.choir && (
+        <p className="device-limit">
+          <TriangleAlert size={16} /> {tr(issue)}
+        </p>
+      )}
+      {d.simulated && farm.owns && (!d.walk || !d.torque) && (
+        <div className="handoff">
+          <b>
+            {tr(
+              !d.torque
+                ? 'Torque off · check support'
+                : d.sitting
+                  ? 'Stand before enabling walking'
+                  : 'Ready to enable walking',
+            )}
+          </b>
+          <button
+            className="button small"
+            disabled={!!d.action}
+            onClick={() => {
+              if (!d.home || !d.torque || d.sitting) void farm.send('action', { value: 'HOME' })
+              else void farm.send('walk', { enable: true })
+            }}
+          >
+            {tr(!d.home || !d.torque || d.sitting ? 'Return HOME' : 'Enable walking')}
+          </button>
+        </div>
+      )}
+      {!pilot && !stopLocked && <Feedback farm={farm} />}
+    </>
+  )
+  return (
+    <div ref={cockpit} className={'cockpit ' + (wide ? 'expanded' : '') + (farm.owns ? ' piloting' : '')}>
+      <div
+        className={!d.simulated ? 'machine hardware' : d.soccer ? 'machine pitch-active' : 'machine'}
+        inert={navigationOpen}
+      >
+        {!desktop && driveBar}
         {d.requester && farm.owns && (
           <div role="alert" className="handoff">
             <b>
@@ -325,100 +582,22 @@ export function Cockpit({
           </div>
         )}
         {!d.simulated && !farm.owns && <ControlAccess farm={farm} upgrade={open} />}
-        <div className="screens" data-main={main} {...(d.simulated ? drive.bind : {})}>
-          <div className="primary-monitor">{main === 'camera' ? camera : pose}</div>
-          <div className="secondary-monitor">{main === 'camera' ? pose : camera}</div>
-        </div>
-        <div className="screen-actions">
-          <button title={tr('Swap main view')} onClick={() => set(main === 'camera' ? 'pose' : 'camera')}>
-            <ArrowLeftRight />
-            {tr('Swap')}
-          </button>
-          {d.simulated || d.camera ? (
-            <button
-              title={tr(watching ? 'Close camera' : 'Open camera')}
-              onClick={() => farm.camera(!watching)}
-            >
-              {watching ? <CameraOff /> : <Camera />}
-              {tr(watching ? 'Close video' : 'Open video')}
-            </button>
-          ) : (
-            <span>{tr('For live video, check the original console.')}</span>
-          )}
-          {watching && !d.simulated && d.camera && (
-            <button
-              className="rotate-video"
-              title={rotateLabel}
-              aria-label={rotateLabel}
-              onClick={() => farm.rotateVideo()}
-            >
-              <RotateCw />
-              <span>{tr('Rotate')}</span>
-              {rotation}°
-            </button>
-          )}
-          <button
-            className="expand"
-            aria-label={tr(wide ? 'Exit full view' : 'Full view')}
-            onClick={() => expand(!wide)}
-          >
-            {wide ? <Minimize /> : <Maximize />}
-            <span>{tr(wide ? 'Exit full view' : 'Full view')}</span>
-          </button>
-        </div>
-        {pilot && (
-          <OnsitePad farm={farm} drive={drive} head={head} changeHead={turnHead} blockText={blockText} />
+        {desktop ? (
+          <>
+            <div className="monitor-pane">{monitor}</div>
+            <div className="input-pane">
+              {driveBar}
+              {inputs}
+              <QuickLinks farm={farm} panel={open} />
+            </div>
+          </>
+        ) : (
+          <>
+            {monitor}
+            {inputs}
+          </>
         )}
-        {pilot && <Feedback farm={farm} />}
-        {d.mode && <Playing farm={farm} />}
-        {d.choir && (
-          <div className="handoff">
-            <Music2 />
-            {tr(d.phase)}
-            <button className="button small" onClick={() => panel('chorus')}>
-              {tr('Chorus controls')}
-            </button>
-          </div>
-        )}
-        {d.simulated && !auto && (
-          <SimulatorPad
-            farm={farm}
-            drive={drive}
-            head={head}
-            changeHead={turnHead}
-            relax={() => open('relax')}
-          />
-        )}
-        {d.simulated && issue && !offline && !d.choir && (
-          <p className="device-limit">
-            <TriangleAlert size={16} /> {tr(issue)}
-          </p>
-        )}
-        {d.simulated && farm.owns && (!d.walk || !d.torque) && (
-          <div className="handoff">
-            <b>
-              {tr(
-                !d.torque
-                  ? 'Torque off · check support'
-                  : d.sitting
-                    ? 'Stand before enabling walking'
-                    : 'Ready to enable walking',
-              )}
-            </b>
-            <button
-              className="button small"
-              disabled={!!d.action}
-              onClick={() => {
-                if (!d.home || !d.torque || d.sitting) void farm.send('action', { value: 'HOME' })
-                else void farm.send('walk', { enable: true })
-              }}
-            >
-              {tr(!d.home || !d.torque || d.sitting ? 'Return HOME' : 'Enable walking')}
-            </button>
-          </div>
-        )}
-        {!pilot && <Feedback farm={farm} />}
-        {!pilot && (
+        {!pilot && (!desktop || d.simulated) && (
           <div className="action-row">
             <h3>{tr('Actions')}</h3>
             <Actions farm={farm} panel={open} />
@@ -427,9 +606,9 @@ export function Cockpit({
       </div>
       <aside className="instruments">
         <Summary farm={farm} age={age} open={toHealth} />
-        <QuickLinks farm={farm} panel={open} />
+        {!desktop && <QuickLinks farm={farm} panel={open} />}
       </aside>
-      {modal === 'take' && (
+      {!pilot && modal === 'take' && (
         <Dialog
           title={guest ? tr('Request a handoff') : tr('Take control of {name}?', { name: p.name })}
           close={() => {
@@ -441,104 +620,45 @@ export function Cockpit({
             <ShieldCheck />
             {p.name} · #{shortId(id)} · {tr(d.simulated ? 'Simulation' : 'Live')}
           </span>
-          {quick ? (
-            authorizing ? (
-              <p role="status">{tr('Waiting for Mac confirmation…')}</p>
-            ) : (
-              <button
-                className="button primary"
-                disabled={!!issue || stale}
-                onClick={() => void take(true)}
-              >
-                {tr('Take control')}
-              </button>
-            )
-          ) : (
-            <>
-              {pilot ? (
-                <div className="pilot-consent">
-                  {d.pilot?.gamepad && (
-                    <p>
-                      {tr(
-                        'This gamepad supports physical skills, torque release and shutdown. Check clearance and keep the duck supported for Select.',
-                      )}
-                    </p>
-                  )}
-                  <p>
-                    {tr(
-                      originalDrive
-                        ? 'Full walking and turning range. WASD and Q/E apply full input. Control ends after 2 minutes idle, on switching ducks, leaving Farm or losing the connection.'
-                        : 'Older Bridge limits travel to 25% and each session to 2 minutes. Switching ducks, leaving Farm or disconnecting also ends control.',
-                    )}
-                  </p>
-                  <p>
-                    {tr(
-                      'Verify once on this Mac. For 5 minutes, confirm each new session on this duck with one click.',
-                    )}
-                  </p>
-                  <p>
-                    {tr(
-                      'Keep the duck in sight. Check its footing, calibration and clear space. Keep the original console available. Stop releases Farm input only.',
-                    )}
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <ul className="checklist">
-                    {[
-                      'Motion service and model',
-                      'Calibration and IMU',
-                      '15 joint signals',
-                      'Inputs centered',
-                    ].map((v) => (
-                      <li key={v}>
-                        <ShieldCheck />
-                        {tr(v)}
-                      </li>
-                    ))}
-                  </ul>
-                  <p>
-                    {tr(
-                      guest
-                        ? 'The current driver must approve. Control changes hands only after zero speed.'
-                        : 'Use low speed. Release the controls to stop moving. Stop ends Farm activities without switching off torque.',
-                    )}
-                  </p>
-                </>
-              )}
-              <label className="checkbox">
-                <input
-                  type="checkbox"
-                  checked={safe}
-                  disabled={authorizing}
-                  onChange={(e) => check(e.target.checked)}
-                />
-                {tr(
-                  pilot
-                    ? 'I am on site, have verified this duck and can stop it independently.'
-                    : 'The area is safe and I can see the duck.',
-                )}
-              </label>
-              <button
-                className="button primary"
-                disabled={!safe || !!issue || stale || authorizing}
-                onClick={() => void take()}
-              >
-                {tr(
-                  pilot
-                    ? authorizing
-                      ? 'Waiting for Mac approval…'
-                      : 'Authorize on this Mac'
-                    : guest
-                      ? 'Send request'
-                      : 'Confirm control',
-                )}
-              </button>
-            </>
-          )}
-          {(blockText || error) && (
+          <ul className="checklist">
+            {[
+              'Motion service and model',
+              'Calibration and IMU',
+              '15 joint signals',
+              'Inputs centered',
+            ].map((v) => (
+              <li key={v}>
+                <ShieldCheck />
+                {tr(v)}
+              </li>
+            ))}
+          </ul>
+          <p>
+            {tr(
+              guest
+                ? 'The current driver must approve. Control changes hands only after zero speed.'
+                : 'Use low speed. Release the controls to stop moving. Stop ends Farm activities without switching off torque.',
+            )}
+          </p>
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              checked={safe}
+              disabled={authorizing}
+              onChange={(e) => check(e.target.checked)}
+            />
+            {tr('The area is safe and I can see the duck.')}
+          </label>
+          <button
+            className="button primary"
+            disabled={!safe || !!issue || stale || authorizing}
+            onClick={() => void take()}
+          >
+            {tr(guest ? 'Send request' : 'Confirm control')}
+          </button>
+          {error && (
             <p className="error" role="alert">
-              {blockText || tr(error)}
+              {tr(error)}
             </p>
           )}
         </Dialog>

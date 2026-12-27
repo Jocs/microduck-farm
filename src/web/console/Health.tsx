@@ -18,12 +18,13 @@ import {
   Wifi,
   Zap,
 } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { measured, sampleAge, tiltAge } from '../../core/feedback'
 import { blocker } from '../../core/device'
 import {
   type Duck,
   diagnostics,
+  effectiveSupplyTrip,
   jointById,
   jointName,
   readMotion,
@@ -33,15 +34,23 @@ import {
 import { isNative, native } from '../api'
 import type { Farm } from '../farm'
 import { useLanguage, useTranslation } from '../i18n'
+import type { Translate } from '../locale'
 import { Dialog } from '../ui'
 import { angleText, Pose } from '../views/Media'
-import { ControlAccess, motionLabels } from './MotionReadback'
+import { ControlAccess, controlAccess, motionLabels } from './MotionReadback'
+import { supplyTripText, supplyVoltage } from './supply'
+import './desktop-details.css'
 
 const rangeCells = Array.from({ length: 16 }, (_, i) => 'r' + Math.floor(i / 4) + 'c' + (i % 4))
 export const metric = (value?: number | null, unit = '') =>
   value == null || !Number.isFinite(value) ? 'Unknown' : value + unit
-export const voltage = (value: number | null, unit = ' V') =>
-  value != null && Number.isFinite(value) ? value.toFixed(1) + unit : '—'
+export function voltage(value: number | null, unit = ' V') {
+  if (value == null || !Number.isFinite(value)) return '—'
+  const rounded = value.toFixed(1)
+  if ((value < 7 && rounded === '7.0') || (value > 8.5 && rounded === '8.5'))
+    return supplyVoltage(value) + unit
+  return rounded + unit
+}
 const seen = (age: number) =>
   !Number.isFinite(age)
     ? 'Unknown'
@@ -52,7 +61,9 @@ const yes = (v: boolean | null) => (v == null ? 'Unknown' : v ? 'Ready' : 'Unava
 export const controller = (d: Duck, farm: Farm) => {
   if (!d.online || (!d.simulated && d.motionReport !== undefined && !readMotion(d, farm.age(d.id))))
     return 'Unknown'
-  return d.external || (d.owner ? (farm.owns ? 'You' : 'Other terminal') : 'View only')
+  if (d.external) return d.external
+  if (!d.owner) return 'View only'
+  return d.owner === farm.sessions.get(d.id) ? 'You' : 'Other terminal'
 }
 const decimal = (value: number | null | undefined, unit = '') =>
   value == null || !Number.isFinite(value) ? '—' : +value.toFixed(1) + unit
@@ -193,16 +204,20 @@ export function Diagnostic({ farm, close }: { farm: Farm; close: () => void }) {
     </Dialog>
   )
 }
-function withEventIds(entries: Duck['logs']) {
+function eventRows(entries: Duck['logs'], tr: Translate) {
   const seen = new Map<string, number>()
   return entries.map((e) => {
     const fingerprint = e.time + '-' + e.source + '-' + e.text
     const count = (seen.get(fingerprint) || 0) + 1
     seen.set(fingerprint, count)
-    return { ...e, key: fingerprint + '-' + count }
+    const trip = e.source === 'bridge' && effectiveSupplyTrip(e.text, e.supplyTrip)
+    const message = trip ? supplyTripText(trip, e.text, tr) : tr(redact(e.text))
+    return { ...e, key: fingerprint + '-' + count, message }
   })
 }
-export function Logs({ farm, exportData }: { farm: Farm; exportData: () => void }) {
+type DetailProps = { farm: Farm; exportData: () => void; desktop?: boolean }
+
+export function Logs({ farm, exportData, desktop }: DetailProps) {
   const tr = useTranslation()
   const d = farm.activeDuck
   const language = useLanguage()
@@ -212,30 +227,32 @@ export function Logs({ farm, exportData }: { farm: Farm; exportData: () => void 
   const [q, search] = useState('')
   const logs = useMemo(
     () =>
-      withEventIds(frozen || d.logs)
+      eventRows(frozen || d.logs, tr)
         .filter(
           (e) =>
             (level === 'All levels' || e.level === level) &&
             (source === 'All sources' || e.source === source) &&
             (e.text.toLowerCase().includes(q.toLowerCase()) ||
-              tr(redact(e.text)).toLowerCase().includes(q.toLowerCase())),
+              e.message.toLowerCase().includes(q.toLowerCase())),
         )
         .slice()
         .reverse(),
     [frozen, d.logs, level, source, q, tr],
   )
   return (
-    <section className="block stack">
-      <div className="row between">
-        <h3>
-          <Activity />
-          {farm.selected?.name} {tr('events')}
-        </h3>
-        <button className="button small" onClick={exportData}>
-          <FileJson />
-          {tr('Export diagnostics')}
-        </button>
-      </div>
+    <section className={desktop ? 'event-log stack' : 'block stack'}>
+      {!desktop && (
+        <div className="row between">
+          <h3>
+            <Activity />
+            {farm.selected?.name} {tr('events')}
+          </h3>
+          <button className="button small" onClick={exportData}>
+            <FileJson />
+            {tr('Export diagnostics')}
+          </button>
+        </div>
+      )}
       <div className="row filters">
         <label className="search">
           <Search size={18} />
@@ -279,6 +296,14 @@ export function Logs({ farm, exportData }: { farm: Farm; exportData: () => void 
       </div>
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: The event history can exceed the viewport. */}
       <section className="log-box" aria-label={tr('Filtered event log')} tabIndex={0}>
+        {desktop && (
+          <div className="log-heading">
+            <span>{tr('Time')}</span>
+            <span>{tr('Source')}</span>
+            <span>{tr('Level')}</span>
+            <span>{tr('Event')}</span>
+          </div>
+        )}
         {logs.map((e) => (
           <div key={e.key} className={'log-line ' + e.level}>
             <time>
@@ -288,7 +313,7 @@ export function Logs({ farm, exportData }: { farm: Farm; exportData: () => void 
             </time>
             <strong>{tr(e.source)}</strong>
             <span>{tr(e.level)}</span>
-            <p>{tr(redact(e.text))}</p>
+            <p>{e.message}</p>
           </div>
         ))}
         {!logs.length && <p>{tr('No matching events.')}</p>}
@@ -300,7 +325,63 @@ export function Logs({ farm, exportData }: { farm: Farm; exportData: () => void 
     </section>
   )
 }
-function List({ entries }: { entries: Array<[string, React.ReactNode]> }) {
+function Readout({
+  desktop,
+  attention,
+  value,
+  title,
+  icon,
+  className,
+  children,
+}: {
+  desktop?: boolean
+  attention: boolean
+  value: string
+  title: string
+  icon: React.ReactNode
+  className?: string
+  children: React.ReactNode
+}) {
+  const id = useId()
+  const [open, setOpen] = useState(attention)
+  const toggle = () => {
+    setOpen(!open)
+    // A user-opened panel can start below the fold. Automatic alerts should
+    // never move the page out from under the user's pointer.
+    if (!open)
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'nearest' }))
+  }
+  // Reveal new problems without closing a section the user is still reading.
+  useEffect(() => {
+    if (desktop && attention) setOpen(true)
+  }, [desktop, attention])
+  return (
+    <>
+      {desktop && (
+        <button className="block readout-toggle" aria-controls={id} aria-expanded={open} onClick={toggle}>
+          {icon}
+          <strong>{title}</strong>
+          <ChevronRight />
+          <span>{value}</span>
+        </button>
+      )}
+      <section
+        id={id}
+        className={'block readout-panel ' + (className || '')}
+        aria-label={title}
+        hidden={desktop && !open}
+      >
+        <h3>
+          {icon}
+          {title}
+        </h3>
+        {children}
+      </section>
+    </>
+  )
+}
+
+export function Readings({ entries }: { entries: Array<[string, React.ReactNode]> }) {
   const tr = useTranslation()
   return (
     <dl className="readings">
@@ -317,9 +398,8 @@ export function Health({
   farm,
   exportData,
   upgrade,
-}: {
-  farm: Farm
-  exportData: () => void
+  desktop = false,
+}: DetailProps & {
   upgrade: (panel: 'install' | 'enroll') => void
 }) {
   const tr = useTranslation()
@@ -390,32 +470,65 @@ export function Health({
     })
     .filter(({ status }) => !filtered || status)
   const on = !!d.viewers.length
+  const cameraStatus = stale
+    ? 'Disconnected'
+    : d.camera
+      ? (
+          {
+            off: 'Preview off',
+            opening: 'Waiting for first frame',
+            on: 'Streaming',
+            failed: 'Camera unavailable',
+          } as const
+        )[d.camera]
+      : !d.simulated
+        ? 'Source unverified'
+        : d.fault === 'Camera busy'
+          ? 'Busy'
+          : d.fault === 'Frozen video'
+            ? 'Frozen'
+            : on
+              ? 'Streaming'
+              : 'Preview off'
+  const serviceStatus = summaryExpired ? 'Unknown' : d.service ? 'Online' : 'Unavailable'
+  const balance =
+    stale || !(d.simulated ? d.imu : d.safetyReported)
+      ? 'Unknown'
+      : d.lifted
+        ? 'Lifted'
+        : d.fall
+          ? 'Fallen'
+          : 'Upright'
   return (
     <div className="health stack">
       <div className="health-head block">
         <Summary farm={farm} age={age} />
-        <div className="stack">
+        <div className={desktop ? 'telemetry' : 'stack'}>
           <h3>
             {stale ? <TriangleAlert /> : <Check />}
             {tr(stale ? 'Stale feedback' : d.simulated ? 'Simulated telemetry' : 'Bridge telemetry')}
           </h3>
-          <p>
-            {tr('Control ·')} {tr(controller(d, farm))}.{' '}
-            {tr(
-              d.simulated
-                ? 'Values are virtual measurements.'
-                : farm.localPilot()
-                  ? 'Use the Control tab to authorize one session on this Mac.'
-                  : 'Only reported values are shown. Hardware movement stays locked.',
-            )}
-          </p>
-          <button className="button small" onClick={exportData}>
-            <FileJson />
-            {tr('Export diagnostics')}
-          </button>
+          {!desktop && (
+            <>
+              <p>
+                {tr('Control ·')} {tr(controller(d, farm))}.{' '}
+                {tr(
+                  d.simulated
+                    ? 'Values are virtual measurements.'
+                    : farm.localPilot()
+                      ? 'Use the Control tab to authorize one session on this Mac.'
+                      : 'Only reported values are shown. Hardware movement stays locked.',
+                )}
+              </p>
+              <button className="button small" onClick={exportData}>
+                <FileJson />
+                {tr('Export diagnostics')}
+              </button>
+            </>
+          )}
         </div>
       </div>
-      <section className="block stack">
+      <section className={'block stack joint-panel' + (filtered ? ' filtered' : '')}>
         <div className="row between">
           <h3>
             <Activity />
@@ -497,19 +610,22 @@ export function Health({
           )}
         </small>
       </section>
-      <div className={'readout-grid' + (showMotion ? ' with-motion' : '')}>
-        <section className="block zero-services" aria-label={tr('ZERO & services')}>
-          <h3>
-            <Cpu />
-            {tr('ZERO & services')}
-          </h3>
+      <div className={'readout-grid' + (showMotion && !desktop ? ' with-motion' : '')}>
+        <Readout
+          desktop={desktop}
+          className="zero-services"
+          title={tr('ZERO & services')}
+          value={tr(serviceStatus)}
+          icon={<Cpu />}
+          attention={!d.service || !!d.fault || (desktop && !d.simulated && !!controlAccess(farm).action)}
+        >
           {!d.simulated && <ControlAccess farm={farm} upgrade={upgrade} actionsOnly />}
-          <List
+          <Readings
             entries={[
               ['Firmware', d.firmware],
               ['Device app', d.app],
               ['Bridge', d.bridge + ' · ' + (d.online ? 'online' : 'offline')],
-              ['Motion service', summaryExpired ? 'Unknown' : d.service ? 'Online' : 'Unavailable'],
+              ['Motion service', serviceStatus],
               ['Policy', summaryExpired ? 'Unknown' : d.model || 'Unknown'],
               ...motion,
               ['Uptime', summaryExpired ? '—' : metric(d.uptime, ' s')],
@@ -526,13 +642,15 @@ export function Health({
             ]}
           />
           {showMotion && !report && <small>{tr('No current reading from a supported console.')}</small>}
-        </section>
-        <section className="block">
-          <h3>
-            <Radio />
-            {tr('IMU & range')}
-          </h3>
-          <List
+        </Readout>
+        <Readout
+          desktop={desktop}
+          title={tr('IMU & range')}
+          value={tr(balance)}
+          icon={<Radio />}
+          attention={d.imu === false || d.fall || d.lifted || d.fault === 'Missing ToF'}
+        >
+          <Readings
             entries={[
               ['Body IMU', stale && imuAge > 1000 ? 'Unknown' : yes(d.imu)],
               ['Sample age', seen(imuAge)],
@@ -543,16 +661,7 @@ export function Health({
                   : 'Unknown',
               ],
               ['Head IMU', summaryExpired ? 'Unknown' : yes(d.headImu)],
-              [
-                'Balance',
-                stale || !(d.simulated ? d.imu : d.safetyReported)
-                  ? 'Unknown'
-                  : d.lifted
-                    ? 'Lifted'
-                    : d.fall
-                      ? 'Fallen'
-                      : 'Upright',
-              ],
+              ['Balance', balance],
               ['ToF', tof ? tr('Nearest') + ' ' + Math.min(...tof) + ' mm' : 'Optional · unavailable'],
             ]}
           />
@@ -568,37 +677,17 @@ export function Health({
               ))}
             </div>
           )}
-        </section>
-        <section className="block">
-          <h3>
-            <Camera />
-            {tr('Camera')}
-          </h3>
-          <List
+        </Readout>
+        <Readout
+          desktop={desktop}
+          title={tr('Camera')}
+          value={tr(cameraStatus)}
+          icon={<Camera />}
+          attention={d.camera === 'failed' || d.fault === 'Camera busy' || d.fault === 'Frozen video'}
+        >
+          <Readings
             entries={[
-              [
-                'Status',
-                stale
-                  ? 'Disconnected'
-                  : d.camera
-                    ? (
-                        {
-                          off: 'Preview off',
-                          opening: 'Waiting for first frame',
-                          on: 'Streaming',
-                          failed: 'Camera unavailable',
-                        } as const
-                      )[d.camera]
-                    : !d.simulated
-                      ? 'Source unverified'
-                      : d.fault === 'Camera busy'
-                        ? 'Busy'
-                        : d.fault === 'Frozen video'
-                          ? 'Frozen'
-                          : on
-                            ? 'Streaming'
-                            : 'Preview off',
-              ],
+              ['Status', cameraStatus],
               [
                 d.camera ? 'Source' : 'Viewers',
                 d.camera
@@ -635,13 +724,16 @@ export function Health({
               ],
             ]}
           />
-        </section>
-        <section className="block connection-readings">
-          <h3>
-            <Wifi />
-            {tr('Connection')}
-          </h3>
-          <List
+        </Readout>
+        <Readout
+          desktop={desktop}
+          className="connection-readings"
+          title={tr('Connection')}
+          value={tr(stale ? info.state : info.route)}
+          icon={<Wifi />}
+          attention={stale || !!info.failure}
+        >
+          <Readings
             entries={[
               ['Path', info.route],
               ['Link', info.state],
@@ -654,7 +746,7 @@ export function Health({
               ['Sample age', seen(age)],
             ]}
           />
-        </section>
+        </Readout>
       </div>
     </div>
   )

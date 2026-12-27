@@ -1,0 +1,591 @@
+/* Health and Control use the same six measurements, in the same order. */
+.desktop .summary .numbers {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+}
+.desktop .numbers > div {
+  padding-inline: 14px;
+  border-inline-start: 1px solid var(--line);
+}
+.desktop .numbers > div:first-child {
+  border: 0;
+}
+.desktop .numbers dt {
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.desktop .numbers dd {
+  font-size: 19px;
+  line-height: 1.3;
+  margin-top: 4px;
+}
+.desktop .tab-content:has(> :is(.health, .settings-grid, .event-log)) {
+  display: flex;
+  flex-direction: column;
+}
+.desktop .health {
+  flex: 1;
+  gap: 12px;
+}
+.desktop .health .block {
+  padding: 12px 14px;
+  gap: 10px;
+}
+.desktop .health .health-head {
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  padding: 10px 0 7px;
+}
+.desktop .health-head .summary {
+  display: contents;
+}
+.desktop .health-head .summary-title {
+  display: none;
+}
+.desktop .health-head .numbers {
+  grid-column: 1 / -1;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.desktop .health-head .ready {
+  border: 0;
+  padding: 0 0 0 14px;
+}
+.desktop .health-head .telemetry h3 {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: normal;
+  padding-right: 14px;
+  color: var(--muted);
+}
+.desktop .telemetry h3 svg {
+  width: 16px;
+  height: 16px;
+}
+.desktop .telemetry h3:has(.lucide-triangle-alert) {
+  color: #a01929;
+}
+/* Give the model and the 15 rows the same available height. Allow a
+   shorter scrollport on small screens and natural rows for a filtered list. */
+.desktop .health .joints {
+  grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+  gap: 14px;
+}
+@container desktop-page (min-width: 850px) {
+  .desktop .joint-panel {
+    flex: 1 0 auto;
+  }
+  .desktop .joint-panel .joints {
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1 0 auto;
+    height: clamp(282px, 100dvh - 420px, 450px);
+  }
+  .desktop .joint-pose {
+    position: static;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  .desktop .joint-pose > .pose {
+    height: auto;
+    flex: 1;
+  }
+  .desktop .joint-panel:not(.filtered) table {
+    height: 100%;
+  }
+  .desktop .joint-panel.filtered .scroll-table {
+    display: flex;
+    flex-direction: column;
+  }
+  .desktop .joint-panel.filtered .empty-log {
+    margin: auto;
+  }
+}
+.desktop .scroll-table {
+  scroll-padding-block-start: 36px;
+}
+.desktop .scroll-table table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.desktop .scroll-table :is(th, td) {
+  text-align: right;
+  padding: 4px 7px;
+}
+.desktop .scroll-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 30px;
+}
+.desktop .scroll-table :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  text-align: left;
+  box-shadow: 1px 0 0 var(--line);
+}
+.desktop .scroll-table th:first-child {
+  background: #eae9e4;
+  z-index: 2;
+}
+.desktop .scroll-table td:first-child {
+  padding-block: 0;
+  background: #fffefa;
+}
+.desktop .scroll-table .selected td:first-child {
+  background: var(--yellow);
+}
+.desktop .scroll-table tr:not(.selected):hover td {
+  background: #fff4c9;
+}
+.desktop .scroll-table button {
+  min-height: 25px;
+  width: 100%;
+  font-size: 12px;
+}
+.desktop .scroll-table button:focus-visible {
+  outline-offset: -2px;
+}
+.desktop .scroll-table button small {
+  color: #a12229;
+}
+/* Independent toggles stay in place. Every expanded group gets the
+   full row, even if only one sensor needs attention. */
+.desktop .readout-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.desktop .health .readout-toggle {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: left;
+  gap: 4px 8px;
+  padding-block: 10px;
+  font-size: 15px;
+}
+.desktop .readout-toggle > svg {
+  width: 18px;
+  height: 18px;
+}
+.desktop .readout-toggle span {
+  grid-column: 2 / -1;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.desktop .readout-toggle[aria-expanded="true"] {
+  background: var(--yellow);
+}
+.desktop .readout-toggle[aria-expanded="true"] svg:last-of-type {
+  transform: rotate(90deg);
+}
+.desktop .readout-toggle:hover {
+  box-shadow: 2px 2px var(--ink);
+}
+.desktop .readout-panel {
+  scroll-margin-block: 118px 12px;
+  order: 1;
+  grid-column: 1 / -1;
+}
+.desktop .readout-panel .readings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  column-gap: 24px;
+  margin-top: 6px;
+}
+.desktop .readout-panel .tof {
+  max-width: 320px;
+}
+.desktop .readout-grid h3 {
+  font-size: 16px;
+}
+.desktop .readings > div {
+  font-size: 13px;
+  padding-block: 6px;
+}
+.desktop .readings > div:last-child {
+  border: 0;
+}
+.desktop .readings dd {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Let the header, alerts and tool row size themselves. Only the events scroll. */
+.desktop .event-log {
+  flex: 1;
+  gap: 10px;
+}
+.desktop .filters :is(input, select) {
+  padding: 6px 10px;
+  min-height: 36px;
+  font-size: 14px;
+}
+.desktop .filters .search {
+  position: relative;
+}
+.desktop .filters .search svg {
+  position: absolute;
+  left: 10px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.desktop .filters .search input {
+  padding-left: 36px;
+}
+.desktop .log-box {
+  flex: 1 0 150px;
+  max-height: none;
+  padding: 0 15px;
+  border-radius: 8px;
+  scrollbar-color: #626373 var(--coal);
+  scrollbar-gutter: stable;
+}
+.desktop .log-box :is(.log-line, .log-heading) {
+  display: grid;
+  grid-template-columns: 100px 88px 80px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  padding-block: 5px;
+}
+.desktop .log-box .log-heading {
+  position: sticky;
+  top: 0;
+  margin-inline: -15px;
+  padding: 9px 15px;
+  background: #292a38;
+  color: #d4d5de;
+  font: 700 13px / 1.35 var(--sans);
+}
+.desktop .log-box .log-line {
+  line-height: 21px;
+  overflow-wrap: anywhere;
+}
+.desktop .log-box .log-line p {
+  grid-column: auto;
+}
+.desktop .log-line.error {
+  color: #ffa4ab;
+}
+.desktop .log-box > p {
+  padding-block: 20px;
+  text-align: center;
+}
+.desktop .tab-content > .receipt:empty {
+  display: none;
+}
+
+/* One local identity strip, two peer panels and a separate removal row.
+   Let populated lists grow; use the remaining height for hardware rows. */
+.desktop .settings-grid {
+  --setting-gap: clamp(12px, 1.9dvh, 24px);
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto 1fr auto;
+  gap: var(--setting-gap);
+}
+.desktop .settings-grid .settings-column {
+  display: contents;
+}
+.desktop .settings-grid .block {
+  padding: clamp(14px, 2.25dvh, 30px);
+  gap: var(--setting-gap);
+  overflow-wrap: anywhere;
+}
+.desktop .settings-grid .device-name {
+  display: grid;
+  grid-template-columns: minmax(230px, 1fr) minmax(0, 2fr) auto;
+  grid-column: 1 / -1;
+  align-items: center;
+}
+.desktop .device-profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.desktop .device-profile code {
+  display: block;
+  margin-top: 6px;
+}
+.desktop .device-profile .desktop-avatar {
+  width: clamp(60px, 9dvh, 98px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.desktop .device-name .row {
+  padding-top: 24px;
+}
+.desktop .device-name .button {
+  min-height: 42px;
+}
+.desktop .settings-grid .stack > p {
+  font-size: clamp(14px, 1.5dvh, 16px);
+  line-height: 1.65;
+}
+.desktop .settings-grid .block > .button {
+  min-height: clamp(38px, 5dvh, 50px);
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.desktop .device-hardware > .readings {
+  display: grid;
+  flex: 1;
+  margin: 0;
+  grid-auto-rows: minmax(min-content, 1fr);
+}
+.desktop .device-hardware .readings > div {
+  font-size: clamp(14px, 1.5dvh, 16px);
+  padding-block: 7px;
+}
+.desktop .device-capabilities {
+  border-block: 1px solid var(--line);
+  font-weight: 700;
+}
+.desktop .device-capabilities summary {
+  padding-block: 10px;
+}
+.desktop .device-capabilities .readings {
+  margin-top: 0;
+  max-height: max(180px, 30dvh);
+  overflow: auto;
+  font-weight: 500;
+}
+.desktop .device-hardware dt {
+  flex-shrink: 0;
+}
+.desktop .device-terminals {
+  border-top: 1px solid var(--line);
+  padding-top: var(--setting-gap);
+  overflow: auto;
+  max-height: max(180px, 32dvh);
+}
+.desktop .device-terminals h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.desktop .device-terminals svg {
+  width: 18px;
+  height: 18px;
+}
+.desktop .pair-steps {
+  flex: 1;
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  counter-reset: pairing;
+}
+.desktop .pair-steps li {
+  counter-increment: pairing;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  gap: 4px 12px;
+  font-size: clamp(14px, 1.5dvh, 16px);
+}
+.desktop .pair-steps li::before {
+  content: counter(pairing);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: var(--coal);
+  color: var(--paper);
+  font: 700 13px var(--mono);
+}
+.desktop .pair-steps p {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.desktop .settings-grid:not(:has(.device-sharing)) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto auto;
+}
+.desktop .settings-grid :is(.callout, .storage-retry) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.desktop .settings-grid .terminal:last-child {
+  border: 0;
+}
+.desktop .settings-grid .terminal {
+  padding-block: 9px;
+}
+.desktop .settings-grid .request {
+  order: -1;
+  overflow-wrap: anywhere;
+}
+.desktop .settings-grid .remove-duck {
+  grid-column: 1 / -1;
+  padding-block: var(--setting-gap);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 22px;
+  border: 1px solid #dda8a7;
+}
+.desktop .settings-grid .remove-duck h3 {
+  font-size: 16px;
+}
+.desktop .remove-duck .text-button {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  border: 1px solid #b13540;
+  border-radius: 6px;
+  padding: 7px 12px;
+  text-decoration: none;
+}
+.desktop .remove-duck .text-button:hover {
+  background: #ffebe8;
+}
+
+@container desktop-page (min-width: 1200px) {
+  .desktop .scroll-table :is(th, td, button) {
+    font-size: clamp(13px, 1.35dvh, 15px);
+  }
+}
+@container desktop-page (max-width: 990px) {
+  .desktop .summary .numbers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 12px;
+  }
+  .desktop .numbers > div:nth-child(4) {
+    border: 0;
+  }
+}
+@container desktop-page (max-width: 849px) {
+  .desktop .health .joints {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desktop .joint-pose {
+    position: static;
+  }
+  .desktop .joint-pose > .pose {
+    height: clamp(190px, 32dvh, 300px);
+  }
+}
+@container desktop-page (max-width: 899px) {
+  .desktop .readout-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container desktop-page (max-width: 720px) {
+  .desktop .settings-grid {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  .desktop .settings-grid .device-name {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .desktop .device-profile {
+    grid-column: 1 / -1;
+  }
+  .desktop .filters .search {
+    flex-basis: 100%;
+  }
+  .desktop .log-box :is(.log-line, .log-heading) {
+    grid-template-columns: 86px 74px 62px minmax(0, 1fr);
+    font-size: 12px;
+  }
+}
+@container desktop-page (max-width: 510px) {
+  .desktop .readout-grid,
+  .desktop .settings-grid .device-name {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desktop .readout-panel {
+    order: initial;
+  }
+  .desktop .device-name .row {
+    padding-top: 0;
+  }
+  .desktop .device-name .button {
+    width: 100%;
+  }
+  .desktop .summary .numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .desktop .numbers > div {
+    padding-inline: 10px;
+  }
+  .desktop .numbers > div:nth-child(odd) {
+    border: 0;
+  }
+  .desktop .numbers > div:nth-child(4) {
+    border-left: 1px solid var(--line);
+  }
+  .desktop .health .health-head {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .desktop .health-head .telemetry h3 {
+    padding-inline: 12px;
+  }
+  .desktop .health .block {
+    padding-inline: 10px;
+  }
+  .desktop .filters {
+    gap: 6px;
+  }
+  .desktop .filters select {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+  .desktop .log-box :is(.log-line, .log-heading) {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 2px;
+  }
+  .desktop .log-box .log-line p {
+    grid-column: 1 / -1;
+  }
+  .desktop .log-heading span:last-child {
+    display: none;
+  }
+  .desktop .settings-grid .remove-duck {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .desktop .remove-duck .text-button {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+  }
+}
+@media (max-height: 810px) {
+  .desktop .settings-grid {
+    --setting-gap: 10px;
+  }
+  .desktop .settings-grid .block {
+    padding-block: 12px;
+  }
+  .desktop .settings-grid .pair-steps {
+    gap: 6px;
+  }
+  .desktop .pair-steps li {
+    gap: 0 10px;
+    font-size: 13px;
+  }
+  .desktop .settings-grid .device-hardware .readings > div {
+    padding-block: 5px;
+    font-size: 13px;
+  }
+  .desktop .device-terminals h4 {
+    margin-bottom: 0;
+  }
+  .desktop .device-terminals .terminal:last-child {
+    padding-bottom: 0;
+  }
+
+  .desktop .log-box .log-line {
+    padding-block: 3px;
+  }
+}

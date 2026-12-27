@@ -67,24 +67,42 @@
   color: #ffdb92;
   font-variant-numeric: tabular-nums;
 }
+.pilot-lock-note {
+  flex: 1 1 340px;
+}
+.pilot-lock-note strong {
+  display: block;
+}
 .pilot-address {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 9px 8px;
   margin-bottom: 16px;
   color: var(--cyan);
   font-size: 13px;
 }
-.pilot-address input[readonly] {
-  width: min(100%, 32ch);
+.pilot-address .pilot-key {
+  white-space: nowrap;
+  gap: 5px;
+  padding-inline: 7px;
+}
+.pilot-url {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   min-width: 0;
-  padding: 10px;
+  flex: 1 1 312px;
+}
+.pilot-address input[readonly] {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 7px;
   border: 1px solid #626574;
   border-radius: 8px;
   background: #14151e;
   color: #f9f8ff;
-  font: 13px var(--mono);
+  font: 12px var(--mono);
   user-select: text;
   -webkit-user-select: text;
 }
@@ -132,12 +150,22 @@
   stroke-linecap: round;
   fill: none;
 }
-.pad-brand {
+.pad-shoulders {
+  --bumper-width: clamp(36px, 9%, 52px);
+  container-type: inline-size;
   position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  font: 16px var(--display);
+  inset: 0 7% auto;
+  height: 13%;
+  display: grid;
+  grid-template-columns: 1fr var(--bumper-width) minmax(max-content, 24%) var(--bumper-width) 1fr;
+  gap: clamp(4px, 1cqi, 6px);
+}
+.pad-shoulders .trigger:has(+ .pad-brand) {
+  grid-column: span 2;
+}
+.pad-brand {
+  text-align: center;
+  font: clamp(10px, 3cqi, 16px) var(--display);
   letter-spacing: 0.06em;
   color: white;
 }
@@ -189,31 +217,18 @@
   padding: 2px 4px;
   border: 1px solid #ffffff45;
 }
-.pilot-face :is(.trigger, .bumper) {
-  position: absolute;
-  top: 0;
-  min-height: 13%;
-  font-size: clamp(11px, 2cqi, 13px);
-  padding-inline: 6px;
+.pad-shoulders .pilot-key {
+  min-height: 0;
+  font-size: clamp(11px, 2.4cqi, 13px);
+  padding-inline: 3px;
   border-radius: 18px 18px 6px 6px;
   white-space: nowrap;
   gap: 4px;
 }
-.pilot-face .trigger {
-  left: 11%;
-  width: 23%;
-}
-.pilot-face .trigger.short {
-  left: auto;
-  right: 11%;
-  width: 17%;
-}
-.pilot-face .bumper {
-  right: 29%;
-  width: 12%;
-}
-.pilot-face .bumper span {
-  display: none;
+@container (max-width: 415px) {
+  .pad-shoulders .trigger span {
+    display: none;
+  }
 }
 .pad-center {
   position: absolute;
@@ -460,8 +475,7 @@
 .pad-info[open] summary::after {
   content: "−";
 }
-.pad-info p,
-.pilot-consent p {
+.pad-info p {
   margin-top: 8px;
 }
 .pilot-pad + .receipt {
@@ -472,28 +486,12 @@
   display: none;
 }
 @container (max-width: 525px) {
-  .pad-brand {
-    left: 48.5%;
-    font-size: clamp(11px, 3.2cqi, 14px);
-  }
   .pilot-face .stick > i svg {
     width: 65%;
     height: 65%;
   }
   .pilot-face {
     height: clamp(236px, 60cqi, 280px);
-  }
-  .pilot-face .trigger.short {
-    width: 21%;
-    right: 9%;
-  }
-  .pilot-face .trigger {
-    width: 29%;
-    left: 9%;
-  }
-  .pilot-face .bumper {
-    right: 31%;
-    width: 9%;
   }
   .pilot-face .stick-unit {
     top: 51%;
@@ -534,8 +532,8 @@
   }
 }
 @container (max-width: 385px) {
-  .pad-brand {
-    left: 44%;
+  .pad-shoulders {
+    inset-inline: 4%;
   }
   .pad-legend .pad-next {
     display: flex;
@@ -546,16 +544,8 @@
   .pad-buttons {
     left: 82%;
   }
-  .pilot-face .trigger span,
   .pad-center small {
     display: none;
-  }
-  .pilot-face .trigger {
-    width: 22%;
-  }
-  .pilot-face .bumper {
-    width: 11%;
-    right: 31%;
   }
   .pilot-face .stick {
     width: clamp(61px, 22cqi, 82px);
