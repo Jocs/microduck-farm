@@ -155,7 +155,9 @@ See the [test report](docs/TESTS.md) and [measurements](docs/RESULTS.md) for the
 
 ### Native clients and Duck Bridge
 
-Build native clients locally with Go, the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), and the SDK for your target. Each client bundles the web UI and the Linux ARM64 bridge. Public installers are not yet available.
+For Apple silicon Macs running macOS 12 or later, check [GitHub Releases](https://github.com/Jocs/microduck-farm/releases) for DMG, ZIP and TAR.GZ downloads. The app uses an ad hoc signature without Apple notarization. macOS may block the first launch. See the [release guide](docs/RELEASE.md) for checksums, installation and tag-based publishing.
+
+Build native clients locally with Go, the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), and the SDK for your target. Each client bundles the web UI and the Linux ARM64 bridge.
 
 For first setup, choose **Connect nearby**, enter the duck’s SSH username and private IPv4 address, verify the host fingerprint and run preflight. With the duck supported and all inputs idle, choose **Install Bridge**. When both services are ready, choose **Pair this terminal**, name the duck and open read-only health. If prompted, enter the duck account’s sudo password separately for each operation. The app does not save it. First setup needs no invitation code.
 
