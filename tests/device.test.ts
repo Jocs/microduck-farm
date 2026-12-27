@@ -9,6 +9,7 @@ import {
   type Role,
   command,
   diagnostics,
+  effectiveSupplyTrip,
   failures,
   homeDegrees,
   jointById,
@@ -571,6 +572,36 @@ test('11 video loss and complete simulator fault matrix, recovery is view only',
     assert.ok(r.d.online)
   }
 })
+test('supply diagnostics preserve the fault sample and never upgrade an uncertain release', () => {
+  const r = rig()
+  const reason = 'Check servo temperature and voltage on site.'
+  const failed = 'Input release unconfirmed. Check the duck on site.'
+  const sample = { volts: 6.99, hottest: 60, inputReleased: true, extra: 'privateExtra' }
+  r.d.logs.push({ time: 2, source: 'bridge', level: 'warning', text: reason, supplyTrip: sample })
+  r.d.volts = 7.5
+  r.d.hottest = 36
+  const report = JSON.parse(diagnostics(r.d))
+  assert.deepEqual(report.events.at(-1).supplyTrip, {
+    volts: 6.99,
+    hottest: 60,
+    inputReleased: true,
+    causes: ['low_voltage', 'high_temperature'],
+  })
+  assert.equal(effectiveSupplyTrip(failed, sample), undefined)
+  assert.equal(effectiveSupplyTrip(reason, { ...sample, inputReleased: false }), undefined)
+  assert.equal(effectiveSupplyTrip(reason, { ...sample, causes: ['high_voltage'] }), undefined)
+  assert.equal(effectiveSupplyTrip(reason, { ...sample, volts: 7, hottest: 59.99 }), undefined)
+  assert.equal(effectiveSupplyTrip(reason, { ...sample, volts: Number.NaN }), undefined)
+  assert.deepEqual(
+    effectiveSupplyTrip(failed, { volts: 8.51, hottest: null, inputReleased: false })?.causes,
+    ['high_voltage', 'temperature_unavailable'],
+  )
+  assert.deepEqual(
+    effectiveSupplyTrip(reason, { volts: null, hottest: 36, inputReleased: true })?.causes,
+    ['voltage_unavailable'],
+  )
+})
+
 test('12 redact diagnostics before export', () => {
   const r = rig()
   r.d.logs.push({

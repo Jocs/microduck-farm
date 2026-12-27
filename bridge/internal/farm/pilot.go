@@ -17,6 +17,7 @@ const ApprovalDomain = "microduck-farm/local-pilot/v1\n"
 // or an activity-based lease, even when talking to a newer Bridge.
 const OriginalApprovalDomain = "microduck-farm/local-pilot/v2/kissqy-v377\n"
 const GamepadApprovalDomain = "microduck-farm/local-pilot/v3/gamepad-v377\n"
+const LeftKickApprovalDomain = "microduck-farm/local-pilot/v4/gamepad-v377-lb\n"
 const controlLife = 2 * time.Minute
 const heartbeat = 850 * time.Millisecond
 const pendingLife = 4 * time.Second
@@ -27,9 +28,18 @@ const (
 	ownerLost     = "Local control ended. Authorize again on the Mac."
 	noFeedback    = "State change not confirmed. Check the original console."
 	notSupported  = "This input is unavailable for local hardware."
+	noActivePress = "No active button press to renew."
 )
 
 type monitor interface{ Do(guard.Order) guard.Reply }
+
+// A protective exit always requires on-site inspection. InputReleased only
+// describes the monitor's outcome, never the physical speed or a normal exit.
+type supplyTrip struct {
+	zero.SupplyFault
+	InputReleased bool `json:"inputReleased"`
+}
+
 type pilot struct {
 	monitor                            monitor
 	public                             ed25519.PublicKey
@@ -38,7 +48,8 @@ type pilot struct {
 	pendingID, completed               string
 	releasedInput                      string
 	released                           bool
-	originalDrive, gamepad             bool
+	trip                               *supplyTrip
+	originalDrive, gamepad, leftKick   bool
 	heldSince                          time.Time
 	until, lastPulse, pressed, changed time.Time
 }
@@ -90,11 +101,15 @@ func (s *State) describePilot(d Object, sid, key string) {
 		"originalDrive": !s.driving() || p.originalDrive,
 		"pending":       p.pending, "input": p.input, "remainingMs": max(int64(0), time.Until(p.until).Milliseconds())}
 	status["gamepad"] = !s.driving() || p.gamepad
+	status["leftKick"] = !s.driving() || p.leftKick
+	if p.trip != nil {
+		status["supplyTrip"] = p.trip
+	}
 	if own && p.gamepad {
 		feedback := s.liveFeedback()
 		buttons := []string{}
-		for _, op := range []string{"ground_pick", "sit_toggle", "kick_right", "roulade", "play_dead", "torque_off", "power_hold"} {
-			if s.latest.CanPress(op) && feedback.AllowsButton(op, p.input == op) {
+		for _, op := range []string{"ground_pick", "sit_toggle", "kick_left", "kick_right", "roulade", "play_dead", "torque_off", "power_hold"} {
+			if (op != "kick_left" || p.leftKick) && s.latest.CanPress(op) && feedback.AllowsButton(op, p.input == op) {
 				buttons = append(buttons, op)
 			}
 		}
@@ -115,7 +130,16 @@ func (s *State) endPilot(reason string) string {
 	if p.sid == "" {
 		return p.notice
 	}
+	var trip *supplyTrip
+	if reason == zero.BadSupply {
+		if fault := s.latest.SupplyFault(); fault != nil {
+			trip = &supplyTrip{SupplyFault: *fault}
+		}
+	}
 	reply := p.monitor.Do(guard.Order{Op: "stop", Lease: p.lease})
+	if trip != nil {
+		trip.InputReleased = reply.OK
+	}
 	if !reply.OK {
 		// A monitor which already released on a deadline reports that reason.
 		if reply.Reason == guard.TimedOut {
@@ -124,15 +148,16 @@ func (s *State) endPilot(reason string) string {
 			reason = zero.BadStop
 		}
 	}
-	s.clearPilot(reason)
+	s.clearPilot(reason, trip)
 	return p.notice
 }
-func (s *State) clearPilot(reason string) {
+func (s *State) clearPilot(reason string, trip *supplyTrip) {
 	p := s.pilot
 	p.sid, p.lease, p.input, p.pending, p.releasedInput = "", "", "", "", ""
 	p.pendingID, p.completed = "", ""
 	p.released = reason == "" || reason == idleReleased
-	p.gamepad = false
+	p.trip = trip
+	p.gamepad, p.leftKick = false, false
 	p.originalDrive = false
 	p.until = time.Time{}
 	s.generation++
@@ -140,7 +165,10 @@ func (s *State) clearPilot(reason string) {
 		reason = inputReleased
 		s.log("info", reason)
 	} else {
-		s.log("warning", reason)
+		row := s.log("warning", reason)
+		if trip != nil {
+			row["supplyTrip"] = trip
+		}
 	}
 	p.notice = reason
 }
@@ -206,7 +234,7 @@ func (s *State) CheckMonitor() bool {
 	}
 	r := p.monitor.Do(guard.Order{Op: "check", Lease: p.lease})
 	if !r.OK && s.driving() {
-		s.clearPilot(r.Reason)
+		s.clearPilot(r.Reason, nil)
 	}
 	return r.Reason != guard.Lost
 }
@@ -236,7 +264,7 @@ func padOrder(c command) (guard.Order, bool) {
 			switch c.Data["value"] {
 			case "HOME":
 				o.Op = "home"
-			case "ground_pick", "kick_right", "sit_toggle", "torque_off":
+			case "ground_pick", "kick_left", "kick_right", "sit_toggle", "torque_off":
 				o.Op = c.Data["value"].(string)
 			default:
 				return o, false
@@ -304,10 +332,13 @@ func (s *State) handlePilot(c command, raw []byte, proof string) (string, string
 	p := s.pilot
 	if c.Op == "claim" {
 		sig, err := hex.DecodeString(proof)
-		gamepad := c.Data["value"] == "gamepad-v377" && len(c.Data) == 2
+		leftKick := c.Data["value"] == "gamepad-v377-lb" && len(c.Data) == 2
+		gamepad := leftKick || c.Data["value"] == "gamepad-v377" && len(c.Data) == 2
 		original := gamepad || c.Data["value"] == "kissqy-v377" && len(c.Data) == 2
 		domain := ApprovalDomain
-		if gamepad {
+		if leftKick {
+			domain = LeftKickApprovalDomain
+		} else if gamepad {
 			domain = GamepadApprovalDomain
 		} else if original {
 			domain = OriginalApprovalDomain
@@ -323,7 +354,7 @@ func (s *State) handlePilot(c command, raw []byte, proof string) (string, string
 			return "rejected", why
 		}
 		lease := Random()[:32]
-		r := p.monitor.Do(guard.Order{Op: "claim", Lease: lease, OriginalDrive: original, Gamepad: gamepad})
+		r := p.monitor.Do(guard.Order{Op: "claim", Lease: lease, OriginalDrive: original, Gamepad: gamepad, LeftKick: leftKick})
 		if !r.OK || r.Lease != lease {
 			if r.OK {
 				return "rejected", guard.Lost
@@ -331,8 +362,9 @@ func (s *State) handlePilot(c command, raw []byte, proof string) (string, string
 			return "rejected", r.Reason
 		}
 		p.sid, p.lease, p.notice = c.Session, lease, ""
+		p.trip = nil
 		p.released = false
-		p.gamepad = gamepad
+		p.gamepad, p.leftKick = gamepad, leftKick
 		p.originalDrive = original
 		p.lastPulse = time.Now()
 		p.until = p.lastPulse.Add(controlLife)
@@ -363,11 +395,15 @@ func (s *State) handlePilot(c command, raw []byte, proof string) (string, string
 		return "rejected", notSupported
 	}
 	if zero.GamepadOnly(o.Op) {
-		if !p.gamepad {
+		if !p.gamepad || o.Op == "kick_left" && !p.leftKick {
 			return "rejected", notSupported
 		}
 		if c.Op == "drive" && c.Data["enable"] != (p.input == "") {
-			// A held-frame continuation can never start an action by itself.
+			// A renewal can arrive after a refused press or a completed hold.
+			// Keep the original outcome distinct from a conflicting new press.
+			if p.input == "" {
+				return "rejected", noActivePress
+			}
 			return "rejected", zero.BadInput
 		}
 		if !s.liveFeedback().AllowsButton(o.Op, p.input == o.Op) {
@@ -392,15 +428,28 @@ func (s *State) handlePilot(c command, raw []byte, proof string) (string, string
 	// return trip of a frame which may have arrived too early at the ZERO.
 	finalHold := o.Op == "power_hold" && p.input == "power_hold" && time.Since(p.heldSince) >= 2*time.Second
 	r := p.monitor.Do(o)
+	if r.Rejected && !r.OK && r.Lease == p.lease && r.Reason == zero.BadBinding && p.input == "" && zero.GamepadOnly(o.Op) {
+		s.log("warning", r.Reason)
+		return "rejected", r.Reason
+	}
 	if !r.OK || r.Lease != p.lease {
 		reason := r.Reason
 		if reason == "" {
 			reason = guard.Lost
 		}
-		s.clearPilot(reason)
+		var trip *supplyTrip
+		if r.Supply != nil && !r.OK {
+			trip = &supplyTrip{SupplyFault: *r.Supply, InputReleased: r.Released}
+		}
+		s.clearPilot(reason, trip)
 		return "unknown", reason
 	}
 	p.lastPulse = time.Now()
+	if o.Op == "play_dead" && r.Released {
+		// The guard observed the end of the stock zero-speed hold and
+		// confirmed its release. Continuations cannot start another press.
+		o.Op = "neutral"
+	}
 	// Only a confirmed operator input (or the edge returning it to center)
 	// resets idle time. Polls, heartbeats and repeated idle frames never do.
 	if p.originalDrive && (o.Op != "neutral" || p.input != "") {
@@ -434,6 +483,12 @@ func (s *State) handlePilot(c command, raw []byte, proof string) (string, string
 		p.releasedInput = "drive"
 		p.pending, p.pendingID, p.completed = o.Op, c.ID, ""
 		return "accepted", "Waiting for original console feedback."
+	case "sit_toggle", "ground_pick", "kick_right", "chirp":
+		// The monitor confirmed the tap and its release in one order.
+		// A poll started before this receipt can still show our press.
+		if r.Released {
+			p.changed, p.releasedInput = p.lastPulse, "drive"
+		}
 	}
 	return "accepted", "Input accepted by the original console."
 }

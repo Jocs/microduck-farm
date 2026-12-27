@@ -35,7 +35,8 @@ func (p *fakePad) Release(context.Context) error {
 	}
 	return nil
 }
-func (p *fakePad) Close() {}
+func (p *fakePad) Close()        {}
+func (p *fakePad) Holding() bool { return p.active.Load() }
 
 func TestPilotLifecycle(t *testing.T) {
 	for _, scenario := range []string{"missed frames", "link closed", "stalled upstream", "end", "neutral", "no receipt", "old frame", "other lease"} {
@@ -107,5 +108,92 @@ func TestPilotLifecycle(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+type refusedPad struct {
+	fakePad
+	fault error
+}
+
+func (p *refusedPad) Input(context.Context, string, float64, float64, float64, float64) error {
+	return p.fault
+}
+
+func TestPreflightVersusUncertainReply(t *testing.T) {
+	var g pilot
+	stub := &refusedPad{fault: zero.ErrBinding}
+	run := func(op string, lb bool) Reply {
+		return g.run(Order{Lease: "scope", Op: op, Gamepad: true, OriginalDrive: true, LeftKick: lb, Until: time.Now().Add(300 * time.Millisecond).UnixMilli()}, func() Pad { return stub })
+	}
+	if !run("claim", false).OK {
+		t.Fatal("claim")
+	}
+	if r := run("kick_left", true); r.OK || r.Rejected || g.lease != "" {
+		t.Fatal("legacy gamepad accepted LB", r)
+	}
+	if !run("claim", true).OK {
+		t.Fatal("new claim")
+	}
+	for _, op := range []string{"sit_toggle", "kick_left"} {
+		if r := run(op, true); r.OK || !r.Rejected || r.Lease != "scope" || r.Reason != zero.BadBinding || !run("check", true).OK {
+			t.Fatal(op, r)
+		}
+	}
+	// A matching string from anywhere else is not proof nothing was sent.
+	stub.fault = errors.New(zero.BadBinding)
+	if r := run("sit_toggle", true); r.OK || r.Rejected || g.lease != "" {
+		t.Fatal("uncertain reply kept lease", r)
+	}
+}
+
+func TestSupplySampleSurvivesMonitorLink(t *testing.T) {
+	for _, fail := range []bool{false, true} {
+		a, b := net.Pipe()
+		stub := &refusedPad{fakePad: fakePad{refuse: fail}, fault: zero.Snapshot{Volts: new(8.51)}.SupplyFault()}
+		go WatchPilot(a, func() Pad { return stub })
+		client := NewLink(b)
+		if !client.Do(Order{Op: "claim", Lease: "test"}).OK {
+			t.Fatal("claim")
+		}
+		r := client.Do(Order{Op: "drive", Lease: "test", Y: 1, Until: time.Now().Add(220 * time.Millisecond).UnixMilli()})
+		b.Close()
+		if r.OK || r.Released == fail || r.Supply == nil || r.Supply.Volts == nil ||
+			*r.Supply.Volts != 8.51 || r.Supply.Hottest != nil || len(r.Supply.Causes) != 2 ||
+			(r.Reason == zero.BadStop) != fail || (r.Reason == zero.BadSupply) == fail {
+			t.Fatalf("unexpected protection result: %+v", r)
+		}
+	}
+}
+
+type finitePad struct {
+	fakePad
+	done bool
+}
+
+func (p *finitePad) Holding() bool { return !p.done && p.fakePad.Holding() }
+
+func TestFiniteHoldEndsWithScopedRelease(t *testing.T) {
+	for _, fail := range []bool{false, true} {
+		var g pilot
+		stub := &finitePad{fakePad: fakePad{released: make(chan time.Time, 2), refuse: fail}}
+		run := func(op string) Reply {
+			return g.run(Order{Lease: "scope", Op: op, Gamepad: true, OriginalDrive: true, Until: time.Now().Add(300 * time.Millisecond).UnixMilli()}, func() Pad { return stub })
+		}
+		if !run("claim").OK || !run("play_dead").OK || g.deadline.IsZero() {
+			t.Fatal("missing initial deadline")
+		}
+		stub.done = true
+		r := run("play_dead")
+		if !g.deadline.IsZero() || stub.active.Load() {
+			t.Fatal("watchdog extended a completed hold")
+		}
+		if fail {
+			if r.OK || g.lease != "" || r.Reason != zero.BadStop {
+				t.Fatal("missing release receipt", r)
+			}
+		} else if !r.OK || !r.Released || g.lease != "scope" {
+			t.Fatal("did not release confirmed hold", r)
+		}
 	}
 }

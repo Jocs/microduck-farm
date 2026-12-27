@@ -49,6 +49,7 @@ func (m metadata) models() map[string]bool {
 		"ground_pick": strings.TrimSpace(c.GroundPick) != "",
 		"sitstand":    strings.TrimSpace(c.SitStand) != "",
 		"roulade":     slices.Contains(c.Skills, "roulade"),
+		"kick_left":   slices.Contains(c.Skills, "kick_left"),
 		"kick_right":  slices.Contains(c.Skills, "kick_right"),
 		"play_dead":   slices.Contains(c.Skills, "play_dead"),
 	}
@@ -166,7 +167,7 @@ func (t *telemetry) sample(tree map[string]any, now time.Time) *Feedback {
 		Joints: make(map[int]JointFeedback, len(slots)),
 	}
 	switch policy, _ := state["policy"].(string); policy {
-	case "walk", "stand", "held", "sitstand", "ground_pick", "roulade", "kick_right", "play_dead":
+	case "walk", "stand", "held", "sit", "rise", "sitstand", "ground_pick", "roulade", "kick_left", "kick_right", "play_dead":
 		f.Policy = policy
 	}
 	rows, _ := native["joints"].([]any)

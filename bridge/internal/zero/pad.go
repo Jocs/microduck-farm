@@ -29,6 +29,45 @@ const (
 	BadStop      = "Input release unconfirmed. Check the duck on site."
 )
 
+// SupplyFault carries the exact status sample that stopped control. A later
+// joint stream sample (or the Bridge's own polling loop) may already differ.
+type SupplyFault struct {
+	Volts   *float64 `json:"volts"`
+	Hottest *float64 `json:"hottest"`
+	Causes  []string `json:"causes"`
+}
+
+func (*SupplyFault) Error() string { return BadSupply }
+
+func (s Snapshot) SupplyFault() *SupplyFault {
+	var causes []string
+	switch {
+	case s.Volts == nil:
+		causes = append(causes, "voltage_unavailable")
+	case *s.Volts < 7:
+		causes = append(causes, "low_voltage")
+	case *s.Volts > 8.5:
+		causes = append(causes, "high_voltage")
+	}
+	switch {
+	case s.Hottest == nil:
+		causes = append(causes, "temperature_unavailable")
+	case *s.Hottest >= 60:
+		causes = append(causes, "high_temperature")
+	}
+	if len(causes) == 0 {
+		return nil
+	}
+	f := &SupplyFault{Causes: causes}
+	if s.Volts != nil {
+		f.Volts = new(*s.Volts)
+	}
+	if s.Hottest != nil {
+		f.Hottest = new(*s.Hottest)
+	}
+	return f
+}
+
 func (s Snapshot) PilotBlock(ageMS int64, input string) string {
 	if s.Version != "1.0.377" || s.Firmware != PilotFirmware {
 		return BadVersion
@@ -40,7 +79,7 @@ func (s Snapshot) PilotBlock(ageMS int64, input string) string {
 		s.Age == nil || *s.Age+float64(ageMS) > 1000 {
 		return BadTelemetry
 	}
-	if s.Hottest == nil || *s.Hottest >= 60 || s.Volts == nil || *s.Volts < 7 || *s.Volts > 8.5 {
+	if s.SupplyFault() != nil {
 		return BadSupply
 	}
 	if m.Controlled == nil || *m.Controlled && input == "" || m.Gamepad == nil || *m.Gamepad ||
@@ -65,7 +104,7 @@ func (s Snapshot) CanPress(op string) bool {
 		return !h && !p
 	case "walk":
 		return h && !p
-	case "hold", "drive", "head", "play_dead", "ground_pick", "roulade", "kick_right", "sit_toggle":
+	case "hold", "drive", "head", "play_dead", "ground_pick", "roulade", "kick_left", "kick_right", "sit_toggle":
 		return h && p
 	case "call", "chirp":
 		return h
@@ -89,6 +128,11 @@ type Pad struct {
 }
 
 func NewPad() *Pad { return newPad(New()) }
+
+// Holding distinguishes an actual webpad press from a stateless named
+// action, and tells the monitor when the finite play-dead hold is over.
+func (p *Pad) Holding() bool { return p.used && !p.playDone }
+
 func newPad(p *Probe) *Pad {
 	var id [16]byte
 	rand.Read(id[:])
@@ -140,6 +184,9 @@ func (p *Pad) send(ctx context.Context, op string, f *frame) (padAck, error) {
 		path = "release"
 	case "connect", "get_drive_mode":
 		body["action"] = op
+	case "sit_toggle", "kick_left":
+		// Fixed operations only. The caller cannot supply a skill name.
+		body["action"], body["skill"] = "skill", op
 	case "webpad_state":
 		if f == nil {
 			return a, errors.New(BadReply)
@@ -174,6 +221,9 @@ func (p *Pad) position(ctx context.Context, op string) error {
 	started := time.Now()
 	s := p.probe.Sample(ctx)
 	if block := s.PilotBlock(time.Since(started).Milliseconds(), ""); block != "" {
+		if block == BadSupply {
+			return s.SupplyFault()
+		}
 		return errors.New(block)
 	}
 	if op != "claim" && !s.CanPress(op) {
@@ -201,6 +251,50 @@ func (p *Pad) walkMode(ctx context.Context) error {
 	if err != nil || a.Drive != "walk" || a.Warning != "" {
 		return errors.New(BadMode)
 	}
+	return nil
+}
+
+// V377 routes these one-shot actions through the same sequence and
+// input arbiter as its gamepad. They never take a held webpad lease.
+func (p *Pad) namedAction(ctx context.Context, op string) error {
+	var catalog struct {
+		BuiltIn []string `json:"built_in"`
+		Skills  []struct{ Name string }
+	}
+	if p.probe.read(ctx, "skills", &catalog) != nil {
+		return ErrBinding
+	}
+	listed := 0
+	for _, skill := range catalog.Skills {
+		if skill.Name == op {
+			listed++
+		}
+	}
+	builtIn := 0
+	for _, name := range catalog.BuiltIn {
+		if name == op {
+			builtIn++
+		}
+	}
+	switch op {
+	case "sit_toggle":
+		if builtIn != 1 || listed != 0 {
+			return ErrBinding
+		}
+	case "kick_left":
+		if listed != 1 || builtIn != 0 {
+			return ErrBinding
+		}
+	default:
+		return ErrBinding
+	}
+	// If the reply is lost, a scoped release must still be attempted.
+	p.used = true
+	a, err := p.send(ctx, op, nil)
+	if err != nil || !a.clear() {
+		return errors.New(BadReply)
+	}
+	p.used = false
 	return nil
 }
 
@@ -256,7 +350,7 @@ func (p *Pad) Input(ctx context.Context, op string, x, y, turn, pitch float64) e
 		} else {
 			f.Axes.LT = .5
 		}
-	case "ground_pick", "roulade", "kick_right", "sit_toggle", "play_dead", "torque_off", "power_hold":
+	case "ground_pick", "roulade", "kick_left", "kick_right", "sit_toggle", "play_dead", "torque_off", "power_hold":
 		if !p.originalDrive || x != 0 || y != 0 || turn != 0 || pitch != 0 {
 			return errors.New(BadInput)
 		}
@@ -264,8 +358,13 @@ func (p *Pad) Input(ctx context.Context, op string, x, y, turn, pitch float64) e
 			return errors.New(BadInput)
 		}
 		if binding, ok := mappings[op]; ok {
-			if !p.used && !checkBinding(ctx, p.socket, op) {
-				return errors.New(BadBinding)
+			if !p.used {
+				switch checkBinding(ctx, p.socket, op) {
+				case unavailable:
+					return ErrBinding
+				case namedSkill:
+					return p.namedAction(ctx, op)
+				}
 			}
 			if op == "sit_toggle" {
 				f.Axes.DY = 1
@@ -276,6 +375,7 @@ func (p *Pad) Input(ctx context.Context, op string, x, y, turn, pitch float64) e
 			// V377 starts this skill on a short left press followed by a
 			// neutral frame. Only renew zero speed until the handoff to Walk.
 			if p.used && (p.playDone || time.Since(p.playStarted) >= 5200*time.Millisecond) {
+				p.playDone = true
 				return nil
 			}
 			if !p.used {
@@ -354,6 +454,7 @@ func (p *Pad) Release(ctx context.Context) error {
 		return errors.New(BadStop)
 	}
 	p.used = false
+	p.playDone = false
 	p.input = ""
 	return nil
 }

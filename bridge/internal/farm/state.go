@@ -46,11 +46,13 @@ func NewState(id string) *State {
 	now := time.Now()
 	return &State{id: id, boot: now, generation: now.UnixMilli(), sessions: map[string]*session{}, latest: zero.Snapshot{Problem: "Waiting for the first sample", Version: "Unknown", Firmware: "Unknown"}, sampled: now}
 }
-func (s *State) log(level, msg string) {
-	s.events = append(s.events, Object{"time": s.now(), "level": level, "source": "bridge", "text": msg})
+func (s *State) log(level, msg string) Object {
+	row := Object{"time": s.now(), "level": level, "source": "bridge", "text": msg}
+	s.events = append(s.events, row)
 	if len(s.events) > 120 {
 		s.events = s.events[len(s.events)-120:]
 	}
+	return row
 }
 func (s *State) Update(v zero.Snapshot) {
 	s.UpdateAt(v, time.Now())

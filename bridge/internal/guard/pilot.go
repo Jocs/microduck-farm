@@ -17,21 +17,25 @@ import (
 type Pad interface {
 	Prepare(context.Context, bool) error
 	Input(context.Context, string, float64, float64, float64, float64) error
+	Holding() bool
 	Release(context.Context) error
 	Close()
 }
 
 type Order struct {
-	Op, Lease              string
-	OriginalDrive, Gamepad bool
-	X, Y, Turn, Pitch      float64
-	Until                  int64
+	Op, Lease                        string
+	OriginalDrive, Gamepad, LeftKick bool
+	X, Y, Turn, Pitch                float64
+	Until                            int64
 }
 
 type Reply struct {
-	OK     bool
-	Reason string
-	Lease  string
+	Supply   *zero.SupplyFault `json:",omitempty"`
+	Released bool
+	Rejected bool
+	OK       bool
+	Reason   string
+	Lease    string
 }
 
 type Link struct {
@@ -74,11 +78,11 @@ func (l *Link) Do(o Order) Reply {
 }
 
 type pilot struct {
-	pad      Pad
-	lease    string
-	deadline time.Time
-	fault    string
-	gamepad  bool
+	pad               Pad
+	lease             string
+	deadline          time.Time
+	fault             string
+	gamepad, leftKick bool
 }
 
 func (g *pilot) release() error {
@@ -129,6 +133,7 @@ func (g *pilot) run(o Order, newPad func() Pad) Reply {
 			return g.cancel(err.Error())
 		}
 		g.gamepad = o.Gamepad && o.OriginalDrive
+		g.leftKick = g.gamepad && o.LeftKick
 		g.lease = o.Lease
 		g.fault = ""
 		return Reply{OK: true, Lease: g.lease}
@@ -146,7 +151,7 @@ func (g *pilot) run(o Order, newPad func() Pad) Reply {
 		return Reply{OK: true, Lease: g.lease}
 	case "home", "walk", "hold", "drive", "head", "call", "chirp":
 	default:
-		if !g.gamepad || !zero.GamepadOnly(o.Op) {
+		if !g.gamepad || !zero.GamepadOnly(o.Op) || o.Op == "kick_left" && !g.leftKick {
 			return g.cancel(zero.BadInput)
 		}
 	}
@@ -164,18 +169,32 @@ func (g *pilot) run(o Order, newPad func() Pad) Reply {
 	ctx, cancel := context.WithDeadline(context.Background(), due)
 	defer cancel()
 	err := g.pad.Input(ctx, o.Op, o.X, o.Y, o.Turn, o.Pitch)
+	if errors.Is(err, zero.ErrBinding) && g.deadline.IsZero() && zero.GamepadOnly(o.Op) {
+		// A local preflight refusal sent no input. Keep the existing
+		// authorization and idle deadline, without retrying the button.
+		return Reply{Rejected: true, Lease: g.lease, Reason: zero.BadBinding}
+	}
 	if err != nil {
-		return g.cancel(err.Error())
+		// A fresh press samples the original console independently. Carry
+		// that sample across the process boundary even if release fails.
+		r := g.cancel(err.Error())
+		if errors.As(err, &r.Supply) {
+			r.Released = r.Reason == zero.BadSupply
+		}
+		return r
 	}
 	if ctx.Err() != nil || !time.Now().Before(due) {
 		return g.cancel(TimedOut)
 	}
-	if o.Op == "drive" || o.Op == "head" || o.Op == "call" || o.Op == "power_hold" || o.Op == "play_dead" || o.Op == "roulade" {
+	held := g.pad.Holding()
+	if o.Op == "drive" || o.Op == "head" || o.Op == "call" || o.Op == "power_hold" || o.Op == "roulade" || o.Op == "play_dead" && held {
 		g.deadline = now.Add(Manual)
-	} else if err := g.release(); err != nil {
+		return Reply{OK: true, Lease: g.lease}
+	}
+	if err := g.release(); err != nil {
 		return g.cancel(zero.BadStop)
 	}
-	return Reply{OK: true, Lease: g.lease}
+	return Reply{OK: true, Lease: g.lease, Released: held || o.Op == "play_dead"}
 }
 
 func (g *pilot) failure() string {

@@ -14,16 +14,23 @@ import (
 )
 
 type virtualMonitor struct {
-	orders []guard.Order
-	refuse string
+	orders    []guard.Order
+	refuse    string
+	preflight string
+	playDone  bool
+	namedSit  bool
 }
 
 func (v *virtualMonitor) Do(o guard.Order) guard.Reply {
 	v.orders = append(v.orders, o)
+	if o.Op == v.preflight && o.Op != "" {
+		return guard.Reply{Rejected: true, Reason: zero.BadBinding, Lease: o.Lease}
+	}
 	if v.refuse == o.Op {
 		return guard.Reply{Reason: zero.BadStop}
 	}
-	return guard.Reply{OK: true, Lease: o.Lease}
+	released := o.Op == "sit_toggle" && !v.namedSit || o.Op == "ground_pick" || o.Op == "kick_right" || o.Op == "chirp" || o.Op == "play_dead" && v.playDone
+	return guard.Reply{OK: true, Lease: o.Lease, Released: released}
 }
 func sampleForPad(home, walk bool) zero.Snapshot {
 	ok, idle, n := true, false, 15
@@ -346,7 +353,7 @@ func TestGamepadRequiresNewScopeAndLiveModels(t *testing.T) {
 	claim("gamepad-v377", GamepadApprovalDomain, "executed")
 	h.send("action", action, "rejected")
 	yes, no := true, false
-	f := &zero.Feedback{At: time.Now(), IMUReady: true, Torque: &yes, Fallen: &no, Lifted: &no,
+	f := &zero.Feedback{At: time.Now(), IMUReady: true, Policy: "walk", Torque: &yes, Fallen: &no, Lifted: &no,
 		Models: map[string]bool{"ground_pick": true, "roulade": true, "play_dead": true}}
 	h.feedback = f
 	h.send("action", Object{"value": "ground_pick"}, "rejected")

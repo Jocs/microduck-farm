@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"errors"
 	"net"
 	"time"
 )
@@ -15,11 +16,16 @@ type mapping struct{ button, slot string }
 var mappings = map[string]mapping{
 	"ground_pick": {"a", "ground_pick"},
 	"roulade":     {"x", "roulade"},
+	"kick_left":   {"lb", "kick_left"},
 	"kick_right":  {"rb", "kick_right"},
 	"sit_toggle":  {"dpad_down", "sitstand"},
 }
 
 const BadBinding = "Gamepad model or binding unavailable. Check the original console."
+
+// Only returned before the first frame or named command. A rejected
+// binding cannot be confused with an unconfirmed input or release.
+var ErrBinding = errors.New(BadBinding)
 
 func GamepadOnly(op string) bool {
 	_, skill := mappings[op]
@@ -44,6 +50,19 @@ func (f *Feedback) AllowsButton(op string, held bool) bool {
 			return false
 		}
 	}
+	if !held {
+		// V377 reports sit/rise during the sitstand cycle. Only the
+		// sit/stand control can start from a seated posture.
+		switch f.Policy {
+		case "walk", "stand":
+		case "sit":
+			if op != "sit_toggle" {
+				return false
+			}
+		default:
+			return false
+		}
+	}
 	if op == "play_dead" {
 		return f.Models[op]
 	}
@@ -51,26 +70,34 @@ func (f *Feedback) AllowsButton(op string, held bool) bool {
 	return ok && f.Models[binding.slot]
 }
 
+type bindingRoute int
+
+const (
+	unavailable bindingRoute = iota
+	webpad
+	namedSkill
+)
+
 // Read-only query. All button frames still pass through the V377 webpad
 // arbiter. The daemon socket never receives an input or a controller hello.
-func checkBinding(ctx context.Context, socket, op string) bool {
+func checkBinding(ctx context.Context, socket, op string) bindingRoute {
 	m, ok := mappings[op]
 	if !ok {
-		return false
+		return unavailable
 	}
 	ctx, cancel := context.WithTimeout(ctx, 45*time.Millisecond)
 	defer cancel()
 	conn, err := new(net.Dialer).DialContext(ctx, "unix", socket)
 	if err != nil {
-		return false
+		return unavailable
 	}
 	defer conn.Close()
 	expires, _ := ctx.Deadline()
 	if conn.SetDeadline(expires) != nil {
-		return false
+		return unavailable
 	}
 	if _, err = conn.Write([]byte(`{"jsonrpc":"2.0","method":"pad.bindings","params":{},"id":1}` + "\n")); err != nil {
-		return false
+		return unavailable
 	}
 	b, err := bufio.NewReaderSize(conn, 16384).ReadSlice('\n')
 	var reply struct {
@@ -78,23 +105,41 @@ func checkBinding(ctx context.Context, socket, op string) bool {
 		Error  any
 		Result struct {
 			Bindings []struct {
-				Button, Skill string
-				Error         *string
+				Button string
+				Skill  *string
+				Error  *string
 			}
 		}
 	}
 	if err != nil || json.Unmarshal(b, &reply) != nil || reply.ID != 1 || reply.Error != nil {
-		return false
+		return unavailable
 	}
-	found := false
+	if ctx.Err() != nil {
+		return unavailable
+	}
+	seen := make(map[string]bool)
 	for _, item := range reply.Result.Bindings {
-		if item.Button != m.button {
-			continue
+		if item.Button == "" || seen[item.Button] || item.Skill == nil {
+			return unavailable
 		}
-		if found || item.Skill != op || item.Error != nil && *item.Error != "" {
-			return false
+		seen[item.Button] = true
+		if item.Button == m.button && (*item.Skill != op || item.Error != nil && *item.Error != "") {
+			return unavailable
 		}
-		found = true
 	}
-	return found && ctx.Err() == nil
+	if seen[m.button] {
+		// LB is a physical binding but is not a legal V377 webpad button.
+		if op == "kick_left" {
+			return namedSkill
+		}
+		return webpad
+	}
+	// HD1910's pad_bindings_report enumerates exactly six buttons and
+	// omits dpad_down, even when the profile includes it. The webpad
+	// also consults this table, so a DY edge would do nothing. Only
+	// recognize this exact report, never an error or a partial reply.
+	if op == "sit_toggle" && len(seen) == 6 && seen["a"] && seen["b"] && seen["x"] && seen["y"] && seen["lb"] && seen["rb"] {
+		return namedSkill
+	}
+	return unavailable
 }

@@ -80,7 +80,53 @@ export type Failure = (typeof failures)[number]
 export type Skin = 'pip' | 'echo' | 'dot'
 export type Level = 'info' | 'warning' | 'error'
 export type Source = 'device' | 'motion' | 'sensor' | 'camera' | 'gamepad' | 'bridge' | 'network'
-export type EventRow = { time: number; level: Level; source: Source; text: string }
+type SupplyCause =
+  'low_voltage' | 'high_voltage' | 'voltage_unavailable' | 'high_temperature' | 'temperature_unavailable'
+export type SupplyTrip = {
+  volts: number | null
+  hottest: number | null
+  causes?: SupplyCause[]
+  /** The monitor cleared Farm input. This says nothing about physical motion. */
+  inputReleased: boolean
+}
+export type EventRow = {
+  time: number
+  level: Level
+  source: Source
+  text: string
+  supplyTrip?: SupplyTrip
+}
+
+// Only display a confirmed release for a matching protection event. Do not
+// export arbitrary extra event fields or replace missing samples with live data.
+export function effectiveSupplyTrip(reason: string, trip?: SupplyTrip): SupplyTrip | undefined {
+  if (!trip || typeof trip.inputReleased !== 'boolean') return
+  const { volts, hottest, inputReleased } = trip
+  if (
+    inputReleased
+      ? reason !== 'Check servo temperature and voltage on site.'
+      : reason !== 'Input release unconfirmed. Check the duck on site.' &&
+        reason !== 'Drive input expired. Check the duck before taking control again.'
+  )
+    return
+  if (volts !== null && (!Number.isFinite(volts) || volts < 0 || volts > 60)) return
+  if (hottest !== null && (!Number.isFinite(hottest) || hottest < -30 || hottest > 180)) return
+  const causes: SupplyCause[] = []
+  if (volts === null) causes.push('voltage_unavailable')
+  else if (volts < 7) causes.push('low_voltage')
+  else if (volts > 8.5) causes.push('high_voltage')
+  if (hottest === null) causes.push('temperature_unavailable')
+  else if (hottest >= 60) causes.push('high_temperature')
+  if (!causes.length) return
+  if (
+    trip.causes !== undefined &&
+    (!Array.isArray(trip.causes) ||
+      trip.causes.length !== causes.length ||
+      !causes.every((cause) => trip.causes?.includes(cause)))
+  )
+    return
+  return { volts, hottest, causes, inputReleased }
+}
 export type Role = { session: string; near: boolean; manager: boolean; sandbox: boolean }
 export type Args = {
   x?: number
@@ -187,11 +233,13 @@ export type Duck = {
     enrolled: boolean
     originalDrive?: boolean
     gamepad?: boolean
+    leftKick?: boolean
     padSkills?: string[]
     /** Added only by the native Mac client. Does not authorize a claim. */
     quickConfirm?: boolean
     blocked: string
     notice: string
+    supplyTrip?: SupplyTrip
     released?: boolean
     completed?: string
     pending: '' | 'home' | 'walk' | 'hold'
@@ -416,11 +464,12 @@ export function diagnostics(
         at,
         torque,
       })),
-      events: d.logs.slice(-1000).map(({ time, source, level, text }) => ({
+      events: d.logs.slice(-1000).map(({ time, source, level, text, supplyTrip }) => ({
         time,
         source,
         level,
         text: redact(text),
+        supplyTrip: effectiveSupplyTrip(text, supplyTrip),
       })),
     },
     null,

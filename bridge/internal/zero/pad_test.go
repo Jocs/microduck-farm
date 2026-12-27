@@ -4,12 +4,16 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -21,6 +25,10 @@ type consoleFixture struct {
 	sync.Mutex
 	homed, policy, pad, owned, refuse, roller, failClose bool
 	extra                                                bool
+	catalog                                              string
+	skills                                               []string
+	holdMS                                               int
+	lowVoltage                                           bool
 	mode, client                                         string
 	seq                                                  int
 	inputs                                               []frame
@@ -41,9 +49,17 @@ func (f *consoleFixture) server(t *testing.T) *Pad {
 				http.SetCookie(w, &http.Cookie{Name: "test", Value: "local"})
 				fmt.Fprint(w, "{}")
 			case "/skills":
-				fmt.Fprint(w, `{"skills":[]}`)
+				if f.catalog != "" {
+					fmt.Fprint(w, f.catalog)
+				} else {
+					fmt.Fprint(w, `{"skills":[]}`)
+				}
 			case "/status":
-				fmt.Fprintf(w, `{"online":true,"firmware":"%s","mode":"motion","phase":"control","servo_sample_age_ms":20,"servo_sample_fresh":true,"servo_online":15,"servo_total":15,"imu_ready":true,"battery_v":7.42,"hottest_servo_c":32,"controlled":%t,"physical_gamepad":%t,"input_mode":"%s","behavior_motion":{"homed":%t,"policy_enabled":%t,"mode":"motion","phase":"control","active":"none"}}`, PilotFirmware, f.owned, f.pad, f.mode, f.homed, f.policy)
+				volts := 7.42
+				if f.lowVoltage {
+					volts = 6.99
+				}
+				fmt.Fprintf(w, `{"online":true,"firmware":"%s","mode":"motion","phase":"control","servo_sample_age_ms":20,"servo_sample_fresh":true,"servo_online":15,"servo_total":15,"imu_ready":true,"battery_v":%v,"hottest_servo_c":32,"controlled":%t,"physical_gamepad":%t,"input_mode":"%s","behavior_motion":{"homed":%t,"policy_enabled":%t,"mode":"motion","phase":"control","active":"none"}}`, PilotFirmware, volts, f.owned, f.pad, f.mode, f.homed, f.policy)
 			default:
 				t.Error("unexpected GET")
 			}
@@ -55,9 +71,9 @@ func (f *consoleFixture) server(t *testing.T) *Pad {
 			return
 		}
 		var v struct {
-			Action, Client string
-			Seq            int
-			Frame          *frame
+			Action, Client, Skill string
+			Seq                   int
+			Frame                 *frame
 		}
 		d := json.NewDecoder(r.Body)
 		d.DisallowUnknownFields()
@@ -68,7 +84,16 @@ func (f *consoleFixture) server(t *testing.T) *Pad {
 		}
 		f.client = v.Client
 		f.seq = v.Seq
+		if v.Skill != "" && v.Action != "skill" {
+			t.Error("unexpected skill")
+		}
 		switch {
+		case r.URL.Path == "/control" && v.Action == "skill" && v.Frame == nil && f.extra && (v.Skill == "sit_toggle" || v.Skill == "kick_left"):
+			f.skills = append(f.skills, v.Skill)
+			if f.refuse {
+				fmt.Fprint(w, `{"accepted":false}`)
+				return
+			}
 		case r.URL.Path == "/control" && v.Action == "connect":
 		case r.URL.Path == "/control" && v.Action == "get_drive_mode":
 			mode := "walk"
@@ -93,7 +118,11 @@ func (f *consoleFixture) server(t *testing.T) *Pad {
 					f.owned = false
 				}
 				if prev.Axes.DX == -1 {
-					fmt.Fprint(w, `{"accepted":true,"available":true,"real_connected":false,"input_mode":"drive","input_active":true,"owner":"local-owner","play_dead_hold_ms":5200}`)
+					ms := f.holdMS
+					if ms == 0 {
+						ms = 5200
+					}
+					fmt.Fprintf(w, `{"accepted":true,"available":true,"real_connected":false,"input_mode":"drive","input_active":true,"owner":"local-owner","play_dead_hold_ms":%d}`, ms)
 					return
 				}
 			}
@@ -136,7 +165,13 @@ func (f *consoleFixture) server(t *testing.T) *Pad {
 	}))
 	t.Cleanup(server.Close)
 	p := newPad(newProbe(server.URL + "/"))
-	p.socket = filepath.Join(t.TempDir(), "stub.sock")
+	// A macOS AF_UNIX path is too short for t.TempDir plus subtest names.
+	dir, err := os.MkdirTemp("", "farm-pad-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.RemoveAll(dir) })
+	p.socket = filepath.Join(dir, "stub.sock")
 	t.Cleanup(p.Close)
 	return p
 }
@@ -193,6 +228,31 @@ func TestV377WebpadFrames(t *testing.T) {
 		t.Fatal("trigger mapping")
 	}
 }
+func TestSupplyTripLimitsAndFirstPress(t *testing.T) {
+	for _, v := range []float64{7, 8.5} {
+		if fault := (Snapshot{Volts: &v, Hottest: new(59.99)}).SupplyFault(); fault != nil {
+			t.Fatal("boundary blocked", v)
+		}
+	}
+	if fault := (Snapshot{}).SupplyFault(); fault == nil || !slices.Equal(fault.Causes, []string{"voltage_unavailable", "temperature_unavailable"}) {
+		t.Fatal("missing readings not distinguished")
+	}
+	f := &consoleFixture{homed: true, policy: true}
+	p := f.server(t)
+	if err := p.Prepare(t.Context(), true); err != nil {
+		t.Fatal(err)
+	}
+	f.Lock()
+	f.lowVoltage = true
+	f.Unlock()
+	err := p.Input(t.Context(), "play_dead", 0, 0, 0, 0)
+	var fault *SupplyFault
+	if !errors.As(err, &fault) || fault.Volts == nil || *fault.Volts != 6.99 ||
+		!slices.Equal(fault.Causes, []string{"low_voltage"}) || len(f.inputs) > 0 {
+		t.Fatal("expected a rejected press with the original sample", err)
+	}
+}
+
 func TestPadRefusesMissingEvidence(t *testing.T) {
 	for _, tt := range []struct {
 		name string
@@ -306,8 +366,8 @@ func TestOriginalIndependentTravel(t *testing.T) {
 
 func TestGamepadSkillRequiresExplicitPosture(t *testing.T) {
 	yes, no := true, false
-	f := Feedback{IMUReady: true, Torque: &yes, Models: map[string]bool{
-		"ground_pick": true, "kick_right": true, "sitstand": true, "roulade": true, "play_dead": true,
+	f := Feedback{IMUReady: true, Policy: "walk", Torque: &yes, Models: map[string]bool{
+		"ground_pick": true, "kick_right": true, "kick_left": true, "sitstand": true, "roulade": true, "play_dead": true,
 	}}
 	for _, state := range []struct {
 		name           string
@@ -322,7 +382,7 @@ func TestGamepadSkillRequiresExplicitPosture(t *testing.T) {
 		{"unknown fall", nil, &no, false, false},
 	} {
 		f.Fallen, f.Lifted = state.fallen, state.lifted
-		for _, op := range []string{"ground_pick", "kick_right", "sit_toggle", "roulade", "play_dead"} {
+		for _, op := range []string{"ground_pick", "kick_left", "kick_right", "sit_toggle", "roulade", "play_dead"} {
 			if f.AllowsButton(op, false) != state.canStart {
 				t.Errorf("%s: unexpected permission to start %s", state.name, op)
 			}
@@ -346,23 +406,7 @@ func TestGamepadEdgesAndScopedClose(t *testing.T) {
 			t.Fatal(e)
 		}
 	}
-	listener, err := net.Listen("unix", p.socket)
-	must(err)
-	defer listener.Close()
-	go func() {
-		for {
-			c, err := listener.Accept()
-			if err != nil {
-				return
-			}
-			b, err := bufio.NewReader(c).ReadString('\n')
-			if err != nil || b != `{"jsonrpc":"2.0","method":"pad.bindings","params":{},"id":1}`+"\n" {
-				t.Error("unexpected binding request")
-			}
-			fmt.Fprintln(c, `{"id":1,"result":{"bindings":[{"button":"a","skill":"ground_pick"},{"button":"x","skill":"roulade"},{"button":"rb","skill":"kick_right"},{"button":"dpad_down","skill":"sit_toggle"}]}}`)
-			c.Close()
-		}
-	}()
+	listener := serveBindings(t, p, `{"id":1,"result":{"bindings":[{"button":"a","skill":"ground_pick"},{"button":"x","skill":"roulade"},{"button":"rb","skill":"kick_right"},{"button":"dpad_down","skill":"sit_toggle"}]}}`)
 	must(p.Prepare(ctx, true))
 	push := func(op string) { t.Helper(); must(p.Input(ctx, op, 0, 0, 0, 0)) }
 	for op, key := range map[string]string{"ground_pick": "a", "roulade": "x", "kick_right": "rb"} {
@@ -399,5 +443,126 @@ func TestGamepadEdgesAndScopedClose(t *testing.T) {
 	push("torque_off")
 	if len(f.inputs) != 10 || f.inputs[8].Buttons[0] != "select" || len(f.inputs[9].Buttons) != 0 || f.owned {
 		t.Fatal("missing explicit release")
+	}
+}
+
+func serveBindings(t *testing.T, p *Pad, reply string) net.Listener {
+	listener, err := net.Listen("unix", p.socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { listener.Close() })
+	go func() {
+		for {
+			c, err := listener.Accept()
+			if err != nil {
+				return
+			}
+			b, err := bufio.NewReader(c).ReadString('\n')
+			if err != nil || b != `{"jsonrpc":"2.0","method":"pad.bindings","params":{},"id":1}`+"\n" {
+				t.Error("unexpected binding request")
+			}
+			fmt.Fprintln(c, reply)
+			c.Close()
+		}
+	}()
+	return listener
+}
+
+// The shipping V377 PadParams::BUTTONS omits dpad_down even on the HD1910.
+const stockBindings = `{"id":1,"result":{"bindings":[{"button":"a","skill":"ground_pick"},{"button":"b","skill":""},{"button":"x","skill":"roulade"},{"button":"y","skill":""},{"button":"lb","skill":"kick_left"},{"button":"rb","skill":"kick_right"}]}}`
+const stockSkills = `{"built_in":["ground_pick","sit_toggle"],"skills":[{"name":"kick_left"},{"name":"kick_right"},{"name":"play_dead"}]}`
+
+func TestStockV377NamedSkills(t *testing.T) {
+	for _, tc := range []struct {
+		name, op, bindings, catalog string
+		allowed                     bool
+	}{
+		{"sit", "sit_toggle", stockBindings, stockSkills, true},
+		{"left", "kick_left", stockBindings, stockSkills, true},
+		{"absent built in", "sit_toggle", stockBindings, `{"built_in":[]}`, false},
+		{"not built in", "sit_toggle", stockBindings, `{"skills":[{"name":"sit_toggle"}]}`, false},
+		{"shadowing", "sit_toggle", stockBindings, `{"built_in":["sit_toggle"],"skills":[{"name":"sit_toggle"}]}`, false},
+		{"unknown mapping", "sit_toggle", strings.Replace(stockBindings, "lb", "other", 1), stockSkills, false},
+		{"duplicate", "sit_toggle", strings.Replace(stockBindings, "lb", "a", 1), stockSkills, false},
+		{"explicit conflict", "sit_toggle", strings.Replace(stockBindings, "]}", `,{"button":"dpad_down","skill":"another"}]}`, 1), stockSkills, false},
+		{"incomplete", "sit_toggle", `{"id":1,"result":{"bindings":[]}}`, stockSkills, false},
+		{"changed LB", "kick_left", strings.Replace(stockBindings, "kick_left", "kick_right", 1), stockSkills, false},
+		{"missing LB skill", "kick_left", stockBindings, `{"built_in":["kick_left"]}`, false},
+		{"LB mapping error", "kick_left", strings.Replace(stockBindings, `"lb"`, `"lb","error":"invalid"`, 1), stockSkills, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := consoleFixture{extra: true, homed: true, policy: true, catalog: tc.catalog}
+			p := f.server(t)
+			serveBindings(t, p, tc.bindings)
+			if err := p.Prepare(t.Context(), true); err != nil {
+				t.Fatal(err)
+			}
+			err := p.Input(t.Context(), tc.op, 0, 0, 0, 0)
+			if tc.allowed {
+				if err != nil || len(f.skills) != 1 || f.skills[0] != tc.op {
+					t.Fatal("wrong action", err, f.skills)
+				}
+			} else if !errors.Is(err, ErrBinding) || len(f.skills) != 0 {
+				t.Fatal("preflight did not reject", err, f.skills)
+			}
+			if p.used || p.Release(t.Context()) != nil || f.owned || len(f.inputs) != 0 || f.closes != 0 {
+				t.Fatal("unexpected webpad input or release")
+			}
+		})
+	}
+}
+
+func TestNamedActionReceiptFailureIsNotPreflightRejection(t *testing.T) {
+	f := consoleFixture{extra: true, homed: true, policy: true, catalog: stockSkills, refuse: true}
+	p := f.server(t)
+	serveBindings(t, p, stockBindings)
+	if err := p.Prepare(t.Context(), true); err != nil {
+		t.Fatal(err)
+	}
+	if err := p.Input(t.Context(), "sit_toggle", 0, 0, 0, 0); err == nil || errors.Is(err, ErrBinding) || !p.used {
+		t.Fatal("uncertain receipt lost")
+	}
+	if p.Release(t.Context()) != nil || f.closes != 1 || len(f.skills) != 1 {
+		t.Fatal("missing scoped release or action retried")
+	}
+}
+
+func TestPostureAndPlayDeadHold(t *testing.T) {
+	yes, no := true, false
+	fb := Feedback{Torque: &yes, IMUReady: true, Fallen: &no, Lifted: &no, Models: map[string]bool{"sitstand": true, "play_dead": true, "kick_left": true}}
+	for _, policy := range []string{"stand", "walk", "sit", "rise", "play_dead", "kick_left", ""} {
+		fb.Policy = policy
+		upright := policy == "walk" || policy == "stand"
+		if fb.AllowsButton("play_dead", false) != upright || fb.AllowsButton("kick_left", false) != upright ||
+			fb.AllowsButton("sit_toggle", false) != (upright || policy == "sit") {
+			t.Fatalf("bad posture gate %s", policy)
+		}
+	}
+	for _, hold := range []int{5200, 4900} {
+		f := consoleFixture{extra: true, homed: true, policy: true, holdMS: hold}
+		p := f.server(t)
+		if err := p.Prepare(t.Context(), true); err != nil {
+			t.Fatal(err)
+		}
+		press := func() error { return p.Input(t.Context(), "play_dead", 0, 0, 0, 0) }
+		if err := press(); (err == nil) != (hold == 5200) {
+			t.Fatalf("hold receipt %d: %v", hold, err)
+		}
+		if len(f.inputs) != 2 || f.inputs[0].Axes != (axes{DX: -1}) || f.inputs[1].Axes != (axes{}) {
+			t.Fatal("expected short left, neutral")
+		}
+		if hold == 5200 {
+			if err := press(); err != nil || len(f.inputs) != 3 || f.inputs[2].Axes != (axes{}) {
+				t.Fatal("zero renewal failed")
+			}
+			p.playStarted = time.Now().Add(-5300 * time.Millisecond)
+			if err := press(); err != nil || len(f.inputs) != 3 {
+				t.Fatal("late hold started another action")
+			}
+		}
+		if p.Release(t.Context()) != nil || f.closes != 1 {
+			t.Fatal("missing play dead release")
+		}
 	}
 }
