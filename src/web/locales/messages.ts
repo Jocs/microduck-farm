@@ -224,10 +224,10 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '演示里控制的是真实 Microduck 吗？',
     '演示裡控制的是真實 Microduck 嗎？',
   ],
-  'No. Pip and Echo are simulated, including their camera views and movements. You can practice switching ducks and handing over control. Physical movement is disabled while we test the hardware.':
+  'No. Pip and Echo, their video and their movements are simulated. Practise switching ducks and handing over control in the demo. Browsers can only view real ducks.':
     [
-      'Pip 和 Echo 都是模拟鸭，画面和动作也由模拟器生成。你可以练习切换视角和交接控制权。当前预览版已禁用实机运动，相关能力仍待硬件验证。',
-      'Pip 和 Echo 都是模擬鴨，畫面和動作也由模擬器產生。你可以練習切換視角和交接控制權。目前的預覽版已停用實機運動，相關功能仍待硬體驗證。',
+      'Pip 和 Echo 的视频和动作均由模拟器生成。你可以在演示里练习切换鸭子和交接控制权。浏览器只能查看实机。',
+      'Pip 和 Echo 的影像和動作均由模擬器產生。你可以在示範中練習切換鴨子和交接控制權。瀏覽器只能檢視實機。',
     ],
   'How to invite a friend': ['查看邀请步骤', '檢視邀請步驟'],
   'Can a friend play if they don’t own a duck?': [
@@ -305,20 +305,20 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
       '访客打开私人链接，或在「添加一只 Microduck」中输入配对码。核对鸭子的名称和短 ID，申请访问并等待批准。',
       '訪客開啟私人連結，或在「新增一隻 Microduck」中輸入配對碼。核對鴨子的名稱和短 ID，申請存取並等待批准。',
     ],
-  'As the manager, match the guest’s terminal ID before approving. They can now view this duck and request control. Their access continues until revoked, even after the invitation expires.':
+  'Match the guest’s terminal ID before approval. A guest can view a real duck until you revoke access. Only the demo allows guests to request control.':
     [
-      '管理端核对访客的终端 ID 后再批准。获批的访客可以查看这只鸭并申请接手。邀请过期后，访问权仍然有效，直到被撤销。',
-      '管理端核對訪客的終端 ID 後再批准。獲准的訪客可以檢視這隻鴨並申請接手。邀請過期後，存取權仍然有效，直到被撤銷。',
+      '管理端核对访客的终端 ID 后再批准。实机访客只能查看，访问权持续到撤销为止。只有演示中的访客可以申请接手。',
+      '管理端核對訪客的終端 ID 後再批准。實機訪客只能檢視，存取權持續到撤銷為止。只有示範中的訪客可以申請接手。',
     ],
   'To practise, create an invite in the demo console and open its link in a private window. Use demo codes only in the demo console. The regular Add a duck page is for real invitations.':
     [
       '想先练习时，在演示控制台创建邀请，用隐私窗口打开链接。模拟配对码只在演示控制台中使用，普通添加页只接受实机邀请。',
       '想先練習時，在演示控制台建立邀請，用私密視窗開啟連結。模擬配對碼只在演示控制台中使用，一般新增頁面只接受實機邀請。',
     ],
-  'When a friend requests a turn, choose Stop & hand over. Wait for the stop to be confirmed before they drive. The local gamepad takes priority. After a disconnect, check the live view and pose, then take control again.':
+  'Practise with both sticks in the demo. Use Y to switch between driving and head control. Choose Stop & hand over to let a guest drive a simulated duck.':
     [
-      '朋友申请接手时，选择「停止并交接」。确认停止后，朋友才能操控。现场手柄优先。断线重连后，请先检查画面和姿态，再重新接管。',
-      '朋友申請接手時，選擇「停止並交接」。確認停止後，朋友才能操控。現場手把優先。斷線重新連線後，請先檢查畫面和姿態，再重新接管。',
+      '先在演示里练习双摇杆操作。按 Y 在行走和头部控制之间切换。选择「停止并交接」可以让访客接手模拟鸭。',
+      '先在示範中練習雙搖桿操作。按 Y 在行走和頭部控制之間切換。選擇「停止並交接」可以讓訪客接手模擬鴨。',
     ],
   'The duck needs power and a network connection. Pair your phone separately with each duck. A home computer can stay off by design. Remote driving on hardware is disabled pending field tests.':
     [
@@ -363,20 +363,20 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
       '移除 Microduck 會清除本機存取權限。管理端可以單獨撤銷某位訪客的權限。若管理端丟失，可在區域網內透過 SSH 恢復。解除安裝服務會斷開所有終端裝置。',
     ],
   'Control and stop': ['操控与停止', '操控與停止'],
-  'Take control only with clear space and a fresh view. Check the pose, return HOME if necessary and enable walking. Select the driving area to use WASD, Q/E and the arrow keys. On touch screens, turn the phone sideways and use the two sticks.':
+  'On V377 with Bridge 0.3.0, open Control to start or close the camera preview. The 3D model follows measured joint angles and body tilt. Check Health for missing angles, servo voltage, control frequency and separate ZERO and servo temperatures.':
     [
-      '仅在场地空旷且画面实时更新时接管。检查姿态，必要时先回到 HOME，再启用行走。点击驾驶区后可使用 WASD、Q/E 和方向键。在触屏设备上，请横放手机并使用双摇杆。',
-      '僅在場地空曠且畫面即時更新時接管。檢查姿態，必要時先回到 HOME，再啟用行走。點選駕駛區後可使用 WASD、Q/E 和方向鍵。在觸屏裝置上，請橫放手機並使用雙搖桿。',
+      'V377 搭配 Bridge 0.3.0 时，在「控制」页打开或关闭摄像头预览。3D 模型跟随实测关节角度和机身倾角。「健康」页显示缺失的关节、舵机总线电压、控制频率、ZERO 温度和最高舵机温度。',
+      'V377 搭配 Bridge 0.3.0 時，在「控制」頁開啟或關閉攝影機預覽。3D 模型跟隨實測關節角度和機身傾角。「健康」頁顯示缺失的關節、伺服馬達匯流排電壓、控制頻率、ZERO 溫度和最高伺服馬達溫度。',
     ],
-  'Releasing an input requests zero speed. Stop ends Farm behavior and requests a hold. HOME changes posture. Torque off removes support. Always hold the duck before switching off torque.':
+  'Hardware starts in view-only mode. Only the operator beside a supported duck can approve each control session on its enrolled Mac over authenticated LAN. A disconnect or a change of duck requires new approval.':
     [
-      '松开输入会请求归零速度。「停止」会结束当前活动并请求保持姿态。HOME 会改变姿态。卸力会让 Microduck 失去支撑，操作前务必托稳。',
-      '鬆開輸入會請求歸零速度。「停止」會結束當前活動並請求保持姿態。HOME 會改變姿態。卸力會讓 Microduck 失去支撐，操作前務必託穩。',
+      '实机默认只读。仅限现场操作者在已登记的 Mac 上，通过已认证的局域网为受支持的鸭子逐次授权。断线或切换鸭子后需重新授权。',
+      '實機預設唯讀。僅限現場操作者在已登記的 Mac 上，透過已驗證的區域網路為支援的鴨子逐次授權。斷線或切換鴨子後需重新授權。',
     ],
-  'Stop does not replace a hardware emergency stop. It cannot force another controller to release. If the stop is unconfirmed, check in person. All real motion writes remain locked in this preview.':
+  'STOP releases Farm input. Verify that the duck has stopped in person and keep an independent emergency stop available. Support the duck before using Select or Play dead. Torque can switch off even if Play dead is interrupted.':
     [
-      '「停止」无法替代硬件急停，也无法强制其他控制器交出控制权。若停止未确认，请到现场检查。预览版已锁定所有实机运动操作。',
-      '「停止」無法替代硬體急停，也無法強制其他控制器交出控制權。若停止未確認，請到現場檢查。預覽版已鎖定所有實機運動操作。',
+      '「停止」会释放 Farm 输入。请在现场确认停稳，并保留独立急停手段。使用 Select 或装死前请托稳机身。装死动作中断也可能卸力。',
+      '「停止」會釋放 Farm 輸入。請在現場確認停穩，並保留獨立急停手段。使用 Select 或裝死前請託穩機身。裝死動作中斷也可能卸力。',
     ],
   'Pair to the duck’s ZERO, not to the viewing phone. Support the duck, end activities and verify torque is off first. On a powered-off controller hold A + HOME. Release when the light flashes.':
     [
@@ -868,9 +868,9 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '请在这台 Mac 安装或修复 Bridge 时勾选现场操纵。',
     '請在這台 Mac 安裝或修復 Bridge 時勾選現場操縱。',
   ],
-  'Install Bridge 0.2.1 with on-site controls enabled for this Mac.': [
-    '要在本机操纵，请安装 Bridge 0.2.1 并勾选允许这台 Mac 申请现场操纵。',
-    '要在本機操縱，請安裝 Bridge 0.2.1 並勾選允許這台 Mac 申請現場操縱。',
+  'Install Bridge 0.3.0 with on-site controls enabled for this Mac.': [
+    '要在本机操纵，请安装 Bridge 0.3.0 并勾选允许这台 Mac 申请现场操纵。',
+    '要在本機操縱，請安裝 Bridge 0.3.0 並勾選允許這台 Mac 申請現場操縱。',
   ],
   'Approve this duck on the paired Mac.': [
     '请在已配对的 Mac 上授权接管这只鸭子。',
@@ -881,10 +881,6 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '在「控制」頁授權本次現場操縱。',
   ],
   'On-site Mac only · authorize each session': ['限现场 Mac · 逐次授权', '限現場 Mac · 逐次授權'],
-  'Stop releases Farm input. Always check the duck on site.': [
-    '停止会释放 Farm 输入。请在现场确认机身是否停稳。',
-    '停止會釋放 Farm 輸入。請在現場確認機身是否停穩。',
-  ],
   'Release Farm input. Verify the duck has stopped on site.': [
     '释放 Farm 输入，需现场确认停稳。',
     '釋放 Farm 輸入，需現場確認停穩。',
@@ -907,14 +903,14 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Session authorized': ['本次已授权', '本次已授權'],
   'Awaiting authorization': ['等待授权', '等候授權'],
   'Walking policy disabled': ['步行策略已关闭', '步行策略已關閉'],
-  'Bridge 0.2.0 limits walking and turning to 25%. Upgrade to 0.2.1 for full range and idle release.': [
-    'Bridge 0.2.0 只支持 25% 行程。升级至 0.2.1 后，行走和转向恢复原装全行程，空闲 2 分钟释放。',
-    'Bridge 0.2.0 只支援 25% 行程。升級至 0.2.1 後，行走和轉向恢復原裝全行程，閒置 2 分鐘釋放。',
+  'Bridge 0.2.0 limits walking and turning to 25%. Upgrade to 0.3.0 for full range and idle release.': [
+    'Bridge 0.2.0 只支持 25% 行程。升级至 0.3.0 后，行走和转向恢复原装全行程，空闲 2 分钟释放。',
+    'Bridge 0.2.0 只支援 25% 行程。升級至 0.3.0 後，行走和轉向恢復原裝全行程，閒置 2 分鐘釋放。',
   ],
-  'Keep the pairing and restart Bridge. After the upgrade, walking and turning use the full range. Take control separately.':
+  'Keep this pairing and restart Bridge for live joint feedback, camera preview and V377 controls. Walking and turning use the full range. Take control separately.':
     [
-      '升级将保留配对并重启 Bridge。行走和转向改为原装全行程，升级后仍需本人接管。',
-      '升級將保留配對並重新啟動 Bridge。行走和轉向改為原裝全行程，升級後仍需本人接管。',
+      '升级保留配对并重启 Bridge，接入实时关节反馈、摄像头预览和 V377 手柄。行走和转向使用全行程，升级后仍需本人接管。',
+      '升級保留配對並重新啟動 Bridge，接入即時關節回饋、攝影機預覽和 V377 手把。行走和轉向使用全行程，升級後仍需本人接管。',
     ],
   'Full walking and turning range. WASD and Q/E apply full input. Control ends after 2 minutes idle, on switching ducks, leaving Farm or losing the connection.':
     [
@@ -955,16 +951,49 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Drive input · 25% limit': ['行走输入上限 25%', '行走輸入上限 25%'],
   'Head input · 20% limit': ['头部输入上限 20%', '頭部輸入上限 20%'],
   'Other gamepad buttons': ['其他按键说明', '其他按鍵說明'],
-  'Pickup (A), roll (X), right kick (RB) and sit (↓) require verified models and bindings. These inputs are locked.':
+  'Ground pick': ['低头捡物', '低頭撿物'],
+  'Forward roll': ['前滚翻', '前滾翻'],
+  'Sit / stand': ['起坐', '起坐'],
+  'Keep the duck supported throughout the 5-second action. Interruptions or a lost connection can release torque.':
     [
-      '捡物（A）、前滚翻（X）、右踢（RB）和起坐（↓）需要核对运行模型与按键映射，当前已锁定。',
-      '撿物（A）、前滾翻（X）、右踢（RB）和起坐（↓）需要核對執行模型與按鍵對應，目前已鎖定。',
+      '动作约 5 秒，期间请始终托稳鸭子。操作中断或连接丢失可能导致卸力。',
+      '動作約 5 秒，期間請始終托穩鴨子。操作中斷或連線中斷可能導致卸力。',
     ],
-  'Play dead (←), torque release and shutdown (Select) are unavailable here. Use the physical controller for recording, lighting and expressions.':
+  'Confirm play dead': ['确认装死', '確認裝死'],
+  'Play dead': ['装死', '裝死'],
+  'Torque or power': ['卸力 / 关机', '卸力 / 關機'],
+  'Hold 2 seconds to shut down ZERO': ['按住 2 秒关闭 ZERO', '按住 2 秒關閉 ZERO'],
+  'Shutdown also turns off ZERO and disconnects Farm. Keep holding the duck until it is safe.': [
+    '关机会关闭 ZERO 并断开 Farm。请持续托稳鸭子，确认安全后再松手。',
+    '關機會關閉 ZERO 並中斷 Farm 連線。請持續托穩鴨子，確認安全後再放手。',
+  ],
+  'LT holds a call. RT chirps. RB kicks right. Hold X for repeated rolls. Release a stick to center it.':
     [
-      '这里不提供装死（←）、卸力与关机（Select）。动作录放、补光和表情轮播请用实体手柄。',
-      '這裡不提供裝死（←）、卸力與關機（Select）。動作錄放、補光和表情輪播請用實體手把。',
+      '按住 LT 长叫，点 RT 短叫，RB 右脚踢球。按住 X 可连续前滚翻。松开摇杆自动回中。',
+      '按住 LT 長叫，點按 RT 短叫，RB 右腳踢球。按住 X 可連續前滾翻。鬆開搖桿自動回中。',
     ],
+  'B, Home, double Y, roller mode and stick clicks are physical-only or unbound in V377.': [
+    'V377 网页手柄不支持 B、Home、双击 Y、滑轮模式和按下摇杆。',
+    'V377 網頁手把不支援 B、Home、按兩下 Y、滑輪模式和按下搖桿。',
+  ],
+  'Upgrade Bridge to use action buttons and Select.': [
+    '升级 Bridge 后可使用动作键和 Select。',
+    '升級 Bridge 後可使用動作鍵和 Select。',
+  ],
+  'Actions require HOME, walking and current model feedback. Disable walking before Select. Confirm support before torque release or shutdown.':
+    [
+      '回到 HOME、启用步行并读到有效模型后可使用动作键。使用 Select 前请关闭步行策略。卸力或关机前务必托稳鸭子。',
+      '回到 HOME、啟用步行並讀到有效模型後可使用動作鍵。使用 Select 前請關閉步行策略。卸力或關機前務必托穩鴨子。',
+    ],
+  'This gamepad supports physical skills, torque release and shutdown. Check clearance and keep the duck supported for Select.':
+    [
+      '本次手柄可触发捡物、前滚翻、右踢、起坐、装死、卸力和关机。请确保四周有足够空间，按 Select 前请托稳鸭子。',
+      '本次手把可觸發撿物、前滾翻、右踢、起坐、裝死、卸力和關機。請確保四周有足夠空間，按 Select 前請托穩鴨子。',
+    ],
+  'Gamepad model or binding unavailable. Check the original console.': [
+    '未确认手柄动作模型或按键映射，请检查原装中控。',
+    '未確認手把動作模型或按鍵對應，請檢查原裝中控。',
+  ],
   'Press Start to return HOME.': [
     '按 Start 回到 HOME，等回位完成后再启用行走。',
     '按 Start 回到 HOME，等回位完成後再啟用行走。',
@@ -1076,7 +1105,6 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '停止未确认 · 当前没有 Farm 现场操纵会话。请立即现场检查。',
     '停止未確認 · 目前沒有 Farm 現場操縱工作階段。請立即現場檢查。',
   ],
-  'Original console status': ['原装中控状态', '原裝中控狀態'],
   'Read-only status available': ['可查看只读状态', '可查看唯讀狀態'],
   'Input source changed · Farm remains read only': [
     '输入来源已改变 · Farm 仍为只读',
@@ -1098,10 +1126,6 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Walking policy enabled': ['步行策略已开启', '步行策略已開啟'],
   'Stop unavailable': ['停止不可用', '停止不可用'],
   'Use the original console to stop.': ['请使用原装中控停止。', '請使用原裝中控停止。'],
-  'Farm is read only. Use the original console to stop. Policy off does not confirm a stop.': [
-    'Farm 仅可查看，请使用原装中控停止。步行策略关闭不能证明机身已停稳。',
-    'Farm 僅可查看，請使用原裝中控停止。步行策略關閉不能證明機身已停穩。',
-  ],
   'No current reading from a supported console.': [
     '暂未收到受支持的中控数据，或采样已过期。',
     '暫未收到受支援的中控資料，或取樣已過期。',
@@ -1213,6 +1237,11 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Open camera': ['打开摄像头', '開啟攝影機'],
   'Close video': ['关闭视频', '關閉影像'],
   'Open video': ['打开视频', '開啟影像'],
+  Rotate: ['旋转', '旋轉'],
+  'Rotate video 90° clockwise (current angle {angle}°)': [
+    '顺时针旋转视频 90°（当前 {angle}°）',
+    '順時針旋轉影像 90°（目前 {angle}°）',
+  ],
   'Exit full view': ['退出全屏', '退出全螢幕'],
   'Full view': ['全屏', '全螢幕'],
   'Chorus controls': ['合唱控制', '合唱控制'],
@@ -1264,7 +1293,34 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Other terminal': ['其他终端', '其他終端裝置'],
   'Health details': ['健康详情', '健康詳情'],
   Voltage: ['电压', '電壓'],
-  'Peak temp': ['最高温度', '最高溫度'],
+  'Open in your browser': ['请在浏览器中打开', '請在瀏覽器開啟'],
+  'On demand · mediad': ['按需开启 · mediad', '按需開啟 · mediad'],
+  'Camera unavailable': ['摄像头暂不可用', '攝影機暫時無法使用'],
+  'Video connection failed': ['视频连接失败', '視訊連線失敗'],
+  'No video frames received': ['未收到视频画面', '未收到視訊畫面'],
+  'Retry camera': ['重试摄像头', '重試攝影機'],
+  'Upgrade Bridge for live joint feedback, 3D pose and head camera.': [
+    '升级 Bridge 后可查看实时关节反馈、3D 姿态和头部摄像头画面。',
+    '升級 Bridge 後可查看即時關節回饋、3D 姿態和頭部攝影機畫面。',
+  ],
+  'Servo bus voltage': ['舵机总线电压', '伺服馬達匯流排電壓'],
+  'Lowest servo voltage': ['最低舵机电压', '最低伺服馬達電壓'],
+  'Servos online': ['在线舵机', '在線伺服馬達'],
+  'Peak servo temp': ['最高舵机温度', '最高伺服馬達溫度'],
+  'ZERO temp': ['ZERO 温度', 'ZERO 溫度'],
+  'Control loop': ['控制循环', '控制迴圈'],
+  'Joint feedback': ['关节反馈', '關節回饋'],
+  'Joint sample age': ['关节采样延迟', '關節取樣延遲'],
+  '3D joint feedback': ['3D 关节反馈', '3D 關節回饋'],
+  'Head orientation unavailable': ['头部姿态未知', '頭部姿態未知'],
+  'Δ = measured − target. Bus voltage is the median of reporting servos.': [
+    'Δ 为实测角度减去目标角度。总线电压取上报电压的舵机读数中位数。',
+    'Δ 為實測角度減去目標角度。匯流排電壓取回報電壓的伺服馬達讀數中位數。',
+  ],
+  'Waiting for measured joint angles. Check robotd and calibration on the ZERO.': [
+    '正在等待关节实测角度。若持续没有反馈，请检查 ZERO 上的 robotd 服务和舵机标定。',
+    '正在等待關節實測角度。若持續沒有回饋，請檢查 ZERO 上的 robotd 服務和伺服馬達校正。',
+  ],
   Joints: ['关节', '關節'],
   Feedback: ['反馈', '回饋'],
   'Bridge offline': ['Bridge 离线', 'Bridge 離線'],
@@ -1364,6 +1420,7 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   Camera: ['摄像头', '攝影機'],
   Status: ['状态', '狀態'],
   Disconnected: ['已断开', '已斷開'],
+  Source: ['来源', '來源'],
   'Source unverified': ['来源未验证', '來源未驗證'],
   Busy: ['占用中', '佔用中'],
   Frozen: ['画面冻结', '畫面凍結'],

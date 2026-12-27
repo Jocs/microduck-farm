@@ -265,6 +265,21 @@
 .docs-link:hover {
   color: var(--yellow);
 }
+.docs-error {
+  position: fixed;
+  top: calc(60px + env(safe-area-inset-top));
+  right: 12px;
+  max-width: calc(100vw - 24px);
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--coal);
+  color: white;
+  font-size: 13px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  user-select: text;
+  z-index: 10;
+}
 .console-header svg {
   width: 17px;
   height: 17px;
@@ -706,7 +721,7 @@
   padding: 12px 16px;
   background: #282b38;
 }
-.hardware .screen-actions span {
+.hardware .screen-actions > span {
   color: #d1d0dc;
 }
 .hardware .screen-actions button {
@@ -716,68 +731,6 @@
   padding: 10px;
   text-align: center;
   font-size: 13px;
-}
-.motion-readback {
-  display: grid;
-  gap: 16px;
-  color: white;
-  background: #20212b;
-  padding: clamp(16px, 2vw, 26px);
-}
-.health .motion-readback {
-  border: 2px solid var(--ink);
-  border-radius: 9px;
-}
-.motion-readback h3 svg {
-  color: var(--cyan);
-}
-.motion-version {
-  color: #cfced9;
-  font: 12px var(--mono);
-}
-.motion-readback dl {
-  display: grid;
-  gap: 1px;
-  background: #454555;
-  border: 1px solid #454555;
-  border-radius: 6px;
-  overflow: hidden;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.motion-readback dl > div {
-  background: #292a37;
-  padding: clamp(12px, 1.3vw, 20px);
-}
-.motion-readback dt {
-  color: #d1d0dc;
-  font-size: 13px;
-}
-.motion-readback dd {
-  margin: 6px 0 0;
-  font-size: clamp(16px, 1.5vw, 22px);
-  font-weight: 750;
-  overflow-wrap: anywhere;
-}
-.motion-readback .unknown {
-  color: #c6c5d3;
-}
-.motion-readback p {
-  font-size: 14px;
-}
-.motion-readback .motion-note {
-  display: flex;
-  align-items: start;
-  gap: 8px;
-  color: #ffe199;
-}
-.motion-note svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-@media (max-width: 620px) {
-  .motion-readback dl {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 .drive-bar,
 .screen-actions,
@@ -879,6 +832,29 @@
 }
 .screen-actions button:hover {
   color: var(--cyan);
+}
+.screen-actions .rotate-video {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 500px) {
+  .hardware .screen-actions:has(.rotate-video) {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 410px) {
+  .hardware .screen-actions:has(.rotate-video) .expand:lang(en) span {
+    display: none;
+  }
+  .hardware .screen-actions:has(.rotate-video) .expand:lang(en) {
+    min-width: 32px;
+    justify-content: center;
+  }
+}
+@media (max-width: 355px) {
+  .hardware .screen-actions .rotate-video:lang(en) span {
+    display: none;
+  }
 }
 .screen-actions svg,
 .action-buttons svg,
@@ -1109,6 +1085,7 @@
   color: var(--muted);
 }
 .numbers dt svg {
+  flex-shrink: 0;
   width: 14px;
   height: 14px;
 }
@@ -1584,6 +1561,11 @@ body:has(dialog[open]) {
   border-right: 1px solid var(--line);
   border-radius: 0;
 }
+@media (min-width: 1240px) {
+  .health-head .numbers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .health-head .stack {
   gap: 10px;
 }
@@ -1651,6 +1633,28 @@ body:has(dialog[open]) {
 }
 .empty-log {
   padding: 16px;
+}
+.zero-services .control-access {
+  margin-top: 12px;
+  color: var(--ink);
+}
+.zero-services > small {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted);
+}
+@media (min-width: 721px) {
+  .with-motion .zero-services {
+    grid-row: span 2;
+  }
+  .with-motion .connection-readings {
+    grid-column: 1 / -1;
+  }
+  .with-motion .connection-readings .readings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+  }
 }
 .readings {
   margin-top: 12px;
@@ -1990,7 +1994,8 @@ body:has(dialog[open]) {
     height: 19px;
   }
   .docs-link {
-    display: none;
+    min-width: 24px;
+    min-height: 36px;
   }
   .exit {
     font-size: 12px;
@@ -2782,16 +2787,6 @@ body:has(dialog[open]) {
   .in-control .hardware .drive-bar .row {
     display: flex;
   }
-  .in-control .motion-readback {
-    gap: 8px;
-    padding: 10px 12px;
-  }
-  .in-control .motion-readback dl > div {
-    padding: 6px 10px;
-  }
-  .in-control .motion-readback dd {
-    margin-top: 2px;
-  }
   .in-control .input-panel {
     position: absolute;
     top: calc(100svh - 244px);
@@ -2909,6 +2904,11 @@ body:has(dialog[open]) {
   }
   .in-control .screens {
     height: var(--monitor-height);
+  }
+  /* Keep the landscape video and its toolbar visible together below the sticky header. */
+  .in-control .hardware .screens {
+    min-height: 160px;
+    height: calc(100svh - 98px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   }
   .in-control .input-panel {
     top: calc(var(--monitor-height) - var(--stick-size) - 21px);

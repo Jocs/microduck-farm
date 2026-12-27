@@ -15,6 +15,7 @@ import type { Farm } from '../farm'
 import { useTranslation } from '../i18n'
 
 type StickName = 'move' | 'look'
+type Held = 'call' | 'play_dead' | 'roulade' | 'power_hold'
 export function useDrive(farm: Farm, head: boolean, game = false, enabled = true) {
   const tr = useTranslation()
   const surface = useRef<HTMLDivElement>(null)
@@ -40,20 +41,23 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
     current.current = zero()
     setRender((v) => v + 1)
   }, [farm])
-  const update = (call = false) => {
-    if (call ? !canCall : !allowed) {
+  const update = (button?: Held) => {
+    const independent = button === 'power_hold' || button === 'call'
+    if (independent ? !canCall : !allowed) {
       clear()
       return
     }
-    if (current.current.value === 'call') return
+    if (current.current.value && current.current.value !== 'head') return
     const held = new Set(keys.current.values())
     const key = (k: string) => (held.has(k) ? 1 : 0)
     const [x, y] = sticks.current.move,
       [h, v] = sticks.current.look
     const yaw = h + key('arrowright') - key('arrowleft'),
       pitch = v + key('arrowup') - key('arrowdown')
-    const value: Args = call
-      ? { value: 'call' }
+    const value: Args = button
+      ? button === 'call'
+        ? { value: button }
+        : { value: button, confirm: true, enable: true }
       : onsite
         ? {
             x: clamp(x + key('d') - key('a')),
@@ -68,15 +72,27 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
             yaw: headMode.current ? yaw : 0,
             pitch: headMode.current ? pitch : 0,
           }
-    if (onsite && !call && headMode.current && Object.values(value).some(Boolean)) value.value = 'head'
+    if (onsite && !button && headMode.current && Object.values(value).some(Boolean)) value.value = 'head'
     current.current = value
     setRender((v) => v + 1)
     void farm.send('drive', value)
     if (!Object.values(value).some(Boolean)) {
       clearInterval(timer.current)
       timer.current = 0
-    } else if (!timer.current)
+    } else if (!timer.current) {
+      const started = performance.now()
+      let confirmed = 0
       timer.current = window.setInterval(() => {
+        // V377 play-dead needs zero-speed updates during the handoff to Walk.
+        // Neither a held frame nor a delayed timer can start a new button edge.
+        if (button === 'play_dead' && !confirmed && farm.duck?.pilot?.input === 'play_dead')
+          confirmed = performance.now()
+        if (
+          (button === 'play_dead' &&
+            (confirmed ? performance.now() - confirmed >= 5200 : performance.now() - started >= 1100)) ||
+          (button === 'power_hold' && performance.now() - started >= 2600)
+        )
+          return clear()
         if (
           farm.owns &&
           farm.duck?.online &&
@@ -84,12 +100,18 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
           !farm.blocked.size &&
           (!onsite ||
             (farm.localPilot() &&
-              farm.duck.motionReport?.homed &&
-              (current.current.value === 'call' || farm.duck.motionReport.policyEnabled)))
+              (button === 'power_hold'
+                ? farm.duck.motionReport?.policyEnabled === false
+                : farm.duck.motionReport?.homed &&
+                  (button === 'call' || farm.duck.motionReport.policyEnabled))))
         )
-          void farm.send('drive', current.current)
+          void farm.send(
+            'drive',
+            button && button !== 'call' ? { ...current.current, enable: false } : current.current,
+          )
         else clear()
       }, driveIntervalMs)
+    }
   }
   const duck = farm.current
   useEffect(() => {
@@ -114,7 +136,8 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
     }
   }, [clear, duck, farm])
   useEffect(() => {
-    if (current.current.value === 'call' ? !canCall : !allowed) clear()
+    if (current.current.value === 'call' || current.current.value === 'power_hold' ? !canCall : !allowed)
+      clear()
   }, [allowed, canCall, clear])
   const keyboard = (e: KeyboardEvent, down: boolean) => {
     if (e.target !== e.currentTarget || !allowed) return
@@ -185,8 +208,8 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
     held: () => !!timer.current,
     canCall,
     calling: current.current.value === 'call',
-    call: () => {
-      if (canCall && !timer.current) update(true)
+    hold: (button: Held) => {
+      if (canCall && !timer.current) update(button)
     },
     focus: () => surface.current?.focus({ preventScroll: true }),
     stick: (kind: StickName, x: number, y: number) => {
@@ -248,7 +271,13 @@ export function Joystick({ drive, name, label }: { drive: Drive; name: StickName
         data-stick={name}
         aria-label={tr('{label} joystick', { label })}
         onPointerDown={(e) => {
-          if (!drive.allowed || drive.calling || pointer.current !== -1 || e.button !== 0) return
+          if (
+            !drive.allowed ||
+            (drive.input.value && drive.input.value !== 'head') ||
+            pointer.current !== -1 ||
+            e.button !== 0
+          )
+            return
           e.preventDefault()
           if (document.activeElement === drive.bind.ref.current) drive.bind.ref.current?.blur()
           pointer.current = e.pointerId

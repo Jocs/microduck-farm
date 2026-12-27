@@ -17,6 +17,34 @@
 }
 .pilot-title {
   justify-content: space-between;
+  flex-wrap: wrap;
+}
+.pilot-state,
+.pilot-state > div {
+  display: flex;
+  align-items: baseline;
+}
+.pilot-state {
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  margin: 0;
+  font-size: 12px;
+}
+.pilot-state > div {
+  gap: 5px;
+}
+.pilot-state dt {
+  color: #bcbdce;
+}
+.pilot-state dd {
+  margin: 0;
+  font-weight: 700;
+}
+@container (max-width: 615px) {
+  .pilot-state {
+    order: 1;
+    width: 100%;
+  }
 }
 .pilot-title h3 {
   font-size: 17px;
@@ -75,84 +103,328 @@
   font-size: 12px;
 }
 .pilot-face {
-  display: grid;
-  grid-template-columns: 1fr minmax(148px, 1.05fr) 1fr;
-  align-items: center;
-  gap: 16px 12px;
-  padding: 16px 12px;
-  border-radius: 18px;
-  border: 1px solid #414352;
-  background: radial-gradient(ellipse at 50% 0%, #37394770, transparent 78%), #14151e;
-}
-.pilot-key {
-  color: #f4f3fa;
-  min-height: 42px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid #626574;
-  background: #30323f;
-  box-shadow: 0 3px #090a12;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 14px;
+  position: relative;
+  width: min(100%, 620px);
+  height: clamp(238px, 49cqi, 300px);
+  margin: 0 auto;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: none;
 }
-.pilot-key[aria-pressed="true"],
-.pilot-key:active:enabled {
-  box-shadow: none;
-  transform: translateY(2px);
+.pad-shell {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 5px 0 #0c0d14);
+  pointer-events: none;
+  stroke: #101018;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.pad-depth {
+  fill: #9898ad;
+}
+.pad-body {
+  fill: #f2f0e9;
+}
+.pad-trim {
+  stroke-width: 2;
+  stroke-linecap: round;
+  fill: none;
+}
+.pad-brand {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 16px var(--display);
+  letter-spacing: 0.06em;
+  color: white;
+}
+.pad-brand span {
+  color: var(--cyan);
+}
+.pilot-key,
+.pad-buttons button,
+.pad-dpad button {
+  color: #f7f7fe;
+  border: 2px solid #101018;
+  background: linear-gradient(#414355, #232432);
+  border-radius: 9px;
+  box-shadow:
+    0 3px #101018,
+    inset 0 1px #ffffff4f;
+  touch-action: none;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 13px;
+}
+.pilot-key {
+  min-height: 36px;
+  padding: 4px 9px;
+}
+.pilot-face button:focus-visible {
+  outline-offset: 2px;
+}
+.pilot-face button:disabled {
+  opacity: 1;
+  color: #b8bbcb;
+  background: #363746;
+}
+.pilot-face button:enabled:hover {
+  outline: 2px solid #0d9597;
+  outline-offset: 1px;
+}
+.pilot-face button:is([aria-pressed="true"], :active:enabled) {
+  box-shadow: 0 1px #101018;
   background: var(--cyan);
   color: var(--ink);
-}
-.pilot-key:disabled {
-  opacity: 1;
-  color: #a6a8ba;
-  background: #262733;
-  border-color: #444652;
+  translate: 0 2px;
 }
 .pilot-key kbd,
-.pilot-keys span {
-  border: 1px solid #ffffff45;
+.pilot-keys span,
+.pad-legend kbd {
   font: bold 12px var(--mono);
   border-radius: 4px;
-  padding: 2px 5px;
+  padding: 2px 4px;
+  border: 1px solid #ffffff45;
+}
+.pilot-face :is(.trigger, .bumper) {
+  position: absolute;
+  top: 0;
+  min-height: 13%;
+  font-size: clamp(11px, 2cqi, 13px);
+  padding-inline: 6px;
+  border-radius: 18px 18px 6px 6px;
+  white-space: nowrap;
+  gap: 4px;
+}
+.pilot-face .trigger {
+  left: 11%;
+  width: 23%;
+}
+.pilot-face .trigger.short {
+  left: auto;
+  right: 11%;
+  width: 17%;
+}
+.pilot-face .bumper {
+  right: 29%;
+  width: 12%;
+}
+.pilot-face .bumper span {
+  display: none;
+}
+.pad-center {
+  position: absolute;
+  top: 19%;
+  width: 41%;
+  left: 29.5%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4%;
+}
+.pad-center .pilot-key {
+  padding: 4px 2px;
+  min-height: 43px;
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.2;
+}
+.pad-center kbd {
+  border: none;
+  padding: 0;
+  font-size: 13px;
+}
+.pad-center .pilot-key small,
+.pilot-key.center span {
+  color: inherit;
+  font-size: clamp(10px, 1.9cqi, 12px);
 }
 .pilot-key.start:enabled {
   background: var(--yellow);
   color: var(--ink);
-  border-color: var(--yellow);
-}
-.pilot-key.start kbd {
-  border-color: currentColor;
-}
-.pilot-key.trigger {
-  grid-row: 1;
-  grid-column: 1;
-}
-.pilot-key.trigger.short {
-  grid-column: 3;
-}
-.pilot-face .stick-unit {
-  grid-row: 2;
-  grid-column: 1;
-}
-.pilot-face .stick-unit:last-child {
-  grid-column: 3;
-}
-.pilot-face .stick {
-  width: clamp(86px, 25cqi, 146px);
-}
-.pilot-face .pad-center {
-  grid-column: 2;
-  grid-row: 1 / 3;
-  display: grid;
-  gap: 13px;
 }
 .pilot-key.center {
-  border-color: #454754;
-  background: #1e1f2b;
+  position: absolute;
+  width: 16%;
+  left: 42%;
+  top: 43%;
+  padding: 5px;
+  flex-direction: column;
+  gap: 3px;
+}
+.pilot-face .stick-unit {
+  position: absolute;
+  left: 31%;
+  top: 46%;
+  transform: translateX(-50%);
+  color: #f9f9ff;
+  white-space: nowrap;
+  gap: 5px;
+  letter-spacing: 0.015em;
+}
+.pilot-face .stick-unit:last-child {
+  left: 69%;
+}
+.pilot-face .stick-unit span {
+  background: #1d1e28;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: clamp(10px, 2cqi, 12px);
+}
+.pilot-face .stick.inactive {
+  opacity: 1;
+}
+.pilot-face .stick {
+  width: clamp(84px, 17.6cqi, 109px);
+  opacity: 1;
+  box-shadow:
+    0 0 0 3px #101018,
+    0 0 0 6px #d3d2d0;
+  border-color: #414351;
+}
+.pilot-face .stick.inactive > i {
+  background: #606277;
+  color: white;
+}
+.pad-dpad,
+.pad-buttons {
+  position: absolute;
+  width: clamp(82px, 18cqi, 112px);
+  aspect-ratio: 1;
+  left: 17%;
+  top: 38%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: stretch;
+}
+.pad-buttons {
+  left: 83%;
+}
+.pad-buttons button,
+.pad-dpad button {
+  position: relative;
+  font-size: clamp(14px, 3cqi, 19px);
+  font-weight: 900;
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  line-height: 1;
+}
+.pad-buttons button {
+  width: 113%;
+  height: 113%;
+  margin: -6%;
+  color: var(--key-color);
+}
+.pad-buttons .up {
+  --key-color: var(--yellow);
+}
+.pad-buttons .left {
+  --key-color: #72ccff;
+}
+.pad-buttons .right {
+  --key-color: #ff7f97;
+}
+.pad-buttons .down {
+  --key-color: #5ff5b6;
+}
+.pad-buttons button:disabled {
+  color: var(--key-color);
+  filter: saturate(0.6);
+}
+.pad-buttons button:enabled {
+  background: #141421;
+  border-color: var(--key-color);
+}
+.pad-buttons button:enabled[aria-pressed="true"] {
+  background: var(--yellow);
+}
+.pad-dpad:before {
+  content: "";
+  position: absolute;
+  inset: 29%;
+  border-radius: 8px;
+  background: #161722;
+}
+.pad-dpad button {
+  border-radius: 6px;
+  box-shadow: 0 2px #101018;
+}
+.pad-dpad button:disabled {
+  color: #999baa;
+}
+.pad-dpad button svg {
+  width: 1.35em;
+  height: 1.35em;
+}
+.pad-dpad .down:enabled,
+.pad-dpad .left:enabled {
+  background: #141421;
+  color: var(--cyan);
+}
+.pilot-face .up {
+  grid-column: 2;
+  grid-row: 1;
+}
+.pilot-face .left {
+  grid-column: 1;
+  grid-row: 2;
+}
+.pilot-face .right {
+  grid-column: 3;
+  grid-row: 2;
+}
+.pilot-face .down {
+  grid-column: 2;
+  grid-row: 3;
+}
+.pad-legend,
+.sim-keys {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  color: #e3e3ef;
+  font-size: 13px;
+}
+.pad-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.pad-legend .pad-next {
+  display: none;
+}
+.pad-legend kbd {
+  color: var(--cyan);
+}
+.sim-keys {
+  align-items: center;
+  justify-content: space-between;
+}
+.sim-keys .aim-pad {
+  display: flex;
+  gap: 5px;
+}
+.sim-keys .aim-pad button {
+  color: white;
+}
+.sim-keys .pad-info[open] {
+  flex-basis: 100%;
+}
+.button.power-hold {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.button.power-hold[aria-pressed="true"] {
+  background: var(--ink);
 }
 .pilot-keys {
   justify-content: center;
@@ -199,52 +471,161 @@
 .pilot-pad + .receipt:empty {
   display: none;
 }
-.pilot-pad ~ .motion-readback {
-  border-top: 1px solid #454655;
-  padding-top: 16px;
-  gap: 12px;
-}
-.pilot-pad ~ .motion-readback dl > div {
-  padding: 10px 14px;
-}
-.pilot-pad ~ .motion-readback dd {
-  font-size: 16px;
-  margin-top: 3px;
-}
-@container (max-width: 465px) {
+@container (max-width: 525px) {
+  .pad-brand {
+    left: 48.5%;
+    font-size: clamp(11px, 3.2cqi, 14px);
+  }
+  .pilot-face .stick > i svg {
+    width: 65%;
+    height: 65%;
+  }
   .pilot-face {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    padding: 12px;
-    gap: 12px 8px;
+    height: clamp(236px, 60cqi, 280px);
   }
-  .pilot-face .stick-unit:last-child,
-  .pilot-key.trigger.short {
-    grid-column: 2;
+  .pilot-face .trigger.short {
+    width: 21%;
+    right: 9%;
   }
-  .pilot-face .pad-center {
-    grid-row: 3;
-    grid-column: 1 / 3;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+  .pilot-face .trigger {
+    width: 29%;
+    left: 9%;
   }
-  .pilot-key.center {
-    grid-column: 1 / 3;
+  .pilot-face .bumper {
+    right: 31%;
+    width: 9%;
+  }
+  .pilot-face .stick-unit {
+    top: 51%;
+    left: 29%;
+  }
+  .pilot-face .stick-unit:last-child {
+    left: 71%;
   }
   .pilot-face .stick {
-    width: clamp(86px, 32cqi, 128px);
+    width: clamp(73px, 20cqi, 98px);
   }
-  .pilot-key {
-    font-size: 13px;
-    padding-inline: 6px;
+  .pilot-face .center {
+    top: 48%;
+    width: 15%;
+    left: 42.5%;
   }
-  .pilot-key.trigger svg {
+  .pilot-face .center span {
     display: none;
+  }
+  .pad-dpad,
+  .pad-buttons {
+    top: 35%;
+    left: 16%;
+  }
+  .pad-buttons {
+    left: 84%;
+  }
+  .pad-center {
+    width: 39%;
+    left: 30.5%;
+  }
+  .pad-center .pilot-key small {
+    font-size: 10px;
+  }
+  .pad-legend {
+    font-size: 12px;
+    gap: 6px 9px;
+  }
+}
+@container (max-width: 385px) {
+  .pad-brand {
+    left: 44%;
+  }
+  .pad-legend .pad-next {
+    display: flex;
+  }
+  .pad-dpad {
+    left: 18%;
+  }
+  .pad-buttons {
+    left: 82%;
+  }
+  .pilot-face .trigger span,
+  .pad-center small {
+    display: none;
+  }
+  .pilot-face .trigger {
+    width: 22%;
+  }
+  .pilot-face .bumper {
+    width: 11%;
+    right: 31%;
+  }
+  .pilot-face .stick {
+    width: clamp(61px, 22cqi, 82px);
+  }
+  .pilot-face .stick-unit {
+    top: 56%;
+    left: 28%;
+  }
+  .pilot-face .stick-unit:last-child {
+    left: 72%;
+  }
+  .pilot-face .stick-unit span {
+    padding: 2px 4px;
+  }
+  .pad-center .pilot-key {
+    font-size: 11px;
+    min-height: 34px;
+  }
+  .pad-center kbd {
+    font-size: 11px;
+  }
+  .pad-dpad,
+  .pad-buttons {
+    width: clamp(67px, 23cqi, 82px);
+    top: 37%;
+  }
+  .pad-center {
+    top: 20%;
+    width: 36%;
+    left: 32%;
+  }
+  .pilot-face .center {
+    top: 40%;
   }
   .pilot-keys b {
     flex-basis: 75%;
   }
 }
-
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 600px) {
+  .in-control .sim-pad,
+  .in-control .sim-pad .pilot-face {
+    display: contents;
+  }
+  .in-control .sim-pad .pilot-face .stick-unit {
+    z-index: 1;
+    top: calc(var(--monitor-height) - var(--stick-size) - 21px);
+    left: 3vw;
+    transform: none;
+  }
+  .in-control .sim-pad .pilot-face .stick-unit:last-child {
+    left: auto;
+    right: 3vw;
+  }
+  .in-control .sim-pad .stick {
+    width: var(--stick-size);
+    box-shadow: none;
+  }
+  .in-control .sim-pad .pilot-face > :not(.stick-unit, .pad-buttons),
+  .in-control .sim-pad .pad-buttons :not(.up),
+  .in-control .sim-pad .pad-legend {
+    display: none;
+  }
+  .in-control .sim-pad .pad-buttons {
+    z-index: 1;
+    width: 36px;
+    top: calc(var(--monitor-height) - 34px);
+    left: 50%;
+    display: block;
+  }
+}
 /* Leave a margin for full rearward travel in the default Mac window.
    Full view still prioritizes the monitors. */
 @media (min-width: 900px) {
@@ -258,16 +639,20 @@
     padding-block: 8px;
   }
   .pilot-pad {
-    padding-block: 10px;
+    padding-block: 6px;
   }
   .pilot-tips {
-    margin-block: 4px 9px;
+    margin-block: 2px 6px;
   }
   .pilot-face {
-    row-gap: 10px;
-    padding-block: 10px;
+    width: min(100%, 535px);
+    height: 250px;
   }
   .pilot-face .stick {
-    max-width: 130px;
+    max-width: 90px;
+  }
+  .pilot-face .pad-dpad,
+  .pilot-face .pad-buttons {
+    max-width: 93px;
   }
 }

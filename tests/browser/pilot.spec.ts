@@ -4,7 +4,7 @@ import type { Command, Duck } from '../../src/core/protocol'
 
 // UI test with an in-memory IPC stub. It cannot open the native client or
 // reach a device. V377 wire behavior is covered separately on loopback.
-async function onsite(page: Page, original = false) {
+async function onsite(page: Page, original = false, gamepad = false) {
   const id = 'b'.repeat(32)
   const d: Duck = {
     ...new Device(id, 'pip', 1).d,
@@ -12,7 +12,7 @@ async function onsite(page: Page, original = false) {
     firmware: '65d6914-feetech-ft6-control.141',
     simulated: false,
     reportedJoints: 15,
-    bridge: original ? '0.2.1' : '0.2.0',
+    bridge: gamepad ? '0.3.0' : original ? '0.2.1' : '0.2.0',
     walk: false,
     home: false,
     ready: false,
@@ -24,6 +24,7 @@ async function onsite(page: Page, original = false) {
     pilot: {
       enrolled: true,
       originalDrive: original,
+      gamepad,
       pending: '',
       notice: '',
       input: '',
@@ -68,7 +69,7 @@ async function onsite(page: Page, original = false) {
             id: string
             session?: string
             generation?: number
-            options?: { originalDrive: boolean; quick: boolean }
+            options?: { originalDrive: boolean; quick: boolean; gamepad: boolean }
             command?: Command
           },
         ) => {
@@ -84,6 +85,10 @@ async function onsite(page: Page, original = false) {
           const p = duck.pilot
           if (!m || !p) throw new Error('fixture')
           if (op === 'local_status') {
+            if (p.gamepad)
+              p.padSkills = m.policyEnabled
+                ? ['ground_pick', 'roulade', 'kick_right', 'sit_toggle', 'play_dead']
+                : ['power_hold', 'torque_off']
             const now = performance.now() + 2000
             if (document.documentElement.dataset.idle === 'yes' && duck.owner === sid && !p.input) {
               delete document.documentElement.dataset.idle
@@ -140,6 +145,7 @@ async function onsite(page: Page, original = false) {
               throw new Error('wrong session')
             if (
               args.options?.originalDrive !== !!p.originalDrive ||
+              args.options.gamepad !== !!p.gamepad ||
               args.options.quick !== !!p.quickConfirm
             )
               throw new Error('wrong approval scope')
@@ -152,7 +158,9 @@ async function onsite(page: Page, original = false) {
           if (op !== 'local_intent' || !args.command) throw new Error('unsupported stub request')
           const c = args.command
           if (c.op === 'claim' && authorized && c.data.confirm) {
-            if (c.data.value !== (p.originalDrive ? 'kissqy-v377' : undefined))
+            if (
+              c.data.value !== (p.gamepad ? 'gamepad-v377' : p.originalDrive ? 'kissqy-v377' : undefined)
+            )
               throw new Error('wrong profile')
             authorized = false
             p.quickConfirm = false
@@ -171,6 +179,11 @@ async function onsite(page: Page, original = false) {
             duck.walk = m.policyEnabled = !!c.data.enable
             p.completed = c.id
             add(duck.walk ? 'walk' : 'hold')
+          } else if (p.gamepad && c.op === 'action' && c.data.confirm && c.data.value) {
+            add(c.data.value)
+          } else if (p.gamepad && c.op === 'drive' && c.data.confirm && c.data.value) {
+            if (c.data.value === 'play_dead') p.input = 'play_dead'
+            add(c.data.value + (c.data.enable ? '_press' : '_hold'))
           } else if (c.op === 'drive' && duck.owner === sid) {
             document.documentElement.dataset.axes = JSON.stringify([
               c.data.x || 0,
@@ -522,7 +535,7 @@ test('original range uses independent V377 axes and each recent claim needs a ne
   const take = page.getByRole('button', { name: '接管控制', exact: true })
   const start = page.locator('.pilot-key.start')
   const modal = page.getByRole('dialog')
-  await expect(page.locator('.control-access')).toHaveCount(0)
+  await expect(page.locator('.control-access')).toContainText('升级 Bridge')
   await page.evaluate(() => {
     document.documentElement.dataset.physical = 'yes'
   })
@@ -629,4 +642,61 @@ test('original range uses independent V377 axes and each recent claim needs a ne
   await expect(page.locator('.receipt')).toContainText('空闲已满 2 分钟')
   await page.keyboard.press('w')
   await calls(page, /claim idle$/)
+})
+
+test('v3 gamepad gates new actions, checks support and cancels a held Select without a tap', async ({
+  page,
+}) => {
+  await onsite(page, true, true)
+  const pad = page.locator('.pilot-face')
+  const start = pad.locator('.start')
+  const pick = pad.locator('.pad-buttons .down')
+  const x = pad.locator('.pad-buttons .left')
+  const select = pad.locator('.select')
+  await expect(pad.locator('.trigger:not(.short)')).toHaveAccessibleName('LT 按住长叫')
+  await expect(pad.locator('.short')).toHaveAccessibleName('RT 短叫')
+  await expect(pad.locator('.bumper')).toHaveAccessibleName('RB 右脚踢')
+  await expect(select).toHaveAccessibleName('Select 卸力 / 关机')
+  await expect(pick).toBeDisabled()
+  await approve(page)
+  await calls(page, /authorize claim$/)
+  await start.click()
+  await expect(start).toContainText('启用行走')
+  await expect(pick).toBeDisabled()
+  await select.click()
+  const dialog = page.getByRole('dialog')
+  const power = dialog.locator('.power-hold')
+  await expect(power).toBeDisabled()
+  await dialog.getByRole('checkbox').check()
+  await power.focus()
+  await page.keyboard.down('Space')
+  await calls(page, /power_hold_press power_hold_hold/)
+  await page.keyboard.up('Space')
+  await calls(page, /center$/)
+  await dialog.locator('header button').click()
+  await start.click()
+  await expect(start).toContainText('关闭步行策略')
+  await expect(select).toBeDisabled()
+  await expect(pad.locator('.pad-buttons .right')).toBeDisabled()
+  await pick.click()
+  await pad.locator('.bumper').click()
+  await pad.locator('.pad-dpad .down').click()
+  await calls(page, /ground_pick kick_right sit_toggle$/)
+  await x.hover()
+  await page.mouse.down()
+  await calls(page, /roulade_press roulade_hold/)
+  await page.mouse.up()
+  await calls(page, /center$/)
+  await pad.locator('.pad-dpad .left').click()
+  const play = dialog.getByRole('button', { name: '确认装死' })
+  await expect(play).toBeDisabled()
+  await expect(dialog).toContainText('可能导致卸力')
+  await dialog.getByRole('checkbox').check()
+  await play.click()
+  await calls(page, /play_dead_press play_dead_hold/)
+  await pad.locator('.center').click()
+  await calls(page, /center$/)
+  await expect(page.locator('html')).not.toHaveAttribute('data-calls', /torque_off|unexpected/)
+  await page.keyboard.press('Escape')
+  await calls(page, /stop$/)
 })

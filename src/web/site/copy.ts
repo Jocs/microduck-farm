@@ -115,7 +115,7 @@ export const faq = [
     id: 'faq-3',
     question: 'Am I controlling a real robot in the demo?',
     answer:
-      'No. Pip and Echo are simulated, including their camera views and movements. You can practice switching ducks and handing over control. Physical movement is disabled while we test the hardware.',
+      'No. Pip and Echo, their video and their movements are simulated. Practise switching ducks and handing over control in the demo. Browsers can only view real ducks.',
     links: [],
   },
   {
@@ -190,7 +190,7 @@ export const guides = [
     [
       'On a managing terminal, open the duck, then Device settings → Connect another device. Share the link privately or use its eight-digit code. Both expire after five minutes and share one redemption.',
       'As a guest, open the private link or enter the code in Add a duck. Check the duck’s name and short ID, then request access. Wait for approval.',
-      'As the manager, match the guest’s terminal ID before approving. They can now view this duck and request control. Their access continues until revoked, even after the invitation expires.',
+      'Match the guest’s terminal ID before approval. A guest can view a real duck until you revoke access. Only the demo allows guests to request control.',
       'Removing a duck clears this terminal’s access. A manager can revoke one guest without affecting the others. If the manager is lost, use SSH recovery on the local network. Uninstalling the service disconnects all terminals.',
       'To practise, create an invite in the demo console and open its link in a private window. Use demo codes only in the demo console. The regular Add a duck page is for real invitations.',
     ],
@@ -199,10 +199,10 @@ export const guides = [
     'controls',
     'Control and stop',
     [
-      'Take control only with clear space and a fresh view. Check the pose, return HOME if necessary and enable walking. Select the driving area to use WASD, Q/E and the arrow keys. On touch screens, turn the phone sideways and use the two sticks.',
-      'When a friend requests a turn, choose Stop & hand over. Wait for the stop to be confirmed before they drive. The local gamepad takes priority. After a disconnect, check the live view and pose, then take control again.',
-      'Releasing an input requests zero speed. Stop ends Farm behavior and requests a hold. HOME changes posture. Torque off removes support. Always hold the duck before switching off torque.',
-      'Stop does not replace a hardware emergency stop. It cannot force another controller to release. If the stop is unconfirmed, check in person. All real motion writes remain locked in this preview.',
+      'On V377 with Bridge 0.3.0, open Control to start or close the camera preview. The 3D model follows measured joint angles and body tilt. Check Health for missing angles, servo voltage, control frequency and separate ZERO and servo temperatures.',
+      'Practise with both sticks in the demo. Use Y to switch between driving and head control. Choose Stop & hand over to let a guest drive a simulated duck.',
+      'Hardware starts in view-only mode. Only the operator beside a supported duck can approve each control session on its enrolled Mac over authenticated LAN. A disconnect or a change of duck requires new approval.',
+      'STOP releases Farm input. Verify that the duck has stopped in person and keep an independent emergency stop available. Support the duck before using Select or Play dead. Torque can switch off even if Play dead is interrupted.',
     ],
   ],
   [

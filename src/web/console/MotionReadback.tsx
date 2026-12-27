@@ -1,5 +1,5 @@
-import { Activity, ArrowUpCircle, RefreshCw, TriangleAlert } from 'lucide-react'
-import { type MotionReport, readMotion } from '../../core/protocol'
+import { ArrowUpCircle, RefreshCw } from 'lucide-react'
+import type { MotionReport } from '../../core/protocol'
 import { isNative } from '../api'
 import type { Farm } from '../farm'
 import { useTranslation } from '../i18n'
@@ -21,10 +21,25 @@ const inputs = {
 }
 const flag = (v: boolean | null | undefined, yes: string, no: string) =>
   v == null ? 'Unknown' : v ? yes : no
-export const reportedBehavior = (report: MotionReport | null) =>
-  report?.active ? activities[report.active] : 'Unknown'
 
-type AccessProps = { farm: Farm; upgrade?: (panel: 'install' | 'enroll') => void }
+// These labels always reflect the latest valid reading. A selected pad mode
+// or a pending Start request must never replace the duck's reported state.
+export function motionLabels(report: MotionReport | null) {
+  return {
+    home: flag(report?.homed, 'Homed', 'Not homed'),
+    policy: flag(report?.policyEnabled, 'On', 'Off'),
+    mode: report?.input ? inputs[report.input] : 'Unknown',
+    behavior: report?.active ? activities[report.active] : 'Unknown',
+    input: flag(report?.controlled, 'In use', 'Not detected'),
+    gamepad: flag(report?.gamepad, 'Connected', 'Not connected'),
+  }
+}
+
+type AccessProps = {
+  farm: Farm
+  upgrade: (panel: 'install' | 'enroll') => void
+  actionsOnly?: boolean
+}
 
 export function controlAccess(farm: Farm) {
   const d = farm.activeDuck
@@ -42,7 +57,7 @@ export function controlAccess(farm: Farm) {
       reason:
         d.bridge === '0.1.0'
           ? 'Update Bridge to see HOME and walking policy on this duck.'
-          : 'Install Bridge 0.2.1 with on-site controls enabled for this Mac.',
+          : 'Install Bridge 0.3.0 with on-site controls enabled for this Mac.',
     }
   if (manager && info.onsiteMac && info.route !== 'Authenticated LAN')
     return {
@@ -54,7 +69,12 @@ export function controlAccess(farm: Farm) {
     return {
       action: 'upgradeDrive',
       reason:
-        'Bridge 0.2.0 limits walking and turning to 25%. Upgrade to 0.2.1 for full range and idle release.',
+        'Bridge 0.2.0 limits walking and turning to 25%. Upgrade to 0.3.0 for full range and idle release.',
+    }
+  if (manager && d.bridge === '0.2.1' && d.pilot?.enrolled !== false)
+    return {
+      action: info.onsiteMac && d.pilot?.enrolled ? 'upgradeDrive' : 'upgrade',
+      reason: 'Upgrade Bridge for live joint feedback, 3D pose and head camera.',
     }
   if (manager && info.onsiteMac && d.pilot?.enrolled === false)
     return {
@@ -64,10 +84,11 @@ export function controlAccess(farm: Farm) {
   return { action: '', reason: 'On-site control requires a paired Mac on authenticated LAN.' }
 }
 
-export function ControlAccess({ farm, upgrade }: AccessProps) {
+export function ControlAccess({ farm, upgrade, actionsOnly }: AccessProps) {
   const tr = useTranslation()
   const { action, reason } = controlAccess(farm)
   const d = farm.activeDuck
+  if (actionsOnly && !action) return null
   if (farm.localPilot() && (action !== 'upgradeDrive' || farm.owns)) return null
   return (
     <div className="control-access">
@@ -81,7 +102,7 @@ export function ControlAccess({ farm, upgrade }: AccessProps) {
           <RefreshCw /> {tr('Retry LAN connection')}
         </button>
       )}
-      {upgrade && (action === 'upgrade' || action === 'enroll' || action === 'upgradeDrive') && (
+      {(action === 'upgrade' || action === 'enroll' || action === 'upgradeDrive') && (
         <button
           className="button primary small"
           disabled={action !== 'upgrade' && (!d.online || !!d.owner || !!farm.blocked.size)}
@@ -91,59 +112,5 @@ export function ControlAccess({ farm, upgrade }: AccessProps) {
         </button>
       )}
     </div>
-  )
-}
-
-export function MotionReadback({ farm, upgrade }: AccessProps) {
-  const tr = useTranslation()
-  const d = farm.activeDuck
-  const m = readMotion(d, farm.age())
-  const previous = d.bridge === '0.1.0' && d.motionReport === undefined
-  const pilot = farm.localPilot()
-  const rows = [
-    ['HOME position', flag(m?.homed, 'Homed', 'Not homed')],
-    ['Walking policy', flag(m?.policyEnabled, 'On', 'Off')],
-    ['Autonomous behavior', reportedBehavior(m)],
-    ['Joystick mode', m?.input ? inputs[m.input] : 'Unknown'],
-    [
-      pilot ? 'Active input' : 'Console input',
-      m?.controlled && farm.owns && d.pilot?.input
-        ? 'Farm'
-        : flag(m?.controlled, 'In use', 'Not detected'),
-    ],
-    ['Physical gamepad', flag(m?.gamepad, 'Connected', 'Not connected')],
-  ]
-  const title = tr('Original console status')
-  return (
-    <section className="motion-readback" aria-label={title}>
-      <div className="row between">
-        <h3>
-          <Activity /> {title}
-        </h3>
-        <span className="motion-version">Bridge {d.bridge}</span>
-      </div>
-      {upgrade && <ControlAccess farm={farm} upgrade={upgrade} />}
-      {!previous && (
-        <>
-          <dl>
-            {rows.map(([label, value]) => (
-              <div key={label}>
-                <dt>{tr(label)}</dt>
-                <dd className={value === 'Unknown' ? 'unknown' : undefined}>{tr(value)}</dd>
-              </div>
-            ))}
-          </dl>
-          {!m && <p>{tr('No current reading from a supported console.')}</p>}
-        </>
-      )}
-      <p className="motion-note">
-        <TriangleAlert size={16} />
-        {tr(
-          pilot
-            ? 'Stop releases Farm input. Always check the duck on site.'
-            : 'Farm is read only. Use the original console to stop. Policy off does not confirm a stop.',
-        )}
-      </p>
-    </section>
   )
 }

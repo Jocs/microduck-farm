@@ -19,6 +19,31 @@
   object-fit: cover;
   z-index: -1;
 }
+.hardware .view video {
+  object-fit: contain;
+}
+.hardware .video-rate {
+  max-width: calc(100% - 16px);
+  white-space: normal;
+}
+.hardware .camera {
+  container-type: size;
+}
+.hardware .camera video.sideways {
+  inset: 50% auto auto 50%;
+}
+@container (max-width: 190px) or (max-height: 135px) {
+  .hardware .camera .stale:has(button) > :is(svg, span) {
+    display: none;
+  }
+  .hardware .camera .stale button {
+    padding: 4px 6px;
+    font-size: 11px;
+    line-height: 1.1;
+    white-space: normal;
+    min-height: 32px;
+  }
+}
 /* The loopback VP8 fixture reserves its upper 8 pixels for a capture clock. */
 .view video[data-clock] {
   transform: scale(1.07);

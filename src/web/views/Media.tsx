@@ -1,5 +1,6 @@
 import { Box, Camera, CameraOff, Focus, Minus, Plus, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { measured, tiltAge } from '../../core/feedback'
 import { drawFrame } from '../../core/camera'
 import { fixtureFrameAge, hasLiveFrame, stampWidth } from '../../core/frame-age'
 import { onTarget } from '../../core/geometry'
@@ -29,12 +30,12 @@ export function useVisible<T extends Element>(margin = '0px') {
 export function Pose({
   d,
   focus = 0,
-  stale = false,
+  summaryAge,
   compact = false,
 }: {
   d: Duck
   focus?: number
-  stale?: boolean
+  summaryAge?: number
   compact?: boolean
 }) {
   const tr = useTranslation()
@@ -63,10 +64,24 @@ export function Pose({
       .finally(() => clearTimeout(timer))
   }, [visible])
   useEffect(() => () => app.current?.close(), [])
+  // Use the same estimated device time for the renderer and its labels.
+  // Simulated poses advance with the simulator tick, including while paused.
+  const age = d.simulated ? undefined : summaryAge
   useEffect(() => {
-    if (visible && status === 'ready') app.current?.feed(d, focus)
-  }, [d, focus, visible, status])
-  const known = d.joints.some((j) => j.actual !== null)
+    if (visible && status === 'ready') app.current?.feed(d, focus, age)
+  }, [d, focus, age, visible, status])
+  const signals = d.joints.filter((j) => measured(d, j, age))
+  const known = !!signals.length
+  const source = d.id + ':' + d.boot
+  const [lastLive, remember] = useState('')
+  useEffect(() => {
+    if (known) remember(source)
+  }, [known, source])
+  const expired = summaryAge !== undefined && summaryAge > 1000
+  const frozen = !d.online || (expired && (d.simulated || !known)) || (!known && lastLive === source)
+  const sight =
+    d.simulated ||
+    (tiltAge(d, age) <= 1000 && [30, 31, 32].every((id) => signals.some((j) => j.id === id)))
   return (
     <div ref={ref} className={'pose view ' + (compact ? 'mini' : '')} data-renderer={status}>
       <canvas
@@ -75,10 +90,12 @@ export function Pose({
         aria-label={
           !known
             ? tr('Reference pose · no live feedback')
-            : tr('3D joint feedback · yaw {yaw} degrees, pitch {pitch} degrees', {
-                yaw: Math.round(d.pose.yaw),
-                pitch: Math.round(d.pose.pitch),
-              })
+            : !sight
+              ? tr('3D joint feedback')
+              : tr('3D joint feedback · yaw {yaw} degrees, pitch {pitch} degrees', {
+                  yaw: Math.round(d.pose.yaw),
+                  pitch: Math.round(d.pose.pitch),
+                })
         }
       />
       {status !== 'ready' && (
@@ -114,21 +131,47 @@ export function Pose({
       {!compact && (
         <span className="view-readout">
           {tr(
-            known
+            known && sight
               ? 'Y ' + angleText(d.pose.yaw) + '°  P ' + angleText(d.pose.pitch) + '°'
-              : 'Angles unavailable',
+              : known
+                ? 'Head orientation unavailable'
+                : 'Angles unavailable',
           )}
         </span>
       )}
-      {(stale || !d.online) && <div className="stale">{tr('Pose frozen')}</div>}
+      {frozen && <div className="stale">{tr('Pose frozen')}</div>}
     </div>
   )
 }
-function IncomingVideo({ info, fixture }: { info: PathInfo; fixture: boolean }) {
+function IncomingVideo({
+  info,
+  fixture,
+  rotation,
+}: {
+  info: PathInfo
+  fixture: boolean
+  rotation: number
+}) {
   const tr = useTranslation()
   const video = useRef<HTMLVideoElement>(null)
   const stream = info.stream
   const [failed, setFailed] = useState(false)
+  const sideways = rotation % 180 !== 0
+  useEffect(() => {
+    const v = video.current
+    if (!sideways || !v?.parentElement) return
+    // Swap the available axes even on older WebViews without container units.
+    const observer = new ResizeObserver(([entry]) => {
+      v.style.width = entry.contentRect.height + 'px'
+      v.style.height = entry.contentRect.width + 'px'
+    })
+    observer.observe(v.parentElement)
+    return () => {
+      observer.disconnect()
+      v.style.width = ''
+      v.style.height = ''
+    }
+  }, [sideways])
   useEffect(() => {
     const v = video.current
     if (!v || !stream) return
@@ -143,7 +186,7 @@ function IncomingVideo({ info, fixture }: { info: PathInfo; fixture: boolean }) 
     canvas.width = stampWidth
     canvas.height = 1
     const line = fixture ? canvas.getContext('2d', { willReadFrequently: true }) : null
-    function frame(_: number, meta: VideoFrameCallbackMetadata) {
+    function frame() {
       if (!v || !active || info.stream !== stream) return
       const now = performance.now()
       let at = 0
@@ -156,15 +199,21 @@ function IncomingVideo({ info, fixture }: { info: PathInfo; fixture: boolean }) 
           // Canvas access can be denied by a platform. An unreadable time is unsafe.
           at = 0
         }
-      } else if (!fixture && meta.captureTime && meta.captureTime > 0 && meta.captureTime <= now) {
-        at = meta.captureTime
       }
+      // The Bridge re-packetizes the encoded feed. Its WebRTC captureTime
+      // describes the relay clock and cannot certify the sensor timestamp.
       info.videoAt = at
       info.frameReceived = now
       handle = v.requestVideoFrameCallback(frame)
     }
+    const progress = () => {
+      if (!fixture && active && info.stream === stream && !v.paused)
+        info.frameReceived = performance.now()
+    }
     if (v.requestVideoFrameCallback) handle = v.requestVideoFrameCallback(frame)
+    else v.addEventListener('timeupdate', progress)
     return () => {
+      v.removeEventListener('timeupdate', progress)
       active = false
       if (handle) v.cancelVideoFrameCallback(handle)
       info.videoAt = 0
@@ -174,7 +223,19 @@ function IncomingVideo({ info, fixture }: { info: PathInfo; fixture: boolean }) 
   }, [stream, info, fixture])
   return (
     <>
-      <video autoPlay muted playsInline ref={video} data-clock={fixture || undefined} />
+      <video
+        autoPlay
+        muted
+        playsInline
+        ref={video}
+        data-clock={fixture || undefined}
+        className={sideways ? 'sideways' : undefined}
+        style={
+          rotation
+            ? { transform: (sideways ? 'translate(-50%, -50%) ' : '') + `rotate(${rotation}deg)` }
+            : undefined
+        }
+      />
       {failed && <div className="stale">{tr('Playback unavailable')}</div>}
     </>
   )
@@ -197,8 +258,30 @@ export function CameraView({
   const { ref, visible } = useVisible<HTMLDivElement>()
   const simulated = d.simulated && farm.demo
   const stale = !d.online || farm.age() > 1000 || d.fault === 'Frozen video' || d.fault === 'Camera busy'
+  const failed = !!d.camera && (d.camera === 'failed' || !!info.cameraError)
+  const preview = !!d.camera && hasLiveFrame(info.frameReceived)
   const isLive = simulated || hasLiveFrame(info.videoAt)
+  const showing = open && !stale && !failed && (isLive || preview)
   const hit = game && onTarget(d)
+  function status() {
+    if (!d.online) return tr('Offline')
+    if (!d.simulated && !d.camera) return tr('No video source from Bridge')
+    if (!open) return tr('Preview off')
+    if (failed) return tr(info.cameraError || 'Camera unavailable')
+    if (stale) {
+      const age = d.camera ? farm.age() : d.now - d.frame
+      return tr(d.fault || 'Data expired') + (Number.isFinite(age) ? ' · ' + Math.round(age) + ' ms' : '')
+    }
+    const timestamp = d.camera ? info.frameReceived : info.videoAt
+    if (!timestamp)
+      return tr(info.frameReceived ? 'Frame age unknown · view only' : 'Waiting for first frame')
+    return (
+      tr(hasLiveFrame(info.frameReceived) ? 'Delayed video ·' : 'Frozen frame ·') +
+      ' ' +
+      Math.round(performance.now() - timestamp) +
+      ' ms'
+    )
+  }
   useEffect(() => {
     if (!simulated || !open || !visible || !canvas.current || stale) return
     const c = canvas.current.getContext('2d')
@@ -224,52 +307,39 @@ export function CameraView({
             aria-label={tr('First-person view from the simulated head camera')}
           />
         ) : (
-          <IncomingVideo info={info} fixture={d.simulated} />
+          <IncomingVideo info={info} fixture={d.simulated} rotation={farm.cameraRotation} />
         )
       ) : null}
       <div className="view-label">
         <Camera size={14} />{' '}
         {tr(simulated ? 'Pov · simulated' : d.simulated ? 'WebRTC · simulated' : 'Head camera')}
       </div>
-      {open && (
+      {open && !failed && (
         <span className="video-rate">
           {simulated ? Math.min(24, d.fps || 0) : info.frameRate || 0} {tr('fps ·')}{' '}
           {tr(
             isLive
               ? Math.max(0, Math.round(simulated ? d.now - d.frame : performance.now() - info.videoAt)) +
                   ' ms'
-              : 'Waiting',
+              : preview
+                ? 'Frame age unknown · view only'
+                : 'Waiting',
           )}
         </span>
       )}
-      {open && (
+      {showing && (
         <div className={'cross ' + (hit ? 'hit' : '')}>
           <Focus size={47} strokeWidth={1.55} />
           <i />
         </div>
       )}
-      {(!open || stale || !isLive) && (
+      {!showing && (
         <div className="stale">
-          {stale || !open ? <CameraOff /> : <Camera />}
-          {!d.online
-            ? tr('Offline')
-            : !d.simulated
-              ? tr('No video source from Bridge')
-              : stale
-                ? tr(d.fault || 'Data expired') + ' · ' + Math.round(d.now - d.frame) + ' ms'
-                : !open
-                  ? tr('Preview off')
-                  : info.videoAt
-                    ? tr(hasLiveFrame(info.frameReceived) ? 'Delayed video ·' : 'Frozen frame ·') +
-                      ' ' +
-                      Math.round(performance.now() - info.videoAt) +
-                      ' ms'
-                    : info.frameReceived
-                      ? tr('Frame age unknown · view only')
-                      : tr('Waiting for first frame')}
-          {!open && d.online && d.simulated && (
+          {stale || !open || failed ? <CameraOff /> : <Camera />}
+          <span>{status()}</span>
+          {(!open || failed) && d.online && (d.simulated || d.camera) && (
             <button className="button small primary" onClick={() => farm.camera(true)}>
-              {tr('Open camera')}
+              {tr(open ? 'Retry camera' : 'Open camera')}
             </button>
           )}
         </div>

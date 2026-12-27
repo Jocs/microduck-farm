@@ -9,7 +9,7 @@ import {
   Minimize,
   Music2,
   Orbit,
-  ScanEye,
+  RotateCw,
   ShieldCheck,
   SlidersHorizontal,
   TriangleAlert,
@@ -23,11 +23,12 @@ import { actions, readMotion, shortId } from '../../core/protocol'
 import type { Farm } from '../farm'
 import { useTranslation } from '../i18n'
 import { Dialog, Feedback } from '../ui'
-import { AimPad, Joystick, KeyboardHint, useDrive } from '../views/Input'
+import { useDrive } from '../views/Input'
 import { CameraView, Pose } from '../views/Media'
 import { type Panel, Playing, prepareChirp, sound } from './Activities'
+import { SimulatorPad } from './Gamepad'
 import { Summary } from './Health'
-import { ControlAccess, controlAccess, MotionReadback } from './MotionReadback'
+import { ControlAccess, controlAccess } from './MotionReadback'
 import { OnsitePad, pilotBlockText } from './OnsitePad'
 
 export type Switch = (panel: Panel) => void
@@ -122,7 +123,8 @@ export function Cockpit({
   const pilot = farm.localPilot()
   const originalDrive = pilot && d.pilot?.originalDrive === true
   const quick = pilot && d.pilot?.quickConfirm === true
-  const report = pilot ? readMotion(d, farm.age()) : null
+  const age = farm.age()
+  const report = pilot ? readMotion(d, age) : null
   const releasing = pilot && farm.releasing
   const blockText = releasing ? tr('Waiting for stop') : pilot ? pilotBlockText(d, report, tr) : ''
   const livePad =
@@ -166,8 +168,10 @@ export function Cockpit({
   const focusAfterClaim = useRef(false)
   const drivingSurface = drive.bind.ref
   const watching = farm.viewingCamera()
+  const rotation = farm.cameraRotation
+  const rotateLabel = tr('Rotate video 90° clockwise (current angle {angle}°)', { angle: rotation })
   const offline = !d.online
-  const stale = offline || farm.age() > 1000
+  const stale = offline || age > 1000
   const remoteReady = farm.demo || (farm.viewingCamera() && hasLiveFrame(farm.info().videoAt))
   const issue = pilot
     ? d.pilot?.blocked || (!report ? 'Waiting for feedback' : '')
@@ -283,7 +287,7 @@ export function Cockpit({
       onAim={d.simulated && !auto && head && farm.owns ? drive.aim : undefined}
     />
   )
-  const pose = <Pose d={d} stale={stale} />
+  const pose = <Pose d={d} summaryAge={age} />
   return (
     <div className={'cockpit ' + (wide ? 'expanded' : '') + (farm.owns ? ' piloting' : '')}>
       <div className={!d.simulated ? 'machine hardware' : d.soccer ? 'machine pitch-active' : 'machine'}>
@@ -330,7 +334,7 @@ export function Cockpit({
             <ArrowLeftRight />
             {tr('Swap')}
           </button>
-          {d.simulated ? (
+          {d.simulated || d.camera ? (
             <button
               title={tr(watching ? 'Close camera' : 'Open camera')}
               onClick={() => farm.camera(!watching)}
@@ -341,16 +345,31 @@ export function Cockpit({
           ) : (
             <span>{tr('For live video, check the original console.')}</span>
           )}
-          <button className="expand" onClick={() => expand(!wide)}>
+          {watching && !d.simulated && d.camera && (
+            <button
+              className="rotate-video"
+              title={rotateLabel}
+              aria-label={rotateLabel}
+              onClick={() => farm.rotateVideo()}
+            >
+              <RotateCw />
+              <span>{tr('Rotate')}</span>
+              {rotation}°
+            </button>
+          )}
+          <button
+            className="expand"
+            aria-label={tr(wide ? 'Exit full view' : 'Full view')}
+            onClick={() => expand(!wide)}
+          >
             {wide ? <Minimize /> : <Maximize />}
-            {tr(wide ? 'Exit full view' : 'Full view')}
+            <span>{tr(wide ? 'Exit full view' : 'Full view')}</span>
           </button>
         </div>
         {pilot && (
           <OnsitePad farm={farm} drive={drive} head={head} changeHead={turnHead} blockText={blockText} />
         )}
         {pilot && <Feedback farm={farm} />}
-        {!d.simulated && <MotionReadback farm={farm} />}
         {d.mode && <Playing farm={farm} />}
         {d.choir && (
           <div className="handoff">
@@ -362,35 +381,13 @@ export function Cockpit({
           </div>
         )}
         {d.simulated && !auto && (
-          <div className="input-panel">
-            <Joystick drive={drive} name="move" label={tr('Move')} />
-            <div className="input-middle">
-              <fieldset className="switch" aria-label={tr('Right stick')}>
-                <button
-                  aria-pressed={!head}
-                  onClick={() => {
-                    drive.clear()
-                    turnHead(false)
-                  }}
-                >
-                  {tr('Turn')}
-                </button>
-                <button
-                  aria-pressed={head}
-                  onClick={() => {
-                    drive.clear()
-                    turnHead(true)
-                  }}
-                >
-                  <ScanEye />
-                  {tr('Head')}
-                </button>
-              </fieldset>
-              {head && <AimPad drive={drive} farm={farm} />}
-              <KeyboardHint drive={drive} />
-            </div>
-            <Joystick drive={drive} name="look" label={tr(head ? 'Head' : 'Turn')} />
-          </div>
+          <SimulatorPad
+            farm={farm}
+            drive={drive}
+            head={head}
+            changeHead={turnHead}
+            relax={() => open('relax')}
+          />
         )}
         {d.simulated && issue && !offline && !d.choir && (
           <p className="device-limit">
@@ -429,7 +426,7 @@ export function Cockpit({
         )}
       </div>
       <aside className="instruments">
-        <Summary farm={farm} open={toHealth} />
+        <Summary farm={farm} age={age} open={toHealth} />
         <QuickLinks farm={farm} panel={open} />
       </aside>
       {modal === 'take' && (
@@ -460,6 +457,13 @@ export function Cockpit({
             <>
               {pilot ? (
                 <div className="pilot-consent">
+                  {d.pilot?.gamepad && (
+                    <p>
+                      {tr(
+                        'This gamepad supports physical skills, torque release and shutdown. Check clearance and keep the duck supported for Select.',
+                      )}
+                    </p>
+                  )}
                   <p>
                     {tr(
                       originalDrive

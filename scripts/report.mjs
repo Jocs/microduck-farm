@@ -40,7 +40,7 @@ function browser(stage) {
   }
   const tests = b.runs.flatMap((r) => r.tests)
   assert.ok(b.ok && b.passed === b.total && b.passed === tests.length)
-  assert.equal(b.passed, stage === 'local' ? 107 : 105)
+  assert.equal(b.passed, stage === 'local' ? 115 : 113)
   assert.ok(tests.every((t) => t.status === 'passed' && t.retry === 0))
   const expiry = tests.filter((t) => t.name.includes('expired invitation'))
   assert.equal(expiry.length, 2)
@@ -349,7 +349,7 @@ function native() {
   assert.ok(vm.simulatedPad.killMs < 300 && vm.simulatedPad.frames >= 7)
   assert.equal(vm.bridgeRestartsMs.length, 20)
   assert.ok(
-    ios.passedTests >= 2 &&
+    ios.passedTests >= 3 &&
       ios.failedTests === 0 &&
       ios.returns.length === 20 &&
       ios.returns.every((r) => r.background && r.returnedToViewOnly),
@@ -489,7 +489,7 @@ assert.deepEqual(digest('preview'), digest('production'))
 assert.deepEqual(digest('local'), digest('production'))
 assert.equal(read('manager').ok, true)
 for (const [name, total] of [
-  ['device', 49],
+  ['device', 54],
   ['worker', 2],
 ]) {
   const tap = readFileSync(root + name + '.tap', 'utf8')
@@ -497,7 +497,7 @@ for (const [name, total] of [
     tap.includes('# pass ' + total + '\n') && tap.includes('# fail 0\n') && tap.includes('# skipped 0\n'),
   )
 }
-assert.match(readFileSync(root + 'rust.log.txt', 'utf8'), /test result: ok\. 10 passed; 0 failed/)
+assert.match(readFileSync(root + 'rust.log.txt', 'utf8'), /test result: ok\. 13 passed; 0 failed/)
 const result = {
   generatedAt: new Date().toISOString(),
   scope: 'Simulated preview. Public Worker and isolated software tests only.',

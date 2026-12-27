@@ -19,6 +19,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
+import { measured, sampleAge, tiltAge } from '../../core/feedback'
 import { blocker } from '../../core/device'
 import {
   type Duck,
@@ -34,7 +35,7 @@ import type { Farm } from '../farm'
 import { useLanguage, useTranslation } from '../i18n'
 import { Dialog } from '../ui'
 import { angleText, Pose } from '../views/Media'
-import { MotionReadback, reportedBehavior } from './MotionReadback'
+import { ControlAccess, motionLabels } from './MotionReadback'
 
 const rangeCells = Array.from({ length: 16 }, (_, i) => 'r' + Math.floor(i / 4) + 'c' + (i % 4))
 export const metric = (value?: number | null, unit = '') =>
@@ -53,14 +54,16 @@ export const controller = (d: Duck, farm: Farm) => {
     return 'Unknown'
   return d.external || (d.owner ? (farm.owns ? 'You' : 'Other terminal') : 'View only')
 }
-export const count = (d: Duck) =>
-  d.reportedJoints === null
-    ? 'Unknown'
-    : (d.reportedJoints ?? d.joints.filter((j) => j.actual !== null).length) + '/15'
-export function Summary({ farm, open }: { farm: Farm; open?: () => void }) {
+const decimal = (value: number | null | undefined, unit = '') =>
+  value == null || !Number.isFinite(value) ? '—' : +value.toFixed(1) + unit
+const degrees = (value: number | null) => (Number.isFinite(value) ? angleText(value) + '°' : '—')
+export function Summary({ farm, age, open }: { farm: Farm; age: number; open?: () => void }) {
   const tr = useTranslation()
   const d = farm.activeDuck
-  const healthy = d.online && farm.age() <= 1000 && d.service
+  const healthy = d.online && age <= 1000 && d.service
+  const signals = d.joints.filter((j) => measured(d, j, age))
+  const feedbackAge = signals.length ? Math.max(...signals.map((j) => sampleAge(d, j.at, age))) : Infinity
+  const showJoints = healthy || (d.feedback && signals.length > 0)
   const driving = farm.localPilot() && farm.owns && healthy
   return (
     <div className="summary">
@@ -78,10 +81,12 @@ export function Summary({ farm, open }: { farm: Farm; open?: () => void }) {
       <dl className="numbers">
         {(
           [
-            [Zap, 'Voltage', voltage(d.volts)],
-            [Thermometer, 'Peak temp', metric(d.hottest, ' °C')],
-            [Activity, 'Joints', count(d)],
-            [Wifi, 'Feedback', seen(farm.age())],
+            [Zap, 'Servo bus voltage', healthy ? voltage(d.volts) : '—'],
+            [Thermometer, 'Peak servo temp', healthy ? decimal(d.hottest, ' °C') : '—'],
+            [Activity, 'Control loop', healthy ? decimal(d.hz, ' Hz') : '—'],
+            [Cpu, 'ZERO temp', d.online && age <= 1000 ? decimal(d.cpuTemp, ' °C') : '—'],
+            [Radio, 'Joint feedback', showJoints ? signals.length + '/15' : '—'],
+            [Wifi, 'Joint sample age', showJoints && signals.length ? seen(feedbackAge) : '—'],
           ] as const
         ).map(([Icon, k, v]) => (
           <div key={k}>
@@ -89,7 +94,7 @@ export function Summary({ farm, open }: { farm: Farm; open?: () => void }) {
               <Icon />
               {tr(k)}
             </dt>
-            <dd>{tr(healthy || k === 'Feedback' ? v : '—')}</dd>
+            <dd>{tr(v)}</dd>
           </div>
         ))}
       </dl>
@@ -341,12 +346,54 @@ export function Health({
   const [filtered, filter] = useState(false)
   const age = farm.age()
   const stale = age > 1000 || !d.online
-  const known = d.simulated || d.joints.some((j) => j.actual !== null)
+  const summaryExpired = !d.simulated && stale
+  const known = d.joints.some((j) => measured(d, j, age))
+  const report = readMotion(d, age)
+  const labels = motionLabels(report)
+  const showMotion = !d.simulated && !(d.bridge === '0.1.0' && d.motionReport === undefined)
+  const motion: [string, string][] = showMotion
+    ? [
+        ['HOME position', labels.home],
+        ['Walking policy', labels.policy],
+        ['Autonomous behavior', labels.behavior],
+        ['Joystick mode', labels.mode],
+        [
+          farm.localPilot() ? 'Active input' : 'Console input',
+          report?.controlled && farm.owns && d.pilot?.input ? 'Farm' : labels.input,
+        ],
+        ['Physical gamepad', labels.gamepad],
+      ]
+    : []
+  const tof = !summaryExpired && d.tof?.length && d.tof.every(Number.isFinite) ? d.tof : null
+  const imuAge = tiltAge(d, age)
+  const volts = d.joints.flatMap((j) =>
+    j.volt != null && sampleAge(d, j.at, age) <= 1000 ? [j.volt] : [],
+  )
+  const hasCurrent = d.joints.some((j) => j.currentMa != null)
+  const hasSpeed = d.joints.some((j) => j.rpm != null)
+  const rows = d.joints
+    .map((j) => {
+      const delay = sampleAge(d, j.at, age)
+      const expired = delay > 1000 || (stale && !d.feedback)
+      const status = !d.online
+        ? 'Offline'
+        : j.actual == null
+          ? 'No feedback'
+          : expired
+            ? 'Stale'
+            : j.temp != null && (j.temp >= 60 || (d.fault === 'High temperature' && j.temp === d.hottest))
+              ? 'High'
+              : ''
+      // Older Bridges expose summary values without individual timestamps.
+      const hide = !d.simulated && (d.feedback ? expired : stale)
+      return { j, delay, status, hide }
+    })
+    .filter(({ status }) => !filtered || status)
   const on = !!d.viewers.length
   return (
     <div className="health stack">
       <div className="health-head block">
-        <Summary farm={farm} />
+        <Summary farm={farm} age={age} />
         <div className="stack">
           <h3>
             {stale ? <TriangleAlert /> : <Check />}
@@ -368,7 +415,6 @@ export function Health({
           </button>
         </div>
       </div>
-      {!d.simulated && <MotionReadback farm={farm} upgrade={upgrade} />}
       <section className="block stack">
         <div className="row between">
           <h3>
@@ -382,7 +428,7 @@ export function Health({
         </div>
         <div className="joints">
           <div className="joint-pose" ref={view}>
-            <Pose d={d} focus={focus} stale={stale} />
+            <Pose d={d} focus={focus} summaryAge={age} />
             <span>
               {focus
                 ? tr('Joint') + ' ' + focus + ' · ' + tr(jointName(focus))
@@ -395,83 +441,91 @@ export function Health({
             <table>
               <thead>
                 <tr>
-                  {['Joint', 'Angle', 'Target', 'Δ', 'Temp', 'Volts', 'Torque', 'Age'].map((v) => (
+                  {[
+                    'Joint',
+                    'Angle',
+                    'Target',
+                    'Δ',
+                    'Temp',
+                    'Volts',
+                    'Torque',
+                    'Age',
+                    ...(hasSpeed ? ['RPM'] : []),
+                    ...(hasCurrent ? ['mA'] : []),
+                  ].map((v) => (
                     <th key={v}>{tr(v)}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {d.joints.map((j) => {
-                  const delay = age + d.sampled - j.at
-                  const status = !d.online
-                    ? 'Offline'
-                    : j.actual == null
-                      ? 'No feedback'
-                      : stale || delay > 1000
-                        ? 'Stale'
-                        : d.fault === 'High temperature' && j.temp != null && j.temp === d.hottest
-                          ? 'High'
-                          : ''
-                  return filtered && !status ? null : (
-                    <tr key={j.id} className={focus === j.id ? 'selected' : status ? 'problem' : ''}>
-                      <td>
-                        <button
-                          className="joint"
-                          aria-pressed={focus === j.id}
-                          onClick={() => locate(j.id)}
-                        >
-                          {j.id} {tr(jointName(j.id))} {status && <small>{tr(status)}</small>}
-                        </button>
-                      </td>
-                      <td>{angleText(j.actual)}°</td>
-                      <td>{angleText(j.target)}°</td>
-                      <td>
-                        {j.target == null || j.actual == null ? '—' : angleText(j.target - j.actual)}
-                      </td>
-                      <td>{j.temp == null ? '—' : j.temp + '°C'}</td>
-                      <td>{voltage(j.volt, '')}</td>
-                      <td>{tr(j.torque == null ? '—' : j.torque ? 'On' : 'Off')}</td>
-                      <td>{tr(j.actual == null ? '—' : seen(delay))}</td>
-                    </tr>
-                  )
-                })}
+                {rows.map(({ j, delay, status, hide }) => (
+                  <tr key={j.id} className={focus === j.id ? 'selected' : status ? 'problem' : ''}>
+                    <td>
+                      <button
+                        className="joint"
+                        aria-pressed={focus === j.id}
+                        onClick={() => locate(j.id)}
+                      >
+                        {j.id} {tr(jointName(j.id))} {status && <small>{tr(status)}</small>}
+                      </button>
+                    </td>
+                    <td>{hide ? '—' : degrees(j.actual)}</td>
+                    <td>{hide ? '—' : degrees(j.target)}</td>
+                    <td>
+                      {hide || j.target == null || j.actual == null ? '—' : degrees(j.actual - j.target)}
+                    </td>
+                    <td>{hide ? '—' : decimal(j.temp, '°C')}</td>
+                    <td>{hide ? '—' : voltage(j.volt, '')}</td>
+                    <td>{tr(hide || j.torque == null ? '—' : j.torque ? 'On' : 'Off')}</td>
+                    <td>{tr(j.actual == null ? '—' : seen(delay))}</td>
+                    {hasSpeed && <td>{hide ? '—' : decimal(j.rpm)}</td>}
+                    {hasCurrent && <td>{hide ? '—' : decimal(j.currentMa)}</td>}
+                  </tr>
+                ))}
               </tbody>
             </table>
-            {filtered &&
-              known &&
-              !stale &&
-              d.joints.every((j) => j.actual !== null) &&
-              d.fault !== 'High temperature' && (
-                <p className="empty-log">{tr('No joint issues reported.')}</p>
-              )}
+            {filtered && !rows.length && <p className="empty-log">{tr('No joint issues reported.')}</p>}
           </section>
         </div>
         <small>
           {tr(
             known
-              ? 'Feedback in degrees. Voltage is the median of reporting servos.'
-              : 'Individual angles unavailable from the device summary. No target pose substituted.',
+              ? 'Δ = measured − target. Bus voltage is the median of reporting servos.'
+              : d.feedback !== undefined
+                ? 'Waiting for measured joint angles. Check robotd and calibration on the ZERO.'
+                : 'Individual angles unavailable from the device summary. No target pose substituted.',
           )}
         </small>
       </section>
-      <div className="readout-grid">
-        <section className="block">
+      <div className={'readout-grid' + (showMotion ? ' with-motion' : '')}>
+        <section className="block zero-services" aria-label={tr('ZERO & services')}>
           <h3>
             <Cpu />
             {tr('ZERO & services')}
           </h3>
+          {!d.simulated && <ControlAccess farm={farm} upgrade={upgrade} actionsOnly />}
           <List
             entries={[
               ['Firmware', d.firmware],
               ['Device app', d.app],
               ['Bridge', d.bridge + ' · ' + (d.online ? 'online' : 'offline')],
-              ['Motion service', d.service ? 'Online' : 'Unavailable'],
-              ['Policy', d.model || 'Unknown'],
-              ['Uptime', metric(d.uptime, ' s')],
-              ['CPU', metric(d.cpu, '%') + ' · ' + metric(d.cpuTemp, ' °C')],
-              ['Control frequency', metric(d.hz, ' Hz')],
+              ['Motion service', summaryExpired ? 'Unknown' : d.service ? 'Online' : 'Unavailable'],
+              ['Policy', summaryExpired ? 'Unknown' : d.model || 'Unknown'],
+              ...motion,
+              ['Uptime', summaryExpired ? '—' : metric(d.uptime, ' s')],
+              ['CPU', stale ? '—' : decimal(d.cpu, '%')],
+              ['ZERO temp', stale ? '—' : decimal(d.cpuTemp, ' °C')],
+              ['Control loop', stale ? '—' : decimal(d.hz, ' Hz')],
+              ['Lowest servo voltage', volts.length ? voltage(Math.min(...volts)) : '—'],
+              [
+                'Servos online',
+                stale || d.reportedJoints === null
+                  ? '—'
+                  : (d.reportedJoints ?? d.joints.filter((j) => j.actual != null).length) + '/15',
+              ],
             ]}
           />
+          {showMotion && !report && <small>{tr('No current reading from a supported console.')}</small>}
         </section>
         <section className="block">
           <h3>
@@ -480,28 +534,31 @@ export function Health({
           </h3>
           <List
             entries={[
-              ['Body IMU', yes(d.imu)],
-              ['Sample age', d.imu ? seen(age) : 'Unknown'],
+              ['Body IMU', stale && imuAge > 1000 ? 'Unknown' : yes(d.imu)],
+              ['Sample age', seen(imuAge)],
               [
                 'Pitch / roll',
-                d.imu && d.simulated
-                  ? angleText(d.pose.lean) + '° / ' + angleText(d.pose.roll) + '°'
+                imuAge <= 1000
+                  ? degrees(d.pose.lean) + ' / ' + degrees(d.simulated ? d.pose.roll : -d.pose.roll)
                   : 'Unknown',
               ],
-              ['Head IMU', yes(d.headImu)],
+              ['Head IMU', summaryExpired ? 'Unknown' : yes(d.headImu)],
               [
                 'Balance',
-                !d.imu || !d.simulated ? 'Unknown' : d.lifted ? 'Lifted' : d.fall ? 'Fallen' : 'Upright',
+                stale || !(d.simulated ? d.imu : d.safetyReported)
+                  ? 'Unknown'
+                  : d.lifted
+                    ? 'Lifted'
+                    : d.fall
+                      ? 'Fallen'
+                      : 'Upright',
               ],
-              [
-                'ToF',
-                d.tof ? tr('Nearest') + ' ' + Math.min(...d.tof) + ' mm' : 'Optional · unavailable',
-              ],
+              ['ToF', tof ? tr('Nearest') + ' ' + Math.min(...tof) + ' mm' : 'Optional · unavailable'],
             ]}
           />
-          {d.tof && (
+          {tof && (
             <div className="tof">
-              {d.tof.map((n, i) => (
+              {tof.map((n, i) => (
                 <div
                   key={rangeCells[i]}
                   style={{ backgroundColor: 'hsl(163 55% ' + Math.min(93, 63 + n / 65) + '%)' }}
@@ -523,28 +580,39 @@ export function Health({
                 'Status',
                 stale
                   ? 'Disconnected'
-                  : !d.simulated
-                    ? 'Source unverified'
-                    : d.fault === 'Camera busy'
-                      ? 'Busy'
-                      : d.fault === 'Frozen video'
-                        ? 'Frozen'
-                        : on
-                          ? 'Streaming'
-                          : 'Preview off',
+                  : d.camera
+                    ? (
+                        {
+                          off: 'Preview off',
+                          opening: 'Waiting for first frame',
+                          on: 'Streaming',
+                          failed: 'Camera unavailable',
+                        } as const
+                      )[d.camera]
+                    : !d.simulated
+                      ? 'Source unverified'
+                      : d.fault === 'Camera busy'
+                        ? 'Busy'
+                        : d.fault === 'Frozen video'
+                          ? 'Frozen'
+                          : on
+                            ? 'Streaming'
+                            : 'Preview off',
               ],
               [
-                'Viewers',
-                d.viewers
-                  .map((id) =>
-                    id === farm.sid ? tr('This terminal') : tr('Terminal') + ' ' + id.slice(-4),
-                  )
-                  .join(', ') || (d.simulated ? 'None' : 'Unknown'),
+                d.camera ? 'Source' : 'Viewers',
+                d.camera
+                  ? 'On demand · mediad'
+                  : d.viewers
+                      .map((id) =>
+                        id === farm.sid ? tr('This terminal') : tr('Terminal') + ' ' + id.slice(-4),
+                      )
+                      .join(', ') || (d.simulated ? 'None' : 'Unknown'),
               ],
               [
                 'Behavior',
                 !d.simulated
-                  ? reportedBehavior(readMotion(d, age))
+                  ? labels.behavior
                   : d.mode === 'Laser' || d.mode === 'Person' || d.mode === 'Football'
                     ? d.mode
                     : 'None',
@@ -568,7 +636,7 @@ export function Health({
             ]}
           />
         </section>
-        <section className="block">
+        <section className="block connection-readings">
           <h3>
             <Wifi />
             {tr('Connection')}
