@@ -1,4 +1,4 @@
-"""Assemble only verified, local-only deliverables. Never upload a build or include identities."""
+"""Assemble verified local-only deliverables. Never upload a build or include signing secrets."""
 from pathlib import Path
 from io import BytesIO
 import hashlib
@@ -31,7 +31,7 @@ summary = """# MicroDuck Farm · 本地测试包
 
 ## 选择平台
 
-- macOS Apple Silicon 的 zip 保留本地临时签名，未公证。解压后打开 MicroDuck Farm.app。请遵从系统的安全提示。
+- macOS Apple Silicon 的 zip 保留构建时使用的签名，未公证。开发签名包含签名者的公开证书，仅供本地测试。解压后打开 MicroDuck Farm.app，请遵从系统的安全提示。
 - Windows x64 的便携版请完整解压，保留相邻 DLL。安装版仅针对当前用户，需要 Microsoft Edge WebView2 Runtime。这两个跨平台构建均未签名，仍须在 Windows 验证启动和卸载。
 - Farm-simulator.zip 是 Apple Silicon 上的 iOS 模拟器构建。解压后通过 Xcode 的模拟器安装 Farm.app。Farm-unsigned.zip 是未签名的设备版，不能直接上机。
 - ARM64 Linux 目录含压缩和未压缩的同一 Bridge。原生端已内嵌这一构建。不要在普通电脑上安装服务。先查 HARDWARE.md。真实运动未验证且关闭，现场保护不能省略。
