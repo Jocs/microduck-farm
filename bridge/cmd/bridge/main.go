@@ -30,22 +30,29 @@ import (
 )
 
 func main() {
-	if len(os.Args) != 2 {
+	if len(os.Args) != 2 && (len(os.Args) != 3 || !strings.HasPrefix(os.Args[2], "--pilot=") ||
+		(os.Args[1] != "install" && os.Args[1] != "upgrade" && os.Args[1] != "repair")) {
 		fmt.Fprintln(os.Stderr, "Choose probe, status, serve, watch, install, upgrade, repair, rollback, recover, bind or uninstall")
 		os.Exit(2)
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
-	if err := run(ctx, os.Args[1]); err != nil {
+	var public string
+	if len(os.Args) == 3 {
+		public = strings.TrimPrefix(os.Args[2], "--pilot=")
+	}
+	if err := run(ctx, os.Args[1], public); err != nil {
 		// Never include an upstream response, auth header or device address here.
 		fmt.Fprintln(os.Stderr, err.Error())
 		os.Exit(1)
 	}
 }
-func run(ctx context.Context, op string) error {
+func run(ctx context.Context, op, public string) error {
 	switch op {
 	case "watch":
-		return guard.Run(ctx, install.Socket, func(v guard.Request) { json.NewEncoder(os.Stdout).Encode(v) })
+		return guard.Serve(ctx, install.Socket, func(c net.Conn) {
+			guard.WatchPilot(c, func() guard.Pad { return zero.NewPad() })
+		})
 	case "serve":
 		return serve(ctx)
 	case "probe", "status":
@@ -59,6 +66,7 @@ func run(ctx context.Context, op string) error {
 	}
 	syscall.Umask(022)
 	manager := install.Installer{Systemctl: install.Systemctl, Check: healthy, Unregister: func(id farm.Identity) error { return farm.NewCloud(id).Unregister(ctx) }}
+	manager.PilotKey = public
 	if op == "bind" {
 		if isTerminal() {
 			return errors.New("binding requires an encrypted noninteractive session")
@@ -73,7 +81,7 @@ func run(ctx context.Context, op string) error {
 		return errors.New("operation unsupported")
 	}
 	snapshot := sample(ctx, zero.New())
-	if snapshot.Controlled != nil && *snapshot.Controlled || snapshot.External() == "AI control" || snapshot.External() == "GameSir" {
+	if source := snapshot.MaintenanceInput(); source != "" && source != "Maintenance" && source != "Unknown owner" {
 		return errors.New("release original input before maintenance")
 	}
 	self, err := os.Open("/proc/self/exe")
@@ -111,7 +119,10 @@ func probe(ctx context.Context) error {
 	var disk syscall.Statfs_t
 	syscall.Statfs("/", &disk)
 	mb := float64(disk.Bavail) * float64(disk.Bsize) / (1 << 20)
-	sudo := os.Geteuid() == 0 || exec.CommandContext(ctx, "/usr/bin/sudo", "-n", "-v").Run() == nil
+	// Do not extend an existing sudo ticket or treat it as passwordless access.
+	sudoPath, err := exec.LookPath("/usr/bin/sudo")
+	hasSudo := err == nil
+	privileged := os.Geteuid() == 0 || hasSudo && exec.CommandContext(ctx, sudoPath, "-k", "-n", "-v").Run() == nil
 	sysd := 0
 	if out, err := exec.CommandContext(ctx, "/usr/bin/systemctl", "--version").Output(); err == nil {
 		fields := strings.Fields(string(out))
@@ -121,7 +132,10 @@ func probe(ctx context.Context) error {
 	}
 	return json.NewEncoder(os.Stdout).Encode(farm.Object{
 		"os": runtime.GOOS, "arch": runtime.GOARCH, "firmware": s.Firmware, "app": s.Version, "bridge": v, "active": active, "previous": i.Previous(), "freeMB": int64(mb), "systemd": sysd,
-		"motion": s.Online, "phase": s.Phase, "owner": s.External(), "diagnostic": s.Problem, "privileged": sudo, "target": farm.Version, "supported": sysd >= 247 && runtime.GOARCH == "arm64" && runtime.GOOS == "linux" && mb > 64,
+		"motion": s.Online, "phase": s.Phase, "owner": s.MaintenanceInput(), "diagnostic": s.Problem,
+		"privileged": privileged, "sudoAvailable": hasSudo, "target": farm.Version,
+		"pilotCompatible": s.Version == "1.0.377" && s.Firmware == zero.PilotFirmware,
+		"supported":       sysd >= 247 && runtime.GOARCH == "arm64" && runtime.GOOS == "linux" && mb > 64,
 	})
 }
 func healthy(id farm.Identity) error {
@@ -193,17 +207,18 @@ func serve(ctx context.Context) error {
 	defer conn.Close()
 	child, stop := context.WithCancel(ctx)
 	defer stop()
+	state := farm.NewState(id.ID())
+	state.ConfigurePilot(guard.NewLink(conn), farm.Hash(id.Admin), os.Getenv("FARM_PILOT_KEY"))
+	defer state.ShutdownPilot()
 	go func() {
 		for child.Err() == nil {
-			conn.SetWriteDeadline(time.Now().Add(time.Second))
-			if _, err := conn.Write([]byte{'p'}); err != nil {
+			if !state.CheckMonitor() {
 				stop()
 				return
 			}
-			time.Sleep(800 * time.Millisecond)
+			time.Sleep(80 * time.Millisecond)
 		}
 	}()
-	state := farm.NewState(id.ID())
 	grants := farm.NewGrants(id)
 	server, err := farm.LAN(id, state, grants)
 	if err != nil {
@@ -217,8 +232,14 @@ func serve(ctx context.Context) error {
 	go func() {
 		p := zero.New()
 		for child.Err() == nil {
-			state.Update(sample(child, p))
-			time.Sleep(650 * time.Millisecond)
+			started := time.Now()
+			state.UpdateAt(sample(child, p), started)
+			for i := 0; i < 5; i++ {
+				time.Sleep(130 * time.Millisecond)
+				if state.Driving() {
+					break
+				}
+			}
 		}
 	}()
 	go farm.NewCloud(id).Serve(child, state, grants)

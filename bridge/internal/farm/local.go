@@ -64,7 +64,7 @@ func LAN(id Identity, state *State, grants *Grants) (*http.Server, error) {
 				return
 			}
 		case "/intent":
-			result = state.Intent(sid, key, body)
+			result = state.intent(sid, key, body, r.Header.Get("X-Farm-Approval"))
 		case "/close":
 			if _, err := state.Packet(sid, key); err != nil {
 				http.Error(w, "Already closed", 403)

@@ -18,6 +18,11 @@ const CHANGED: &str = "Host identity changed. Verify the duck and its SSH finger
 const ARCHIVE: &[u8] = include_bytes!("../../artifacts/duck-bridge-linux-arm64.gz");
 const SUMS: &str = include_str!("../../artifacts/SHA256SUMS");
 const TRANSFER: &str = include_str!("transfer.sh");
+const SUDO_PROMPT: &[u8] = b"[farm-sudo]";
+const SUDO_DENIED: &str = "Installation permission denied. Check sudo access on the duck.";
+const SUDO_FAILED: &str =
+    "sudo authorization failed. Check the password and account permissions on the duck.";
+const SUDO_REQUIRED: &str = "This operation requires a sudo password.";
 const OPS: [&str; 8] = [
     "probe",
     "install",
@@ -123,9 +128,24 @@ async fn handshake(
 pub async fn fingerprint(ip: Ipv4Addr, port: u16) -> Result<String> {
     Ok(handshake(ip, port, None).await?.0)
 }
-fn script(op: &str) -> Result<String> {
+fn script(op: &str, password: Option<&str>, operator: Option<&str>) -> Result<String> {
     if !OPS.contains(&op) {
         return Err("Unknown maintenance operation.".into());
+    }
+    if let Some(secret) = password {
+        if op == "probe" {
+            return Err("Preflight does not accept a sudo password.".into());
+        }
+        if secret.is_empty() || secret.len() > 512 || secret.contains(['\r', '\n', '\0']) {
+            return Err("Enter a single-line sudo password of up to 512 bytes.".into());
+        }
+    }
+    if let Some(public) = operator
+        && (!matches!(op, "install" | "upgrade" | "repair")
+            || public.len() != 64
+            || !public.bytes().all(|v| v.is_ascii_hexdigit()))
+    {
+        return Err("Invalid Mac enrollment.".into());
     }
     static DIGEST: OnceLock<String> = OnceLock::new();
     let archive = DIGEST.get_or_init(|| hex::encode(Sha256::digest(ARCHIVE)));
@@ -138,8 +158,18 @@ fn script(op: &str) -> Result<String> {
         return Err("Rebuild the Bridge package.".into());
     }
     Ok(TRANSFER
+        .replace("@PILOT@", operator.unwrap_or_default())
         .replace("@IMAGE@", image)
         .replace("@ARCHIVE@", archive)
+        .replace("@SIZE@", &ARCHIVE.len().to_string())
+        .replace(
+            "@AUTH@",
+            if password.is_some() {
+                "password"
+            } else {
+                "noninteractive"
+            },
+        )
         .replace("@OP@", op))
 }
 impl Session {
@@ -173,10 +203,19 @@ impl Session {
             .await;
     }
     pub async fn run(&mut self, op: &str, event: impl Fn(&str)) -> Result<Value> {
+        self.run_authorized(op, None, None, event).await
+    }
+    pub async fn run_authorized(
+        &mut self,
+        op: &str,
+        mut sudo_password: Option<Zeroizing<String>>,
+        operator: Option<&str>,
+        event: impl Fn(&str),
+    ) -> Result<Value> {
         if self.last.elapsed() > Duration::from_secs(175) {
             return Err("SSH session expired. Reconnect to check progress.".into());
         }
-        let command = script(op)?;
+        let command = script(op, sudo_password.as_ref().map(|s| s.as_str()), operator)?;
         self.last = Instant::now();
         timeout(Duration::from_secs(110), async {
             let mut channel = self
@@ -193,11 +232,15 @@ impl Session {
                     (((i + 1) * 128 * 1024 * 100) / ARCHIVE.len()).min(100)
                 ));
             }
-            channel.eof().await.map_err(|_| INTERRUPTED)?;
+            if sudo_password.is_none() {
+                channel.eof().await.map_err(|_| INTERRUPTED)?;
+            }
             let mut exit = None;
             let mut diagnostics = Zeroizing::new(Vec::<u8>::new());
             let mut output = Zeroizing::new(Vec::<u8>::new());
             let mut line = 0;
+            let mut verified = false;
+            let mut applying = false;
             while let Some(msg) = channel.wait().await {
                 match msg {
                     ChannelMsg::Data { data } => {
@@ -208,30 +251,46 @@ impl Session {
                         while let Some(n) = output[line..].iter().position(|b| *b == b'\n') {
                             match &output[line..line + n] {
                                 b"checking" => event("checking"),
-                                b"verified" => event("verified"),
-                                b"applying" => event("applying"),
+                                b"verified" => {
+                                    verified = true;
+                                    event("verified")
+                                }
+                                b"applying" if verified => {
+                                    applying = true;
+                                    event("applying")
+                                }
                                 _ => {}
                             }
                             line += n + 1;
                         }
                     }
                     ChannelMsg::ExtendedData { data, .. } => {
-                        if diagnostics.len() < 1024 {
-                            diagnostics.extend_from_slice(&data)
-                        }
+                        let n = data.len().min(4096 - diagnostics.len());
+                        diagnostics.extend_from_slice(&data[..n]);
                     }
                     ChannelMsg::ExitStatus { exit_status } => exit = Some(exit_status),
                     _ => {}
                 }
+                // stdout and stderr can arrive in either order or be split across
+                // packets. Never send a secret to the archive, a probe or a retry.
+                if applying
+                    && diagnostics.ends_with(SUDO_PROMPT)
+                    && let Some(secret) = sudo_password.take()
+                {
+                    event("authorizing");
+                    channel
+                        .data(secret.as_bytes())
+                        .await
+                        .map_err(|_| INTERRUPTED)?;
+                    drop(secret);
+                    channel.data(&b"\n"[..]).await.map_err(|_| INTERRUPTED)?;
+                    channel.eof().await.map_err(|_| INTERRUPTED)?;
+                    event("applying");
+                }
             }
             match exit {
                 Some(0) => {}
-                Some(77) => {
-                    return Err(
-                        "Installation permission denied. Check non-interactive sudo on the duck."
-                            .into(),
-                    );
-                }
+                Some(77) => return Err(SUDO_DENIED.into()),
                 Some(65) => {
                     return Err(
                         "Checksum mismatch. No package activated. Retry the transfer.".into(),
@@ -241,7 +300,18 @@ impl Session {
                 None => return Err(INTERRUPTED.into()),
                 _ => {
                     let msg = String::from_utf8_lossy(&diagnostics);
-                    let why = if msg.contains("previous service restored") {
+                    let why = if msg.contains("sudo: a password is required") {
+                        SUDO_REQUIRED
+                    } else if msg.contains("not in the sudoers")
+                        || msg.contains("is not allowed to execute")
+                    {
+                        SUDO_DENIED
+                    } else if msg.contains("Sorry, try again")
+                        || msg.contains("incorrect password")
+                        || msg.contains("no password was provided")
+                    {
+                        SUDO_FAILED
+                    } else if msg.contains("previous service restored") {
                         "Startup failed. Previous service restored."
                     } else if msg.contains("release original") {
                         "Release the active controller before maintenance."
@@ -253,6 +323,8 @@ impl Session {
                         "Existing unrelated unit detected. No changes made."
                     } else if msg.contains("Permission denied") {
                         "Execution permission denied. Check sudo and temporary directory settings."
+                    } else if msg.contains("sudo:") {
+                        SUDO_DENIED
                     } else {
                         "Service status unconfirmed. Reconnect to check health or repair."
                     };
@@ -295,10 +367,40 @@ mod tests {
         ] {
             assert!(parse(bad).is_err())
         }
-        assert!(script("repair; id").is_err());
+        assert!(script("repair; id", None, None).is_err());
+        let public = "ab".repeat(32);
+        assert!(script("probe", None, Some(&public)).is_err());
+        assert!(script("install", None, Some(&"!'".repeat(32))).is_err());
+        assert!(
+            script("upgrade", None, Some(&public))
+                .unwrap()
+                .contains(&format!("--pilot={public}"))
+        );
         for op in OPS {
-            assert!(!script(op).unwrap().contains("@ARCHIVE@"))
+            let command = script(op, None, None).unwrap();
+            for marker in [
+                "@ARCHIVE@",
+                "@IMAGE@",
+                "@OP@",
+                "@SIZE@",
+                "@AUTH@",
+                "@PILOT@",
+            ] {
+                assert!(!command.contains(marker));
+            }
         }
+    }
+    #[test]
+    fn sudo_is_one_line_and_never_part_of_the_command() {
+        for invalid in ["", "a\nb", "x\ry", "a\0b", &"x".repeat(513)] {
+            assert!(script("install", Some(invalid), None).is_err());
+        }
+        assert!(script("probe", Some("never"), None).is_err());
+        let secret = " secret with ' quotes $() and spaces ";
+        let command = script("install", Some(secret), None).unwrap();
+        assert!(!command.contains(secret));
+        assert_eq!(command, script("install", Some("another"), None).unwrap());
+        assert_ne!(command, script("install", None, None).unwrap());
     }
 }
 
@@ -362,6 +464,43 @@ mod integration {
         }
         let mut desktop = open("desktop").await.unwrap();
         assert_eq!(desktop.run("probe", |_| {}).await.unwrap()["active"], false);
+        let sudo = || Some(Zeroizing::new(format!(" sudo {} $' ", password.as_str())));
+        let mut limited = open("sudo").await.unwrap();
+        let probe = limited.run("probe", |_| {}).await.unwrap();
+        assert_eq!(probe["privileged"], false);
+        assert_eq!(probe["sudoAvailable"], true);
+        assert_eq!(
+            limited
+                .run_authorized("install", Some(password.clone()), None, |_| {})
+                .await
+                .unwrap_err(),
+            SUDO_FAILED
+        );
+        assert_eq!(
+            open("sudo-denied")
+                .await
+                .unwrap()
+                .run_authorized("install", sudo(), None, |_| {})
+                .await
+                .unwrap_err(),
+            SUDO_DENIED
+        );
+        assert_eq!(limited.run("probe", |_| {}).await.unwrap()["active"], false);
+        for op in ["install", "bind"] {
+            let authorizations = std::cell::Cell::new(0);
+            let reply = limited
+                .run_authorized(op, sudo(), None, |e| {
+                    if e == "authorizing" {
+                        authorizations.set(authorizations.get() + 1)
+                    }
+                })
+                .await
+                .unwrap();
+            assert_eq!(authorizations.get(), 1);
+            assert_eq!(reply.get("credential").is_some(), op == "bind");
+        }
+        limited.disconnect().await;
+        desktop.run("uninstall", |_| {}).await.unwrap();
         let mut results = Vec::new();
         desktop
             .run("install", |e| {

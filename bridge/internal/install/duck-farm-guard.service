@@ -27,7 +27,9 @@ RestartSec=2
 TimeoutStopSec=5
 RuntimeDirectory=duck-farm-guard
 RuntimeDirectoryMode=0700
-RestrictAddressFamilies=AF_UNIX
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
 ExecStart=/opt/microduck-farm/current/duck-bridge watch
 
 [Install]

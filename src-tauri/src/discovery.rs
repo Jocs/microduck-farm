@@ -11,6 +11,23 @@ pub struct Nearby {
     pub name: String,
     pub ip: Ipv4Addr,
     pub id: String,
+    pub authenticated: bool,
+}
+
+// A multicast response is only a hint. Prefer the endpoint of a live,
+// pinned session even when the LAN does not carry discovery traffic.
+pub fn include_connected(
+    scanned: Result<Vec<Nearby>, String>,
+    connected: Option<Nearby>,
+) -> Result<Vec<Nearby>, String> {
+    let Some(current) = connected else {
+        return scanned;
+    };
+    let mut results = scanned.unwrap_or_default();
+    results.retain(|d| d.ip != current.ip && d.id != current.id);
+    results.insert(0, current);
+    results.truncate(32);
+    Ok(results)
 }
 fn browse(find: Option<String>) -> Result<Vec<Nearby>, String> {
     let denied = "Local discovery unavailable. Allow Local Network access in system settings or enter the address.";
@@ -71,6 +88,7 @@ fn browse(find: Option<String>) -> Result<Vec<Nearby>, String> {
                             name: name.clone(),
                             ip,
                             id: id.into(),
+                            authenticated: false,
                         })
                     }
                     if results.len() >= 32 || find.is_some() {

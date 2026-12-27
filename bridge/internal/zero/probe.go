@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// Only these V340 reference queries are permitted. No redirects or environment proxy.
+// Read-only console queries on ZERO. No redirects or environment proxy.
 const local = "http://127.0.0.1:8091/api/mobile/"
 const limit = 128 * 1024
 
@@ -80,6 +80,7 @@ type Snapshot struct {
 	Pad          *bool
 	Controlled   *bool
 	Input        string
+	Motion       *MotionReport
 	Skills       []string
 	SkillsStatus string
 }
@@ -184,6 +185,7 @@ func (p *Probe) Sample(ctx context.Context) Snapshot {
 		s.Pad = flag(v["physical_gamepad"])
 		s.Controlled = flag(v["controlled"])
 		s.Input = text(v["input_mode"])
+		s.Motion = s.motionReport(v["behavior_motion"])
 	}
 	if !s.Online {
 		s.Problem = "Motion service offline"
@@ -204,6 +206,12 @@ func (s Snapshot) External() string {
 	}
 	if s.Controlled != nil && *s.Controlled {
 		return "Original console"
+	}
+	if s.Motion != nil && s.Motion.Active != "none" && s.Motion.Active != "" {
+		return "Autonomous behavior"
+	}
+	if s.Version == "1.0.377" && (s.Motion == nil || s.Motion.Active == "" || s.Motion.Input == "") {
+		return "Unknown owner"
 	}
 	if !s.Online || s.Pad == nil || s.Controlled == nil || s.Input == "Unknown" || s.Input == "" {
 		return "Unknown owner"

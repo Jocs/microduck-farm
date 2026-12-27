@@ -58,7 +58,8 @@ def main():
         )
         (media / "bridge.sha256").write_text(package)
         (media / "transfer.sh").write_text(
-            Path("src-tauri/src/transfer.sh").read_text().replace("@ARCHIVE@", checksum(gz)).replace("@IMAGE@", package)
+            Path("src-tauri/src/transfer.sh").read_text().replace("@ARCHIVE@", checksum(gz))
+            .replace("@IMAGE@", package).replace("@SIZE@", str(gz.stat().st_size))
         )
         shutil.copyfile("tests/vm/guest.py", media / "guest.py")
         shutil.copyfile(gz, media / "bridge.gz")

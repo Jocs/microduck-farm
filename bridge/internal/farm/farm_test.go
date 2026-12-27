@@ -121,6 +121,67 @@ func TestDeniedMotionAndRedactedSummary(t *testing.T) {
 	d = packet["duck"].(Object)
 	test(makeIntent(9, "claim"), "GameSir")
 }
+func TestMotionReadbackNeverGrantsControl(t *testing.T) {
+	s := NewState("duck")
+	if !s.Open("viewer", "lan") {
+		t.Fatal("session")
+	}
+	packet := func() Object {
+		p, err := s.Packet("viewer", "lan")
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := json.Marshal(p["duck"])
+		var d Object
+		if err != nil || json.Unmarshal(b, &d) != nil {
+			t.Fatal("invalid state")
+		}
+		if d["ready"] != false || d["simulated"] != false || d["owner"] != "" || d["torque"] != false {
+			t.Fatal("observation incorrectly unlocked control")
+		}
+		return d
+	}
+	on, off := true, false
+	v := zero.Snapshot{Online: true, Fresh: true, Version: "1.0.377", Firmware: "control.141", Input: "drive", Pad: &off, Controlled: &off}
+	v.Motion = &zero.MotionReport{Homed: &off, Policy: &off, Active: "none", Input: "drive", SourceAgeMS: 150}
+	s.Update(v)
+	d := packet()
+	if d["motionReport"].(Object)["homed"] != false {
+		t.Fatal("explicit false lost")
+	}
+	v.Motion = &zero.MotionReport{Homed: &on, Policy: &on, Active: "none", Input: "drive", SourceAgeMS: 150}
+	s.Update(v)
+	s.Update(v)
+	d = packet()
+	if d["home"] != true || d["walk"] != true || d["motionReport"].(Object)["policyEnabled"] != true {
+		t.Fatal("missing motion flags")
+	}
+	gen := s.generation
+	for n, op := range []string{"claim", "drive", "walk", "action", "stop", "release"} {
+		data, _ := json.Marshal(Object{"id": fmt.Sprint(n), "v": 1, "duck": "duck", "session": "viewer", "op": op, "gen": gen, "seq": n + 1, "at": s.now(), "ttl": 220, "data": Object{}})
+		r := s.Intent("viewer", "lan", data)["receipt"].(Object)
+		if r["stage"] != "rejected" || (op == "stop" || op == "release") && !strings.Contains(r["reason"].(string), "unconfirmed") {
+			t.Errorf("unexpected %s receipt %v", op, r)
+		}
+	}
+	v.Motion = &zero.MotionReport{Homed: &on, Policy: &off, Active: "explore", Input: "drive"}
+	s.Update(v)
+	d = packet()
+	if s.generation <= gen || d["external"] != "Autonomous behavior" {
+		t.Fatal("did not invalidate old generation on external control")
+	}
+	logs, _ := json.Marshal(d["logs"])
+	for _, want := range []string{"Console reported HOME complete", "Console reported walking policy enabled", "Console reported walking policy disabled"} {
+		if bytes.Count(logs, []byte(want)) != 1 {
+			t.Fatalf("missing or duplicate transition %s", want)
+		}
+	}
+	s.sampled = s.sampled.Add(-2 * time.Second)
+	if d = packet(); d["motionReport"] != nil || d["home"] != false || d["walk"] != false {
+		t.Fatal("cached readback survived expiry")
+	}
+}
+
 func TestCloudRequest(t *testing.T) {
 	id, _ := Generate()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -2067,6 +2067,8 @@ name = "microduck-farm"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
+ "cc",
+ "ed25519-dalek",
  "getrandom 0.4.4",
  "hex",
  "keyring",

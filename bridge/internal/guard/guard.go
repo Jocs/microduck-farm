@@ -71,6 +71,10 @@ func Monitor(conn net.Conn, sink Sink) {
 	}
 }
 func Run(ctx context.Context, path string, sink Sink) error {
+	return Serve(ctx, path, func(conn net.Conn) { Monitor(conn, sink) })
+}
+
+func Serve(ctx context.Context, path string, handle func(net.Conn)) error {
 	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
 		return err
 	}
@@ -92,6 +96,6 @@ func Run(ctx context.Context, path string, sink Sink) error {
 			return err
 		}
 		// One Bridge, one authority, never retain an old stream across reconnects.
-		Monitor(conn, sink)
+		handle(conn)
 	}
 }

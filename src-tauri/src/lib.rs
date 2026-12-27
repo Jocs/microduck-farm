@@ -1,5 +1,7 @@
 mod discovery;
 mod network;
+#[cfg(target_os = "macos")]
+mod pilot;
 mod ssh;
 mod vault;
 
@@ -15,12 +17,50 @@ use zeroize::Zeroizing;
 
 #[derive(Default)]
 struct Maintenance {
-    link: Mutex<Option<ssh::Session>>,
-    hosts: Mutex<HashMap<Ipv4Addr, String>>,
+    link: Mutex<Option<MaintenanceSession>>,
+    hosts: Mutex<HashMap<Ipv4Addr, CheckedHost>>,
+}
+struct CheckedHost {
+    fingerprint: String,
+    enroll_for: Option<String>,
+}
+struct MaintenanceSession {
+    client: ssh::Session,
+    enroll_for: Option<String>,
+    compatible: bool,
+    enroll_op: Option<&'static str>,
 }
 type Result<T> = std::result::Result<T, String>;
 const CHECK: &str = "Check the host identity again before signing in.";
 const SIGN_IN: &str = "Sign in again to read the actual installation state.";
+const CHECK_MAC: &str =
+    "Preflight must confirm this Mac and a compatible device before enrollment.";
+const CHECK_TARGET: &str = "Check the paired duck on authenticated LAN before enrollment.";
+fn enrollment_op(probe: &Value) -> Option<&'static str> {
+    if probe["active"] != true || probe["target"] != "0.2.1" {
+        return None;
+    }
+    match probe["bridge"].as_str()? {
+        "0.2.0" => Some("upgrade"),
+        "0.2.1" => Some("repair"),
+        _ => None,
+    }
+}
+fn record_probe(result: &mut Value) -> bool {
+    let compatible = cfg!(target_os = "macos") && result["pilotCompatible"] == true;
+    result["macClient"] = json!(cfg!(target_os = "macos"));
+    result["macPilotAvailable"] = json!(compatible);
+    compatible
+}
+async fn enrollment_ip(app: &AppHandle, id: &str) -> Result<Ipv4Addr> {
+    if !cfg!(target_os = "macos") || !vault::valid_id(id) {
+        return Err(CHECK_TARGET.into());
+    }
+    app.state::<network::Links>()
+        .enrollment_ip(id)
+        .await
+        .ok_or_else(|| CHECK_TARGET.into())
+}
 fn allow_local(_app: &AppHandle, _ask: bool) -> Result<()> {
     #[cfg(target_os = "android")]
     vault::call(_app, if _ask { "network" } else { "check" }, "", None).map_err(
@@ -29,24 +69,45 @@ fn allow_local(_app: &AppHandle, _ask: bool) -> Result<()> {
     Ok(())
 }
 #[tauri::command]
-async fn discover(_app: AppHandle) -> Result<Vec<discovery::Nearby>> {
+async fn discover(
+    _app: AppHandle,
+    links: State<'_, network::Links>,
+    preferred: Option<String>,
+) -> Result<Vec<discovery::Nearby>> {
     allow_local(&_app, true)?;
-    discovery::scan(&_app, None).await
+    let scanned = discovery::scan(&_app, None).await;
+    let connected = match preferred {
+        Some(id) => links.nearby(&id).await,
+        None => None,
+    };
+    discovery::include_connected(scanned, connected)
 }
 #[tauri::command]
 async fn check_host(
     app: AppHandle,
     state: State<'_, Maintenance>,
     address: String,
+    enroll_for: Option<String>,
 ) -> Result<Value> {
-    let (user, ip) = ssh::parse(&address)?;
     allow_local(&app, true)?;
+    let (user, ip) = if let Some(id) = &enroll_for {
+        let ip = enrollment_ip(&app, id).await?;
+        ssh::parse(&format!("{address}@{ip}"))?
+    } else {
+        ssh::parse(&address)?
+    };
     let old = vault::read(&app, &format!("host-{ip}"))?;
     let fingerprint = ssh::fingerprint(ip, 22).await?;
     let changed = old.as_ref().is_some_and(|s| s != &fingerprint);
     let mut hosts = state.hosts.lock().await;
     hosts.clear();
-    hosts.insert(ip, fingerprint.clone());
+    hosts.insert(
+        ip,
+        CheckedHost {
+            fingerprint: fingerprint.clone(),
+            enroll_for,
+        },
+    );
     Ok(
         json!({"user":user,"ip":ip,"fingerprint":fingerprint,"changed":changed,"trusted":old.is_some()&&!changed}),
     )
@@ -77,8 +138,14 @@ async fn sign_in(
     } = login;
     let secret = Zeroizing::new(password);
     let (user, ip) = ssh::parse(&address)?;
-    if !confirmed || state.hosts.lock().await.remove(&ip) != Some(fingerprint.clone()) {
+    let checked = state.hosts.lock().await.remove(&ip).ok_or(CHECK)?;
+    if !confirmed || checked.fingerprint != fingerprint {
         return Err(CHECK.into());
+    }
+    if let Some(id) = &checked.enroll_for
+        && enrollment_ip(&app, id).await? != ip
+    {
+        return Err(CHECK_TARGET.into());
     }
     let host = format!("host-{ip}");
     if !replace && vault::read(&app, &host)?.is_some_and(|s| s != fingerprint) {
@@ -86,23 +153,29 @@ async fn sign_in(
     }
     let mut link = state.link.lock().await;
     if let Some(mut old) = link.take() {
-        old.disconnect().await
+        old.client.disconnect().await
     }
     let mut client = ssh::Session::login(ip, 22, user, secret, fingerprint.clone()).await?;
     vault::store(&app, &host, Some(&fingerprint))?;
-    let result = client
+    let mut result = client
         .run("probe", |event| {
             let _ = progress.send(event.into());
         })
         .await?;
-    *link = Some(client);
+    let compatible = record_probe(&mut result);
+    *link = Some(MaintenanceSession {
+        client,
+        enroll_for: checked.enroll_for,
+        compatible,
+        enroll_op: enrollment_op(&result),
+    });
     Ok(result)
 }
 #[tauri::command]
 async fn end_maintenance(state: State<'_, Maintenance>) -> Result<()> {
     state.hosts.lock().await.clear();
     if let Some(mut session) = state.link.lock().await.take() {
-        session.disconnect().await
+        session.client.disconnect().await
     }
     Ok(())
 }
@@ -112,17 +185,52 @@ async fn maintain(
     state: State<'_, Maintenance>,
     op: String,
     confirmed: bool,
+    sudo_password: Option<String>,
+    mac_pilot: Option<bool>,
     progress: Channel<String>,
 ) -> Result<Value> {
-    let mut link = state.link.lock().await;
-    let client = link.as_mut().ok_or(SIGN_IN)?;
+    let sudo_password = sudo_password.map(Zeroizing::new);
+    if op == "probe" && sudo_password.is_some() {
+        return Err("Preflight does not accept a sudo password.".into());
+    }
     if op != "probe" && !confirmed {
         return Err("Confirm this operation on site.".into());
+    }
+    let mut link = state.link.lock().await;
+    let session = link.as_mut().ok_or(SIGN_IN)?;
+    let client = &mut session.client;
+    if let Some(id) = &session.enroll_for
+        && op != "probe"
+        && (session.enroll_op != Some(op.as_str())
+            || mac_pilot != Some(true)
+            || enrollment_ip(&app, id).await? != client.ip)
+    {
+        return Err(CHECK_TARGET.into());
     }
     let event = |e: &str| {
         let _ = progress.send(e.into());
     };
-    let mut out = client.run(&op, event).await?;
+    let operator = if mac_pilot == Some(true) {
+        if !matches!(op.as_str(), "install" | "upgrade" | "repair") {
+            return Err("Invalid Mac enrollment.".into());
+        }
+        if !session.compatible {
+            return Err(CHECK_MAC.into());
+        }
+        #[cfg(not(target_os = "macos"))]
+        return Err("Mac required.".into());
+        #[cfg(target_os = "macos")]
+        Some(pilot::enroll(&app)?)
+    } else {
+        None::<String>
+    };
+    let mut out = client
+        .run_authorized(&op, sudo_password, operator.as_deref(), event)
+        .await?;
+    if op == "probe" {
+        session.compatible = record_probe(&mut out);
+        session.enroll_op = enrollment_op(&out);
+    }
     if op == "bind" {
         let id = out["id"].as_str().ok_or(SIGN_IN)?.to_owned();
         let key = slot(false, &id)?;
@@ -146,7 +254,9 @@ async fn maintain(
     }
     if !matches!(op.as_str(), "probe" | "uninstall") {
         event("health");
-        let updated = client.run("probe", |_| {}).await?;
+        let mut updated = client.run("probe", |_| {}).await?;
+        session.compatible = record_probe(&mut updated);
+        session.enroll_op = enrollment_op(&updated);
         if updated["active"] != true {
             return Err("Service not active. Check health before retrying.".into());
         }
@@ -235,6 +345,11 @@ pub fn run() {
     let app = tauri::Builder::default()
         .manage(Maintenance::default())
         .manage(network::Links::default());
+    #[cfg(target_os = "macos")]
+    let app = app.setup(|_| {
+        pilot::observe();
+        Ok(())
+    });
     #[cfg(target_os = "android")]
     let app = app.plugin(
         tauri::plugin::Builder::<tauri::Wry>::new("farm-vault")
@@ -274,9 +389,29 @@ pub fn run() {
         network::forget,
         network::local_open,
         network::local_status,
+        network::local_authorize,
+        network::local_lock,
         network::local_intent,
         network::local_close
     ])
     .run(tauri::generate_context!())
     .expect("MicroDuck Farm could not start");
+}
+
+#[cfg(test)]
+mod enrollment_tests {
+    use super::*;
+    #[test]
+    fn bound_maintenance_allows_only_the_probed_transition() {
+        for (installed, target, active, expected) in [
+            ("0.2.0", "0.2.1", true, Some("upgrade")),
+            ("0.2.1", "0.2.1", true, Some("repair")),
+            ("0.2.0", "0.2.1", false, None),
+            ("0.2.1", "0.2.0", true, None),
+            ("0.1.0", "0.2.1", true, None),
+        ] {
+            let probe = json!({"active":active,"target":target,"bridge":installed});
+            assert_eq!(enrollment_op(&probe), expected);
+        }
+    }
 }

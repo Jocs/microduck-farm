@@ -37,6 +37,7 @@ var units = map[string]string{first: guard, second: service}
 
 type Installer struct {
 	Root       string
+	PilotKey   string
 	Systemctl  func(...string) error
 	Check      func(farm.Identity) error
 	Unregister func(farm.Identity) error
@@ -149,7 +150,15 @@ func (i Installer) stage(slot string, b []byte, expected string) error {
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return err
 	}
-	for name, v := range units {
+	// Enrol only a public verification key. It is part of the slot manifest,
+	// so a failed upgrade also restores the old control policy.
+	if i.PilotKey != "" {
+		if b, err := hex.DecodeString(i.PilotKey); err != nil || len(b) != 32 {
+			return errors.New("invalid operator key")
+		}
+	}
+	adapter := strings.Replace(service, "Environment=FARM_PILOT_KEY=\n", "Environment=FARM_PILOT_KEY="+i.PilotKey+"\n", 1)
+	for name, v := range map[string]string{first: guard, second: adapter} {
 		if err := atomic(filepath.Join(dir, name), []byte(v), 0644); err != nil {
 			return err
 		}
@@ -160,7 +169,7 @@ func (i Installer) stage(slot string, b []byte, expected string) error {
 	if err := atomic(dir+"/version", []byte(farm.Version), 0644); err != nil {
 		return err
 	}
-	hashes := manifest(expected, []byte(farm.Version), []byte(guard), []byte(service))
+	hashes := manifest(expected, []byte(farm.Version), []byte(guard), []byte(adapter))
 	if err := atomic(dir+"/sha256", []byte(hashes), 0644); err != nil {
 		return err
 	}

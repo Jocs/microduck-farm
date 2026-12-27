@@ -20,6 +20,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -28,6 +29,7 @@ type fixture struct {
 	mu                       sync.Mutex
 	config                   *ssh.ServerConfig
 	root, template, password string
+	size                     int
 }
 
 func (f *fixture) rotate() {
@@ -65,7 +67,11 @@ func main() {
 	defer os.RemoveAll(root)
 	os.MkdirAll(filepath.Join(root, "etc/systemd/system"), 0755)
 	os.WriteFile(filepath.Join(root, "calibration"), []byte("factory"), 0600)
-	f := fixture{template: string(template), root: root, password: input.Text()}
+	pkg, err := os.Stat("../artifacts/duck-bridge-linux-arm64.gz")
+	if err != nil || pkg.Size() < 1 || pkg.Size() > 16<<20 {
+		panic("missing bridge archive")
+	}
+	f := fixture{template: string(template), root: root, password: input.Text(), size: int(pkg.Size())}
 	f.rotate()
 	ln, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {
@@ -140,8 +146,8 @@ func (f *fixture) connect(conn net.Conn, cfg *ssh.ServerConfig) {
 }
 func hash(b []byte) string { v := sha256.Sum256(b); return hex.EncodeToString(v[:]) }
 func (f *fixture) handle(ch ssh.Channel, command, user string) int {
-	archive, err := io.ReadAll(io.LimitReader(ch, 16<<20))
-	if err != nil {
+	archive := make([]byte, f.size)
+	if _, err := io.ReadFull(ch, archive); err != nil {
 		return 65
 	}
 	fmt.Fprintln(ch, "checking")
@@ -154,10 +160,18 @@ func (f *fixture) handle(ch ssh.Channel, command, user string) int {
 	if err != nil || len(b) < 20 || string(b[:4]) != "\x7fELF" || b[18] != 183 {
 		return 65
 	}
-	tpl := strings.NewReplacer("@IMAGE@", hash(b), "@ARCHIVE@", hash(archive)).Replace(f.template)
+	tpl := strings.NewReplacer("@IMAGE@", hash(b), "@ARCHIVE@", hash(archive), "@SIZE@", strconv.Itoa(f.size), "@PILOT@", "").Replace(f.template)
 	op := ""
+	mode := "noninteractive"
+	if user == "sudo" || user == "sudo-denied" {
+		mode = "password"
+	}
 	for _, v := range []string{"probe", "install", "bind", "upgrade", "repair", "rollback", "uninstall", "recover"} {
-		if strings.ReplaceAll(tpl, "@OP@", v) == command {
+		auth := mode
+		if v == "probe" {
+			auth = "noninteractive"
+		}
+		if strings.NewReplacer("@OP@", v, "@AUTH@", auth).Replace(tpl) == command {
 			op = v
 			break
 		}
@@ -177,13 +191,31 @@ func (f *fixture) handle(ch ssh.Channel, command, user string) int {
 	}
 	out := json.NewEncoder(ch)
 	if op == "probe" {
-		out.Encode(farm.Object{"os": "linux", "arch": "arm64", "firmware": "control.141", "app": "V377", "bridge": active, "active": active != "", "previous": i.Previous(), "freeMB": 1500, "systemd": 256, "motion": true, "phase": "Idle", "owner": "", "diagnostic": "", "privileged": user != "denied", "target": farm.Version, "supported": true})
+		out.Encode(farm.Object{"os": "linux", "arch": "arm64", "firmware": "control.141", "app": "V377", "bridge": active, "active": active != "", "previous": i.Previous(), "freeMB": 1500, "systemd": 256, "motion": true, "phase": "Idle", "owner": "", "diagnostic": "", "privileged": user != "denied" && mode != "password", "sudoAvailable": user != "denied", "target": farm.Version, "supported": true})
 		return 0
 	}
 	if user == "denied" {
 		return 77
 	}
 	fmt.Fprintln(ch, "applying")
+	if mode == "password" {
+		// Exercise a split stderr prompt, EOF after one line, and a password
+		// distinct from the ephemeral SSH login. Never print either secret.
+		fmt.Fprint(ch.Stderr(), "[farm-")
+		fmt.Fprint(ch.Stderr(), "sudo]")
+		line, err := io.ReadAll(io.LimitReader(ch, 514))
+		if err != nil || bytes.Count(line, []byte("\n")) != 1 {
+			return 65
+		}
+		if string(line) != " sudo "+f.password+" $' \n" {
+			fmt.Fprint(ch.Stderr(), "Sorry, try again.\n[farm-sudo]sudo: 1 incorrect password attempt\n")
+			return 1
+		}
+		if user == "sudo-denied" {
+			fmt.Fprintln(ch.Stderr(), "Sorry, user is not allowed to execute this command.")
+			return 1
+		}
+	}
 	if op == "bind" {
 		id, err := install.ReadIdentity(filepath.Join(f.root, install.Identity))
 		if err != nil {
