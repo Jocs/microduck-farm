@@ -77,6 +77,7 @@ type Snapshot struct {
 	Fresh        bool
 	Age          *float64
 	IMU          *bool
+	HeadIMU      *bool
 	Pad          *bool
 	Controlled   *bool
 	Input        string
@@ -182,6 +183,11 @@ func (p *Probe) Sample(ctx context.Context) Snapshot {
 	}
 	if s.Online {
 		s.IMU = flag(v["imu_ready"])
+		if head := object(v["head_imu"]); head["status"] == "live" && object(head["frame"]) != nil {
+			s.HeadIMU = flag(true)
+		} else if head["status"] == "unavailable" {
+			s.HeadIMU = flag(false)
+		}
 		s.Pad = flag(v["physical_gamepad"])
 		s.Controlled = flag(v["controlled"])
 		s.Input = text(v["input_mode"])
@@ -229,9 +235,13 @@ func (s Snapshot) Capabilities() map[string]string {
 	if s.Version != "Unknown" {
 		version = s.Version + " · unverified on hardware"
 	}
+	head := "Optional · not reported"
+	if s.HeadIMU != nil && *s.HeadIMU {
+		head = "Read only"
+	}
 	return map[string]string{
 		"Console": version, "Status": read, "Local skills": s.SkillsStatus,
-		"Camera": "Not configured · verified media source required", "Head IMU": "Optional · not reported",
+		"Camera": "On demand · mediad", "Head IMU": head,
 		"ToF": "Optional · not reported", "Joint angles": "Unavailable in the reference summary",
 		"Motion":  "Disabled · requires verified V377 commands, ownership and independent stop receipts",
 		"Gamepad": "Status only · no verified pairing or repair API",

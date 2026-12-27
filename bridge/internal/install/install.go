@@ -29,6 +29,7 @@ var service string
 const Base = "/opt/microduck-farm"
 const Identity = "/var/lib/microduck-farm/identity"
 const Socket = "/run/duck-farm-guard/lease.sock"
+const FeedbackSocket = "/run/duck-farm-guard/feedback.sock"
 const unitDir = "/etc/systemd/system/"
 const first = "duck-farm-guard.service"
 const second = "duck-farm-bridge.service"
@@ -158,7 +159,17 @@ func (i Installer) stage(slot string, b []byte, expected string) error {
 		}
 	}
 	adapter := strings.Replace(service, "Environment=FARM_PILOT_KEY=\n", "Environment=FARM_PILOT_KEY="+i.PilotKey+"\n", 1)
-	for name, v := range map[string]string{first: guard, second: adapter} {
+	// V377 binds /run/robotd.sock as root:robot 0660. Only the local
+	// monitor can open it. Keep summary-only hosts without robot bootable.
+	monitor := guard
+	groups, _ := os.ReadFile(i.path("/etc/group"))
+	for line := range strings.Lines(string(groups)) {
+		if strings.HasPrefix(line, "robot:") {
+			monitor = strings.Replace(monitor, "User=duckfarm\n", "User=duckfarm\nSupplementaryGroups=robot\n", 1)
+			break
+		}
+	}
+	for name, v := range map[string]string{first: monitor, second: adapter} {
 		if err := atomic(filepath.Join(dir, name), []byte(v), 0644); err != nil {
 			return err
 		}
@@ -169,7 +180,7 @@ func (i Installer) stage(slot string, b []byte, expected string) error {
 	if err := atomic(dir+"/version", []byte(farm.Version), 0644); err != nil {
 		return err
 	}
-	hashes := manifest(expected, []byte(farm.Version), []byte(guard), []byte(adapter))
+	hashes := manifest(expected, []byte(farm.Version), []byte(monitor), []byte(adapter))
 	if err := atomic(dir+"/sha256", []byte(hashes), 0644); err != nil {
 		return err
 	}

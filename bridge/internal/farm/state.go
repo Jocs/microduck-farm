@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"microduckfarm.dev/bridge/internal/rtc"
 	"microduckfarm.dev/bridge/internal/zero"
 )
 
@@ -20,6 +21,7 @@ type command struct {
 	Data                  Object
 }
 type session struct {
+	camera  cameraView
 	last    int64
 	expires time.Time
 	key     string
@@ -35,6 +37,9 @@ type State struct {
 	sampled    time.Time
 	events     []Object
 	pilot      *pilot
+	video      rtc.Camera
+	feedback   *zero.Feedback
+	lastView   time.Time
 }
 
 func NewState(id string) *State {
@@ -81,6 +86,9 @@ func (s *State) UpdateAt(v zero.Snapshot, started time.Time) {
 		}
 	}
 	s.latest = v
+	if !v.SupportsFeedback() {
+		s.feedback = nil
+	}
 	s.sampled = started
 	s.observePilot()
 }
@@ -90,6 +98,7 @@ func (s *State) Open(sid, key string) bool {
 	defer s.mu.Unlock()
 	for k, v := range s.sessions {
 		if time.Now().After(v.expires) {
+			v.camera.close()
 			delete(s.sessions, k)
 		}
 	}
@@ -104,6 +113,9 @@ func (s *State) Close(sid string) {
 	defer s.mu.Unlock()
 	if s.driving() && s.pilot.sid == sid {
 		s.endPilot("")
+	}
+	if v := s.sessions[sid]; v != nil {
+		v.camera.close()
 	}
 	delete(s.sessions, sid)
 }
@@ -128,10 +140,7 @@ func (s *State) Packet(sid, key string) (Object, error) {
 	// can distinguish an explicit off value from an unavailable observation.
 	homed := report != nil && report.Homed != nil && *report.Homed
 	walk := report != nil && report.Policy != nil && *report.Policy
-	var joints []Object
-	for _, id := range []int{10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34} {
-		joints = append(joints, Object{"id": id, "actual": nil, "target": nil, "temp": nil, "volt": nil, "at": 0, "torque": nil})
-	}
+	s.lastView = time.Now()
 	logs := append([]Object{}, s.events...)
 	pad := "None"
 	if v.Pad != nil && *v.Pad {
@@ -143,12 +152,14 @@ func (s *State) Packet(sid, key string) (Object, error) {
 		"now": now, "sampled": sampled, "frame": 0, "fps": nil, "hz": nil, "uptime": v.Uptime, "cpu": v.CPU, "cpuTemp": v.Temp,
 		"online": true, "service": v.Online, "calibrated": false, "gen": s.generation, "owner": "", "requester": "", "external": v.External(), "viewers": []string{},
 		"walk": walk, "home": homed, "motionReport": report, "torque": false, "sitting": false, "ready": false, "volts": v.Volts, "hottest": v.Hottest,
-		"joints": joints, "imu": v.IMU, "headImu": nil, "tof": nil, "fall": false, "lifted": false, "fault": "",
+		"imu": v.IMU, "headImu": nil, "tof": nil, "fall": false, "lifted": false, "fault": "",
 		"vel": Object{"x": 0, "y": 0, "turn": 0, "yaw": 0, "pitch": 0}, "pose": Object{"x": 0, "z": 0, "heading": 0, "yaw": 0, "pitch": 0, "roll": 0, "lean": 0},
 		"ball": p, "laser": p, "person": p, "found": false, "follow": false, "mode": "", "phase": v.Phase, "paused": false, "action": "", "actionAt": 0, "actionEnd": 0, "missed": 0,
 		"choir": nil, "prepared": false, "pad": pad, "address": "", "logs": logs, "last": nil, "lastZero": 0, "lastExit": 0,
 		"availability": v.Capabilities(), "reportedJoints": v.Current, "skills": v.Skills,
 	}
+	s.describeFeedback(d)
+	s.describeCamera(d, sid)
 	s.describePilot(d, sid, key)
 	return Object{"type": "state", "duck": d}, nil
 }
@@ -160,7 +171,7 @@ func authorize(v zero.Snapshot, op string, near bool) error {
 		return errors.New("Stop unconfirmed · no active local Farm lease. Check on site now.")
 	}
 	if op == "camera" {
-		return errors.New("No verified media source. Camera access unavailable.")
+		return errors.New("Use a video session to open the camera.")
 	}
 	if op == "fault" || op == "restart" || op == "recover" {
 		return errors.New("Simulation operations forbidden")

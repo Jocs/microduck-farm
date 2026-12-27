@@ -122,6 +122,18 @@ func TestReadOnlyConsoleOverWebRTC(t *testing.T) {
 		}
 	}
 	receive("state")
+	// The data channel authenticates a dedicated video offer. This data-only
+	// offer is intentionally incompatible and cannot open a media source.
+	camera, err := json.Marshal(Object{"type": "camera", "revision": 1, "enable": true, "sdp": pc.LocalDescription()})
+	check(err)
+	check(dc.SendText(string(camera)))
+	if reply := receive("camera"); reply["revision"] != float64(1) || reply["sdp"] != nil {
+		t.Fatal("invalid video-only negotiation")
+	}
+	check(dc.SendText(`{"type":"camera","revision":2,"enable":false}`))
+	if reply := receive("camera"); reply["revision"] != float64(2) {
+		t.Fatal("camera close failed")
+	}
 	on, off := true, false
 	state.Update(zero.Snapshot{
 		Online: true, Fresh: true, Version: "1.0.377", Firmware: "control.141", Mode: "motion", Phase: "control",

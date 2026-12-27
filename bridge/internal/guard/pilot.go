@@ -22,10 +22,10 @@ type Pad interface {
 }
 
 type Order struct {
-	Op, Lease         string
-	OriginalDrive     bool
-	X, Y, Turn, Pitch float64
-	Until             int64
+	Op, Lease              string
+	OriginalDrive, Gamepad bool
+	X, Y, Turn, Pitch      float64
+	Until                  int64
 }
 
 type Reply struct {
@@ -78,6 +78,7 @@ type pilot struct {
 	lease    string
 	deadline time.Time
 	fault    string
+	gamepad  bool
 }
 
 func (g *pilot) release() error {
@@ -127,6 +128,7 @@ func (g *pilot) run(o Order, newPad func() Pad) Reply {
 		if err := g.pad.Prepare(ctx, o.OriginalDrive); err != nil {
 			return g.cancel(err.Error())
 		}
+		g.gamepad = o.Gamepad && o.OriginalDrive
 		g.lease = o.Lease
 		g.fault = ""
 		return Reply{OK: true, Lease: g.lease}
@@ -144,7 +146,9 @@ func (g *pilot) run(o Order, newPad func() Pad) Reply {
 		return Reply{OK: true, Lease: g.lease}
 	case "home", "walk", "hold", "drive", "head", "call", "chirp":
 	default:
-		return g.cancel(zero.BadInput)
+		if !g.gamepad || !zero.GamepadOnly(o.Op) {
+			return g.cancel(zero.BadInput)
+		}
 	}
 	due := time.UnixMilli(o.Until)
 	if !now.Before(due) || due.Sub(now) > time.Second {
@@ -166,7 +170,7 @@ func (g *pilot) run(o Order, newPad func() Pad) Reply {
 	if ctx.Err() != nil || !time.Now().Before(due) {
 		return g.cancel(TimedOut)
 	}
-	if o.Op == "drive" || o.Op == "head" || o.Op == "call" {
+	if o.Op == "drive" || o.Op == "head" || o.Op == "call" || o.Op == "power_hold" || o.Op == "play_dead" || o.Op == "roulade" {
 		g.deadline = now.Add(Manual)
 	} else if err := g.release(); err != nil {
 		return g.cancel(zero.BadStop)

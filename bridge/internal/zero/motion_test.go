@@ -22,6 +22,7 @@ func TestV377MotionReadback(t *testing.T) {
 			fmt.Fprint(w, `{"online":true,"firmware":"build-control.141","mode":"motion","phase":"control",
 			"controlled":false,"physical_gamepad":false,"input_mode":"drive",
 			"servo_sample_age_ms":210,"servo_sample_fresh":true,
+			"head_imu":{"status":"live","frame":{"seq":7}},
 			"behavior_motion":{"mode":"motion","phase":"control","homed":true,
 			"policy_enabled":false,"active":"none","path":"/private/model","target":{"x":2}}}`)
 		default:
@@ -30,6 +31,9 @@ func TestV377MotionReadback(t *testing.T) {
 	}))
 	defer server.Close()
 	s := newProbe(server.URL + "/").Sample(t.Context())
+	if s.HeadIMU == nil || !*s.HeadIMU {
+		t.Fatal("live head IMU not reported")
+	}
 	b, err := json.Marshal(s.Motion)
 	if err != nil || string(b) != `{"homed":true,"policyEnabled":false,"active":"none","input":"drive","controlled":false,"gamepad":false,"sourceAgeMs":210}` {
 		t.Fatalf("unexpected report %s (%v)", b, err)

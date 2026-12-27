@@ -16,6 +16,7 @@ const ApprovalDomain = "microduck-farm/local-pilot/v1\n"
 // A client which approved the old 25% limit must never sign for native travel
 // or an activity-based lease, even when talking to a newer Bridge.
 const OriginalApprovalDomain = "microduck-farm/local-pilot/v2/kissqy-v377\n"
+const GamepadApprovalDomain = "microduck-farm/local-pilot/v3/gamepad-v377\n"
 const controlLife = 2 * time.Minute
 const heartbeat = 850 * time.Millisecond
 const pendingLife = 4 * time.Second
@@ -37,7 +38,8 @@ type pilot struct {
 	pendingID, completed               string
 	releasedInput                      string
 	released                           bool
-	originalDrive                      bool
+	originalDrive, gamepad             bool
+	heldSince                          time.Time
 	until, lastPulse, pressed, changed time.Time
 }
 
@@ -87,6 +89,17 @@ func (s *State) describePilot(d Object, sid, key string) {
 	status := Object{"enrolled": p.public != nil, "blocked": block, "notice": p.notice, "released": p.released,
 		"originalDrive": !s.driving() || p.originalDrive,
 		"pending":       p.pending, "input": p.input, "remainingMs": max(int64(0), time.Until(p.until).Milliseconds())}
+	status["gamepad"] = !s.driving() || p.gamepad
+	if own && p.gamepad {
+		feedback := s.liveFeedback()
+		buttons := []string{}
+		for _, op := range []string{"ground_pick", "sit_toggle", "kick_right", "roulade", "play_dead", "torque_off", "power_hold"} {
+			if s.latest.CanPress(op) && feedback.AllowsButton(op, p.input == op) {
+				buttons = append(buttons, op)
+			}
+		}
+		status["padSkills"] = buttons
+	}
 	d["pilot"] = status
 	if own {
 		status["completed"] = p.completed
@@ -119,6 +132,7 @@ func (s *State) clearPilot(reason string) {
 	p.sid, p.lease, p.input, p.pending, p.releasedInput = "", "", "", "", ""
 	p.pendingID, p.completed = "", ""
 	p.released = reason == "" || reason == idleReleased
+	p.gamepad = false
 	p.originalDrive = false
 	p.until = time.Time{}
 	s.generation++
@@ -163,7 +177,7 @@ func (s *State) observePilot() {
 	if s.sampled.Before(p.changed) {
 		return
 	}
-	if p.input != "" && !s.latest.CanPress(p.input) {
+	if p.input != "" && (!s.latest.CanPress(p.input) || (zero.GamepadOnly(p.input) && !s.liveFeedback().AllowsButton(p.input, true))) {
 		s.endPilot(zero.BadPosition)
 		return
 	}
@@ -218,14 +232,27 @@ func padOrder(c command) (guard.Order, bool) {
 		}
 	case "action":
 		switch {
-		case c.Data["value"] == "HOME" && c.Data["confirm"] == true && len(c.Data) == 2:
-			o.Op = "home"
+		case c.Data["confirm"] == true && len(c.Data) == 2:
+			switch c.Data["value"] {
+			case "HOME":
+				o.Op = "home"
+			case "ground_pick", "kick_right", "sit_toggle", "torque_off":
+				o.Op = c.Data["value"].(string)
+			default:
+				return o, false
+			}
 		case c.Data["value"] == "Chirp" && len(c.Data) == 1:
 			o.Op = "chirp"
 		default:
 			return o, false
 		}
 	case "drive":
+		switch c.Data["value"] {
+		case "roulade", "play_dead", "power_hold":
+			_, edge := c.Data["enable"].(bool)
+			o.Op = c.Data["value"].(string)
+			return o, edge && c.Data["confirm"] == true && len(c.Data) == 3
+		}
 		o.Op = "drive"
 		for k, v := range c.Data {
 			if k == "value" {
@@ -277,9 +304,12 @@ func (s *State) handlePilot(c command, raw []byte, proof string) (string, string
 	p := s.pilot
 	if c.Op == "claim" {
 		sig, err := hex.DecodeString(proof)
-		original := c.Data["value"] == "kissqy-v377" && len(c.Data) == 2
+		gamepad := c.Data["value"] == "gamepad-v377" && len(c.Data) == 2
+		original := gamepad || c.Data["value"] == "kissqy-v377" && len(c.Data) == 2
 		domain := ApprovalDomain
-		if original {
+		if gamepad {
+			domain = GamepadApprovalDomain
+		} else if original {
 			domain = OriginalApprovalDomain
 		}
 		if err != nil || p.public == nil || c.Data["confirm"] != true || (!original && len(c.Data) != 1) ||
@@ -293,7 +323,7 @@ func (s *State) handlePilot(c command, raw []byte, proof string) (string, string
 			return "rejected", why
 		}
 		lease := Random()[:32]
-		r := p.monitor.Do(guard.Order{Op: "claim", Lease: lease, OriginalDrive: original})
+		r := p.monitor.Do(guard.Order{Op: "claim", Lease: lease, OriginalDrive: original, Gamepad: gamepad})
 		if !r.OK || r.Lease != lease {
 			if r.OK {
 				return "rejected", guard.Lost
@@ -302,6 +332,7 @@ func (s *State) handlePilot(c command, raw []byte, proof string) (string, string
 		}
 		p.sid, p.lease, p.notice = c.Session, lease, ""
 		p.released = false
+		p.gamepad = gamepad
 		p.originalDrive = original
 		p.lastPulse = time.Now()
 		p.until = p.lastPulse.Add(controlLife)
@@ -331,6 +362,21 @@ func (s *State) handlePilot(c command, raw []byte, proof string) (string, string
 	if !ok {
 		return "rejected", notSupported
 	}
+	if zero.GamepadOnly(o.Op) {
+		if !p.gamepad {
+			return "rejected", notSupported
+		}
+		if c.Op == "drive" && c.Data["enable"] != (p.input == "") {
+			// A held-frame continuation can never start an action by itself.
+			return "rejected", zero.BadInput
+		}
+		if !s.liveFeedback().AllowsButton(o.Op, p.input == o.Op) {
+			if p.input == o.Op {
+				return "rejected", s.endPilot(zero.BadBinding)
+			}
+			return "rejected", zero.BadBinding
+		}
+	}
 	if p.originalDrive && o.Op == "drive" && math.Abs(o.X) < .1 && math.Abs(o.Y) < .1 && math.Abs(o.Turn) < .1 {
 		// V377 drops these axes. Sensor noise cannot keep a lease alive.
 		o = guard.Order{Op: "neutral"}
@@ -342,6 +388,9 @@ func (s *State) handlePilot(c command, raw []byte, proof string) (string, string
 	}
 	o.Lease = p.lease
 	o.Until = time.Now().UnixMilli() + int64(c.At+c.TTL) - s.now()
+	// Count the 2-second Select hold up to dispatch, never through the
+	// return trip of a frame which may have arrived too early at the ZERO.
+	finalHold := o.Op == "power_hold" && p.input == "power_hold" && time.Since(p.heldSince) >= 2*time.Second
 	r := p.monitor.Do(o)
 	if !r.OK || r.Lease != p.lease {
 		reason := r.Reason
@@ -357,6 +406,14 @@ func (s *State) handlePilot(c command, raw []byte, proof string) (string, string
 	if p.originalDrive && (o.Op != "neutral" || p.input != "") {
 		p.until = p.lastPulse.Add(controlLife)
 	}
+	if o.Op == "torque_off" || finalHold {
+		why := s.endPilot("")
+		if why != inputReleased {
+			return "unknown", why
+		}
+		// A WebPad receipt cannot prove torque or shutdown state.
+		return "accepted", why
+	}
 	switch o.Op {
 	case "neutral":
 		if p.input != "" {
@@ -365,7 +422,10 @@ func (s *State) handlePilot(c command, raw []byte, proof string) (string, string
 		}
 		p.input = ""
 		return "executed", inputReleased
-	case "drive", "head", "call":
+	case "drive", "head", "call", "roulade", "power_hold", "play_dead":
+		if p.input == "" {
+			p.heldSince = p.lastPulse
+		}
 		p.input = o.Op
 		return "accepted", "Input accepted by the original console."
 	case "home", "walk", "hold":

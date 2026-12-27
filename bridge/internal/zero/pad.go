@@ -65,15 +65,20 @@ func (s Snapshot) CanPress(op string) bool {
 		return !h && !p
 	case "walk":
 		return h && !p
-	case "hold", "drive", "head":
+	case "hold", "drive", "head", "play_dead", "ground_pick", "roulade", "kick_right", "sit_toggle":
 		return h && p
 	case "call", "chirp":
 		return h
+	case "torque_off", "power_hold":
+		return h && !p
 	}
 	return false
 }
 
 type Pad struct {
+	socket        string
+	playStarted   time.Time
+	playDone      bool
 	originalDrive bool
 	probe         *Probe
 	client        string
@@ -90,7 +95,7 @@ func newPad(p *Probe) *Pad {
 	// A scoped close must be able to overtake a cancelled request. The upstream
 	// input lane rejects a late lower sequence from the same client.
 	p.client.Transport.(*http.Transport).MaxConnsPerHost = 2
-	return &Pad{probe: p, client: hex.EncodeToString(id[:])}
+	return &Pad{socket: "/run/robotd.sock", probe: p, client: hex.EncodeToString(id[:])}
 }
 
 type padAck struct {
@@ -102,6 +107,7 @@ type padAck struct {
 	Owner     string
 	Drive     string `json:"drive_mode"`
 	Warning   string
+	HoldMS    int `json:"play_dead_hold_ms"`
 }
 
 func (a padAck) clear() bool {
@@ -250,6 +256,49 @@ func (p *Pad) Input(ctx context.Context, op string, x, y, turn, pitch float64) e
 		} else {
 			f.Axes.LT = .5
 		}
+	case "ground_pick", "roulade", "kick_right", "sit_toggle", "play_dead", "torque_off", "power_hold":
+		if !p.originalDrive || x != 0 || y != 0 || turn != 0 || pitch != 0 {
+			return errors.New(BadInput)
+		}
+		if p.used && op != "roulade" && op != "play_dead" && op != "power_hold" {
+			return errors.New(BadInput)
+		}
+		if binding, ok := mappings[op]; ok {
+			if !p.used && !checkBinding(ctx, p.socket, op) {
+				return errors.New(BadBinding)
+			}
+			if op == "sit_toggle" {
+				f.Axes.DY = 1
+			} else {
+				f.Buttons = []string{binding.button}
+			}
+		} else if op == "play_dead" {
+			// V377 starts this skill on a short left press followed by a
+			// neutral frame. Only renew zero speed until the handoff to Walk.
+			if p.used && (p.playDone || time.Since(p.playStarted) >= 5200*time.Millisecond) {
+				return nil
+			}
+			if !p.used {
+				if err := p.push(ctx, frame{Axes: axes{DX: -1}, Buttons: []string{}}, mode); err != nil {
+					return err
+				}
+			}
+		} else {
+			f.Buttons = []string{"select"}
+			if op == "torque_off" {
+				// Only a deliberate release edge after explicit confirmation
+				// triggers torque release. Cancellation uses scoped close instead.
+				if err := p.push(ctx, f, mode); err != nil {
+					return err
+				}
+				a, err := p.send(ctx, "webpad_state", &frame{Buttons: []string{}})
+				if err != nil || !a.clear() {
+					return errors.New(BadReply)
+				}
+				p.used = false
+				return nil
+			}
+		}
 	case "home", "walk", "hold":
 		if p.used || x != 0 || y != 0 || turn != 0 || pitch != 0 {
 			return errors.New(BadPosition)
@@ -258,8 +307,11 @@ func (p *Pad) Input(ctx context.Context, op string, x, y, turn, pitch float64) e
 	default:
 		return errors.New(BadInput)
 	}
+	if err := p.push(ctx, f, mode); err != nil {
+		return err
+	}
 	p.input = op
-	return p.push(ctx, f, mode)
+	return nil
 }
 func (p *Pad) push(ctx context.Context, f frame, mode string) error {
 	if ctx.Err() != nil {
@@ -267,9 +319,22 @@ func (p *Pad) push(ctx context.Context, f frame, mode string) error {
 	}
 	p.used = true
 	a, err := p.send(ctx, "webpad_state", &f)
+	// ZERO may auto-release an idle webpad on the last neutral frame.
+	// Never start a second press after a confirmed end of this hold.
+	if err == nil && p.input == "play_dead" && a.clear() && time.Since(p.playStarted) >= 5*time.Second {
+		p.playDone = true
+		return nil
+	}
 	if err != nil || a.Available == nil || !*a.Available || a.Real == nil || *a.Real ||
 		a.Active == nil || !*a.Active || a.Mode != mode || a.Owner == "" || (p.owner != "" && a.Owner != p.owner) {
 		return errors.New(BadReply)
+	}
+	if f.Axes == (axes{}) && len(f.Buttons) == 0 && p.input != "play_dead" {
+		if a.HoldMS != 5200 {
+			return errors.New(BadReply)
+		}
+		p.playStarted = time.Now()
+		p.playDone = false
 	}
 	p.owner = a.Owner
 	return nil
@@ -289,6 +354,7 @@ func (p *Pad) Release(ctx context.Context) error {
 		return errors.New(BadStop)
 	}
 	p.used = false
+	p.input = ""
 	return nil
 }
 func (p *Pad) Close() { p.probe.client.CloseIdleConnections() }

@@ -74,10 +74,18 @@ func Open(id string, offer webrtc.SessionDescription, servers []webrtc.ICEServer
 		dc.OnOpen(func() { emit(Event{Op: "open", ID: id}) })
 		dc.OnClose(func() { emit(Event{Op: "dropped", ID: id}) })
 		dc.OnMessage(func(m webrtc.DataChannelMessage) {
-			if !m.IsString || len(m.Data) > 3072 || !json.Valid(m.Data) {
+			if !m.IsString || len(m.Data) > CameraSignalLimit {
 				return
 			}
-			emit(Event{Op: "receive", ID: id, Data: json.RawMessage(m.Data)})
+			var kind struct{ Type string }
+			if json.Unmarshal(m.Data, &kind) != nil {
+				return
+			}
+			if kind.Type == "camera" {
+				emit(Event{Op: "camera", ID: id, Data: json.RawMessage(m.Data)})
+			} else if len(m.Data) <= 3072 {
+				emit(Event{Op: "receive", ID: id, Data: json.RawMessage(m.Data)})
+			}
 		})
 	})
 	if err = pc.SetRemoteDescription(offer); err != nil {

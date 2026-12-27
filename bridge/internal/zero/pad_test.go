@@ -1,12 +1,15 @@
 package zero
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
 	"fmt"
 	"math"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"sync"
 	"testing"
 	"time"
@@ -17,6 +20,7 @@ import (
 type consoleFixture struct {
 	sync.Mutex
 	homed, policy, pad, owned, refuse, roller, failClose bool
+	extra                                                bool
 	mode, client                                         string
 	seq                                                  int
 	inputs                                               []frame
@@ -83,6 +87,16 @@ func (f *consoleFixture) server(t *testing.T) *Pad {
 			if v.Frame.Buttons == nil {
 				t.Error("missing button list")
 			}
+			if f.extra && v.Frame.Axes == (axes{}) && len(v.Frame.Buttons) == 0 {
+				prev := f.inputs[len(f.inputs)-2]
+				if len(prev.Buttons) == 1 && prev.Buttons[0] == "select" {
+					f.owned = false
+				}
+				if prev.Axes.DX == -1 {
+					fmt.Fprint(w, `{"accepted":true,"available":true,"real_connected":false,"input_mode":"drive","input_active":true,"owner":"local-owner","play_dead_hold_ms":5200}`)
+					return
+				}
+			}
 			for _, b := range v.Frame.Buttons {
 				switch b {
 				case "start":
@@ -93,6 +107,10 @@ func (f *consoleFixture) server(t *testing.T) *Pad {
 					}
 				case "y":
 					f.mode = "head"
+				case "a", "x", "rb", "select":
+					if !f.extra {
+						t.Error("unexpected extended button")
+					}
 				default:
 					t.Error("unauthorized button")
 				}
@@ -118,6 +136,7 @@ func (f *consoleFixture) server(t *testing.T) *Pad {
 	}))
 	t.Cleanup(server.Close)
 	p := newPad(newProbe(server.URL + "/"))
+	p.socket = filepath.Join(t.TempDir(), "stub.sock")
 	t.Cleanup(p.Close)
 	return p
 }
@@ -282,5 +301,103 @@ func TestOriginalIndependentTravel(t *testing.T) {
 	}
 	if err := p.Release(ctx); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestGamepadSkillRequiresExplicitPosture(t *testing.T) {
+	yes, no := true, false
+	f := Feedback{IMUReady: true, Torque: &yes, Models: map[string]bool{
+		"ground_pick": true, "kick_right": true, "sitstand": true, "roulade": true, "play_dead": true,
+	}}
+	for _, state := range []struct {
+		name           string
+		fallen, lifted *bool
+		canStart       bool
+		canKeepRolling bool
+	}{
+		{"upright", &no, &no, true, true},
+		{"tipped", &yes, &no, false, true},
+		{"picked up", &no, &yes, false, false},
+		{"unknown pickup", &no, nil, false, false},
+		{"unknown fall", nil, &no, false, false},
+	} {
+		f.Fallen, f.Lifted = state.fallen, state.lifted
+		for _, op := range []string{"ground_pick", "kick_right", "sit_toggle", "roulade", "play_dead"} {
+			if f.AllowsButton(op, false) != state.canStart {
+				t.Errorf("%s: unexpected permission to start %s", state.name, op)
+			}
+		}
+		if f.AllowsButton("roulade", true) != state.canKeepRolling {
+			t.Errorf("%s: unexpected X continuation permission", state.name)
+		}
+		if !f.AllowsButton("play_dead", true) {
+			t.Errorf("%s: interrupted zero-speed hold", state.name)
+		}
+	}
+}
+
+func TestGamepadEdgesAndScopedClose(t *testing.T) {
+	f := consoleFixture{extra: true, homed: true, policy: true}
+	p := f.server(t)
+	ctx := t.Context()
+	must := func(e error) {
+		t.Helper()
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	listener, err := net.Listen("unix", p.socket)
+	must(err)
+	defer listener.Close()
+	go func() {
+		for {
+			c, err := listener.Accept()
+			if err != nil {
+				return
+			}
+			b, err := bufio.NewReader(c).ReadString('\n')
+			if err != nil || b != `{"jsonrpc":"2.0","method":"pad.bindings","params":{},"id":1}`+"\n" {
+				t.Error("unexpected binding request")
+			}
+			fmt.Fprintln(c, `{"id":1,"result":{"bindings":[{"button":"a","skill":"ground_pick"},{"button":"x","skill":"roulade"},{"button":"rb","skill":"kick_right"},{"button":"dpad_down","skill":"sit_toggle"}]}}`)
+			c.Close()
+		}
+	}()
+	must(p.Prepare(ctx, true))
+	push := func(op string) { t.Helper(); must(p.Input(ctx, op, 0, 0, 0, 0)) }
+	for op, key := range map[string]string{"ground_pick": "a", "roulade": "x", "kick_right": "rb"} {
+		push(op)
+		got := f.inputs[len(f.inputs)-1]
+		if len(got.Buttons) != 1 || got.Buttons[0] != key || got.Axes != (axes{}) {
+			t.Fatal(op, got)
+		}
+		must(p.Release(ctx))
+	}
+	push("sit_toggle")
+	if f.inputs[len(f.inputs)-1].Axes != (axes{DY: 1}) {
+		t.Fatal("wrong sit edge")
+	}
+	must(p.Release(ctx))
+	push("play_dead")
+	push("play_dead")
+	if f.inputs[4].Axes.DX != -1 || f.inputs[5].Axes != (axes{}) || f.inputs[6].Axes != (axes{}) {
+		t.Fatal("missing zero hold")
+	}
+	must(p.Release(ctx))
+	listener.Close()
+	if p.Input(ctx, "ground_pick", 0, 0, 0, 0) == nil || len(f.inputs) != 7 {
+		t.Fatal("missing binding accepted")
+	}
+	f.Lock()
+	f.policy = false
+	f.Unlock()
+	push("power_hold")
+	must(p.Release(ctx))
+	if len(f.inputs) != 8 || f.inputs[7].Buttons[0] != "select" {
+		t.Fatal("cancel must close, never tap")
+	}
+	push("torque_off")
+	if len(f.inputs) != 10 || f.inputs[8].Buttons[0] != "select" || len(f.inputs[9].Buttons) != 0 || f.owned {
+		t.Fatal("missing explicit release")
 	}
 }

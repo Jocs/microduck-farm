@@ -12,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"microduckfarm.dev/bridge/internal/rtc"
 )
 
 type Grants struct {
@@ -43,8 +45,12 @@ func LAN(id Identity, state *State, grants *Grants) (*http.Server, error) {
 			return
 		}
 		sid := r.Header.Get("X-Farm-Session")
-		body, err := io.ReadAll(io.LimitReader(r.Body, 3073))
-		if err != nil || len(body) > 3072 {
+		limit := 3072
+		if r.URL.Path == "/camera" {
+			limit = rtc.CameraSignalLimit
+		}
+		body, err := io.ReadAll(io.LimitReader(r.Body, int64(limit)+1))
+		if err != nil || len(body) > limit {
 			http.Error(w, "Invalid message", 400)
 			return
 		}
@@ -63,6 +69,13 @@ func LAN(id Identity, state *State, grants *Grants) (*http.Server, error) {
 				http.Error(w, "Reconnect", 403)
 				return
 			}
+		case "/camera":
+			respond := state.camera(sid, key, body, grants, nil)
+			if respond == nil {
+				http.Error(w, "Invalid video session", 403)
+				return
+			}
+			result = respond()
 		case "/intent":
 			result = state.intent(sid, key, body, r.Header.Get("X-Farm-Approval"))
 		case "/close":

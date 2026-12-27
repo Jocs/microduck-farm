@@ -326,3 +326,84 @@ func TestOriginalTravelRequiresSpecificApprovalAndActiveOperator(t *testing.T) {
 	}
 	h.send("stop", Object{}, "executed")
 }
+
+func TestGamepadRequiresNewScopeAndLiveModels(t *testing.T) {
+	h := newHarness(t)
+	h.Update(sampleForPad(true, true))
+	claim := func(profile, domain, stage string) {
+		t.Helper()
+		b, _ := h.raw("mac", "claim", Object{"confirm": true, "value": profile})
+		proof := hex.EncodeToString(ed25519.Sign(h.signer, append([]byte(domain), b...)))
+		if got := h.intent("mac", "admin", b, proof)["receipt"].(Object); got["stage"] != stage {
+			t.Fatal(got)
+		}
+	}
+	action := Object{"confirm": true, "value": "ground_pick"}
+	claim("gamepad-v377", OriginalApprovalDomain, "rejected")
+	claim("kissqy-v377", OriginalApprovalDomain, "executed")
+	h.send("action", action, "rejected")
+	h.send("stop", Object{}, "executed")
+	claim("gamepad-v377", GamepadApprovalDomain, "executed")
+	h.send("action", action, "rejected")
+	yes, no := true, false
+	f := &zero.Feedback{At: time.Now(), IMUReady: true, Torque: &yes, Fallen: &no, Lifted: &no,
+		Models: map[string]bool{"ground_pick": true, "roulade": true, "play_dead": true}}
+	h.feedback = f
+	h.send("action", Object{"value": "ground_pick"}, "rejected")
+	h.send("action", Object{"value": "kick_right", "confirm": true}, "rejected")
+	h.send("action", Object{"value": "torque_off", "confirm": true}, "rejected")
+	f.Fallen = &yes
+	h.send("action", action, "rejected")
+	f.Fallen = nil
+	h.send("action", action, "rejected")
+	f.Fallen = &no
+	h.send("action", action, "accepted")
+	f.At = time.Now().Add(-time.Second)
+	h.send("action", action, "rejected")
+	f.At = time.Now()
+	f.TorqueOffPending = &yes
+	h.send("action", action, "rejected")
+	f.TorqueOffPending = nil
+	edge := Object{"confirm": true, "value": "roulade", "enable": true}
+	repeat := Object{"confirm": true, "value": "roulade", "enable": false}
+	h.send("drive", repeat, "rejected")
+	h.send("drive", edge, "accepted")
+	h.send("drive", repeat, "accepted")
+	h.send("drive", edge, "rejected")
+	h.send("drive", Object{}, "executed")
+	h.send("drive", repeat, "rejected")
+	h.send("drive", edge, "accepted")
+	f.Fallen = &yes
+	h.send("drive", repeat, "accepted")
+	f.Lifted = &yes
+	n := len(h.orders)
+	h.send("drive", repeat, "rejected")
+	if h.Driving() || len(h.orders) != n+1 || h.orders[n].Op != "stop" {
+		t.Fatal("pickup must end the lease without forwarding another roll")
+	}
+	claim("gamepad-v377", GamepadApprovalDomain, "executed")
+	f.Fallen, f.Lifted = &no, &no
+	h.send("drive", Object{"confirm": true, "value": "play_dead", "enable": true}, "accepted")
+	f.Fallen, f.Lifted = &yes, &yes
+	h.send("drive", Object{"confirm": true, "value": "play_dead", "enable": false}, "accepted")
+	h.send("drive", Object{}, "executed")
+	f.Fallen, f.Lifted = &no, &no
+	h.Update(sampleForPad(true, false))
+	h.send("drive", Object{"confirm": true, "value": "power_hold", "enable": true}, "accepted")
+	h.send("drive", Object{}, "executed")
+	if h.orders[len(h.orders)-1].Op != "neutral" {
+		t.Fatal("interrupted hold produced Select tap")
+	}
+	h.send("action", Object{"confirm": true, "value": "torque_off"}, "accepted")
+	if h.Driving() {
+		t.Fatal("session did not end")
+	}
+	claim("gamepad-v377", GamepadApprovalDomain, "executed")
+	h.send("drive", Object{"confirm": true, "value": "power_hold", "enable": true}, "accepted")
+	h.pilot.heldSince = time.Now().Add(-2 * time.Second)
+	h.refuse = "stop"
+	h.send("drive", Object{"confirm": true, "value": "power_hold", "enable": false}, "unknown")
+	if h.Driving() || h.pilot.released || h.pilot.notice != zero.BadStop {
+		t.Fatal("unconfirmed final release must not report success")
+	}
+}

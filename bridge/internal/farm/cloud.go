@@ -141,17 +141,19 @@ func (c *Cloud) online(parent context.Context, state *State, grants *Grants) err
 		}
 	}()
 	type result struct {
-		id    string
-		tag   int
-		peer  *rtc.Session
-		e     rtc.Event
-		built bool
+		id      string
+		tag     int
+		peer    *rtc.Session
+		e       rtc.Event
+		built   bool
+		servers []webrtc.ICEServer
 	}
 	type peer struct {
-		p       *rtc.Session
-		tag     int
-		open    bool
-		created time.Time
+		p             *rtc.Session
+		tag           int
+		open          bool
+		created, next time.Time
+		servers       []webrtc.ICEServer
 	}
 	events := make(chan result, 64)
 	peers := map[string]*peer{}
@@ -201,14 +203,14 @@ func (c *Cloud) online(parent context.Context, state *State, grants *Grants) err
 			return
 		}
 		select {
-		case events <- result{id: sid, tag: tag, peer: p, e: answer, built: true}:
+		case events <- result{id: sid, tag: tag, peer: p, e: answer, built: true, servers: turn.IceServers}:
 		case <-ctx.Done():
 			if p != nil {
 				p.Close()
 			}
 		}
 	}
-	tick := time.NewTicker(500 * time.Millisecond)
+	tick := time.NewTicker(60 * time.Millisecond)
 	defer tick.Stop()
 	ping := time.NewTicker(18 * time.Second)
 	defer ping.Stop()
@@ -254,6 +256,7 @@ func (c *Cloud) online(parent context.Context, state *State, grants *Grants) err
 					continue
 				}
 				p.p = r.peer
+				p.servers = r.servers
 				out, _ := json.Marshal(Object{"type": "rtc", "to": r.id, "sdp": r.e.SDP})
 				if err := send(out); err != nil {
 					return err
@@ -265,6 +268,15 @@ func (c *Cloud) online(parent context.Context, state *State, grants *Grants) err
 				p.open = state.Open(r.id, "")
 				if !p.open {
 					drop(r.id)
+				}
+			case "camera":
+				if p.open && p.p != nil {
+					if respond := state.camera(r.id, "", r.e.Data, nil, p.servers); respond != nil {
+						go func(peer *rtc.Session) {
+							out, _ := json.Marshal(respond())
+							_ = peer.Send(out)
+						}(p.p)
+					}
 				}
 			case "receive":
 				if !p.open || p.p == nil {
@@ -285,7 +297,13 @@ func (c *Cloud) online(parent context.Context, state *State, grants *Grants) err
 					}
 					continue
 				}
+				if time.Now().Before(p.next) {
+					continue
+				}
 				packet, err := state.Packet(sid, "")
+				if err == nil && packet["duck"].(Object)["feedback"] != true {
+					p.next = time.Now().Add(480 * time.Millisecond)
+				}
 				b, _ := json.Marshal(packet)
 				if err != nil || p.p.Send(b) != nil {
 					drop(sid)

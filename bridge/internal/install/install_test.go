@@ -155,3 +155,22 @@ func TestRejectCorruptServiceAndVersionOnRollback(t *testing.T) {
 		}
 	}
 }
+
+func TestRobotSocketPermissionStaysInMonitor(t *testing.T) {
+	for _, groups := range []string{"other:x:42:\n", "other:x:42:\nrobot:x:333:\n"} {
+		i, _ := fixture(t)
+		if err := os.WriteFile(i.path("/etc/group"), []byte(groups), 0644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := i.Apply("install", strings.NewReader("test"), digest([]byte("test"))); err != nil {
+			t.Fatal(err)
+		}
+		for _, unit := range []string{first, second} {
+			buf, err := os.ReadFile(i.path(Base + "/current/" + unit))
+			want := unit == first && strings.Contains(groups, "robot:")
+			if err != nil || strings.Contains(string(buf), "SupplementaryGroups=robot\n") != want {
+				t.Fatalf("unexpected socket access on %s", unit)
+			}
+		}
+	}
+}

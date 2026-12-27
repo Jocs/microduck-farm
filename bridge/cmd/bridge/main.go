@@ -50,6 +50,11 @@ func main() {
 func run(ctx context.Context, op, public string) error {
 	switch op {
 	case "watch":
+		// A separate one-way connection keeps raw measurements off the
+		// time-critical lease socket and robotd access out of the LAN server.
+		go guard.Serve(ctx, install.FeedbackSocket, func(c net.Conn) {
+			zero.RelayFeedback(ctx, c)
+		})
 		return guard.Serve(ctx, install.Socket, func(c net.Conn) {
 			guard.WatchPilot(c, func() guard.Pad { return zero.NewPad() })
 		})
@@ -209,6 +214,7 @@ func serve(ctx context.Context) error {
 	defer stop()
 	state := farm.NewState(id.ID())
 	state.ConfigurePilot(guard.NewLink(conn), farm.Hash(id.Admin), os.Getenv("FARM_PILOT_KEY"))
+	go state.WatchFeedback(child, install.FeedbackSocket)
 	defer state.ShutdownPilot()
 	go func() {
 		for child.Err() == nil {
