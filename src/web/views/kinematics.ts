@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { measured, tiltAge } from '../../core/feedback'
 import { DEG } from '../../core/geometry'
 import joints from '../../core/joints.json' with { type: 'json' }
 import type { Duck } from '../../core/protocol'
@@ -77,26 +78,32 @@ export function bindRig(asset: THREE.Group) {
   }
   let source = ''
   let angles: Record<number, number> = {}
-  function feedback(d: Duck) {
+  let attitude = { lean: 0, roll: 0, heading: 0 }
+  function feedback(d: Duck, summaryAge?: number) {
     // Control can change hands on a fault while the same sensors stay mounted.
     const next = [d.id, d.boot].join(':')
     if (source !== next) {
       source = next
       angles = {}
+      attitude = { lean: 0, roll: 0, heading: 0 }
     }
     const unavailable = new Set(links.map((link) => link.id))
-    for (const { id, actual } of d.joints) {
-      if (actual !== null && Number.isFinite(actual)) {
-        angles[id] = actual
-        unavailable.delete(id)
+    for (const joint of d.joints) {
+      if (joint.actual !== null && measured(d, joint, summaryAge)) {
+        angles[joint.id] = joint.actual
+        unavailable.delete(joint.id)
       }
     }
     // A missing channel holds its last measurement. A never-seen angle is
     // shown dimmed at zero. Neither may fall back to a motion target.
     for (const id of unavailable) angles[id] ??= 0
-    root.rotation.y = -d.pose.heading * DEG
+    if (d.simulated || tiltAge(d, summaryAge) <= 1000) {
+      const { lean, roll, heading } = d.pose
+      if ([lean, roll, heading].every(Number.isFinite)) attitude = { lean, roll, heading }
+    }
+    root.rotation.y = -attitude.heading * DEG
     const shift = d.simulated ? d.pose.shift : undefined
-    pose(angles, d.pose.lean, d.pose.roll, shift?.left, shift?.forward)
+    pose(angles, attitude.lean, attitude.roll, shift?.left, shift?.forward)
     return unavailable
   }
   pose({})

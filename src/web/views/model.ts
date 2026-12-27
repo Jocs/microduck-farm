@@ -1,26 +1,11 @@
 import * as THREE from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import type { Skin } from '../../core/protocol'
-import { bindRig } from './kinematics'
+import { rigLoader } from './load-rig'
 
-let shared: Promise<THREE.Group> | undefined
-function load() {
-  if (!shared) {
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-    shared = loader
-      .loadAsync('/media/duck-v377.glb')
-      .then((r) => r.scene)
-      .catch((e) => {
-        shared = undefined
-        throw e
-      })
-  }
-  return shared
-}
+const load = rigLoader('/media/duck-v377.glb')
 
 // View-space studio lighting with a two-tone shadow, cool bounce and hot rim.
-// The same paint, highlights and silhouette are used on the stage and in telemetry.
+// The website stage and portraits share this illustrated finish.
 const vertexShader = /* glsl */ `
 
 varying vec3 vN;
@@ -93,19 +78,15 @@ const palettes: Record<Skin, Record<string, number>> = {
 }
 
 export async function model(stroke = 0.0075) {
-  const rig = bindRig((await load()).clone(true))
+  const rig = await load()
   const outline = new THREE.ShaderMaterial({
     vertexShader: inkVertex,
     fragmentShader: 'void main(){gl_FragColor=vec4(.033,.026,.075,1.);}',
     side: THREE.BackSide,
     uniforms: { stroke: { value: stroke } },
   })
-  const surfaces: { source: THREE.MeshStandardMaterial; material: THREE.ShaderMaterial; id: number }[] =
-    []
+  const surfaces: { source: THREE.MeshStandardMaterial; material: THREE.ShaderMaterial }[] = []
   for (const o of rig.meshes) {
-    let node: THREE.Object3D | null = o
-    while (node && !/^[JS]\d+$/.test(node.name)) node = node.parent
-    const id = node ? Number(node.name.slice(1)) : 0
     const source = o.material as THREE.MeshStandardMaterial
     const material = new THREE.ShaderMaterial({
       vertexShader,
@@ -117,24 +98,20 @@ export async function model(stroke = 0.0075) {
         gloss: { value: 1 - source.roughness },
       },
     })
-    surfaces.push({ source, material, id })
+    surfaces.push({ source, material })
     o.material = material
     if (stroke && ['Shell', 'Bill', 'Housing', 'Camera bezel', 'Sole'].includes(source.name)) {
       o.add(new THREE.Mesh(o.geometry, outline))
     }
   }
-  function paint(skin: Skin, focus = 0, unavailable = new Set<number>()) {
+  function paint(skin: Skin) {
     const colors = palettes[skin]
-    for (const { source, material, id } of surfaces) {
+    for (const { source, material } of surfaces) {
       const color: THREE.Color = material.uniforms.paint.value
       const signal: THREE.Color = material.uniforms.signal.value
       color.set(colors[source.name] ?? source.color)
       signal.copy(source.emissive)
       if (source.name === 'Standby' || source.name === 'Pulse') signal.copy(color).multiplyScalar(0.84)
-      if (unavailable.has(id)) {
-        color.set(0x656271)
-        signal.set(0)
-      } else if (id && focus === id) signal.set(0xb74c07)
     }
   }
   paint('pip')

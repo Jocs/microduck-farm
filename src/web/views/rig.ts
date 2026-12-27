@@ -1,11 +1,11 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { model } from './model'
+import { consoleModel, lightRig } from './console-model'
 import { observeVisibility } from './visibility'
 import type { Duck } from '../../core/protocol'
 
 export type PoseRenderer = {
-  feed: (d: Duck, focus: number) => void
+  feed: (d: Duck, focus: number, summaryAge?: number) => void
   reset: () => void
   zoom: (k: number) => void
   close: () => void
@@ -14,11 +14,12 @@ export async function build(canvas: HTMLCanvasElement, fallback: () => void): Pr
   if (!canvas.isConnected) throw new Error('Detached')
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'low-power' })
   if (!gl) throw new Error('WebGL unavailable')
-  const duck = await model()
+  const duck = await consoleModel()
   const { root: rig, links } = duck
   const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8))
   const scene = new THREE.Scene()
+  lightRig(scene)
   scene.add(rig)
   const floor = new THREE.GridHelper(6.4, 24, 0x556373, 0x424354)
   floor.position.y = -0.01
@@ -36,8 +37,15 @@ export async function build(canvas: HTMLCanvasElement, fallback: () => void): Pr
   orbit.rotation.x = -Math.PI / 2
   orbit.position.y = 0.005
   const shadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.79, 48),
-    new THREE.MeshBasicMaterial({ color: 0x080810, transparent: true, opacity: 0.62 }),
+    new THREE.PlaneGeometry(2.35, 1.42),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      vertexShader:
+        'varying vec2 pos; void main(){ pos = uv - 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+      fragmentShader:
+        'varying vec2 pos; void main(){ gl_FragColor=vec4(.018,.018,.04,.78*(1.-smoothstep(.06,.5,length(pos)))); }',
+    }),
   )
   shadow.rotation.x = -Math.PI / 2
   shadow.position.y = 0.004
@@ -122,16 +130,17 @@ export async function build(canvas: HTMLCanvasElement, fallback: () => void): Pr
   const forward = new THREE.Vector3(0, 0, 1)
   const orientation = new THREE.Quaternion()
   let palette = ''
-  const feed = (d: Duck, focus: number) => {
+  const feed = (d: Duck, focus: number, summaryAge?: number) => {
     if (closed) return
     if (d.fall !== fallen) {
       fallen = d.fall
       frameView()
     }
-    const unavailable = duck.feedback(d)
+    const unavailable = duck.feedback(d, summaryAge)
     const shift = d.simulated ? d.pose.shift : undefined
     shadow.position.set(shift?.left ?? 0, 0.004, (shift?.forward ?? 0) * 0.8)
     shadow.position.applyQuaternion(rig.quaternion)
+    shadow.rotation.z = rig.rotation.y
     const key = [d.skin, focus, ...unavailable].join(',')
     if (key !== palette) {
       palette = key

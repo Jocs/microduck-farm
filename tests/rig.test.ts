@@ -17,7 +17,7 @@ import {
 } from '../src/core/protocol'
 import { bindRig } from '../src/web/views/kinematics'
 
-const bytes = readFileSync('public/media/duck-v377.glb')
+const bytes = readFileSync('public/media/duck-console.glb')
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const asset = loader.parseAsync(Uint8Array.from(bytes).buffer, '')
 
@@ -70,6 +70,19 @@ test('previous lazy chunks can still load the original rig with its J34 hinge', 
   const legacy = readFileSync('public/media/duck.glb')
   const { scene } = await loader.parseAsync(Uint8Array.from(legacy).buffer, '')
   assert.ok(scene.getObjectByName('J34'))
+})
+
+test('the console and website models share their V377 joint frames', async () => {
+  const site = readFileSync('public/media/duck-v377.glb')
+  const { scene } = await loader.parseAsync(Uint8Array.from(site).buffer, '')
+  const a = bindRig(scene)
+  const b = await model()
+  for (const { id, node } of a.links) {
+    const other = b.links.find((link) => link.id === id)
+    assert.ok(other)
+    assert.equal(node.parent?.name, other.node.parent?.name)
+    near(node.position.distanceTo(other.node.position), 0, 0.0001)
+  }
 })
 
 test('shipped glTF matches V377 hinge centres and directions at zero, with a fixed bill', async () => {
@@ -329,4 +342,75 @@ test('telemetry follows servo IDs across reordering, missing data and device cha
   roll.actual = null
   rig.feedback({ ...d, boot: d.boot + 1 })
   near(rig.node('J33').rotation.z, 0)
+})
+
+test('hardware feedback tracks joint and IMU samples independently of targets and mobile summaries', async () => {
+  const rig = await model()
+  const { d } = new Device('Pip', 'pip', 1)
+  d.simulated = false
+  d.feedback = true
+  d.sampled = 2000
+  d.now = 2600
+  d.tiltAt = 2560
+  for (const j of d.joints) j.at = 2580
+  const yaw = d.joints.find((j) => j.id === 32)
+  assert.ok(yaw)
+  yaw.target = -52
+  yaw.actual = 21
+  Object.assign(d.pose, { heading: 23, lean: 12, roll: -3 })
+  assert.equal(rig.feedback(d).size, 0)
+  const torso = rig.node('Torso')
+  near(torso.rotation.x / DEG, 12)
+  near(torso.rotation.z / DEG, 3)
+  near(rig.root.rotation.y / DEG, -23)
+  near(rig.node('J32').rotation.y / DEG, 21)
+  d.tiltAt = null
+  d.pose.lean = 0
+  d.pose.heading = 0
+  yaw.actual = 37
+  rig.feedback(d)
+  near(torso.rotation.x / DEG, 12)
+  near(rig.root.rotation.y / DEG, -23)
+  near(rig.node('J32').rotation.y / DEG, 37)
+  yaw.actual = -90
+  yaw.at = 100
+  assert.deepEqual([...rig.feedback(d)], [32])
+  near(rig.node('J32').rotation.y / DEG, 37)
+  rig.feedback({ ...d, boot: d.boot + 1 })
+  near(torso.rotation.x, 0)
+  near(rig.node('J32').rotation.y, 0)
+})
+
+test('in-transit time expires each real measurement once, independently of the summary', async () => {
+  const rig = await model()
+  const { d } = new Device('Pip', 'pip', 1)
+  d.simulated = false
+  d.feedback = true
+  d.now = 3000
+  d.sampled = 2900
+  d.tiltAt = 2540
+  const yaw = d.joints.find((joint) => joint.id === 32)
+  assert.ok(yaw)
+  for (const j of d.joints) j.at = 2990
+  yaw.at = 2550
+  yaw.actual = 17
+  d.pose.roll = 5
+  const torso = rig.node('Torso')
+  // 540 ms after the packet, IMU age is exactly 1000 ms, yaw is 990 ms.
+  assert.equal(rig.feedback(d, 640).size, 0)
+  near(torso.rotation.z / DEG, -5)
+  near(rig.node('J32').rotation.y / DEG, 17)
+  // Both old channels now hold their last measurements. Others stay live.
+  d.pose.roll = 20
+  yaw.actual = 45
+  assert.deepEqual([...rig.feedback(d, 660)], [32])
+  near(torso.rotation.z / DEG, -5)
+  near(rig.node('J32').rotation.y / DEG, 17)
+  // The mobile service summary can expire while robotd keeps reporting.
+  d.now = 4300
+  d.tiltAt = 4280
+  for (const j of d.joints) j.at = 4290
+  assert.equal(rig.feedback(d, 1450).size, 0)
+  near(torso.rotation.z / DEG, -20)
+  near(rig.node('J32').rotation.y / DEG, 45)
 })

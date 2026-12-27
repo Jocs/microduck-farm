@@ -8,6 +8,7 @@ from math import sin,cos,pi,radians as rad
 random.seed(81)
 root=Path(__file__).resolve().parent.parent
 (root/'.work').mkdir(exist_ok=True)
+console='--console' in sys.argv
 draft='--draft' in sys.argv
 render='--render' in sys.argv
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -122,6 +123,17 @@ pink=mat('Pulse','ff398b',.34,.06,.95)
 panel=mat('Panel','17182c',.29,.23)
 satin=mat('Satin','8791af',.37,.61)
 
+# The console uses the same pivots as the illustrated site model. Use a
+# recessed M12 optical assembly, plain mouldings and bus-servo hardware.
+if console:
+    lens=mat('Optical glass','202c42',.22,.11)
+    orange=mat('Amber shell','ffb821',.41,.04)
+    deep=mat('Lip edge','dd8410',.54)
+    panel=mat('Face','40424a',.57)
+    plastic=mat('Servo case','35363c',.57,.06)
+    dark=mat('Insert','222329',.49,.16)
+    alu=mat('Nylon','c7cbd2',.47,.08)
+
 def bolt(p,loc,side=1,r=1.9,front=False):
     axis=Y if front else X
     delta=Vector((0,-side,0) if front else (side,0,0))
@@ -211,31 +223,44 @@ def helmet(roll,jaw,c):
         (54.5,19,13,0),(56,10.2,6.9,0),(56.5,1.4,.8,0)],c)
     canopy(h,'Gasket',[(-55.5,43.7,44,.13),(-54,43.7,44,.13)],rub)
     canopy(h,'Visor',[(-56,42.2,42.6,.13),(-55.1,42.6,43,.13)],panel)
-    # Horizontal optical axis inside a slightly raked faceplate.
-    for y,r,d,m in [(-57.3,16.0,6,dark),(-59.5,15.35,5,orange),
-                    (-61.5,14.35,2.6,gold),(-62.2,11.8,2.6,black)]:
-        cyl(h,(0,y,20),r,d,m,Y,.57,64)
-    ring(h,(0,-62.82,20),13.1,1.02,amber,Y,64)
-    ring(h,(0,-63.55,20),10.64,.47,satin,Y,64)
-    ball(h,(0,-62.2,20),(10.4,3.3,10.4),lens,48)
-    ball(h,(0,-64.5,20),(6.85,1.37,6.85),black)
-    ring(h,(0,-65.28,20),5.55,.31,blue,Y)
-    ball(h,(-3.63,-65.18,24.6),(2.34,.45,2.23),glint,24)
-    ball(h,(3.4,-65.76,17.35),(.91,.26,.89),glint,16)
-    # Range window, pinhole microphone and low, paired perforations.
-    box(h,(24,-58.5,17.9),(12.8,2.8,6.3),black,1.35,(-.13,0,0))
-    box(h,(24,-60,17.9),(8.8,1,2.15),cyan,.47,(-.13,0,0))
-    cyl(h,(-25,-58.6,18.2),3.9,2.4,steel,Y,.38)
-    cyl(h,(-25,-60,18.2),2.95,1,black,Y,.32)
-    ball(h,(-25.65,-60.6,19.1),(.85,.29,.69),glint,12)
-    for side in [-1,1]:
-        for i in range(3):
-            cyl(h,(side*(24+i*4),-56.9,6.1),.9,.56,black,Y,0,12)
+    if console:
+        cyl(h,(0,-58.55,20),15,9.5,dark,Y,.54,64)
+        cyl(h,(0,-63.32,20),9.5,.46,rub,Y,.19,48)
+        cyl(h,(0,-62.1,20),8.47,3.22,black,Y,.37,48)
+        ring(h,(0,-63.72,20),8.1,.38,steel,Y,48)
+        ball(h,(0,-62.5,20),(7.78,2.03,7.78),lens,48)
+        box(h,(22.6,-58.82,18.5),(10.2,2.1,5.35),dark,1,(-.13,0,0))
+        box(h,(22.6,-59.74,18.5),(8.75,1.6,3.48),alu,.78,(-.13,0,0))
+    else:
+        # Horizontal optical axis inside a slightly raked faceplate.
+        for y,r,d,m in [(-57.3,16.0,6,dark),(-59.5,15.35,5,orange),
+                        (-61.5,14.35,2.6,gold),(-62.2,11.8,2.6,black)]:
+            cyl(h,(0,y,20),r,d,m,Y,.57,64)
+        ring(h,(0,-62.82,20),13.1,1.02,amber,Y,64)
+        ring(h,(0,-63.55,20),10.64,.47,satin,Y,64)
+        ball(h,(0,-62.2,20),(10.4,3.3,10.4),lens,48)
+        ball(h,(0,-64.5,20),(6.85,1.37,6.85),black)
+        ring(h,(0,-65.28,20),5.55,.31,blue,Y)
+        ball(h,(-3.63,-65.18,24.6),(2.34,.45,2.23),glint,24)
+        ball(h,(3.4,-65.76,17.35),(.91,.26,.89),glint,16)
+        # Range window, pinhole microphone and low, paired perforations.
+        box(h,(24,-58.5,17.9),(12.8,2.8,6.3),black,1.35,(-.13,0,0))
+        box(h,(24,-60,17.9),(8.8,1,2.15),cyan,.47,(-.13,0,0))
+        cyl(h,(-25,-58.6,18.2),3.9,2.4,steel,Y,.38)
+        cyl(h,(-25,-60,18.2),2.95,1,black,Y,.32)
+        ball(h,(-25.65,-60.6,19.1),(.85,.29,.69),glint,12)
+        for side in [-1,1]:
+            for i in range(3):
+                cyl(h,(side*(24+i*4),-56.9,6.1),.9,.56,black,Y,0,12)
     # The mouth is a fixed assembly in the V377 visual model. Keep a fine
     # gasket line and physical bearing, without inventing a fifteenth hinge.
     lower=group('Bill shell',jaw,(-25.5,7.5,-7.5))
-    for z,w,l,d,m in [(-1,45.88,60.2,2.7,gold),(-2.75,45.3,59.8,1.6,rub),
-                      (-7.4,45.68,59.4,8.5,orange),(-10.3,44.9,58.5,4.5,deep)]:
+    layers=[(-1,45.88,60.2,2.7,gold),(-2.75,45.3,59.8,1.6,rub),
+                      (-7.4,45.68,59.4,8.5,orange),(-10.3,44.9,58.5,4.5,deep)]
+    if console:
+        layers=[(-1.54,45.88,60.2,3.08,orange),(-3.3,45.4,59.6,.56,deep),
+                (-8.26,45.68,59.7,9.5,orange)]
+    for z,w,l,d,m in layers:
         # Taper the rear of the shell in plan, with a straight, full-width bill.
         plan=[(w,-l),(w,0),(w*.977,16),(w*.92,30),(w*.82,42),
               (w*.65,50),(w*.43,54),(w*.23,55.8),(0,56.3)]
@@ -247,6 +272,11 @@ def helmet(roll,jaw,c):
     tab.extend([(10,-4),(5,-9),(-10,-11)])
     for s in [-1,1]:
         extrusion(lower,'Pivot tab',tab,s*41.7,s*46.28,orange,.73,True)
+        if console:
+            cyl(lower,(s*46.23,0,7.7),3.32,.54,steel,X,.22)
+            for i in range(4):
+                cyl(lower,(s*46.3,6.28*sin(i*pi/2),7.7+6.28*cos(i*pi/2)),1.05,.33,rub,X,0,12)
+            continue
         cyl(lower,(s*46.35,0,7.7),5.9,1.05,deep,X,.34)
         bolt(lower,(s*46.89,0,7.7),s,2.46)
         for i in range(4):
@@ -258,6 +288,7 @@ def helmet(roll,jaw,c):
         box(h,(s*46.25,-38,5),(.53,19.8,1.23),cyan,.21)
         box(h,(s*46.25,-23.8,5),(.53,4.6,1.23),pink,.21)
         bolt(h,(s*45.82,-54,5),s,1.5)
+    if console:return
     # Rear service strip and downward-facing speaker.
     box(h,(0,55.3,2),(23,3.6,5.4),dark,1.5)
     for x in (-6,0,6):
@@ -275,6 +306,11 @@ def trunk(body,c):
     cut=hull.modifiers.new('Neck slot','BOOLEAN')
     cut.object=slot
     cut.operation='DIFFERENCE'
+    if console:
+        rear=box(body,(0,45,14.5),(35,24,32),rub,2.1)
+        window=hull.modifiers.new('Service opening','BOOLEAN')
+        window.object=rear
+        window.operation='DIFFERENCE'
     soften(hull,.71)
     # Bake only the cutout so both the Cycles scene and the glTF use a closed shell.
     deps=bpy.context.evaluated_depsgraph_get()
@@ -283,6 +319,17 @@ def trunk(body,c):
     hull.data=shape
     bpy.data.objects.remove(slot,do_unlink=True)
     box(body,(0,-18.1,17.8),(34.2,33.7,4.7),rub,2.12)
+    if console:
+        bpy.data.objects.remove(rear,do_unlink=True)
+        # The carrier is visible through the opening in the rear of the shell.
+        box(body,(0,34.1,15),(33.7,2.6,29.3),panel,1.15)
+        box(body,(0,38.1,11.8),(28,6.1,16),plastic,.98)
+        for s in [-1,1]:
+            for z in [7,25]:
+                bolt(body,(s*13.54,35.4,z),-1,1.52,True)
+            bolt(body,(s*31.98,29.5,31.6),s,1.9)
+            bolt(body,(s*25.3,-31.9,33.22),1,2.57,True)
+        return
     for s in [-1,1]:
         bolt(body,(s*31.98,29.5,31.6),s,2.1)
         bolt(body,(s*31.98,-13,16),s,1.67)
@@ -312,8 +359,9 @@ def neck(bones,c):
         box(upper,(x+s*1.6,0,5.9),(3.4,18,21.5),steel,1.41)
         hub(upper,(x+s*2.8,0,0),s)
     box(lower,(-14.5,-10.53,25),(21,1.62,10.6),dark,.78)
-    for i in range(3):
-        box(lower,(-14.5,-11.39,22.1+i*2.9),(13,.53,1.13),satin if i!=1 else cyan,.21)
+    if not console:
+        for i in range(3):
+            box(lower,(-14.5,-11.39,22.1+i*2.9),(13,.53,1.13),satin if i!=1 else cyan,.21)
     box(upper,(-14.5,0,13.7),(35,18.5,6.65),steel,1.7)
     cyl(upper,(-14.5,0,17.43),11.4,3.55,dark,Z,.53)
     cyl(yaw,(0,0,1.47),11,2.2,satin,Z,.28)
@@ -329,9 +377,10 @@ def foot(ankle,s):
     box(base,Z,(41.2,54,10.6),sole,5.16,s=6,n='Contact')
     box(base,(0,0,3.98),(40.8,53.6,3.6),deep,1.71)
     box(base,(0,0,6.19),(39.9,53.85,5.9),orange,2.87,s=5)
-    box(base,(0,-19.3,9.12),(22.1,7.1,1.3),dark,.56)
-    for i in range(3):
-        box(base,((i-1)*5.6,-19.3,9.94),(3.6,4.7,.75),gold,.33)
+    if not console:
+        box(base,(0,-19.3,9.12),(22.1,7.1,1.3),dark,.56)
+        for i in range(3):
+            box(base,((i-1)*5.6,-19.3,9.94),(3.6,4.7,.75),gold,.33)
     for i in range(5):
         box(base,(0,(i-2)*8.1,-5.26),(26.5,2.9,.5),rub,.21)
     arch=[(-25,-13),(-15,-9),(-11,-4)]
@@ -340,7 +389,12 @@ def foot(ankle,s):
     for a in [-1,1]:
         x=(-14.65+a*17.16)*s
         extrusion(ankle,'Bridge',arch,x-s*2.35,x+s*2.35,orange,.77,True)
-        hub(ankle,(x+a*s*1.18,0,0),a*s,7.55)
+        if console and a==1:
+            for i in range(4):
+                cyl(ankle,(x+s*2.35,5.7*sin(i*pi/2),5.7*cos(i*pi/2)),1.04,.34,deep,X,0,12)
+            bolt(ankle,(x+s*2.35,0,0),s,2.12)
+        else:
+            hub(ankle,(x+a*s*1.18,0,0),a*s,7.55)
 
 def leg(bones,s,id,c):
     body=bones[0]
@@ -362,8 +416,9 @@ def leg(bones,s,id,c):
     cyl(roll,(s*23,18.5,0),11,4,steel,X,.4)
     upper=motor(hip,id+2,(s*12.5,7.5,0),(29,34,20))
     box(upper,(0,-16.86,0),(24.4,1.5,16.8),dark,.7)
-    for i in range(3):
-        box(upper,((i-1)*5.7,-17.72,0),(2.9,.71,9.9),panel,.27,(0,.24,0))
+    if not console:
+        for i in range(3):
+            box(upper,((i-1)*5.7,-17.72,0),(2.9,.71,9.9),panel,.27,(0,.24,0))
     lower=motor(hip,id+3,(s*12.5,35.777,-14.5),(29,20,34))
     box(lower,(0,9.97,-4),(22.7,1,18.7),dark,.46)
     # The outside guard spans the two motors. Its lower bolt follows the knee axis.
@@ -384,8 +439,9 @@ def leg(bones,s,id,c):
     for y,z in [(0,0),(35.777,-22)]:
         cyl(hip,(s*27.97,y,z),3.43,.68,dark,X,.19)
         bolt(hip,(s*28.38,y,z),s,2.32)
-    for i in range(3):
-        box(hip,(s*28,24.2+5.4*i,4.6),(1,3.5,8.65),[panel,panel,pink][i],.44,(-.49,0,0))
+    if not console:
+        for i in range(3):
+            box(hip,(s*28,24.2+5.4*i,4.6),(1,3.5,8.65),[panel,panel,pink][i],.44,(-.49,0,0))
     # The narrow shin attaches to the inside of the knee and the ankle motor.
     cyl(hip,(-s*2,35.777,-22),11,4,steel,X,.55)
     box(knee,(-s*2,0,-19),(7.96,20,57.8),alu,3.77,s=5)
@@ -395,7 +451,13 @@ def leg(bones,s,id,c):
     m=motor(knee,id+4,(s*11.5,0,-34.5),(29,20,34))
     box(m,(0,0,12.85),(29.4,20.5,4.56),dark,1.15)
     box(m,(0,-10.07,-1),(22,1.22,17.53),dark,.54)
-    box(m,(0,-10.73,2.8),(13.6,.56,2.7),satin,.26)
+    if console:
+        for x in (-10,10):
+            box(m,(x,0,1),(1.48,20.42,16.2),plastic,.33)
+        for y in [-6.7,6.7]:
+            bolt(m,(14.62*s,y,-.3),s,1.26)
+    else:
+        box(m,(0,-10.73,2.8),(13.6,.56,2.7),satin,.26)
     for x in [-7.4,7.4]:
         bolt(m,(x,-10.7,-6),1,1.29,True)
     foot(ankle,s)
@@ -474,7 +536,7 @@ def export(rig):
         bpy.context.view_layer.objects.active=parts[0];bpy.ops.object.join();parts[0].name='Skin'+parent.name
     bpy.ops.object.select_all(action='DESELECT')
     for o in [rig]+list(rig.children_recursive):o.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=str(root/'.work'/'raw.glb'),use_selection=True,export_format='GLB',export_yup=True,export_animations=False,export_texcoords=False,export_normals=True,export_apply=True)
+    bpy.ops.export_scene.gltf(filepath=str(root/'.work'/('console.glb' if console else 'raw.glb')),use_selection=True,export_format='GLB',export_yup=True,export_animations=False,export_texcoords=False,export_normals=True,export_apply=True)
 def portrait():
     pip=robot()
     if '--export' in sys.argv:export(pip)
