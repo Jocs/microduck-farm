@@ -1,5 +1,13 @@
 # 接入依据
 
+## 2026-12-28 · Bridge 0.3.1 起坐与左脚踢
+
+V377 HD1910 的 `pad.bindings` 可只列 A、B、X、Y、LB、RB 六项，未列出方向下。Bridge 0.3.1 在[绑定检查](../bridge/internal/zero/buttons.go)中区分两种情况。若明确报告 `dpad_down → sit_toggle`，沿用 WebPad 方向下。若报告恰好是上述六项，另核对 `sitstand` 模型和技能目录中唯一的内置 `sit_toggle`。缺项、重复或绑定冲突均不能触发此路径。
+
+V377 WebPad 不接受 LB 按键帧。左脚踢要求 [v4 现场授权](PROTOCOL.md#已登记-mac-的现场会话)、LB 绑定 `kick_left`、技能目录和模型均就绪。左踢和六项绑定下的起坐由 [Bridge 监护进程](../bridge/internal/zero/pad.go)经本机原装中控发送固定的 `action=skill`。绑定查询不向 `robotd` 发送动作。按键在输入前被拒绝时保留会话，释放不确定时仍锁定驾驶。
+
+[按键及回执测试](../bridge/internal/zero/pad_test.go)与[旧采样测试](../bridge/internal/farm/pilot_tap_test.go)使用软件替身。0.3.1 的起坐、左踢和装死流程尚未做真机验收。
+
 ## 2026-12-27 · Bridge 0.3.0 对照 V377
 
 本次离线核对使用本机的 [Console Studio V377 发行包](https://github.com/kissqy/Microduck-kissqy/releases/tag/console-studio-v377)、包内 `source/Microduck-R3-0.23.2-HD1910.tar.gz` 和此前的 V377 接口审查记录。下表列出可复查的文件和 Farm 的适配范围。协议细节见[单鸭协议](PROTOCOL.md)。

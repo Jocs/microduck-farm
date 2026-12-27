@@ -199,7 +199,7 @@ export const guides = [
     'controls',
     'Control and stop',
     [
-      'On V377 with Bridge 0.3.0, open Control to start or close the camera preview. The 3D model follows measured joint angles and body tilt. Check Health for missing angles, servo voltage, control frequency and separate ZERO and servo temperatures.',
+      'On V377 with Bridge 0.3.0 or later, open Control to start or close the camera preview. The 3D model follows measured joint angles and body tilt. Check Health for missing angles, servo voltage, control frequency and separate ZERO and servo temperatures.',
       'Practise with both sticks in the demo. Use Y to switch between driving and head control. Choose Stop & hand over to let a guest drive a simulated duck.',
       'Hardware starts in view-only mode. Only the operator beside a supported duck can approve each control session on its enrolled Mac over authenticated LAN. A disconnect or a change of duck requires new approval.',
       'STOP releases Farm input. Verify that the duck has stopped in person and keep an independent emergency stop available. Support the duck before using Select or Play dead. Torque can switch off even if Play dead is interrupted.',

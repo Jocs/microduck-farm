@@ -1,6 +1,6 @@
 # 单鸭协议 v1
 
-[协议类型](../src/core/protocol.ts)和[设备状态机](../src/core/device.ts)定义包格式与状态转换。[Worker](../src/worker/index.ts)只在沙盒运行该状态机。真实通道由鸭端决定权限和时效。实机默认只读，只有已登记的 Mac 可以在现场逐次申请限定操纵。Bridge 0.3.0 保留 Farm/1，新增的状态字段均为可选项。
+[协议类型](../src/core/protocol.ts)和[设备状态机](../src/core/device.ts)定义包格式与状态转换。[Worker](../src/worker/index.ts)只在沙盒运行该状态机。真实通道由鸭端决定权限和时效。实机默认只读，只有已登记的 Mac 可以在现场逐次申请限定操纵。Bridge 0.3.2 保留 Farm/1，新增的状态字段均为可选项。
 
 ## 身份、作用域和 HTTP
 
@@ -88,32 +88,53 @@ Bridge 0.3.0 读取 [R17 数据流](../bridge/internal/zero/raw.go)要求原中�
 | --- | --- |
 | 旧版 `data = {"confirm":true}`，签名域 `microduck-farm/local-pilot/v1` | 行走及转向合成行程 25%，单次最长两分钟 |
 | 0.2.1 提供 `pilot.originalDrive`，新版 Mac 明确发送 `data = {"confirm":true,"value":"kissqy-v377"}`，签名域 `microduck-farm/local-pilot/v2/kissqy-v377` | 原装 V377 行走和转向各轴独立全行程，空闲两分钟释放 |
-| 0.3.0 提供 `pilot.gamepad`，Mac 明确发送 `data = {"confirm":true,"value":"gamepad-v377"}`，签名域 `microduck-farm/local-pilot/v3/gamepad-v377` | 沿用 v2 行程和空闲计时，增加下列 V377 按键。仅当前操作者可见 `pilot.padSkills` |
+| 0.3.0 提供 `pilot.gamepad`，Mac 明确发送 `data = {"confirm":true,"value":"gamepad-v377"}`，签名域 `microduck-farm/local-pilot/v3/gamepad-v377` | 沿用 v2 行程和空闲计时，增加下列 V377 按键，左脚踢除外。仅当前操作者可见 `pilot.padSkills` |
+| 自 0.3.1 起，`pilot.originalDrive`、`pilot.gamepad`、`pilot.leftKick` 均为真，Mac 发送 `data = {"confirm":true,"value":"gamepad-v377-lb"}`，签名域 `microduck-farm/local-pilot/v4/gamepad-v377-lb` | 在 v3 范围上增加 LB 左脚踢。Mac、Bridge 和独立监护进程分别检查授权范围 |
 
-签名域后接换行和实际请求体。旧客户端连新版 Bridge 仍然只能授权旧版范围。头部各轴保持 20%。`pilot.remainingMs` 在新会话表示剩余空闲时间，从接管、成功执行有效输入或结束当前连续输入时算起。连续有效操作没有总时限。轮询、心跳、反复发零值和行走各轴均小于 0.10 的输入不延长空闲期限。释放成功后 `pilot.released` 为真。
+签名域后接换行和实际请求体。旧客户端连新版 Bridge 仍然只能授权旧版范围。头部各轴保持 20%。`pilot.remainingMs` 在新会话表示剩余空闲时间，从接管、成功执行有效输入或结束当前连续输入时算起。连续有效操作没有总时限。轮询、心跳、反复发零值和行走各轴均小于 0.10 的输入不延长空闲期限。正常释放或空闲释放成功后 `pilot.released` 为真。
 
-成功验证 Mac 本人并获得接管回执后，本次局域网连接可保留最多五分钟的本机验证结果，从首次系统验证成功时计算。正常释放后，只有原生层能添加 `pilot.quickConfirm` 提示。再次接管需要用户在原生确认框核对短编号并确认，仍会生成独立的一次性签名。再次确认不会延长五分钟，窗口到期也不会中断已有会话。切换鸭子、锁屏、休眠或重连后失效。私钥、公钥指纹、口令和可复用的凭据均不随状态传给 WebView。
+真机「接管控制」直接打开 Mac 原生授权，WebView 不再重复弹窗。首次系统验证本人并获得接管回执后，本次局域网连接可保留最多五分钟的本机验证结果，从首次系统验证成功时计算。正常释放后，仅同一只鸭、同一连接且授权范围不变时，原生层才会添加 `pilot.quickConfirm` 提示。每次接管都要在原生提示中核对短编号、操作范围和现场条件，确认后生成独立的一次性签名。快速确认不会延长五分钟，窗口到期也不会中断已有会话。切换鸭子、锁屏、休眠或重连后失效。私钥、公钥指纹、口令和可复用的凭据均不随状态传给 WebView。
 
 Mac 原生层记录本次签名时的系统锁屏和休眠事件计数。计数变化后拒绝继续转发心跳和操纵指令，允许释放和停止。发出释放或停止请求后，客户端在该代次内锁定摇杆和动作键，等待状态更新。旧连接的关闭请求只作用于相同的会话。
 
-在 Mac 上，`local_open` 用认证过的 Bridge 连接地址和固定端口 8091 生成 `consoleUrl`。此字段仅供本机显示和手动复制，未由 Bridge 提供，不写入设备档案或诊断导出。打开原装网页会使用它自己的会话。
+在已配对的 Mac 管理端，「控制」页位于前台、局域网连接已认证、V377 状态新鲜且仅缺摇杆模式时，客户端自动尝试一次 `local_prepare_webpad`。原生层复核设备、会话、Bridge 已登记控制公钥、步行策略关闭、无其他输入或自主行为等条件。切出控制页或窗口失焦时，客户端通过 `local_cancel_webpad` 取消该会话尚未完成的检测。
+
+检测使用独立的临时 HTTP 会话，向已认证的 Bridge 所在地址的固定端口 8091 请求原装中控的 `health`、`hello` 和 `status`，不携带 Farm 凭据。仅在原装中控明确返回 `input_mode: null` 且再次通过 Bridge 检查时发送一次 `connect` 开启状态监听。检测不调用 `get_drive_mode`，不发送摇杆帧或按键，也不申请控制权。
+
+只有已认证的 Bridge 重新回报 `drive` 且通过其他检查后，操作者才能按原流程确认接管。Farm 的控制输入始终经由 Bridge 的会话。检测失败后可手动重试，或通过 `local_open_console` 用系统浏览器打开原装中控。两项操作仅接收设备 ID 和会话 ID，由原生层确定目标地址。`local_open` 生成的 `consoleUrl` 仅供本机显示和复制，不写入设备档案或诊断导出。浏览器使用独立会话。
 
 心跳间隔上限 850 ms。独立监护进程独占原装中控的环回输入会话，连续输入最后一帧到期 205 ms 后请求释放，普通心跳不续期。输入序列、期限、代次和设备均要匹配。同一代次内，心跳超越回中或释放包时仍接受该结束请求。失联、超时或回读失效后需要重新授权。
 
-Start 只允许按当前回读执行一次回位、启用或关闭步行策略。返回 `accepted` 后用 `pilot.pending` 等待新的采样，`pilot.completed` 关联刚刚确认状态变化的指令 ID，超过 4 秒就结束会话。短叫只确认中控接受输入。回中保留授权，`stop` 与 `release` 结束授权。`pilot.released` 只表示 Farm 输入释放已确认，不代表制动、卸力或策略关闭。现场核对方法见[操作指南](LOCAL-CONTROL.md)。
+Start 只允许按当前回读执行一次回位、启用或关闭步行策略。返回 `accepted` 后用 `pilot.pending` 等待新的采样，`pilot.completed` 关联刚刚确认状态变化的指令 ID，超过 4 秒就结束会话。短叫只确认中控接受输入。回中保留授权，`stop` 与 `release` 结束授权。`pilot.released` 为真仅表示正常或空闲退出时确认了 Farm 输入释放，不能证明制动、卸力或策略关闭。现场核对方法见[操作指南](LOCAL-CONTROL.md)。
 
-#### v3 手柄按键
+自 0.3.2 起，温压保护结束接管时，管理端的 `pilot.supplyTrip` 和对应的 Bridge 警告事件 `supplyTrip` 保留同一份触发读数。来源是触发保护的原装状态采样，包括独立监护进程在按键前读取的采样。示例为模拟数据。
+
+```json
+{"volts":6.8,"hottest":36,"causes":["low_voltage"],"inputReleased":true}
+```
+
+- `volts` 为舵机总线电压（V），`hottest` 为最高舵机温度（°C），任一缺失用 `null`。电压低于 7.0 V、高于 8.5 V、最高温度达到 60 °C，或任一读数缺失，均结束接管。`causes` 可同时包含 `low_voltage` / `high_voltage` / `voltage_unavailable` 与 `high_temperature` / `temperature_unavailable`。
+- `inputReleased` 只记录监护进程是否确认 Farm 已无活动输入。确认失败时保留停止警告和保护读数。两种情况下 `pilot.released` 均为假，仍需现场检查及重新授权。下次接管清除状态上的快照，已有日志按原窗口保留。旧版没有快照，客户端不从实时读数补推。
+
+#### v3 和 v4 手柄按键
 
 Y 在本地切换摇杆模式，下次有摇杆输入时才发送相应模式。LT 按住持续叫，对应 `drive` 的 `call`。RT 短叫，对应 `action` 的 `Chirp`。两键均要求已回位。
 
-下表的新增按键要求 `data.confirm=true`，并受[当前状态](../bridge/internal/zero/pad.go)与[模型、绑定检查](../bridge/internal/zero/buttons.go)限制。技能需要已回位、已启用步行、有效的扭矩与 IMU 反馈、对应能力和已载入模型。A、RB、方向下和 X 在开始时还要核对 `pad.bindings`。只有已回位且已关闭步行时可用 Select。回执只确认输入，动作完成、扭矩状态和关机结果仍需现场核实。
+下表的新增按键要求 `data.confirm=true`，并受[当前状态](../bridge/internal/zero/pad.go)与[模型、绑定检查](../bridge/internal/zero/buttons.go)限制。技能需要已回位、已启用步行、有效的扭矩与 IMU 反馈、对应能力和已载入模型。A、X、LB、RB 和方向下在开始时还要核对 `pad.bindings`。只有已回位且已关闭步行时可用 Select。回执只确认输入，动作完成、扭矩状态和关机结果仍需现场核实。
 
 | 操作 | `data.value` 和行为 |
 | --- | --- |
-| `action` | A 捡拾 `ground_pick`、RB 右踢 `kick_right`、方向下坐起切换 `sit_toggle`。Select 确认卸力 `torque_off` 后结束授权 |
+| `action` | A 捡拾 `ground_pick`、LB 左踢 `kick_left`（仅 v4）、RB 右踢 `kick_right`、方向下起坐切换 `sit_toggle`。Select 确认卸力 `torque_off` 后结束授权 |
 | `drive` | X 持续翻滚 `roulade`、方向左装死 `play_dead`、Select 持续按住 2 秒请求关机 `power_hold`。首帧带 `enable=true`，续帧带 `enable=false`，续帧不能启动动作。回中结束连续输入 |
 
-捡拾、右踢、起坐、翻滚和装死只能在明确收到未跌倒、未被抱起的反馈后启动。持续翻滚允许动作中的倾倒，但检测到被抱起或缺少姿态标志时结束授权。装死由方向左短按触发，随后按原中控回执维持约 5.2 秒的零速输入。此时姿态变化不会触发第二次按键。
+自 0.3.1 起，独立监护进程只允许以下两种固定的本机 `action=skill` 请求。客户端无法指定任意技能。监护进程仅通过 `robotd` 套接字查询绑定，动作经原装中控发出。
+
+- 起坐要求 `sitstand` 模型。若 `dpad_down` 明确绑定 `sit_toggle`，沿用 WebPad 方向下按键。仅当原机恰好报告 A、B、X、Y、LB、RB 六项绑定、缺少方向下时，核对技能目录中唯一的内置 `sit_toggle`，通过原装中控请求该技能。
+- 左踢要求 LB 明确绑定 `kick_left`、该技能在目录中唯一且模型就绪。原装 WebPad 不接受 LB 帧，因此通过原装中控请求 `kick_left`。
+
+在空闲会话中，若模型、绑定或技能检查在发送输入前失败，返回 `rejected`，保留会话和原空闲期限，不自动重试。输入或释放回执不确定时仍结束会话并锁定驾驶。单击释放已确认后，Bridge 最多保留 350 ms 来识别释放前开始采样的自身输入。新采样若仍显示占用，会立即结束授权。
+
+捡拾、左右踢、起坐、翻滚和装死只能在明确收到未跌倒、未被抱起的反馈后启动。坐姿下仅允许起坐技能。持续翻滚允许动作中的倾倒，但检测到被抱起或缺少姿态标志时结束授权。装死仅在本人确认机身站立静止时使用。方向左短按触发后，按原中控回执维持约 5.2 秒的零速输入。此时姿态变化不会触发第二次按键。
 
 装死中断可能导致卸力。装死、卸力和关机均须现场确认并扶稳鸭子。取消关机长按时释放本次输入，避免合成一次短按卸力。B、Home、双击 Y、滚轮模式和按下摇杆等实体专用或未绑定功能不发送到实机。
 
