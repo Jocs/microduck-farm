@@ -1,4 +1,5 @@
 """Create the native dependency inventory from locked Cargo metadata and Go's ARM64 build graph."""
+import argparse
 import gzip
 import hashlib
 import json
@@ -10,12 +11,16 @@ import tomllib
 
 root = Path(__file__).resolve().parent.parent
 os.chdir(root)
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--macos", type=Path, metavar="FILE",
+                    help="write combined macOS, embedded Bridge and UI notices to FILE only")
+args = parser.parse_args()
 evidence = Path("docs/evidence")
-evidence.mkdir(exist_ok=True, parents=True)
 artifacts = Path("artifacts")
-artifacts.mkdir(exist_ok=True)
 target_list = ["aarch64-apple-darwin", "aarch64-apple-ios", "aarch64-apple-ios-sim",
                "x86_64-pc-windows-gnu", "x86_64-pc-windows-msvc", "aarch64-linux-android"]
+if args.macos:
+    target_list = ["aarch64-apple-darwin"]
 texts = {}
 entries = {}
 
@@ -106,10 +111,11 @@ for p, targets in graph.values():
         "sha256:" + checks[(name, ver)])
 
 target = ["linux/arm64"]
-add("WebView2 SDK loader", "1.0.3800.47", "windows",
-    {note(Path("docs/attribution/WebView2-" + kind + ".txt")) for kind in ("LICENSE", "NOTICE")},
-    ["x86_64-pc-windows-gnu", "x86_64-pc-windows-msvc"],
-    source="https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47")
+if not args.macos:
+    add("WebView2 SDK loader", "1.0.3800.47", "windows",
+        {note(Path("docs/attribution/WebView2-" + kind + ".txt")) for kind in ("LICENSE", "NOTICE")},
+        ["x86_64-pc-windows-gnu", "x86_64-pc-windows-msvc"],
+        source="https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47")
 goroot = Path(cli("go", "env", "GOROOT", cwd="bridge"))
 add("Go standard library", cli("go", "env", "GOVERSION", cwd="bridge"), "toolchain",
     {note(goroot / "LICENSE"), note(goroot / "PATENTS")}, target, source="https://go.dev/")
@@ -127,13 +133,18 @@ for line in sorted(set(mods.splitlines())):
 ordered = [entries[k] for k in sorted(entries)]
 index = dict(scope="ARM64 Linux Bridge dependencies and Cargo dependency graphs including build tools. Target inclusion is not a build result.",
              targets=target_list+target, packages=ordered)
-evidence.joinpath("native-inventory.json").write_text(json.dumps(index, indent=2) + "\n")
 output = ["MicroDuck Farm · native dependency notices", index["scope"]]
 for p in ordered:
     output.append(" ".join([p["name"], p["version"], p["declared"] or "", p["source"] or "", " ".join(p["notices"])]))
 for k in sorted(texts):
     output.append("\n" + "=" * 64 + "\n" + k + "\n\n" + texts[k])
 buf = ("\n".join(output) + "\n").encode()
-artifacts.joinpath("THIRD-PARTY-NATIVE.txt").write_bytes(buf)
-evidence.joinpath("THIRD-PARTY-NATIVE.txt.gz").write_bytes(gzip.compress(buf, mtime=0))
+if args.macos:
+    args.macos.write_bytes(Path("public/notices.txt").read_bytes() + b"\n\n" + buf)
+else:
+    evidence.mkdir(exist_ok=True, parents=True)
+    artifacts.mkdir(exist_ok=True)
+    evidence.joinpath("native-inventory.json").write_text(json.dumps(index, indent=2) + "\n")
+    artifacts.joinpath("THIRD-PARTY-NATIVE.txt").write_bytes(buf)
+    evidence.joinpath("THIRD-PARTY-NATIVE.txt.gz").write_bytes(gzip.compress(buf, mtime=0))
 print(len(entries), "inventory entries,", len(texts), "distinct notices")

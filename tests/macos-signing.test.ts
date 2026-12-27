@@ -33,6 +33,16 @@ codesign() {
 }
 ditto() { if [ "$1" = -c ]; then touch "$5"; else mkdir -p "$2"; fi; }
 shasum() { :; }
+python3() {
+  case "$1 $2" in
+    'scripts/macos-release.py v1.2.3')
+      if [ "$3" = --check ]; then return 0; fi
+      [[ "$3" = --app && -s "$4/Contents/Resources/THIRD-PARTY-NOTICES.txt" ]] && echo packaged ;;
+    'scripts/native-notices.py --macos')
+      mkdir -p "$(dirname "$3")" && echo notices > "$3" ;;
+    *) return 1 ;;
+  esac
+}
 `
 
 test('Mac signing preserves the previous app on identity errors and hides signer details', () => {
@@ -49,7 +59,8 @@ test('Mac signing preserves the previous app on identity errors and hides signer
         mkdirSync(target, { recursive: true })
         writeFileSync(join(target, 'previous'), 'original')
       }
-      const result = spawnSync('bash', ['-c', mock + script], {
+      const args = mode === 'release' ? ['--release', 'v1.2.3'] : []
+      const result = spawnSync('bash', ['-c', mock + script, 'macos.sh', ...args], {
         cwd,
         encoding: 'utf8',
         env: {
@@ -75,7 +86,9 @@ test('Mac signing preserves the previous app on identity errors and hides signer
         }
         assert.match(output, errors[mode])
       }
-      if (!expected && prior) assert.equal(readFileSync(join(target, 'previous'), 'utf8'), 'original')
+      if (mode === 'release') assert.match(output, /packaged/)
+      if ((!expected || mode === 'release') && prior)
+        assert.equal(readFileSync(join(target, 'previous'), 'utf8'), 'original')
       if (expected === '-') assert.match(output, /ad hoc signing/)
     } finally {
       rmSync(cwd, { force: true, recursive: true })
@@ -94,4 +107,5 @@ test('Mac signing preserves the previous app on identity errors and hides signer
   check('changed', '', true)
   check('single', '-', true, '-')
   check('denied', '-', false, '', 'true')
+  check('release', '-', true, 'Apple Development: Private')
 })

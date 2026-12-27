@@ -14,6 +14,12 @@ signing_error() {
 # Never pick between multiple developers, print certificate details, or silently
 # replace a development-signed app with an ad hoc build.
 identity=${FARM_MAC_SIGN_IDENTITY:-}
+release_tag=''
+if [ "${1:-}" = --release ]; then
+  release_tag=${2:?Usage: pnpm run build:mac --release vX.Y.Z}
+  python3 scripts/macos-release.py "$release_tag" --check
+  identity=-
+fi
 previous_requirement=''
 if [ -z "$identity" ]; then
   if [ -e "$target" ]; then
@@ -56,10 +62,19 @@ mkdir -p artifacts/macos .work
 temp=$(mktemp -d ".work/mac-package.XXXXXXXX")
 trap 'rm -rf "$temp"' EXIT
 ditto "$source_app" "$temp/MicroDuck Farm.app"
+if [ -n "$release_tag" ]; then
+  # Bundle both sets of notices before signing, without updating docs/evidence.
+  python3 scripts/native-notices.py --macos "$temp/MicroDuck Farm.app/Contents/Resources/THIRD-PARTY-NOTICES.txt"
+fi
 codesign --force --sign "$identity" --timestamp=none "$temp/MicroDuck Farm.app" 2>/dev/null ||
   signing_error 'Signing failed. Check certificate validity and private key access.'
 codesign --verify --strict --deep "$temp/MicroDuck Farm.app" 2>/dev/null ||
   signing_error 'The new app did not pass signature verification.'
+if [ -n "$release_tag" ]; then
+  # A release must never replace a developer's local app or its ZIP.
+  python3 scripts/macos-release.py "$release_tag" --app "$temp/MicroDuck Farm.app"
+  exit 0
+fi
 if [ -n "$previous_requirement" ]; then
   codesign --verify -R "=$previous_requirement" "$temp/MicroDuck Farm.app" 2>/dev/null ||
     signing_error 'New signing identity does not match the previous local build.'

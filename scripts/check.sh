@@ -50,6 +50,7 @@ run_local_acceptance() {
   pnpm test | tee .work/check-device.log
   node scripts/test-evidence.mjs device
   python3 tests/android-config.py
+  python3 tests/macos-release.py
   pnpm build
   bash scripts/bridge.sh
   bash scripts/peers.sh
