@@ -23,7 +23,7 @@ awk -v file="$file" '$2 == file' SHA256SUMS | shasum -a 256 -c -
 
 ## 维护者发布流程
 
-[Release macOS](../.github/workflows/release-macos.yml) 只在新推送正式版本标签 `vX.Y.Z` 时发布。普通分支、PR、预发布标签和移动已有标签都不会发布。该流程只发布 Mac 客户端，不部署网站或操作硬件。
+[Release macOS](../.github/workflows/release-macos.yml) 在新推送正式版本标签 `vX.Y.Z` 时自动发布。普通分支、PR、预发布标签和移动已有标签都不会自动发布。该流程只发布 Mac 客户端，不部署网站或操作硬件。
 
 ### 1. 准备版本
 
@@ -61,5 +61,6 @@ git push origin "refs/tags/$tag"
 ### 失败与重试
 
 - 临时网络或 runner 故障可在原运行页选择 **Re-run failed jobs**。中间产物保留 7 天，过期后请重跑全部任务。
+- 如果只需修复工作流，修复合入 `main` 后可运行 `gh workflow run release-macos.yml --ref main -f tag=v0.1.0` 重试尚未发布的标签。此操作使用 `main` 上的工作流，检出原标签的代码，重新执行所有发布检查。通过后会立即发布，无需移动标签。
 - 版本不匹配或代码需要修复时，提交修复并使用新的版本号和标签。不要强推或复用已经发布的标签。
 - 若上传中断，先检查 Releases 中是否已有草稿或已发布版本。核实并清理未完成的草稿后再重试。流程不会覆盖已有发布。已发布版本需要纠正时，请发布新的补丁版本。
