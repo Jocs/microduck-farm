@@ -743,3 +743,25 @@ test('Soccer needs an explicit local sandbox claim and cannot be injected into a
   assert.equal(r.d.mode, '')
   assert.deepEqual(r.d.vel, zero())
 })
+
+test('virtual gamepad gestures run only in a walking simulator with an on-site operator', () => {
+  for (const [value, duration] of [
+    ['Forward roll', 1000],
+    ['Ground pick', 2800],
+    ['Play dead', 5200],
+  ] as const) {
+    const r = rig()
+    assert.equal(r.send('action', { value }).stage, 'rejected')
+    r.take()
+    r.ok('walk', { enable: false })
+    assert.equal(r.send('action', { value }).stage, 'rejected')
+    r.ok('walk', { enable: true })
+    r.ok('action', { value })
+    r.run(duration / 2)
+    assert.equal(r.d.action, value)
+    assert.ok(Math.abs(r.d.pose.lean) + Math.abs(r.d.pose.roll) > 25)
+    r.run(duration / 2 + 180)
+    assert.equal(r.d.action, '')
+    assert.ok(Math.abs(r.d.pose.lean) + Math.abs(r.d.pose.roll) < 2)
+  }
+})

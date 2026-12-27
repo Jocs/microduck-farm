@@ -2,6 +2,7 @@ import { kickOff, playFootball } from './football'
 import { actionMs, bodyMotion, gesture } from './motion'
 import {
   actions,
+  padActions,
   clamp,
   failures,
   homeDegrees,
@@ -549,11 +550,12 @@ export class Device {
       return no('Open live video to drive')
     if (d.action) return no('Action in progress')
     if (op === 'action') {
-      const act = actions.find((v) => v === a.value)
+      const padAction = padActions.find((v) => v === a.value)
+      const act = padAction ?? actions.find((v) => v === a.value)
       if (!act || d.mode || moving(d)) return no('Stop moving and exit the current mode')
       if (!s.near && !['Chirp', 'Nod'].includes(act)) return no('On-site action only')
       if (!d.home && !['HOME', 'Chirp'].includes(act)) return no('Return HOME first')
-      if (act.startsWith('Kick') && !d.walk) return no('Enable walking first')
+      if ((padAction || act.startsWith('Kick')) && !d.walk) return no('Enable walking first')
       if ((act === 'Sit' && d.sitting) || (act === 'Stand' && !d.sitting)) {
         return ok(act + ' complete')
       }
@@ -865,7 +867,8 @@ export class Device {
       p.shift[axis] += (body[axis] / 100 - p.shift[axis]) * response
       if (Math.abs(p.shift[axis]) < 0.00001) p.shift[axis] = 0
     }
-    p.lean = d.fall ? 69 : p.lean + (body.lean - p.lean) * response
+    // Follow the shortest rotation across the wrap at 180° in a forward roll.
+    p.lean = d.fall ? 69 : angle(p.lean + angle(body.lean - p.lean) * response)
     p.roll = d.fall ? -16 : p.roll + (body.roll - p.roll) * response
     const singing = d.choir && d.choir.count > 1 && d.now >= d.choir.start
     const music = d.choir ? ((d.now - d.choir.start) / beatMs) * Math.PI : 0
@@ -882,8 +885,13 @@ export class Device {
     // Convert the simulated camera direction to the two pitch hinges followed by yaw.
     // The camera looks right for positive yaw. Servo 32 turns left for positive angles.
     // Sit/stand already includes the neck's response to trunk pitch.
-    const lean = (d.sitting || d.action === 'Sit') && this.targetPitch === undefined ? 0 : p.lean
-    const head = d.fall ? lookJoints(0, 0) : lookJoints(yaw, pitch, lean, p.roll)
+    const lean =
+      padActions.some((act) => act === d.action) ||
+      ((d.sitting || d.action === 'Sit') && this.targetPitch === undefined)
+        ? 0
+        : p.lean
+    const head =
+      d.fall || d.action === 'Play dead' ? lookJoints(0, 0) : lookJoints(yaw, pitch, lean, p.roll)
     const targets: Record<number, number> = {
       ...body.joints,
       30: head[30] + body.neck,

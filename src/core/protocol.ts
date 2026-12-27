@@ -15,6 +15,7 @@ export const homeDegrees: Readonly<Record<number, number>> = Object.fromEntries(
 )
 export const jointName = (id: number) => jointById[id]?.name ?? '—'
 export const actions = ['Sit', 'Stand', 'Chirp', 'Nod', 'Kick left', 'Kick right', 'HOME'] as const
+export const padActions = ['Ground pick', 'Forward roll', 'Play dead'] as const
 export const modes = ['Explore', 'Laser', 'Person', 'Football'] as const
 export const failures = [
   'Network loss',
@@ -73,7 +74,7 @@ export const operations = [
   'restart',
 ] as const
 export type Operation = (typeof operations)[number]
-export type Action = (typeof actions)[number]
+export type Action = (typeof actions)[number] | (typeof padActions)[number]
 export type Mode = (typeof modes)[number]
 export type Failure = (typeof failures)[number]
 export type Skin = 'pip' | 'echo' | 'dot'
@@ -117,6 +118,8 @@ export type Receipt = {
 export type Joint = {
   id: number
   actual: number | null
+  rpm?: number | null
+  currentMa?: number | null
   target: number | null
   temp: number | null
   volt: number | null
@@ -163,6 +166,7 @@ export type Duck = {
   now: number
   sampled: number
   frame: number
+  camera?: 'off' | 'opening' | 'on' | 'failed'
   fps: number | null
   hz: number | null
   uptime: number
@@ -182,6 +186,8 @@ export type Duck = {
   pilot?: {
     enrolled: boolean
     originalDrive?: boolean
+    gamepad?: boolean
+    padSkills?: string[]
     /** Added only by the native Mac client. Does not authorize a claim. */
     quickConfirm?: boolean
     blocked: string
@@ -189,7 +195,7 @@ export type Duck = {
     released?: boolean
     completed?: string
     pending: '' | 'home' | 'walk' | 'hold'
-    input: '' | 'drive' | 'head' | 'call'
+    input: '' | 'drive' | 'head' | 'call' | 'roulade' | 'play_dead' | 'power_hold'
     remainingMs: number
   }
   torque: boolean
@@ -198,6 +204,10 @@ export type Duck = {
   volts: number | null
   hottest: number | null
   joints: Joint[]
+  /** robotd feedback uses a separate clock sample from the mobile status summary. */
+  feedback?: boolean
+  tiltAt?: number | null
+  safetyReported?: boolean
   imu: boolean | null
   headImu: boolean | null
   tof: number[] | null
@@ -238,6 +248,8 @@ export type Profile = {
   lastSeen: number
   level: 'owner' | 'guest' | 'native'
   link: 'local' | 'sandbox' | 'bridge'
+  /** Local display preference in clockwise degrees, never sent to the duck. */
+  cameraRotation?: 0 | 90 | 180 | 270
 }
 export type Notice =
   | { type: 'pending'; claim: string; label: string; expires: number }
@@ -387,6 +399,7 @@ export function diagnostics(
       bridge: redact(d.bridge),
       motionReport: report,
       hz: d.hz,
+      cpuTemp: d.cpuTemp,
       volts: d.volts,
       hottest: d.hottest,
       alert: redact(d.fault),

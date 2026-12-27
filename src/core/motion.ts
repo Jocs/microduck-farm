@@ -12,6 +12,9 @@ export const actionMs: Record<Action, number> = {
   'Kick right': kickMs,
   Nod: 800,
   Chirp: 510,
+  'Ground pick': 2800,
+  'Play dead': 5200,
+  'Forward roll': 1000,
 }
 
 // Shape-preserving cubic interpolation. Adjacent segments share a velocity,
@@ -113,6 +116,33 @@ export function bodyMotion(d: Duck, phase: number, stride: number) {
     leg(joints, 1, angles)
     leg(joints, -1, angles)
     return { ...body, forward, up, lean, neck, nod }
+  }
+  // Simulator-only gestures, never sent to a servo. Tuck both legs before
+  // rotating the body. Lead the return to standing with the neck.
+  if (d.action === 'Ground pick' || d.action === 'Play dead' || d.action === 'Forward roll') {
+    const t = clamp(ms / actionMs[d.action], 0, 1)
+    const ease = (x: number) => (1 - Math.cos(Math.PI * clamp(x, 0, 1))) / 2
+    const rolling = d.action === 'Forward roll'
+    const crouch = rolling ? ease(t * 4) * ease((1 - t) * 4) : ease(t * 3) * ease((1 - t) * 3)
+    const pick = d.action === 'Ground pick'
+    const legs = [
+      0,
+      home[0] * (1 - crouch),
+      home[1] + (pick ? 8 : 19) * crouch,
+      home[2] - (pick ? 62 : 84) * crouch,
+      home[3] + (pick ? 12 : 38) * crouch,
+    ]
+    leg(joints, 1, legs)
+    leg(joints, -1, legs)
+    return {
+      ...body,
+      up: -49 * crouch,
+      forward: (pick ? 28 : 0) * crouch,
+      lean: rolling ? 360 * ease((t - 0.1) / 0.8) : pick ? 44 * crouch : 0,
+      roll: !pick && !rolling ? 86 * ease(t * 5) * ease((1 - t) * 5) : 0,
+      neck: (rolling ? -58 : pick ? -40 : -16) * crouch,
+      nod: (rolling ? 42 : pick ? 14 : -20) * crouch,
+    }
   }
   if (d.action === 'Kick left' || d.action === 'Kick right' || d.soccer?.swing) {
     const side = d.action === 'Kick left' || d.soccer?.foot === 'left' ? -1 : 1
