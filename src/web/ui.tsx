@@ -92,24 +92,35 @@ export function Dialog({
 }
 export function Stop({ farm, before }: { farm: Farm; before?: () => void }) {
   const tr = useTranslation()
+  const readOnly = farm.duck?.simulated === false && !farm.owns
   return (
     <button
       className="stop"
-      title={tr('End Farm activity and request hold. This cannot stop external control.')}
+      disabled={readOnly}
+      title={tr(
+        readOnly
+          ? 'Use the original console to stop.'
+          : farm.duck?.simulated === false
+            ? 'Release Farm input. Verify the duck has stopped on site.'
+            : 'End Farm activity and request hold. This cannot stop external control.',
+      )}
       onClick={() => {
         before?.()
         void farm.send('stop')
       }}
     >
       <OctagonX size={20} />
-      {tr('Stop')}
+      {tr(readOnly ? 'Stop unavailable' : 'Stop')}
     </button>
   )
 }
 export function Feedback({ farm }: { farm: Farm }) {
   const tr = useTranslation()
   const r = farm.notices.get(farm.current)
-  const pending = r?.stage === 'requested' || r?.stage === 'accepted'
+  const pending =
+    r?.stage === 'requested' ||
+    (r?.stage === 'accepted' &&
+      !(farm.localPilot() && r.reason === 'Input accepted by the original console.'))
   const warn = r?.stage === 'rejected' || r?.stage === 'unknown'
   const Icon = pending ? LoaderCircle : warn ? TriangleAlert : Check
   return (

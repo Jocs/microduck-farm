@@ -5,6 +5,9 @@ import { APIError, base, isNative, native, unit } from './api'
 export type PathInfo = {
   state: string
   route: string
+  onsiteMac?: boolean
+  /** Local Mac UI only. Never read an address from a duck status or save it in the profile. */
+  consoleUrl?: string
   delay: number | null
   frameReceived: number
   videoAt: number
@@ -31,6 +34,13 @@ export function pathInfo(local = false): PathInfo {
   }
 }
 type Notify = (n: Notice) => void
+
+// Bridge sleeps 650 ms between snapshots. Aim just after the next sample,
+// instead of waiting a full interval on top of the age of the cached one.
+export function lanPollDelay(age: number) {
+  return age > 0 && age < 1000 ? Math.max(150, 720 - age) : 720
+}
+
 /** Browser tokens stay in scoped HttpOnly cookies. Native authentication stays in Rust. */
 export class Transport {
   private ws?: WebSocket
@@ -47,6 +57,7 @@ export class Transport {
   private authenticated = 0
   private received = 0
   private lanSession = ''
+  private sendingFrame = ''
   private wantsVideo = false
   private stream: MediaStream | null = null
   info = pathInfo()
@@ -68,32 +79,39 @@ export class Transport {
     const id = this.profile.id
     try {
       if (isNative() && !this.demo) {
-        const packet = await native<{ available: boolean; session: string }>('local_open', { id }).catch(
-          () => null,
-        )
+        const packet = await native<
+          ({ available: true; session: string; consoleUrl?: string | null } | { available: false }) & {
+            onsiteMac?: boolean
+          }
+        >('local_open', { id }).catch(() => null)
         if (this.closed || this.incarnation !== i) return
+        this.info.onsiteMac = packet?.onsiteMac === true
         if (packet?.available) {
           this.authenticated = i
           this.retries = 0
           this.lanSession = packet.session
           this.info.route = 'Authenticated LAN'
+          if (this.info.onsiteMac && this.profile.level === 'native' && packet.consoleUrl)
+            this.info.consoleUrl = packet.consoleUrl
           this.update('Connected')
           this.notify({ type: 'connected', session: packet.session })
-          let polling = false
           const poll = async () => {
-            if (polling) return
-            polling = true
+            if (this.closed || this.incarnation !== i) return
             try {
               const notice = await native<Notice>('local_status', { id })
-              if (this.incarnation === i) this.notify(notice)
+              if (this.closed || this.incarnation !== i) return
+              const age = notice.type === 'state' ? notice.duck.now - notice.duck.sampled : 0
+              const piloting = notice.type === 'state' && notice.duck.pilot?.enrolled
+              this.timeoutTimer = window.setTimeout(
+                () => void poll(),
+                piloting ? (notice.duck.owner ? 85 : 220) : lanPollDelay(age),
+              )
+              this.notify(notice)
             } catch {
               if (this.incarnation === i) this.retry('Local link lost')
-            } finally {
-              polling = false
             }
           }
           void poll()
-          this.statsTimer = window.setInterval(() => void poll(), 720)
           return
         }
       }
@@ -307,12 +325,20 @@ export class Transport {
     }
     if (this.info.route === 'Authenticated LAN') {
       const i = this.incarnation
+      // Do not queue a trail of nonzero stick positions behind a slow LAN
+      // request. A neutral or stop can always overtake an outstanding frame.
+      const frame = c.op === 'drive' && Object.values(c.data).some(Boolean)
+      if (this.sendingFrame && (frame || c.op === 'pulse')) return true
+      if (frame) this.sendingFrame = c.id
       void native<Notice>('local_intent', { id: this.profile.id, command: c })
         .then((notice) => {
           if (i === this.incarnation) this.notify(notice)
         })
         .catch(() => {
           if (i === this.incarnation) this.retry('Local connection unavailable')
+        })
+        .finally(() => {
+          if (this.sendingFrame === c.id) this.sendingFrame = ''
         })
       return true
     }
@@ -346,6 +372,7 @@ export class Transport {
   }
   private teardown() {
     ++this.incarnation
+    delete this.info.consoleUrl
     clearTimeout(this.timeoutTimer)
     clearTimeout(this.retryTimer)
     this.stopMedia()

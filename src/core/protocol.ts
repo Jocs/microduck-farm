@@ -124,6 +124,18 @@ export type Joint = {
   torque: boolean | null
 }
 export type Motion = { x: number; y: number; turn: number; yaw: number; pitch: number }
+const behaviors = ['none', 'explore', 'laser', 'person', 'soccer'] as const
+const inputModes = ['drive', 'head', 'body', 'ai', 'maintenance', 'idle'] as const
+/** Optional readback from the original console, never a motion receipt. */
+export type MotionReport = {
+  homed: boolean | null
+  policyEnabled: boolean | null
+  controlled: boolean | null
+  gamepad: boolean | null
+  active: (typeof behaviors)[number] | ''
+  input: (typeof inputModes)[number] | ''
+  sourceAgeMs: number
+}
 export type Point = { x: number; z: number; h: number }
 export type Pad = 'None' | 'Slow flash' | 'Fast flash' | 'Found' | 'Bluetooth' | 'HID' | 'Ready' | 'Saved'
 export type VectorState = {
@@ -166,6 +178,20 @@ export type Duck = {
   viewers: string[]
   walk: boolean
   home: boolean
+  motionReport?: MotionReport | null
+  pilot?: {
+    enrolled: boolean
+    originalDrive?: boolean
+    /** Added only by the native Mac client. Does not authorize a claim. */
+    quickConfirm?: boolean
+    blocked: string
+    notice: string
+    released?: boolean
+    completed?: string
+    pending: '' | 'home' | 'walk' | 'hold'
+    input: '' | 'drive' | 'head' | 'call'
+    remainingMs: number
+  }
   torque: boolean
   sitting: boolean
   ready: boolean
@@ -293,6 +319,37 @@ export function redact(s: string) {
       '[redacted]',
     )
 }
+// Preserve unknown values and the age of the original servo sample. Never
+// forward arbitrary status fields to the UI or diagnostic exports.
+export function readMotion(d: Duck, age = d.now - d.sampled): MotionReport | null {
+  const m = d.motionReport
+  if (
+    !m ||
+    d.simulated ||
+    !d.online ||
+    !d.service ||
+    d.app !== '1.0.377' ||
+    !/(?:^|-)control\.141$/.test(d.firmware) ||
+    d.phase !== 'control' ||
+    !Number.isFinite(age) ||
+    age < 0 ||
+    !Number.isFinite(m.sourceAgeMs) ||
+    m.sourceAgeMs < 0 ||
+    age + m.sourceAgeMs > 1000
+  )
+    return null
+  const flag = (x: unknown) => (typeof x === 'boolean' ? x : null)
+  return {
+    homed: flag(m.homed),
+    policyEnabled: flag(m.policyEnabled),
+    controlled: flag(m.controlled),
+    gamepad: flag(m.gamepad),
+    active: behaviors.find((v) => m.active === v) ?? '',
+    input: inputModes.find((v) => m.input === v) ?? '',
+    sourceAgeMs: m.sourceAgeMs,
+  }
+}
+
 export function diagnostics(
   d: Duck,
   link?: {
@@ -306,6 +363,7 @@ export function diagnostics(
   },
   sampleAge = d.now - d.sampled,
 ) {
+  const report = d.simulated ? undefined : readMotion(d, sampleAge)
   return JSON.stringify(
     {
       format: 1,
@@ -327,11 +385,15 @@ export function diagnostics(
       firmware: redact(d.firmware),
       app: redact(d.app),
       bridge: redact(d.bridge),
+      motionReport: report,
       hz: d.hz,
       volts: d.volts,
       hottest: d.hottest,
       alert: redact(d.fault),
-      controller: redact(d.external) || (d.owner ? 'Farm' : 'None'),
+      controller:
+        !d.online || (d.motionReport !== undefined && report === null)
+          ? 'Unknown'
+          : redact(d.external) || (d.owner ? 'Farm' : 'None'),
       joints: d.joints.map(({ id, actual, target, temp, volt, at, torque }) => ({
         id,
         actual,

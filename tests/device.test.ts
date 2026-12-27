@@ -14,6 +14,7 @@ import {
   jointById,
   jointIds,
   modes,
+  readMotion,
   zero,
 } from '../src/core/protocol'
 const pilot: Role = { session: 'desk', near: true, manager: true, sandbox: true }
@@ -46,6 +47,104 @@ function rig(id = 'Pip') {
   }
   return { unit, d: unit.d, send, ok, run, take, joint }
 }
+test('V377 reports expire on the original sample clock and never infer a stop', () => {
+  const { d } = rig()
+  const report = {
+    homed: true,
+    policyEnabled: false,
+    controlled: false,
+    gamepad: false,
+    input: 'drive',
+    active: 'none',
+    sourceAgeMs: 220,
+  } as const
+  Object.assign(d, {
+    simulated: false,
+    app: '1.0.377',
+    firmware: 'build-control.141',
+    phase: 'control',
+    bridge: '0.1.1',
+    motionReport: report,
+  })
+  assert.deepEqual(readMotion(d, 780), report)
+  for (const age of [-1, 781, NaN, Infinity]) assert.equal(readMotion(d, age), null)
+  for (const patch of [
+    { online: false },
+    { simulated: true },
+    { service: false },
+    { firmware: 'control.1410' },
+    { app: 'V340' },
+    { phase: 'boot' },
+    { motionReport: undefined },
+    { motionReport: null },
+  ]) {
+    assert.equal(readMotion({ ...d, ...patch }, 0), null)
+  }
+  for (const sourceAgeMs of [-1, Infinity, NaN])
+    assert.equal(readMotion({ ...d, motionReport: { ...report, sourceAgeMs } }, 0), null)
+  Object.assign(d, {
+    external: 'Original console',
+    motionReport: {
+      ...report,
+      extra: 'private-model-path',
+      active: 'unexpected',
+      input: 'unknown-mode',
+      gamepad: 0,
+      policyEnabled: 'false',
+    },
+  })
+  const link = {
+    route: 'Authenticated LAN',
+    state: 'Connected',
+    failure: '',
+    delay: 5,
+    relayPercent: null,
+    bitrate: 0,
+    since: Date.now(),
+    consoleUrl: 'http://192.168.222.234:8091/',
+  }
+  const out = JSON.parse(diagnostics(d, link, 50))
+  assert.deepEqual(out.motionReport, {
+    ...report,
+    active: '',
+    input: '',
+    gamepad: null,
+    policyEnabled: null,
+  })
+  assert.doesNotMatch(
+    JSON.stringify(out),
+    /private-model-path|unexpected|unknown-mode|192\.168|consoleUrl/,
+  )
+  const expired = JSON.parse(diagnostics(d, undefined, 800))
+  assert.equal(expired.motionReport, null)
+  assert.equal(expired.controller, 'Unknown')
+})
+test('simulator separates HOME, explicit walk enable, centering, hold and stop', () => {
+  const a = rig()
+  a.take()
+  const home = a.ok('action', { value: 'HOME' })
+  a.run(1000)
+  assert.equal(a.ok('query', { value: home.id }).stage, 'executed')
+  assert.equal(a.d.home, true)
+  assert.equal(a.d.walk, false)
+  assert.equal(a.send('drive', { y: 1 }).stage, 'rejected')
+  for (let i = 0; i < 2; i++) a.ok('walk', { enable: true })
+  a.ok('drive', { y: 1 })
+  assert.ok(a.d.vel.y > 0)
+  a.ok('drive', {})
+  assert.deepEqual(a.d.vel, zero())
+  assert.equal(a.d.walk, true)
+  assert.equal(a.d.owner, pilot.session)
+  for (let i = 0; i < 2; i++) a.ok('walk', { enable: false })
+  assert.equal(a.d.walk, false)
+  assert.equal(a.d.torque, true)
+  a.ok('walk', { enable: true })
+  a.ok('drive', { x: 1 })
+  a.ok('stop')
+  assert.deepEqual(a.d.vel, zero())
+  assert.equal(a.d.owner, '')
+  assert.equal(a.send('drive', { y: 1 }).stage, 'rejected')
+})
 test('03 stable id, independent peers, restart clears commands', () => {
   const a = rig(),
     b = rig('Echo')

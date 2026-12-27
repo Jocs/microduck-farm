@@ -1,6 +1,6 @@
-import { hasLiveFrame } from '../core/frame-age'
-import { DeviceClock } from '../core/clock'
 import { useSyncExternalStore } from 'react'
+import { DeviceClock } from '../core/clock'
+import { hasLiveFrame } from '../core/frame-age'
 import {
   type Args,
   command,
@@ -9,11 +9,12 @@ import {
   type Operation,
   type Profile,
   type Receipt,
+  readMotion,
   type Skin,
   uid,
 } from '../core/protocol'
-import { api, unit, type Ticket, type Invitation, isNative, native } from './api'
-import { Transport, type PathInfo, pathInfo } from './transport'
+import { api, type Invitation, isNative, native, type Ticket, unit } from './api'
+import { type PathInfo, pathInfo, Transport } from './transport'
 
 const storeKey = (demo: boolean) => (demo ? 'farm.sandbox.1' : 'farm.devices.1')
 const freshId = () => uid().replaceAll('-', '')
@@ -123,6 +124,72 @@ export class Farm {
   }
   get owns() {
     return !!this.sid && this.duck?.owner === this.sid
+  }
+  get releasing() {
+    const d = this.duck
+    return !!d && this.owns && !!this.ending(this.current, d)
+  }
+  localPilot(id = this.current) {
+    const d = this.ducks.get(id)
+    return (
+      !this.demo &&
+      isNative() &&
+      d?.simulated === false &&
+      d.pilot?.enrolled === true &&
+      this.info(id).onsiteMac === true &&
+      this.info(id).route === 'Authenticated LAN' &&
+      this.profiles.some((p) => p.id === id && p.level === 'native' && p.link === 'bridge')
+    )
+  }
+  canConfirmStop() {
+    const d = this.duck
+    if (
+      !d ||
+      !this.localPilot() ||
+      !this.blocked.has(d.id) ||
+      d.owner ||
+      d.pilot?.input ||
+      d.pilot?.pending
+    )
+      return false
+    const m = readMotion(d, this.age())
+    return m?.controlled === false && m.active === 'none' && m.gamepad === false
+  }
+  confirmStopObservation() {
+    if (!this.canConfirmStop()) return
+    this.blocked.delete(this.current)
+    this.notices.delete(this.current)
+    this.emit()
+  }
+  async authorizePilot(signal: AbortSignal, quick = false) {
+    const id = this.current,
+      session = this.sid,
+      generation = this.activeDuck.gen,
+      originalDrive = this.duck?.pilot?.originalDrive === true
+    const ready = () =>
+      !signal.aborted &&
+      !this.stopped &&
+      !this.suspended &&
+      !document.hidden &&
+      this.current === id &&
+      !!session &&
+      this.sid === session &&
+      this.duck?.gen === generation &&
+      this.localPilot(id) &&
+      (this.duck?.pilot?.originalDrive === true) === originalDrive &&
+      (!quick || this.duck?.pilot?.quickConfirm === true) &&
+      !this.duck?.owner &&
+      !this.duck?.pilot?.blocked &&
+      !this.blocked.size &&
+      !!readMotion(this.activeDuck, this.age())
+    if (!ready()) throw new Error('Check the original console and current feedback.')
+    await native('local_authorize', { id, session, generation, options: { originalDrive, quick } })
+    if (!ready()) throw new Error('Mac authorization cancelled or expired.')
+    return this.send(
+      'claim',
+      originalDrive ? { confirm: true, value: 'kissqy-v377' } : { confirm: true },
+      id,
+    )
   }
   get pairingRevision() {
     return this.pairEvent
@@ -250,7 +317,6 @@ export class Farm {
     if (!pending) return
     if (pending.sid === this.sessions.get(id) && pending.boot === d.boot && pending.gen === d.gen)
       return pending.result
-    this.endings.delete(id)
   }
   private wantsCamera(id: string) {
     return !this.suspended && !document.hidden && this.viewing.has(id) && !this.cameraStops.has(id)
@@ -296,7 +362,9 @@ export class Farm {
         if (
           !d.online ||
           this.age(id) > 1000 ||
-          (!this.demo && own && (!this.viewing.has(id) || !videoLive))
+          (!this.demo &&
+            own &&
+            (this.localPilot(id) ? !readMotion(d, this.age(id)) : !this.viewing.has(id) || !videoLive))
         ) {
           if (!this.blocked.has(id)) {
             this.blocked.add(id)
@@ -341,6 +409,7 @@ export class Farm {
       clock.observe(d)
       this.clocks.set(id, clock)
       this.ducks.set(id, d)
+      if (this.endings.has(id) && !this.ending(id, d)) this.endings.delete(id)
       if (
         d.online &&
         (!old?.online || Date.now() - (this.profiles.find((x) => x.id === id)?.lastSeen || 0) > 15000)
@@ -353,6 +422,31 @@ export class Farm {
       }
       if (d.simulated && d.online && !d.owner && !d.choir && !Object.values(d.vel).some((v) => v !== 0))
         this.blocked.delete(id)
+      if (this.localPilot(id)) {
+        if (
+          old?.owner &&
+          old.owner === this.sessions.get(id) &&
+          d.owner !== old.owner &&
+          d.pilot?.notice
+        ) {
+          this.controlTarget = ''
+          if (!d.pilot.released) this.blocked.add(id)
+          this.notices.set(id, {
+            op: 'stop',
+            id: '',
+            stage: d.pilot.released ? 'executed' : 'unknown',
+            reason: d.pilot.notice,
+          })
+        }
+        const prior = this.notices.get(id)
+        if (d.pilot?.completed && prior?.id === d.pilot.completed && d.owner === this.sessions.get(id)) {
+          this.notices.set(id, {
+            ...prior,
+            stage: 'executed',
+            reason: 'Original console state updated.',
+          })
+        }
+      }
       if (old?.choir && old.choir.group !== d.choir?.group) this.retireSinger(id, old.choir.group)
       const receipt = d.last
       if (
@@ -385,6 +479,7 @@ export class Farm {
       }
     }
     if (m.type === 'receipt') {
+      if (this.localPilot(id) && m.receipt.stage === 'unknown') this.blocked.add(id)
       if (['release', 'stop'].includes(m.receipt.op) && ['unknown', 'rejected'].includes(m.receipt.stage))
         this.blocked.add(id)
       const reply = m.receipt.replyTo || m.receipt.id
@@ -395,6 +490,7 @@ export class Farm {
         cb.fn(m.receipt)
         if (
           (!silent.has(cb.op) || m.receipt.stage === 'rejected') &&
+          !(m.receipt.stage === 'accepted' && this.ducks.get(id)?.pilot?.completed === reply) &&
           (cb.op !== 'query' || this.notices.get(id)?.id === reply)
         )
           this.notices.set(id, m.receipt)
@@ -428,17 +524,20 @@ export class Farm {
       return reject('No session. Stop unconfirmed. Check on site.', 'unknown')
     }
     const end = op === 'stop' || (op === 'release' && d.owner === sid)
+    const onSite = this.localPilot(id)
     const pending = this.ending(id, d)
     if (pending) {
       // WebKit can report blur, native suspension and pagehide for one event.
       // An observer's stop still gets through when a handoff is being cancelled.
       if (end) return pending
-      if (['drive', 'pulse', 'aim', 'target'].includes(op)) return reject('Waiting for stop')
+      if (onSite || ['drive', 'pulse', 'aim', 'target'].includes(op)) return reject('Waiting for stop')
     }
     if (
       !this.demo &&
       ['drive', 'claim', 'request', 'handoff', 'aim', 'pulse', 'action'].includes(op) &&
-      (!this.wantsCamera(id) || !hasLiveFrame(this.info(id).videoAt) || this.age(id) > 1000)
+      (onSite
+        ? !readMotion(d, this.age(id))
+        : !this.wantsCamera(id) || !hasLiveFrame(this.info(id).videoAt) || this.age(id) > 1000)
     )
       return reject('Check live video and current telemetry before driving.')
     if (op === 'claim' || op === 'request') {
@@ -458,20 +557,23 @@ export class Farm {
     if (!silent.has(op))
       this.notices.set(id, { id: c.id, op, stage: 'requested', reason: 'Waiting for duck…' })
     const result = new Promise<Result>((resolve) => {
-      const timer = window.setTimeout(() => {
-        this.callbacks.delete(c.id)
-        const r: Result = {
-          id: c.id,
-          op,
-          stage: 'unknown',
-          reason: 'Result unknown. Check status before retrying.',
-        }
-        if (op === 'release' || op === 'stop') this.blocked.add(id)
-        if (!silent.has(op)) this.notices.set(id, r)
-        if (op === 'action') void this.send('query', { value: c.id }, id)
-        resolve(r)
-        this.emit()
-      }, 2000)
+      const timer = window.setTimeout(
+        () => {
+          this.callbacks.delete(c.id)
+          const r: Result = {
+            id: c.id,
+            op,
+            stage: 'unknown',
+            reason: 'Result unknown. Check status before retrying.',
+          }
+          if (op === 'release' || op === 'stop') this.blocked.add(id)
+          if (!silent.has(op)) this.notices.set(id, r)
+          if (op === 'action' && !onSite) void this.send('query', { value: c.id }, id)
+          resolve(r)
+          this.emit()
+        },
+        onSite && op === 'claim' ? 3500 : 2000,
+      )
       this.callbacks.set(c.id, { timer, fn: resolve, id, op })
     })
     if (end) {
@@ -504,7 +606,7 @@ export class Farm {
     const sid = this.sessions.get(id)
     if (this.controlTarget === id) this.controlTarget = ''
     if (!d || !sid || (d.owner !== sid && d.requester !== sid)) return
-    if (d.owner === sid && !this.ending(id, d)) void this.send('drive', {}, id)
+    if (d.simulated && d.owner === sid && !this.ending(id, d)) void this.send('drive', {}, id)
     const result = await this.send('release', {}, id)
     if (result.stage !== 'executed') this.blocked.add(id)
   }
@@ -512,7 +614,11 @@ export class Farm {
     if (id === this.current || !this.profiles.some((p) => p.id === id)) return
     const source = this.current
     this.camera(false, source)
+    const clearVerification = this.localPilot(source)
+      ? native('local_lock', { id: source }).catch(() => this.connections.get(source)?.retry())
+      : null
     await this.release(source)
+    await clearVerification
     if (source !== this.current) return
     this.current = id
     this.local?.postMessage({ op: 'select', id })
@@ -712,6 +818,19 @@ export class Farm {
   }
   retry() {
     this.connections.get(this.current)?.retry()
+  }
+  retryLocal() {
+    const profile = this.selected
+    if (
+      !this.demo &&
+      isNative() &&
+      profile?.level === 'native' &&
+      profile.link === 'bridge' &&
+      !this.duck?.owner &&
+      !this.blocked.size &&
+      this.info().route !== 'Authenticated LAN'
+    )
+      this.retry()
   }
   close() {
     this.suspend()

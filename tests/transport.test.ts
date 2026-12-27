@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert'
 import { test, type TestContext } from 'node:test'
 import { setImmediate } from 'node:timers/promises'
 import type { Notice } from '../src/core/protocol'
-import { Transport } from '../src/web/transport'
+import { lanPollDelay, Transport } from '../src/web/transport'
 
 function deferred<T>() {
   let resolve!: (value: T) => void
@@ -14,7 +14,11 @@ function deferred<T>() {
   return { promise, resolve, reject }
 }
 
-function fixture(t: TestContext) {
+function fixture(
+  t: TestContext,
+  invoke?: (command: string) => unknown,
+  level: 'native' | 'guest' = 'guest',
+) {
   const messages: Notice[] = []
   const sockets: Socket[] = []
   const peers: Peer[] = []
@@ -68,6 +72,7 @@ function fixture(t: TestContext) {
   }
   replace('location', { origin: 'https://fixture.invalid' })
   replace('window', {
+    ...(invoke ? { __TAURI_INTERNALS__: { invoke } } : {}),
     setTimeout(fn: () => void, ms: number) {
       timers.set(++serial, { fn, ms })
       return serial
@@ -82,12 +87,68 @@ function fixture(t: TestContext) {
     return r.promise
   })
   const link = new Transport(
-    { id: 'a'.repeat(32), name: 'Pip', skin: 'pip', link: 'bridge', level: 'guest', lastSeen: 0 },
+    { id: 'a'.repeat(32), name: 'Pip', skin: 'pip', link: 'bridge', level, lastSeen: 0 },
     (m) => messages.push(m),
   )
   t.after(() => link.close())
-  return { sockets, peers, requests, timers, messages }
+  return { link, sockets, peers, requests, timers, messages }
 }
+
+test('LAN polls follow the cached sample without extending its one-second lifetime', () => {
+  for (const period of [650, 680, 710, 760]) {
+    for (let offset = 0; offset < period; offset += 25) {
+      for (let now = offset; now < 30_000; ) {
+        const age = now % period
+        const next = lanPollDelay(age) + 40 // Round trip on the local network.
+        assert.ok(age + next < 1000)
+        now += next
+      }
+    }
+  }
+  for (const age of [NaN, Infinity, -1, 0, 1000, 5000]) assert.equal(lanPollDelay(age), 720)
+  assert.equal(lanPollDelay(999), 150)
+})
+
+test('LAN requests are serialized and closing discards a late response', async (t) => {
+  const reads = [deferred<void>(), deferred<void>()]
+  const responses = [deferred<unknown>(), deferred<unknown>()]
+  let index = 0
+  const consoleUrl = 'http://192.168.222.234:8091/'
+  const { link, timers, messages } = fixture(
+    t,
+    (command) => {
+      if (command === 'local_open')
+        return { available: true, session: 'test', onsiteMac: true, consoleUrl }
+      if (command === 'local_close') return
+      assert.equal(command, 'local_status')
+      reads[index].resolve()
+      return responses[index++].promise
+    },
+    'native',
+  )
+  await reads[0].promise
+  assert.equal(link.info.consoleUrl, consoleUrl)
+  assert.equal(timers.size, 0)
+  const state = { type: 'state', duck: { now: 1560, sampled: 1040 } }
+  responses[0].resolve(state)
+  await setImmediate()
+  assert.deepEqual(
+    messages.map((m) => m.type),
+    ['connected', 'state'],
+  )
+  const [poll] = timers.values()
+  assert.equal(poll.ms, 200)
+  timers.clear()
+  poll.fn()
+  await reads[1].promise
+  assert.equal(timers.size, 0)
+  link.close()
+  assert.equal(link.info.consoleUrl, undefined)
+  responses[1].resolve(state)
+  await setImmediate()
+  assert.equal(messages.length, 2)
+  assert.equal(timers.size, 0)
+})
 
 test('a delayed authorization check cannot revoke a reconnected terminal', async (t) => {
   const { sockets, requests, timers, messages } = fixture(t)

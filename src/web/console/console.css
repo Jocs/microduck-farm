@@ -180,6 +180,13 @@
 .callout a {
   text-decoration: underline;
 }
+.callout.pilot-enrollment {
+  display: grid;
+  gap: 5px;
+}
+.pilot-enrollment small {
+  padding-inline-start: 28px;
+}
 .callout.risk,
 .banner.issue,
 .banner.error {
@@ -678,6 +685,100 @@
   overflow: hidden;
   box-shadow: 3px 3px var(--ink);
 }
+.console .stop:disabled {
+  background: #565766;
+  color: white;
+  box-shadow: none;
+  opacity: 1;
+}
+.control-access {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  color: #e2e2eb;
+  font-size: 14px;
+}
+.control-access p {
+  flex: 1 1 215px;
+}
+.machine > .control-access {
+  padding: 12px 16px;
+  background: #282b38;
+}
+.hardware .screen-actions span {
+  color: #d1d0dc;
+}
+.hardware .screen-actions button {
+  flex-shrink: 0;
+}
+.hardware .camera .stale {
+  padding: 10px;
+  text-align: center;
+  font-size: 13px;
+}
+.motion-readback {
+  display: grid;
+  gap: 16px;
+  color: white;
+  background: #20212b;
+  padding: clamp(16px, 2vw, 26px);
+}
+.health .motion-readback {
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+}
+.motion-readback h3 svg {
+  color: var(--cyan);
+}
+.motion-version {
+  color: #cfced9;
+  font: 12px var(--mono);
+}
+.motion-readback dl {
+  display: grid;
+  gap: 1px;
+  background: #454555;
+  border: 1px solid #454555;
+  border-radius: 6px;
+  overflow: hidden;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.motion-readback dl > div {
+  background: #292a37;
+  padding: clamp(12px, 1.3vw, 20px);
+}
+.motion-readback dt {
+  color: #d1d0dc;
+  font-size: 13px;
+}
+.motion-readback dd {
+  margin: 6px 0 0;
+  font-size: clamp(16px, 1.5vw, 22px);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.motion-readback .unknown {
+  color: #c6c5d3;
+}
+.motion-readback p {
+  font-size: 14px;
+}
+.motion-readback .motion-note {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  color: #ffe199;
+}
+.motion-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+@media (max-width: 620px) {
+  .motion-readback dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .drive-bar,
 .screen-actions,
 .handoff,
@@ -756,7 +857,7 @@
   width: 100%;
   height: 100%;
 }
-.screens[data-main="pose"] .secondary-monitor .camera {
+.machine:not(.hardware) .screens[data-main="pose"] .secondary-monitor .camera {
   height: auto;
   aspect-ratio: 16 / 9;
   top: 50%;
@@ -2055,6 +2156,13 @@ body:has(dialog[open]) {
     min-height: 38px;
     padding-inline: 10px;
   }
+  .detail-title .stop:disabled {
+    text-transform: none;
+    font-size: 12px;
+    letter-spacing: normal;
+    padding-inline: 8px;
+    gap: 5px;
+  }
   .tabs {
     gap: 4px;
     min-height: 42px;
@@ -2290,6 +2398,16 @@ body:has(dialog[open]) {
   .secondary-monitor .stale {
     font-size: 10px;
     line-height: 1.05;
+  }
+  .hardware .screens[data-main="pose"] .secondary-monitor {
+    top: auto;
+    bottom: 6px;
+    height: 35%;
+  }
+  .hardware .secondary-monitor .camera .stale {
+    font-size: 10px;
+    padding: 4px;
+    overflow-wrap: anywhere;
   }
   .screen-actions button {
     gap: 5px;
@@ -2655,6 +2773,24 @@ body:has(dialog[open]) {
   }
   .in-control .drive-bar .row {
     display: none;
+  }
+  .in-control .hardware .drive-bar {
+    position: static;
+    transform: none;
+    padding: 4px 12px;
+  }
+  .in-control .hardware .drive-bar .row {
+    display: flex;
+  }
+  .in-control .motion-readback {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .in-control .motion-readback dl > div {
+    padding: 6px 10px;
+  }
+  .in-control .motion-readback dd {
+    margin-top: 2px;
   }
   .in-control .input-panel {
     position: absolute;

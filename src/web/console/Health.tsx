@@ -1,5 +1,3 @@
-import { useLanguage, useTranslation } from '../i18n'
-import { useMemo, useRef, useState } from 'react'
 import {
   Activity,
   Camera,
@@ -20,16 +18,29 @@ import {
   Wifi,
   Zap,
 } from 'lucide-react'
-import { diagnostics, jointById, jointName, redact, shortId, type Duck } from '../../core/protocol'
+import { useMemo, useRef, useState } from 'react'
 import { blocker } from '../../core/device'
+import {
+  type Duck,
+  diagnostics,
+  jointById,
+  jointName,
+  readMotion,
+  redact,
+  shortId,
+} from '../../core/protocol'
 import { isNative, native } from '../api'
+import type { Farm } from '../farm'
+import { useLanguage, useTranslation } from '../i18n'
 import { Dialog } from '../ui'
 import { angleText, Pose } from '../views/Media'
-import type { Farm } from '../farm'
+import { MotionReadback, reportedBehavior } from './MotionReadback'
 
 const rangeCells = Array.from({ length: 16 }, (_, i) => 'r' + Math.floor(i / 4) + 'c' + (i % 4))
 export const metric = (value?: number | null, unit = '') =>
   value == null || !Number.isFinite(value) ? 'Unknown' : value + unit
+export const voltage = (value: number | null, unit = ' V') =>
+  value != null && Number.isFinite(value) ? value.toFixed(1) + unit : '—'
 const seen = (age: number) =>
   !Number.isFinite(age)
     ? 'Unknown'
@@ -37,8 +48,11 @@ const seen = (age: number) =>
       ? Math.floor(age) + ' ms'
       : (age / 1000).toFixed(1) + ' s'
 const yes = (v: boolean | null) => (v == null ? 'Unknown' : v ? 'Ready' : 'Unavailable')
-export const controller = (d: Duck, farm: Farm) =>
-  d.external || (!d.online ? 'Unknown' : d.owner ? (farm.owns ? 'You' : 'Other terminal') : 'View only')
+export const controller = (d: Duck, farm: Farm) => {
+  if (!d.online || (!d.simulated && d.motionReport !== undefined && !readMotion(d, farm.age(d.id))))
+    return 'Unknown'
+  return d.external || (d.owner ? (farm.owns ? 'You' : 'Other terminal') : 'View only')
+}
 export const count = (d: Duck) =>
   d.reportedJoints === null
     ? 'Unknown'
@@ -47,6 +61,7 @@ export function Summary({ farm, open }: { farm: Farm; open?: () => void }) {
   const tr = useTranslation()
   const d = farm.activeDuck
   const healthy = d.online && farm.age() <= 1000 && d.service
+  const driving = farm.localPilot() && farm.owns && healthy
   return (
     <div className="summary">
       <div className="summary-title">
@@ -63,7 +78,7 @@ export function Summary({ farm, open }: { farm: Farm; open?: () => void }) {
       <dl className="numbers">
         {(
           [
-            [Zap, 'Voltage', metric(d.volts, ' V')],
+            [Zap, 'Voltage', voltage(d.volts)],
             [Thermometer, 'Peak temp', metric(d.hottest, ' °C')],
             [Activity, 'Joints', count(d)],
             [Wifi, 'Feedback', seen(farm.age())],
@@ -78,21 +93,25 @@ export function Summary({ farm, open }: { farm: Farm; open?: () => void }) {
           </div>
         ))}
       </dl>
-      <div className={'ready ' + (healthy && !blocker(d) && d.ready ? 'good' : '')}>
-        <i className={'dot ' + (!healthy || !d.ready ? 'off' : '')} />
+      <div className={'ready ' + (driving || (healthy && !blocker(d) && d.ready) ? 'good' : '')}>
+        <i className={'dot ' + (!driving && (!healthy || !d.ready) ? 'off' : '')} />
         {tr(
           !d.online
             ? 'Bridge offline'
-            : !d.simulated
-              ? 'Hardware · read only'
-              : blocker(d) ||
-                (!healthy
-                  ? 'Check motion service'
-                  : d.ready
-                    ? 'Motion ready'
-                    : !d.torque
-                      ? 'Torque off'
-                      : 'Walking disabled'),
+            : driving
+              ? 'Hardware · authorized'
+              : farm.localPilot()
+                ? 'Hardware · locked'
+                : !d.simulated
+                  ? 'Hardware · read only'
+                  : blocker(d) ||
+                    (!healthy
+                      ? 'Check motion service'
+                      : d.ready
+                        ? 'Motion ready'
+                        : !d.torque
+                          ? 'Torque off'
+                          : 'Walking disabled'),
         )}
       </div>
     </div>
@@ -289,7 +308,15 @@ function List({ entries }: { entries: Array<[string, React.ReactNode]> }) {
     </dl>
   )
 }
-export function Health({ farm, exportData }: { farm: Farm; exportData: () => void }) {
+export function Health({
+  farm,
+  exportData,
+  upgrade,
+}: {
+  farm: Farm
+  exportData: () => void
+  upgrade: (panel: 'install' | 'enroll') => void
+}) {
   const tr = useTranslation()
   const d = farm.activeDuck,
     info = farm.info()
@@ -330,7 +357,9 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
             {tr(
               d.simulated
                 ? 'Values are virtual measurements.'
-                : 'Only reported values are shown. Hardware movement stays locked.',
+                : farm.localPilot()
+                  ? 'Use the Control tab to authorize one session on this Mac.'
+                  : 'Only reported values are shown. Hardware movement stays locked.',
             )}
           </p>
           <button className="button small" onClick={exportData}>
@@ -339,6 +368,7 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
           </button>
         </div>
       </div>
+      {!d.simulated && <MotionReadback farm={farm} upgrade={upgrade} />}
       <section className="block stack">
         <div className="row between">
           <h3>
@@ -399,7 +429,7 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
                         {j.target == null || j.actual == null ? '—' : angleText(j.target - j.actual)}
                       </td>
                       <td>{j.temp == null ? '—' : j.temp + '°C'}</td>
-                      <td>{j.volt ?? '—'}</td>
+                      <td>{voltage(j.volt, '')}</td>
                       <td>{tr(j.torque == null ? '—' : j.torque ? 'On' : 'Off')}</td>
                       <td>{tr(j.actual == null ? '—' : seen(delay))}</td>
                     </tr>
@@ -509,11 +539,15 @@ export function Health({ farm, exportData }: { farm: Farm; exportData: () => voi
                   .map((id) =>
                     id === farm.sid ? tr('This terminal') : tr('Terminal') + ' ' + id.slice(-4),
                   )
-                  .join(', ') || 'None',
+                  .join(', ') || (d.simulated ? 'None' : 'Unknown'),
               ],
               [
                 'Behavior',
-                d.mode === 'Laser' || d.mode === 'Person' || d.mode === 'Football' ? d.mode : 'None',
+                !d.simulated
+                  ? reportedBehavior(readMotion(d, age))
+                  : d.mode === 'Laser' || d.mode === 'Person' || d.mode === 'Football'
+                    ? d.mode
+                    : 'None',
               ],
               [
                 'Rate',

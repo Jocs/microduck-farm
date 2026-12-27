@@ -1,14 +1,14 @@
-import { useTranslation } from '../i18n'
-import { useEffect, useRef, useState } from 'react'
 import { Box, Camera, CameraOff, Focus, Minus, Plus, RotateCcw } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { drawFrame } from '../../core/camera'
 import { fixtureFrameAge, hasLiveFrame, stampWidth } from '../../core/frame-age'
 import { onTarget } from '../../core/geometry'
 import type { Duck } from '../../core/protocol'
 import type { Farm } from '../farm'
+import { useTranslation } from '../i18n'
+import type { PathInfo } from '../transport'
 import type { PoseRenderer } from './rig'
 import { observeVisibility } from './visibility'
-import type { PathInfo } from '../transport'
 
 // A stationary sight line can jitter by a few thousandths of a degree.
 export function angleText(value: number | null) {
@@ -91,7 +91,8 @@ export function Pose({
         />
       )}
       <span className="view-label">
-        <Box size={14} /> {tr(status === 'fallback' ? 'Static pose' : !known ? 'No feedback' : '3D pose')}
+        <Box size={14} />{' '}
+        {tr(status === 'fallback' ? 'Static pose' : !known ? '3D reference' : '3D pose')}
       </span>
       {!compact && status === 'ready' && (
         <div className="tools">
@@ -253,7 +254,7 @@ export function CameraView({
           {!d.online
             ? tr('Offline')
             : !d.simulated
-              ? tr('Camera unavailable · V377 media unverified')
+              ? tr('No video source from Bridge')
               : stale
                 ? tr(d.fault || 'Data expired') + ' · ' + Math.round(d.now - d.frame) + ' ms'
                 : !open

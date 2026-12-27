@@ -1,6 +1,3 @@
-import { useTranslation } from '../i18n'
-import { Pitch, Spot, spot } from './Football'
-import { useEffect, useRef, useState } from 'react'
 import {
   AudioLines,
   Bluetooth,
@@ -21,13 +18,16 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { blocker, choirBlock, padSteps } from '../../core/device'
+import { type Failure, failures, type Mode, modes, shortId } from '../../core/protocol'
 import { noteAt, tempo } from '../../core/score'
-import { failures, modes, shortId, type Failure, type Mode } from '../../core/protocol'
+import { url } from '../api'
 import type { Farm } from '../farm'
+import { useTranslation } from '../i18n'
 import { Dialog, Feedback, Portrait } from '../ui'
 import { Pose } from '../views/Media'
-import { url } from '../api'
+import { Pitch, Spot, spot } from './Football'
 
 export type Panel =
   | 'controller'
@@ -44,6 +44,7 @@ export type Panel =
   | 'remove'
   | 'help'
   | 'install'
+  | 'enroll'
   | ''
 export type Props = { farm: Farm; close: () => void }
 let audio: AudioContext | undefined

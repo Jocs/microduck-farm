@@ -1,5 +1,3 @@
-import { useTranslation } from '../i18n'
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import {
   ChevronDown,
   ChevronLeft,
@@ -10,9 +8,11 @@ import {
   RotateCcw,
   ScanEye,
 } from 'lucide-react'
-import { clamp, driveIntervalMs, zero, type Motion } from '../../core/protocol'
+import { type KeyboardEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { DEG, horizFov } from '../../core/geometry'
+import { type Args, clamp, driveIntervalMs, zero } from '../../core/protocol'
 import type { Farm } from '../farm'
+import { useTranslation } from '../i18n'
 
 type StickName = 'move' | 'look'
 export function useDrive(farm: Farm, head: boolean, game = false, enabled = true) {
@@ -24,9 +24,14 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
   const headMode = useRef(head)
   headMode.current = head
   const timer = useRef(0)
-  const current = useRef<Motion>(zero())
-  const allowed = enabled && farm.owns && farm.duck?.online && !farm.blocked.size
+  const reset = useRef(0)
+  const current = useRef<Args>(zero())
+  const onsite = farm.localPilot()
+  const active = enabled && farm.owns && farm.duck?.online && !farm.blocked.size
+  const canCall = onsite && active
+  const allowed = active && (!onsite || farm.duck?.motionReport?.policyEnabled === true)
   const clear = useCallback(() => {
+    reset.current++
     clearInterval(timer.current)
     timer.current = 0
     keys.current.clear()
@@ -35,24 +40,35 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
     current.current = zero()
     setRender((v) => v + 1)
   }, [farm])
-  const update = () => {
-    if (!allowed) {
+  const update = (call = false) => {
+    if (call ? !canCall : !allowed) {
       clear()
       return
     }
+    if (current.current.value === 'call') return
     const held = new Set(keys.current.values())
     const key = (k: string) => (held.has(k) ? 1 : 0)
     const [x, y] = sticks.current.move,
       [h, v] = sticks.current.look
     const yaw = h + key('arrowright') - key('arrowleft'),
       pitch = v + key('arrowup') - key('arrowdown')
-    const value = {
-      x: x + key('d') - key('a'),
-      y: y + key('w') - key('s'),
-      turn: !game ? key('e') - key('q') + (headMode.current ? 0 : yaw) : 0,
-      yaw: headMode.current ? yaw : 0,
-      pitch: headMode.current ? pitch : 0,
-    }
+    const value: Args = call
+      ? { value: 'call' }
+      : onsite
+        ? {
+            x: clamp(x + key('d') - key('a')),
+            y: clamp(y + key('w') - key('s')),
+            turn: clamp(key('e') - key('q') + yaw),
+            pitch: headMode.current ? clamp(pitch) : 0,
+          }
+        : {
+            x: x + key('d') - key('a'),
+            y: y + key('w') - key('s'),
+            turn: !game ? key('e') - key('q') + (headMode.current ? 0 : yaw) : 0,
+            yaw: headMode.current ? yaw : 0,
+            pitch: headMode.current ? pitch : 0,
+          }
+    if (onsite && !call && headMode.current && Object.values(value).some(Boolean)) value.value = 'head'
     current.current = value
     setRender((v) => v + 1)
     void farm.send('drive', value)
@@ -61,7 +77,17 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
       timer.current = 0
     } else if (!timer.current)
       timer.current = window.setInterval(() => {
-        if (farm.owns && farm.duck?.online && !document.hidden) void farm.send('drive', current.current)
+        if (
+          farm.owns &&
+          farm.duck?.online &&
+          !document.hidden &&
+          !farm.blocked.size &&
+          (!onsite ||
+            (farm.localPilot() &&
+              farm.duck.motionReport?.homed &&
+              (current.current.value === 'call' || farm.duck.motionReport.policyEnabled)))
+        )
+          void farm.send('drive', current.current)
         else clear()
       }, driveIntervalMs)
   }
@@ -88,8 +114,8 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
     }
   }, [clear, duck, farm])
   useEffect(() => {
-    if (!allowed) clear()
-  }, [allowed, clear])
+    if (current.current.value === 'call' ? !canCall : !allowed) clear()
+  }, [allowed, canCall, clear])
   const keyboard = (e: KeyboardEvent, down: boolean) => {
     if (e.target !== e.currentTarget || !allowed) return
     // A modifier pressed after a driving key can change its reported character.
@@ -149,11 +175,19 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
   }
   return {
     clear,
+    reset,
     bind,
     aim,
     render,
     allowed,
+    input: current.current,
+    originalDrive: onsite && !head && farm.duck?.pilot?.originalDrive === true,
     held: () => !!timer.current,
+    canCall,
+    calling: current.current.value === 'call',
+    call: () => {
+      if (canCall && !timer.current) update(true)
+    },
     focus: () => surface.current?.focus({ preventScroll: true }),
     stick: (kind: StickName, x: number, y: number) => {
       sticks.current[kind] = [x, y]
@@ -166,6 +200,7 @@ export type Drive = ReturnType<typeof useDrive>
 export function Joystick({ drive, name, label }: { drive: Drive; name: StickName; label: string }) {
   const tr = useTranslation()
   const pointer = useRef(-1)
+  const press = useRef(-1)
   const [x, y] = drive.coords(name)
   useEffect(() => {
     if (!drive.allowed) pointer.current = -1
@@ -173,13 +208,32 @@ export function Joystick({ drive, name, label }: { drive: Drive; name: StickName
   const center = (e: PointerEvent) => {
     if (e.pointerId !== pointer.current) return
     pointer.current = -1
-    drive.stick(name, 0, 0)
+    if (press.current === drive.reset.current) drive.stick(name, 0, 0)
   }
   const move = (e: PointerEvent<HTMLFieldSetElement>) => {
-    if (e.pointerId !== pointer.current || !drive.allowed) return
+    if (e.pointerId !== pointer.current || !drive.allowed || press.current !== drive.reset.current) return
+    if (e.pointerType === 'mouse' && !(e.buttons & 1)) {
+      center(e)
+      return
+    }
     const r = e.currentTarget.getBoundingClientRect()
     const x = (e.clientX - r.left) / r.width - 0.5,
       y = (e.clientY - r.top) / r.height - 0.5
+    if (drive.originalDrive) {
+      // V377 treats each axis independently, with half the pad width as full travel.
+      // A captured drag past the ring stays at full travel. Crossing the
+      // window boundary or losing capture still requires a fresh press.
+      if (
+        e.clientX < 0 ||
+        e.clientY < 0 ||
+        e.clientX >= window.innerWidth ||
+        e.clientY >= window.innerHeight
+      )
+        return center(e)
+      const axis = (v: number) => (Math.abs(v) < 0.05 ? 0 : clamp(2 * v))
+      drive.stick(name, axis(x), axis(-y))
+      return
+    }
     if (Math.hypot(x, y) > 0.63) {
       center(e)
       return
@@ -194,10 +248,11 @@ export function Joystick({ drive, name, label }: { drive: Drive; name: StickName
         data-stick={name}
         aria-label={tr('{label} joystick', { label })}
         onPointerDown={(e) => {
-          if (!drive.allowed || pointer.current !== -1) return
+          if (!drive.allowed || drive.calling || pointer.current !== -1 || e.button !== 0) return
           e.preventDefault()
           if (document.activeElement === drive.bind.ref.current) drive.bind.ref.current?.blur()
           pointer.current = e.pointerId
+          press.current = drive.reset.current
           e.currentTarget.setPointerCapture(e.pointerId)
           move(e)
         }}

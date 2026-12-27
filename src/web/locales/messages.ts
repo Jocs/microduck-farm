@@ -743,13 +743,13 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   '· Bridge': ['· Bridge', '· Bridge'],
   'Model unknown': ['型号未知', '型號未知'],
   'Simulation only. No real movement.': ['仅供模拟，不会驱动实机。', '僅供模擬，不會驅動實機。'],
-  'Real motion disabled. Awaiting V377 control, feedback and watchdog verification.': [
-    '实机运动已停用。V377 的控制、反馈和监护机制仍待验证。',
-    '實機運動已停用。V377 的控制、回饋和監護機制仍待驗證。',
-  ],
   'Reported skills ·': ['设备上报的能力 ·', '裝置上報的能力 ·'],
   'Gamepad guide': ['手柄指南', '手把指南'],
-  'Repair or uninstall Bridge': ['修复或卸载 Bridge', '修復或解除安裝 Bridge'],
+  'Upgrade or manage Bridge': ['升级或管理 Bridge', '升級或管理 Bridge'],
+  'Sign in over SSH and run preflight to see available upgrades and repairs.': [
+    '通过 SSH 登录并运行预检，查看可用的 Bridge 升级和修复选项。',
+    '透過 SSH 登入並執行預檢，查看可用的 Bridge 升級和修復選項。',
+  ],
   'Remove from this device': ['从本机移除', '從本機移除'],
   'This manager owns the temporary simulation. Removing it also closes its guest sessions.': [
     '本管理端拥有此临时模拟环境。移除后，访客会话也会关闭。',
@@ -804,6 +804,319 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '已拒絕過期輸入，仍以最新有效輸入為準。',
   ],
   'Original console': ['原装中控', '原裝中控'],
+  'Enroll this Mac': ['登记这台 Mac', '登記這台 Mac'],
+  'Confirm Mac enrollment': ['确认登记这台 Mac', '確認登記這台 Mac'],
+  'Check Mac enrollment': ['核对登记状态', '核對登記狀態'],
+  'Review enrollment': ['核对登记信息', '核對登記資訊'],
+  'Restart enrollment': ['重新开始登记', '重新開始登記'],
+  'SSH username': ['SSH 用户名', 'SSH 使用者名稱'],
+  'Back to Control': ['返回控制页', '返回控制頁'],
+  'This duck is paired. Enroll this Mac to request on-site control.': [
+    '这只鸭子已配对。登记这台 Mac 后，可以逐次申请现场操纵。',
+    '這隻鴨子已配對。登記這台 Mac 後，可以逐次申請現場操控。',
+  ],
+  'Farm uses the paired duck’s authenticated LAN address.': [
+    'Farm 会自动使用这只鸭子已认证的局域网地址。',
+    'Farm 會自動使用這隻鴨子已認證的區域網路位址。',
+  ],
+  'Keep the existing pairing. Registration restarts Bridge. Each control session needs separate Mac approval.':
+    [
+      '登记会重启 Bridge，保留现有配对。每次接管都需要你本人在这台 Mac 上授权。',
+      '登記會重新啟動 Bridge，保留現有配對。每次接管都需要你本人在這台 Mac 上授權。',
+    ],
+  'Support the duck, turn off walking and disconnect the physical gamepad. Leave the original controls idle and check the duck ID above.':
+    [
+      '请先托稳机身，关闭步行策略，断开实体手柄。松开原装中控的按键和摇杆，核对上方的鸭子编号。',
+      '請先托穩機身，關閉步行策略，斷開實體手把。鬆開原裝中控的按鍵和搖桿，核對上方的鴨子編號。',
+    ],
+  'Mac enrollment unavailable. Check the app and firmware readings, then run preflight again.': [
+    '预检未确认兼容版本。核对上方的设备应用和固件，再点「重新检查」。本次不会更改 Bridge。',
+    '預檢未確認相容版本。核對上方的裝置應用程式和韌體，再點「重新檢查」。本次不會變更 Bridge。',
+  ],
+  'Check the paired duck on authenticated LAN before enrollment.': [
+    '请先确认当前鸭子已通过局域网认证、尚未登记且无人操纵，再重新开始登记。',
+    '請先確認目前鴨子已通過區域網路認證、尚未登記且無人操控，再重新開始登記。',
+  ],
+  'Preflight must confirm this Mac and a compatible device before enrollment.': [
+    '预检未确认当前 Mac 与设备的兼容性，请重新检查。',
+    '預檢未確認目前 Mac 與裝置的相容性，請重新檢查。',
+  ],
+  'Enrollment confirmed by Bridge. Control still needs your approval.': [
+    'Bridge 已确认登记。尚未接管，仍需你本人在 Mac 上授权。',
+    'Bridge 已確認登記。尚未接管，仍需你本人在 Mac 上授權。',
+  ],
+  'Waiting for confirmation from the paired duck. Return to Control to check the connection.': [
+    '等待原配对设备确认登记。请返回控制页核对局域网连接和模拟手柄状态。',
+    '等待原配對裝置確認登記。請返回控制頁核對區域網路連線和模擬手把狀態。',
+  ],
+  'Enable on-site controls from this Mac': ['允许这台 Mac 申请现场操纵', '允許這台 Mac 申請現場操縱'],
+  'Registers this Mac for the new Bridge. Each session needs your approval. Leave unchecked to install a read-only version.':
+    [
+      '新 Bridge 仅登记这台 Mac，每次接管都需要你本人确认。不勾选则安装只读版本。',
+      '新 Bridge 僅登記這台 Mac，每次接管都需要你本人確認。不勾選則安裝唯讀版本。',
+    ],
+  'Mac authorization cancelled or expired.': [
+    '本次 Mac 授权已取消或已过期。',
+    '本次 Mac 授權已取消或已過期。',
+  ],
+  'Invalid Mac enrollment.': ['这台 Mac 的登记信息无效。', '這台 Mac 的登記資訊無效。'],
+  'Check the original console and current feedback.': [
+    '请先核对原装中控和当前状态。',
+    '請先核對原裝中控和目前狀態。',
+  ],
+  'Enable on-site controls when installing Bridge from this Mac.': [
+    '请在这台 Mac 安装或修复 Bridge 时勾选现场操纵。',
+    '請在這台 Mac 安裝或修復 Bridge 時勾選現場操縱。',
+  ],
+  'Install Bridge 0.2.1 with on-site controls enabled for this Mac.': [
+    '要在本机操纵，请安装 Bridge 0.2.1 并勾选允许这台 Mac 申请现场操纵。',
+    '要在本機操縱，請安裝 Bridge 0.2.1 並勾選允許這台 Mac 申請現場操縱。',
+  ],
+  'Approve this duck on the paired Mac.': [
+    '请在已配对的 Mac 上授权接管这只鸭子。',
+    '請在已配對的 Mac 上授權接管這隻鴨子。',
+  ],
+  'Use the Control tab to authorize one session on this Mac.': [
+    '在「控制」页授权本次现场操纵。',
+    '在「控制」頁授權本次現場操縱。',
+  ],
+  'On-site Mac only · authorize each session': ['限现场 Mac · 逐次授权', '限現場 Mac · 逐次授權'],
+  'Stop releases Farm input. Always check the duck on site.': [
+    '停止会释放 Farm 输入。请在现场确认机身是否停稳。',
+    '停止會釋放 Farm 輸入。請在現場確認機身是否停穩。',
+  ],
+  'Release Farm input. Verify the duck has stopped on site.': [
+    '释放 Farm 输入，需现场确认停稳。',
+    '釋放 Farm 輸入，需現場確認停穩。',
+  ],
+  'Virtual gamepad': ['模拟手柄', '模擬手把'],
+  'Active input': ['当前输入', '目前輸入'],
+  'I have confirmed the duck is stationary on site': ['我已在现场确认机身停稳', '我已在現場確認機身停穩'],
+  'On-site · Mac': ['现场 · Mac', '現場 · Mac'],
+  'Hold to call': ['按住长叫', '按住長叫'],
+  'Short call': ['短叫', '短叫'],
+  'Head yaw / pitch': ['转头 / 俯仰', '轉頭 / 俯仰'],
+  'Roll / neck': ['侧倾 / 颈部', '側傾 / 頸部'],
+  'Switch to head': ['切换头部', '切換頭部'],
+  'Switch to walking': ['切换行走', '切換行走'],
+  'Disable walking': ['关闭步行策略', '關閉步行策略'],
+  'Center sticks': ['摇杆回中', '搖桿回中'],
+  'Click to use keyboard': ['点击启用键盘', '點按啟用鍵盤'],
+  'Keyboard active': ['键盘已启用', '鍵盤已啟用'],
+  'Keyboard locked': ['键盘未启用', '鍵盤未啟用'],
+  'Session authorized': ['本次已授权', '本次已授權'],
+  'Awaiting authorization': ['等待授权', '等候授權'],
+  'Walking policy disabled': ['步行策略已关闭', '步行策略已關閉'],
+  'Bridge 0.2.0 limits walking and turning to 25%. Upgrade to 0.2.1 for full range and idle release.': [
+    'Bridge 0.2.0 只支持 25% 行程。升级至 0.2.1 后，行走和转向恢复原装全行程，空闲 2 分钟释放。',
+    'Bridge 0.2.0 只支援 25% 行程。升級至 0.2.1 後，行走和轉向恢復原裝全行程，閒置 2 分鐘釋放。',
+  ],
+  'Keep the pairing and restart Bridge. After the upgrade, walking and turning use the full range. Take control separately.':
+    [
+      '升级将保留配对并重启 Bridge。行走和转向改为原装全行程，升级后仍需本人接管。',
+      '升級將保留配對並重新啟動 Bridge。行走和轉向改為原裝全行程，升級後仍需本人接管。',
+    ],
+  'Full walking and turning range. WASD and Q/E apply full input. Control ends after 2 minutes idle, on switching ducks, leaving Farm or losing the connection.':
+    [
+      '行走和转向使用原装全行程，WASD 和 Q/E 相当于满杆。连续操作不限时，空闲 2 分钟自动释放。切换鸭子、离开 Farm 或断连也会结束控制。',
+      '行走和轉向使用原裝全行程，WASD 和 Q/E 相當於滿桿。連續操作不限時，閒置 2 分鐘自動釋放。切換鴨子、離開 Farm 或斷線也會結束控制。',
+    ],
+  'Verify once on this Mac. For 5 minutes, confirm each new session on this duck with one click.': [
+    '首次由 Mac 验证。5 分钟内在同一连接上再次接管这只鸭子，只需点一次确认。',
+    '首次由 Mac 驗證。5 分鐘內在同一連線上再次接管這隻鴨子，只需按一次確認。',
+  ],
+  'Waiting for Mac confirmation…': ['请在 Mac 上确认本次接管…', '請在 Mac 上確認本次接管…'],
+  'Take control to confirm on this Mac. No new password needed.': [
+    '点击「接管控制」，在 Mac 上确认即可，无需再次输入密码。',
+    '點按「接管控制」，在 Mac 上確認即可，無需再次輸入密碼。',
+  ],
+  'Walking is already enabled. After approval, use the sticks without pressing Start.': [
+    '步行策略已开启。接管后可直接用摇杆，无需按 Start。',
+    '步行策略已開啟。接管後可直接用搖桿，無需按 Start。',
+  ],
+  'Physical gamepad connected. Disconnect it before requesting control.': [
+    '实体手柄已连接。请先断开手柄，再申请接管。',
+    '實體手把已連線。請先斷開手把，再申請接管。',
+  ],
+  'Stick input': ['摇杆输入', '搖桿輸入'],
+  Forward: ['前进', '前進'],
+  Backward: ['后退', '後退'],
+  'Strafe left': ['左移', '左移'],
+  'Strafe right': ['右移', '右移'],
+  'Turn left': ['左转', '左轉'],
+  'Turn right': ['右转', '右轉'],
+  'Console input detected': ['中控检测到输入', '中控偵測到輸入'],
+  'Drive · full range': ['行走 · 原装全行程', '行走 · 原裝全行程'],
+  'Idle release in': ['空闲释放', '閒置釋放'],
+  'Two minutes idle. Farm input released. Verify the duck on site.': [
+    '空闲已满 2 分钟，Farm 已释放输入。请在现场确认机身停稳。',
+    '閒置已滿 2 分鐘，Farm 已釋放輸入。請在現場確認機身停穩。',
+  ],
+  'Drive input · 25% limit': ['行走输入上限 25%', '行走輸入上限 25%'],
+  'Head input · 20% limit': ['头部输入上限 20%', '頭部輸入上限 20%'],
+  'Other gamepad buttons': ['其他按键说明', '其他按鍵說明'],
+  'Pickup (A), roll (X), right kick (RB) and sit (↓) require verified models and bindings. These inputs are locked.':
+    [
+      '捡物（A）、前滚翻（X）、右踢（RB）和起坐（↓）需要核对运行模型与按键映射，当前已锁定。',
+      '撿物（A）、前滾翻（X）、右踢（RB）和起坐（↓）需要核對執行模型與按鍵對應，目前已鎖定。',
+    ],
+  'Play dead (←), torque release and shutdown (Select) are unavailable here. Use the physical controller for recording, lighting and expressions.':
+    [
+      '这里不提供装死（←）、卸力与关机（Select）。动作录放、补光和表情轮播请用实体手柄。',
+      '這裡不提供裝死（←）、卸力與關機（Select）。動作錄放、補光和表情輪播請用實體手把。',
+    ],
+  'Press Start to return HOME.': [
+    '按 Start 回到 HOME，等回位完成后再启用行走。',
+    '按 Start 回到 HOME，等回位完成後再啟用行走。',
+  ],
+  'Homed. Calls are ready. Press Start to enable walking.': [
+    '已回位，可长叫或短叫。按 Start 启用行走。',
+    '已回位，可長叫或短叫。按 Start 啟用行走。',
+  ],
+  'Left stick for yaw and pitch. Right stick for roll and neck.': [
+    '左杆转头、俯仰，右杆控制侧倾和颈部。',
+    '左桿轉頭、俯仰，右桿控制側傾和頸部。',
+  ],
+  'Left stick to walk. Right stick to turn. Release to center.': [
+    '左杆前后和侧移，右杆转向。松手回中。',
+    '左桿前後和側移，右桿轉向。鬆手回中。',
+  ],
+  'Waiting for feedback': ['等待读数', '等候讀數'],
+  'Waiting for original console feedback.': ['正在等待原装中控回读状态。', '正在等候原裝中控回讀狀態。'],
+  'Older Bridge limits travel to 25% and each session to 2 minutes. Switching ducks, leaving Farm or disconnecting also ends control.':
+    [
+      '旧版 Bridge 只支持 25% 行程，每次最长 2 分钟。切换鸭子、离开 Farm 或断连也会结束控制。',
+      '舊版 Bridge 只支援 25% 行程，每次最長 2 分鐘。切換鴨子、離開 Farm 或斷線也會結束控制。',
+    ],
+  'Keep the duck in sight. Check its footing, calibration and clear space. Keep the original console available. Stop releases Farm input only.':
+    [
+      '保持真机在视线内，确认支撑、标定和周围空间。请备好原装中控，停止仅释放 Farm 输入。',
+      '保持真機在視線內，確認支撐、標定和周圍空間。請備好原裝中控，停止僅釋放 Farm 輸入。',
+    ],
+  'I am on site, have verified this duck and can stop it independently.': [
+    '我在现场，已核对这只鸭子，并能独立停止它。',
+    '我在現場，已核對這隻鴨子，並能獨立停止牠。',
+  ],
+  'Waiting for Mac approval…': ['等待 Mac 验证…', '等候 Mac 驗證…'],
+  'Authorize on this Mac': ['在这台 Mac 上授权', '在這台 Mac 上授權'],
+  'This console or firmware is not supported for local driving.': [
+    '当前中控或固件版本不支持现场操纵。',
+    '目前中控或韌體版本不支援現場操縱。',
+  ],
+  'Current motion feedback, 15 servos and IMU required.': [
+    '需要实时的运动状态、15 个在线舵机和就绪的 IMU。',
+    '需要即時的運動狀態、15 個在線伺服器和就緒的 IMU。',
+  ],
+  'Check servo temperature and voltage on site.': [
+    '请在现场检查舵机温度和电压。',
+    '請在現場檢查伺服器溫度和電壓。',
+  ],
+  'Control unavailable': ['暂不可接管', '暫時無法接管'],
+  'Voltage reading unavailable.': ['暂无电压读数。', '暫無電壓讀數。'],
+  'Servo temperature unavailable.': ['暂无舵机温度读数。', '暫無伺服馬達溫度讀數。'],
+  'Voltage {value}. Farm requires 7.0–8.5 V for control.': [
+    '当前电压 {value}。Farm 接管要求 7.0–8.5 V。',
+    '目前電壓 {value}。Farm 接管需要 7.0–8.5 V。',
+  ],
+  'Peak servo temperature {value} °C. Farm requires below 60 °C.': [
+    '舵机最高温度 {value} °C。Farm 接管要求低于 60 °C。',
+    '伺服馬達最高溫度 {value} °C。Farm 接管需要低於 60 °C。',
+  ],
+  'Release other inputs and select walking mode in the original console.': [
+    '请先释放其他输入，在原装中控选择行走模式。',
+    '請先釋放其他輸入，在原裝中控選擇行走模式。',
+  ],
+  'Wait for HOME and walking policy feedback.': [
+    '请等待 HOME 和步行策略的状态回读。',
+    '請等候 HOME 和步行策略的狀態回讀。',
+  ],
+  'Only walking mode is supported. Check the original console.': [
+    '仅支持步行，请在原装中控检查行走方式。',
+    '僅支援步行，請在原裝中控檢查行走方式。',
+  ],
+  'Original console input was not confirmed.': ['原装中控没有确认输入。', '原裝中控沒有確認輸入。'],
+  'Input release unconfirmed. Check the duck on site.': [
+    '输入释放未确认，请立即现场检查。',
+    '輸入釋放未確認，請立即現場檢查。',
+  ],
+  'Independent monitor lost. Check the duck on site.': [
+    '独立监护已断开，请立即现场检查。',
+    '獨立監護已斷開，請立即現場檢查。',
+  ],
+  'Drive input expired. Check the duck before taking control again.': [
+    '手柄输入超时，请在现场确认状态后重新接管。',
+    '手把輸入逾時，請在現場確認狀態後重新接管。',
+  ],
+  'Farm input released. Verify the duck on site.': [
+    'Farm 输入已释放，请现场确认停稳。',
+    'Farm 輸入已釋放，請現場確認停穩。',
+  ],
+  'Local control ended. Authorize again on the Mac.': [
+    '现场控制已结束。请在 Mac 上重新授权。',
+    '現場控制已結束。請在 Mac 上重新授權。',
+  ],
+  'State change not confirmed. Check the original console.': [
+    '状态变化未确认，请检查原装中控。',
+    '狀態變化未確認，請檢查原裝中控。',
+  ],
+  'This input is unavailable for local hardware.': ['真机暂不支持此输入。', '真機暫不支援此輸入。'],
+  'Another Mac session is driving.': ['另一会话正在操纵这只鸭子。', '另一個工作階段正在操縱這隻鴨子。'],
+  'On-site control authorized for this session.': ['本次现场控制已授权。', '本次現場控制已授權。'],
+  'Local control granted. No input sent.': ['已接管，尚未发送动作。', '已接管，尚未傳送動作。'],
+  'Input accepted by the original console.': ['原装中控已接受输入。', '原裝中控已接受輸入。'],
+  'Original console state updated.': ['原装中控状态已更新。', '原裝中控狀態已更新。'],
+  'Wait for fresh console feedback.': ['请等待中控的最新状态。', '請等候中控的最新狀態。'],
+  'Console feedback available': ['中控反馈可用', '中控回饋可用'],
+  'Input source changed': ['输入来源已改变', '輸入來源已改變'],
+  'Hardware locked · V377 requires a signed local Mac session': [
+    '真机已锁定 · V377 需要来自现场 Mac 的签名授权',
+    '真機已鎖定 · V377 需要來自現場 Mac 的簽名授權',
+  ],
+  'Stop unconfirmed · no active local Farm lease. Check on site now.': [
+    '停止未确认 · 当前没有 Farm 现场操纵会话。请立即现场检查。',
+    '停止未確認 · 目前沒有 Farm 現場操縱工作階段。請立即現場檢查。',
+  ],
+  'Original console status': ['原装中控状态', '原裝中控狀態'],
+  'Read-only status available': ['可查看只读状态', '可查看唯讀狀態'],
+  'Input source changed · Farm remains read only': [
+    '输入来源已改变 · Farm 仍为只读',
+    '輸入來源已變更 · Farm 仍為唯讀',
+  ],
+  'HOME position': ['HOME 回位', 'HOME 回位'],
+  Homed: ['已回位', '已回位'],
+  'Not homed': ['未回位', '未回位'],
+  'Walking policy': ['步行策略', '步行策略'],
+  'Autonomous behavior': ['自主行为', '自主行為'],
+  'Joystick mode': ['摇杆模式', '搖桿模式'],
+  Drive: ['行走', '行走'],
+  Body: ['身体', '身體'],
+  'Console input': ['原中控输入', '原中控輸入'],
+  'In use': ['使用中', '使用中'],
+  'Not detected': ['未检测到', '未偵測到'],
+  'Physical gamepad': ['实体手柄', '實體手把'],
+  'Not connected': ['未连接', '未連線'],
+  'Walking policy enabled': ['步行策略已开启', '步行策略已開啟'],
+  'Stop unavailable': ['停止不可用', '停止不可用'],
+  'Use the original console to stop.': ['请使用原装中控停止。', '請使用原裝中控停止。'],
+  'Farm is read only. Use the original console to stop. Policy off does not confirm a stop.': [
+    'Farm 仅可查看，请使用原装中控停止。步行策略关闭不能证明机身已停稳。',
+    'Farm 僅可查看，請使用原裝中控停止。步行策略關閉不能證明機身已停穩。',
+  ],
+  'No current reading from a supported console.': [
+    '暂未收到受支持的中控数据，或采样已过期。',
+    '暫未收到受支援的中控資料，或取樣已過期。',
+  ],
+  'Update Bridge to see HOME and walking policy on this duck.': [
+    '升级 Bridge 后可查看这只鸭子的 HOME 回位和步行策略。',
+    '升級 Bridge 後可查看這隻鴨子的 HOME 回位和步行策略。',
+  ],
+  'Console reported HOME complete': ['原装中控报告已回位', '原裝中控回報已回位'],
+  'Console reported HOME pending': ['原装中控报告未回位', '原裝中控回報未回位'],
+  'Console reported walking policy enabled': ['原装中控报告步行策略已开启', '原裝中控回報步行策略已開啟'],
+  'Console reported walking policy disabled': [
+    '原装中控报告步行策略已关闭',
+    '原裝中控回報步行策略已關閉',
+  ],
   'AI control': ['AI 控制', 'AI 控制'],
   'Unknown owner': ['控制方未知', '控制方未知'],
   Maintenance: ['维护中', '維護中'],
@@ -836,7 +1149,6 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '正在等待经过身份验证的连接。暂时无法运动。',
     '正在等待經過身份驗證的連線。暫時無法運動。',
   ],
-  'Check or repair Bridge': ['检查或修复 Bridge', '檢查或修復 Bridge'],
   'Retry connection': ['重新连接', '重新連線'],
   'My farm ·': ['我的农场 ·', '我的農場 ·'],
   'Reading local installer…': ['正在读取本地安装程序…', '正在讀取本地安裝程式…'],
@@ -862,10 +1174,27 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   Nod: ['点头', '點頭'],
   'Hold stance': ['保持姿态', '保持姿態'],
   'Enable walking': ['启用行走', '啟用行走'],
-  'Read only · V377 write and stop receipts unverified': [
-    '只读 · V377 写入和停止回执尚未验证',
-    '唯讀 · V377 寫入和停止回執尚未驗證',
+  'This connection is view only. Connect to the duck over authenticated LAN to request control.': [
+    '当前连接仅可查看。请让这台 Mac 和鸭子接入同一局域网，重新连接后再申请操纵。',
+    '目前連線僅可檢視。請讓這台 Mac 和鴨子接入同一區域網路，重新連線後再申請操控。',
   ],
+  'Retry LAN connection': ['重连局域网', '重新連線區域網路'],
+  'Offline. Check power and the local network, then choose Retry above.': [
+    '鸭子已离线。请确认供电和局域网连接，然后点上方的「重试」。',
+    '鴨子已離線。請確認供電和區域網路連線，然後點按上方的「重試」。',
+  ],
+  'On-site control requires a paired Mac on authenticated LAN.': [
+    '现场操纵需要使用已配对的 Mac，通过已认证的局域网连接。',
+    '現場操控需使用已配對的 Mac，透過已認證的區域網路連線。',
+  ],
+  'Joystick mode unknown. Open the original web console (8091) in a browser. Control is the default tab. Leave the sticks centered and do not press Start.':
+    [
+      '摇杆模式未知。用浏览器打开原装网页中控（8091），默认就是「操控」页。保持摇杆回中，不按 Start，等 Farm 显示「行走」。',
+      '搖桿模式未知。用瀏覽器開啟原廠網頁中控（8091），預設就是「操控」頁。保持搖桿回中，不按 Start，等 Farm 顯示「行走」。',
+    ],
+  'Original web console address': ['原装网页中控地址', '原廠網頁中控網址'],
+  'Copy address': ['复制地址', '複製網址'],
+  'Press ⌘C to copy the address.': ['按 ⌘C 复制地址。', '按 ⌘C 複製網址。'],
   'Open live video to drive': ['请先打开实时视频再驾驶', '請先開啟即時影像再駕駛'],
   Release: ['释放控制', '釋放控制'],
   Requested: ['已申请', '已申請'],
@@ -940,6 +1269,17 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   Feedback: ['反馈', '回饋'],
   'Bridge offline': ['Bridge 离线', 'Bridge 離線'],
   'Hardware · read only': ['实机 · 只读', '實機 · 唯讀'],
+  'Hardware · authorized': ['实机 · 已授权', '實機 · 已授權'],
+  'Hardware · locked': ['实机 · 未接管', '實機 · 未接管'],
+  'Local control is optional. No firmware update or changes to calibration, models or the original console.':
+    [
+      '可选现场操纵。不会更新固件，也不会修改标定、模型或原装中控。',
+      '可選現場操縱。不會更新韌體，也不會修改標定、模型或原裝中控。',
+    ],
+  'Existing pairings are preserved. Return to Control to check availability.': [
+    '已有配对已保留，请返回「控制」页查看接管条件。',
+    '已有配對已保留，請返回「控制」頁查看接管條件。',
+  ],
   'Check motion service': ['检查运动服务', '檢查運動服務'],
   'Motion ready': ['运动就绪', '運動就緒'],
   'Walking disabled': ['行走已停用', '行走已停用'],
@@ -1044,11 +1384,10 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Time on relay': ['中继时长', '中繼時長'],
   'Last failure': ['最近故障', '最近故障'],
   'Out of order': ['乱序', '亂序'],
-  'Add two startup services for read-only telemetry and independent monitoring. The Bridge connects to Farm for remote access.':
-    [
-      '添加两项开机服务，用于只读遥测和独立监护。Bridge 会主动连接农场服务以支持远程访问。',
-      '新增兩項開機服務，用於唯讀遙測和獨立監護。Bridge 會主動連線農場服務以支援遠端存取。',
-    ],
+  'Install Bridge and its independent monitor. Control is off by default. Remote access is read only.': [
+    '安装 Bridge 和独立监护两项开机服务。操纵默认关闭，远程连接仅可查看。',
+    '安裝 Bridge 和獨立監護兩項開機服務。操控預設關閉，遠端連線僅可檢視。',
+  ],
   'Upgrade Bridge': ['升级 Bridge', '升級 Bridge'],
   'Activate the bundled package. Keep the current version for rollback.': [
     '启用随应用提供的安装包，保留当前版本以便回退。',
@@ -1149,6 +1488,11 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   ],
   'Trust this verified host on this device.': ['在本机信任已验证的主机。', '在本機信任已驗證的主機。'],
   'SSH password': ['SSH 密码', 'SSH 密碼'],
+  'Verify the host above first': ['请先核对指纹并勾选上方确认框', '請先核對指紋並勾選上方確認框'],
+  'Enter the duck’s SSH password': [
+    '在这里输入 Microduck 的 SSH 密码',
+    '在這裡輸入 Microduck 的 SSH 密碼',
+  ],
   'Used for this local SSH session only. A temporary read-only probe is transferred, verified and removed. No service is installed yet.':
     [
       '密码仅用于本次本地 SSH 会话。应用会传输、校验并移除临时只读探测程序，尚不会安装服务。',
@@ -1156,6 +1500,16 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     ],
   'Run preflight': ['运行预检', '執行預檢'],
   'Bridge installed · ready to pair': ['Bridge 已安装 · 可以配对', 'Bridge 已安裝 · 可以配對'],
+  'Bridge update available': ['Bridge 有可用升级', 'Bridge 有可用升級'],
+  'Bridge updated': ['Bridge 升级完成', 'Bridge 升級完成'],
+  'Bridge version unconfirmed. Check again before retrying.': [
+    '还未确认 Bridge 版本，请重新检查后再试。',
+    '尚未確認 Bridge 版本，請重新檢查後再試。',
+  ],
+  'Existing pairings are preserved. Return to the duck and check the read-only status.': [
+    '已保留原有配对。请返回设备页面，查看只读状态。',
+    '已保留原有配對。請返回裝置頁面，查看唯讀狀態。',
+  ],
   'Repair needed': ['需要修复', '需要修復'],
   'Ready to install': ['可以安装', '可以安裝'],
   'Check system requirements': ['检查系统要求', '檢查系統要求'],
@@ -1176,9 +1530,44 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '需要 Linux ARM64、systemd 247 或更高版本及 65 MB 可用空间。',
     '需要 Linux ARM64、systemd 247 或更高版本及 65 MB 可用空間。',
   ],
-  'Ask the duck administrator for installation permission. The installer needs non-interactive sudo.': [
-    '请向 Microduck 管理员申请安装权限。安装程序需要免交互 sudo 权限。',
-    '請向 Microduck 管理員申請安裝權限。安裝程式需要免互動 sudo 權限。',
+  'Install Bridge': ['安装 Bridge', '安裝 Bridge'],
+  'Authorizing this operation on the duck': ['正在设备上验证本次授权', '正在裝置上驗證本次授權'],
+  'Verify with sudo': ['操作时验证 sudo 密码', '操作時驗證 sudo 密碼'],
+  'sudo password on the duck': ['Microduck 上的 sudo 密码', 'Microduck 上的 sudo 密碼'],
+  'Confirm the operation above first': ['请先勾选上方的现场授权框', '請先勾選上方的現場授權框'],
+  'Enter the SSH account’s sudo password': [
+    '在这里输入 SSH 账户的 sudo 密码',
+    '在這裡輸入 SSH 帳號的 sudo 密碼',
+  ],
+  'Use the sudo password for your SSH account. It is sent over SSH for this operation only and is not saved.':
+    [
+      '请输入 SSH 账户的 sudo 密码。密码只通过 SSH 用于本次操作，不会保存。',
+      '請輸入 SSH 帳號的 sudo 密碼。密碼只透過 SSH 用於本次操作，不會儲存。',
+    ],
+  'Input source unknown. Check that the original console, gamepad and AI are idle before continuing.': [
+    '无法确认控制方。请先确认原装中控、手柄和 AI 都没有在控制设备。',
+    '無法確認控制方。請先確認原裝中控、手把和 AI 都沒有在控制裝置。',
+  ],
+  'sudo is unavailable. Ask the duck administrator for installation access.': [
+    '设备上无法使用 sudo，请联系管理员获取安装权限。',
+    '裝置上無法使用 sudo，請聯絡管理員取得安裝權限。',
+  ],
+  'Installation permission denied. Check sudo access on the duck.': [
+    '没有安装权限。请检查本账户在设备上的 sudo 权限。',
+    '沒有安裝權限。請檢查此帳號在裝置上的 sudo 權限。',
+  ],
+  'sudo authorization failed. Check the password and account permissions on the duck.': [
+    'sudo 验证失败。请核对设备上的密码和账户权限。',
+    'sudo 驗證失敗。請核對裝置上的密碼和帳號權限。',
+  ],
+  'This operation requires a sudo password.': ['本次操作需要 sudo 密码。', '本次操作需要 sudo 密碼。'],
+  'Enter a single-line sudo password of up to 512 bytes.': [
+    '请输入不超过 512 字节的单行 sudo 密码。',
+    '請輸入不超過 512 位元組的單行 sudo 密碼。',
+  ],
+  'SSH session expired. Reconnect to check progress.': [
+    'SSH 会话已过期。请重新连接并检查进度。',
+    'SSH 連線已逾時。請重新連線並檢查進度。',
   ],
   'Release the active input before maintenance.': ['维护前请释放当前输入。', '維護前請釋放當前輸入。'],
   'Check again': ['重新检查', '重新檢查'],
@@ -1348,10 +1737,9 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'WebRTC · simulated': ['WebRTC · 模拟', 'WebRTC · 模擬'],
   'Head camera': ['头部摄像头', '頭部攝影機'],
   'fps ·': ['帧/秒 ·', '幀/秒 ·'],
-  'Camera unavailable · V377 media unverified': [
-    '摄像头不可用 · V377 媒体尚未验证',
-    '攝影機不可用 · V377 媒體尚未驗證',
-  ],
+  '3D reference': ['3D 参考模型', '3D 參考模型'],
+  'No video source from Bridge': ['Bridge 未接入视频源', 'Bridge 未接入影像來源'],
+  'For live video, check the original console.': ['实时画面请查看原装中控', '即時畫面請查看原廠中控'],
   'Data expired': ['数据已过期', '資料已過期'],
   'Delayed video ·': ['视频延迟 ·', '影像延遲 ·'],
   'Frozen frame ·': ['画面冻结 ·', '畫面凍結 ·'],
@@ -1712,6 +2100,7 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   network: ['网络', '網路'],
   device: ['设备', '裝置'],
   motion: ['运动', '運動'],
+  control: ['控制阶段', '控制階段'],
   camera: ['摄像头', '攝影機'],
   gamepad: ['手柄', '手把'],
   bridge: ['桥接', '橋接'],

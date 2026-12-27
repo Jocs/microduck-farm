@@ -1,0 +1,273 @@
+.pilot-pad {
+  container-type: inline-size;
+  padding: 16px clamp(12px, 2vw, 24px);
+  color: #f9f8ff;
+  background: #1d1e28;
+  border-block: 1px solid #363844;
+}
+.pilot-title,
+.pilot-title span,
+.pilot-keys,
+.pad-info summary,
+.pilot-key,
+.pilot-title h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pilot-title {
+  justify-content: space-between;
+}
+.pilot-title h3 {
+  font-size: 17px;
+}
+.pilot-title h3 svg,
+.pilot-title .pilot-time {
+  color: var(--cyan);
+}
+.pilot-title span {
+  font: 12px var(--mono);
+  color: #c7c7d5;
+}
+.pilot-tips {
+  color: #dedde8;
+  font-size: 14px;
+  margin-block: 8px 14px;
+  min-height: 1.4em;
+}
+.pilot-tips.blocked {
+  color: #ffdb92;
+  font-variant-numeric: tabular-nums;
+}
+.pilot-address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  color: var(--cyan);
+  font-size: 13px;
+}
+.pilot-address input[readonly] {
+  width: min(100%, 32ch);
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #626574;
+  border-radius: 8px;
+  background: #14151e;
+  color: #f9f8ff;
+  font: 13px var(--mono);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.pilot-address span:empty {
+  display: none;
+}
+.pilot-axes {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.pilot-axes span {
+  color: var(--cyan);
+  font-size: 12px;
+}
+.pilot-face {
+  display: grid;
+  grid-template-columns: 1fr minmax(148px, 1.05fr) 1fr;
+  align-items: center;
+  gap: 16px 12px;
+  padding: 16px 12px;
+  border-radius: 18px;
+  border: 1px solid #414352;
+  background: radial-gradient(ellipse at 50% 0%, #37394770, transparent 78%), #14151e;
+}
+.pilot-key {
+  color: #f4f3fa;
+  min-height: 42px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #626574;
+  background: #30323f;
+  box-shadow: 0 3px #090a12;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.pilot-key[aria-pressed="true"],
+.pilot-key:active:enabled {
+  box-shadow: none;
+  transform: translateY(2px);
+  background: var(--cyan);
+  color: var(--ink);
+}
+.pilot-key:disabled {
+  opacity: 1;
+  color: #a6a8ba;
+  background: #262733;
+  border-color: #444652;
+}
+.pilot-key kbd,
+.pilot-keys span {
+  border: 1px solid #ffffff45;
+  font: bold 12px var(--mono);
+  border-radius: 4px;
+  padding: 2px 5px;
+}
+.pilot-key.start:enabled {
+  background: var(--yellow);
+  color: var(--ink);
+  border-color: var(--yellow);
+}
+.pilot-key.start kbd {
+  border-color: currentColor;
+}
+.pilot-key.trigger {
+  grid-row: 1;
+  grid-column: 1;
+}
+.pilot-key.trigger.short {
+  grid-column: 3;
+}
+.pilot-face .stick-unit {
+  grid-row: 2;
+  grid-column: 1;
+}
+.pilot-face .stick-unit:last-child {
+  grid-column: 3;
+}
+.pilot-face .stick {
+  width: clamp(86px, 25cqi, 146px);
+}
+.pilot-face .pad-center {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: grid;
+  gap: 13px;
+}
+.pilot-key.center {
+  border-color: #454754;
+  background: #1e1f2b;
+}
+.pilot-keys {
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 10px;
+  margin: 12px 0;
+  border-radius: 6px;
+  border: 1px dashed #69697e;
+  color: #c9c9d9;
+  font-size: 13px;
+  cursor: pointer;
+}
+.pilot-keys:focus {
+  color: var(--yellow);
+  border-color: currentColor;
+  outline: 1px solid currentColor;
+}
+.pilot-keys[aria-disabled="true"] {
+  cursor: default;
+}
+.pad-info {
+  font-size: 13px;
+  color: #cccddc;
+}
+.pad-info summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.pad-info summary::after {
+  content: "+";
+  font-weight: 800;
+}
+.pad-info[open] summary::after {
+  content: "−";
+}
+.pad-info p,
+.pilot-consent p {
+  margin-top: 8px;
+}
+.pilot-pad + .receipt {
+  margin: 0;
+  padding: 8px 16px;
+}
+.pilot-pad + .receipt:empty {
+  display: none;
+}
+.pilot-pad ~ .motion-readback {
+  border-top: 1px solid #454655;
+  padding-top: 16px;
+  gap: 12px;
+}
+.pilot-pad ~ .motion-readback dl > div {
+  padding: 10px 14px;
+}
+.pilot-pad ~ .motion-readback dd {
+  font-size: 16px;
+  margin-top: 3px;
+}
+@container (max-width: 465px) {
+  .pilot-face {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding: 12px;
+    gap: 12px 8px;
+  }
+  .pilot-face .stick-unit:last-child,
+  .pilot-key.trigger.short {
+    grid-column: 2;
+  }
+  .pilot-face .pad-center {
+    grid-row: 3;
+    grid-column: 1 / 3;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .pilot-key.center {
+    grid-column: 1 / 3;
+  }
+  .pilot-face .stick {
+    width: clamp(86px, 32cqi, 128px);
+  }
+  .pilot-key {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+  .pilot-key.trigger svg {
+    display: none;
+  }
+  .pilot-keys b {
+    flex-basis: 75%;
+  }
+}
+
+/* Leave a margin for full rearward travel in the default Mac window.
+   Full view still prioritizes the monitors. */
+@media (min-width: 900px) {
+  .cockpit:not(.expanded) .hardware:has(.pilot-pad) .primary-monitor {
+    width: 100%;
+    max-height: max(150px, calc(100dvh - 654px));
+  }
+}
+@media (min-width: 900px) and (max-height: 795px) {
+  .cockpit:not(.expanded) .hardware:has(.pilot-pad) .drive-bar {
+    padding-block: 8px;
+  }
+  .pilot-pad {
+    padding-block: 10px;
+  }
+  .pilot-tips {
+    margin-block: 4px 9px;
+  }
+  .pilot-face {
+    row-gap: 10px;
+    padding-block: 10px;
+  }
+  .pilot-face .stick {
+    max-width: 130px;
+  }
+}

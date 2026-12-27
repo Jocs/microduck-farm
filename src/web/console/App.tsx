@@ -1,5 +1,3 @@
-import { LanguagePicker, useLanguage, useTranslation } from '../i18n'
-import { useEffect, useState, lazy, Suspense } from 'react'
 import {
   ArrowUpRight,
   BookOpen,
@@ -26,24 +24,27 @@ import {
   X,
   Zap,
 } from 'lucide-react'
-import { shortId, type Skin } from '../../core/protocol'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { type Skin, shortId } from '../../core/protocol'
 import { go, incoming, isNative, route, url } from '../api'
 import { Farm, useFarm } from '../farm'
+import { LanguagePicker, useLanguage, useTranslation } from '../i18n'
 import { Brand, Dialog, Feedback, Portrait, Stop } from '../ui'
 import {
-  type Mission,
-  type Panel,
   Chorus,
   Controller,
   Faults,
+  type Mission,
   Modes,
+  type Panel,
   Relax,
   useScore,
 } from './Activities'
 import { Cockpit, type Switch } from './Cockpit'
-import { controller, Diagnostic, Health, Logs } from './Health'
+import { controller, Diagnostic, Health, Logs, voltage } from './Health'
 import { Devices, PairIn } from './Pair'
 import './console.css'
+
 const Install = lazy(() => import('./Install'))
 const tabs = ['Control', 'Health', 'Logs', 'Device settings'] as const
 type Tab = (typeof tabs)[number]
@@ -194,7 +195,7 @@ function Roster({ farm, open, select }: { farm: Farm; open: Switch; select: (id:
                   {d?.online && d.volts != null ? (
                     <>
                       <Zap />
-                      {d.volts.toFixed(2)} V
+                      {voltage(d.volts)}
                     </>
                   ) : p.lastSeen ? (
                     new Date(p.lastSeen).toLocaleTimeString(language, {
@@ -401,7 +402,9 @@ function DeviceSettings({ farm, panel }: { farm: Farm; panel: Switch }) {
             {tr(
               d.simulated
                 ? 'Simulation only. No real movement.'
-                : 'Real motion disabled. Awaiting V377 control, feedback and watchdog verification.',
+                : farm.localPilot()
+                  ? 'On-site Mac only · authorize each session'
+                  : 'Hardware · read only',
             )}
           </p>
           {d.availability &&
@@ -421,7 +424,7 @@ function DeviceSettings({ farm, panel }: { farm: Farm; panel: Switch }) {
           </button>
           {p.level === 'native' && isNative() && (
             <button className="button small" onClick={() => panel('install')}>
-              {tr('Repair or uninstall Bridge')}
+              {tr('Upgrade or manage Bridge')}
             </button>
           )}
         </section>
@@ -638,10 +641,10 @@ function Console({
                   </span>
                 </div>
                 <div className="status-strip">
-                  <span>{tr(d?.mode || d?.action || d?.phase || 'Waiting')}</span>
+                  <span>{tr(d?.online ? d.mode || d.action || d.phase || 'Waiting' : 'Waiting')}</span>
                   <b>{tr(d ? controller(d, farm) : 'View only')}</b>
                   <span className={f.age() > 1000 ? 'old' : ''}>
-                    {tr(d ? Math.round(f.age()) + ' ms' : 'No data')}
+                    {tr(d?.online ? Math.round(f.age()) + ' ms' : 'No data')}
                   </span>
                 </div>
                 <button className="landscape-menu" onClick={() => list(true)}>
@@ -653,6 +656,15 @@ function Console({
                 <div className="banner error" role="alert">
                   <TriangleAlert />
                   {tr('Stop unconfirmed. Check on site. Driving locked.')}
+                  {f.canConfirmStop() && (
+                    <button
+                      type="button"
+                      className="button small"
+                      onClick={() => f.confirmStopObservation()}
+                    >
+                      {tr('I have confirmed the duck is stationary on site')}
+                    </button>
+                  )}
                 </div>
               )}
               {d?.fault && (
@@ -709,7 +721,7 @@ function Console({
                     toHealth={() => change('Health')}
                   />
                 ) : tab === 'Health' ? (
-                  <Health key={p.id} farm={f} exportData={() => open('report')} />
+                  <Health key={p.id} farm={f} exportData={() => open('report')} upgrade={open} />
                 ) : tab === 'Logs' ? (
                   <Logs key={p.id} farm={f} exportData={() => open('report')} />
                 ) : (
@@ -729,7 +741,7 @@ function Console({
                 )}
                 {p.level === 'native' && isNative() && (
                   <button className="button small" onClick={install}>
-                    {tr('Check or repair Bridge')}
+                    {tr('Upgrade or manage Bridge')}
                   </button>
                 )}
                 {tab === 'Device settings' && <Devices farm={farm} />}
@@ -785,9 +797,18 @@ function Console({
       )}
       {modal === 'settings' && <Preferences farm={f} close={close} />}
       {modal === 'add' && <Add farm={f} close={close} install={install} done={finishAdd} />}
-      {modal === 'install' && isNative() && (
+      {(modal === 'install' || modal === 'enroll') && isNative() && (
         <Suspense fallback={<p>{tr('Reading local installer…')}</p>}>
-          <Install farm={f} close={close} done={finishAdd} />
+          <Install
+            key={modal}
+            farm={f}
+            close={() => {
+              close()
+              if (modal === 'enroll') change('Control')
+            }}
+            done={finishAdd}
+            enrollment={modal === 'enroll'}
+          />
         </Suspense>
       )}
       {modal === 'reset' && (
