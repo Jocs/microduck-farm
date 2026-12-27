@@ -1,6 +1,6 @@
 # 单鸭协议 v1
 
-[协议类型](../src/core/protocol.ts)和[设备状态机](../src/core/device.ts)定义包格式与状态转换。[Worker](../src/worker/index.ts)只在沙盒运行该状态机。真实通道由鸭端决定权限和时效。公开版本的硬件运动门保持关闭。
+[协议类型](../src/core/protocol.ts)和[设备状态机](../src/core/device.ts)定义包格式与状态转换。[Worker](../src/worker/index.ts)只在沙盒运行该状态机。真实通道由鸭端决定权限和时效。实机默认只读，只有已登记的 Mac 可以在现场逐次申请限定操纵。Bridge 0.3.0 保留 Farm/1，新增的状态字段均为可选项。
 
 ## 身份、作用域和 HTTP
 
@@ -13,7 +13,7 @@
 | 设备 | `/api/v1/`，独立 bridge 域和逐鸭 DuckRoom。此域的信令不能执行运动命令。独立进程模拟器仅允许连接回环地址的测试 Worker |
 | 健康 | `GET /api/health` 仅返回产品、状态、协议、环境和 Worker 版本。不能作为设备可操控的依据 |
 
-除 WebSocket 与健康查询外，所有请求都是同源 HTTPS POST、内容类型 `application/json`。请求体是最多 2,400 字节的字符串字段对象。只在本地 preview 允许回环 HTTP。敏感响应 `no-store`。无跨站授权。浏览器的 `__Secure-farm` 使用 HttpOnly、Secure、SameSite=Strict、无 Domain、逐鸭 Path 和最多 30 天期限。服务端到期或撤销可更早终止访问。原生 Rust 客户端使用受限命令与 OS 密钥库，在内部提取和使用该授权。原生与 Bridge 的标记头只能选择认证流程，授权还需匹配身份、凭据和角色。
+除 WebSocket 与健康查询外，以上 Worker 接口使用同源 HTTPS POST、内容类型 `application/json`。请求体是最多 2,400 字节的字符串字段对象。只在本地 preview 允许回环 HTTP。敏感响应 `no-store`。无跨站授权。浏览器的 `__Secure-farm` 使用 HttpOnly、Secure、SameSite=Strict、无 Domain、逐鸭 Path 和最多 30 天期限。服务端到期或撤销可更早终止访问。原生 Rust 客户端使用受限命令与 OS 密钥库，在内部提取和使用该授权。原生与 Bridge 的标记头只能选择认证流程，授权还需匹配身份、凭据和角色。
 
 下表中 `d/{id}/` 表示作用域内的单鸭前缀。实际参数、校验和错误码以 [DuckRoom](../src/worker/room.ts) 为准。
 
@@ -39,7 +39,15 @@
 
 `GET d/{id}/ws` 必须带合法来源、授权和 Upgrade。握手返回 101 后先收 connected，获得新 session。共享沙盒直接收 state、发命令、收 receipt。空闲时用 refresh 拉取低频状态。设备通道收到 available 或 offline 后决定是否建立 WebRTC。rtc 只允许终端发送 offer、Bridge 向指定 session 发送 answer。ICE 候选随 SDP 交换。媒体和 `farm.v1` 数据通道在两个 peer 间传输。终端断开会发送 left，撤销会关闭相应会话。视频要显式开启，退出界面结束观看。WebRTC 统计取实际选中的候选对，汇总接收码率、往返、有效采样期间的中继时间占比和最近失败阶段，均在本机计算。
 
-本地路径只给原生端。优先尝试可信的私网地址，按 `_duckfarm._tcp.local.` 查找相同 ID。客户端固定设备证书根和 `{id}.duck.local` 名称，禁用外部重定向。LAN 服务监听 TCP 47631，要求 TLS 1.3、私网或回环来源和每次授权。open 建立短会话，之后 state、intent 和 close 还要匹配会话。12 秒无访问后过期。管理授权来自现场安装。原生访客在 Bridge 保留的离线授权最多到最近一次同步后 24 小时，并且不晚于线上授权期限。断网期间撤销与重启的细节见[架构说明](ARCHITECTURE.md)。
+本地路径只给原生端。优先尝试可信的私网地址，按 `_duckfarm._tcp.local.` 查找相同 ID。客户端固定设备证书根和 `{id}.duck.local` 名称，禁用外部重定向。LAN 服务监听 TCP 47631，要求 TLS 1.3、私网或回环来源和每次授权。open 建立短会话，之后 state、intent、camera 和 close 还要匹配 `X-Farm-Session`。12 秒无访问后过期。管理授权来自现场安装。原生访客在 Bridge 保留的离线授权最多到最近一次同步后 24 小时，并且不晚于线上授权期限。断网期间撤销与重启的细节见[架构说明](ARCHITECTURE.md)。
+
+### 实机视频
+
+Bridge 0.3.0 的[视频订阅](../bridge/internal/farm/camera.go)使用已有的管理端或访客授权，独立于运动租约。局域网通过钉扎 TLS 的 `POST /camera`，外网通过已认证的 `farm.v1` 数据通道交换信令。模拟设备继续使用 `op=camera`。旧 Bridge 缺少 `duck.camera` 时不提供实机视频。
+
+1. 终端发送 `type=camera`、`enable=true`、`revision` 和 `sdp`。每个会话的 revision 必须是严格递增的正安全整数。SDP offer 含 ICE 候选和唯一一条 `recvonly` 视频轨，SDP 文本最多 48,000 字节，整个请求最多 52,000 字节。Bridge 返回同一 type、revision 和 SDP answer。关闭时发送更大的 revision 和 `enable=false`，省略 sdp。迟到的应答不能恢复已关闭的画面。
+2. 独立 WebRTC 连接完成 ICE 和 DTLS 后，[媒体适配器](../bridge/internal/rtc/camera.go)才订阅 ZERO 的 mediad。Bridge 单向转发 H.264 视频，无音频。状态 `camera` 取 `off`、`opening`、`on` 或 `failed`。开启时 `viewers` 只列出本会话。终端等待首帧最多 30 秒。没有可用视频源、协商失败或不支持解码时不能看视频。
+3. 离开控制页、切换设备或进入后台结束观看。失联、会话过期或撤销生效后 Bridge 也会断开，LAN 每 500 ms 复核一次授权与会话。最后一名观看者退出才取消 Farm 的上游订阅。关闭画面不保证物理摄像头断电。终端观测到的帧到达时间不能证明采集时间，视频不授予实机远程驾驶权限。
 
 ### 原中控状态
 
@@ -54,14 +62,33 @@ Bridge 0.1.1 在 Farm/1 的状态包中增加可选的 `motionReport`。旧版�
 
 终端显示和诊断只使用经过筛选且未过期的字段。兼容字段 `home`、`walk` 缺少三态表达能力，实机上不能用它们判断关闭或停止。状态变化可写入事件日志，单次采样可能错过短暂变化。状态回读只能证明相应标志发生了变化。禁止用切换式 HOME 代替停止。
 
+### R17 关节和姿态
+
+Bridge 0.3.0 读取 [R17 数据流](../bridge/internal/zero/raw.go)要求原中控在线、应用为 `1.0.377`、固件为 `65d6914-feetech-ft6-control.141`、模式和阶段为 `motion/control`。`feedback=true` 表示原始帧有效。无权限、版本不符或数据中断时保留可用的移动端摘要，关节角留空。旧版缺少 `feedback`。
+
+| 字段 | 来源和单位 |
+| --- | --- |
+| `joints[].id`、`at` | 右腿 10–14、左腿 20–24、颈头和鸭嘴 30–34。按 ID 和关节名核对，拒绝重复项。无有效反馈时该行 `at=0`，读数为空 |
+| `actual`、`target` | 已标定的 `position_rad` 和独立的 `state.targets` 分别换算为度。目标数组按左腿、颈头和鸭嘴、右腿排列，必须正好 15 项。3D 只用实测角 |
+| `temp`、`volt`、`rpm`、`currentMa`、`torque` | 每路温度 °C、电压 V、带方向的转速 r/min 和电流 mA。转速来自 rad/s，电流只读 `current_ma`。扭矩确认来自总线共用标志。未知值为空或省略 |
+| `reportedJoints`、`hz` | 在线舵机数包含有反馈但未标定的通道。健康页的关节反馈数只计有效实测角。`hz` 为 `state.loop.hz` 报告的控制循环频率，单位 Hz |
+| `cpuTemp`、`hottest`、`volts` | ZERO 处理器温度和最高舵机温度分列，单位 °C。总线电压取在线样本按升序排列的中间值，偶数取偏高一项，单位 V。舵机温度和电压优先用有效分路样本，缺失时可用新鲜摘要。健康页另列最低实测电压 |
+| `tiltAt`、`pose` | 机身 IMU 就绪、安装已核实且重力向量有效时计算俯仰 `lean` 和横滚 `roll`。`heading` 以本次订阅首次有效的里程计偏航为零，缺测时保持上次值。横滚和航向按 Farm 顺时针为正。视线 `yaw/pitch` 组合机身与 30–32 号实测角。角度均用度 |
+| `safetyReported` | 原始状态同时报告跌倒和抱起时才为真，此时才可解释 `fall`、`lifted` |
+
+`now`、`sampled`、各行 `at` 和可空的 `tiltAt` 共用当前 Bridge 启动后的单调毫秒时基。`sampled` 只标记移动端摘要。Bridge 用 ZERO 单调时钟和 `state.t_ns` 计算排队时间，再计入总线与单路 `sample_age_ms` 的较大值。IMU 另计年龄上界。周期或时间戳未推进、反馈标志无效、样本年龄达到 500 ms 时不发布相应读数。
+
+[终端](../src/core/feedback.ts)以估计的当前设备时间减去各自时间戳，超过 1 秒即过期。新状态包不能刷新旧测量。模型保留最后有效角，缺测关节变灰。有效原始帧到达时，前台 LAN 目标轮询周期为 50 ms，远端状态发送周期约 60 ms，实际频率取决于数据源和连接。
+
 ### 已登记 Mac 的现场会话
 
-Bridge 0.2.x 仅向经过局域网认证的管理端返回可选的 `pilot`。安装时未登记公钥则保持只读。Mac 原生层核对设备、会话、代次与公钥指纹，确认后只为本次 `claim` 的确切报文签名一次。Bridge 独立校验签名和最新现场状态。每次接管和结束都推进代次。其他会话只能看到占用状态。WebRTC、访客及移动端没有此通路。
+从 Bridge 0.2.0 起，仅向经过局域网认证的管理端返回可选的 `pilot`。安装时未登记公钥则保持只读。Mac 原生层核对设备、会话、代次与公钥指纹，确认后只为本次 `claim` 的确切报文签名一次。Bridge 独立校验签名和最新现场状态。每次接管和结束都推进代次。其他会话只能看到占用状态。WebRTC、访客及移动端没有此通路。
 
 | 接管请求 | 验证通过后的会话 |
 | --- | --- |
 | 旧版 `data = {"confirm":true}`，签名域 `microduck-farm/local-pilot/v1` | 行走及转向合成行程 25%，单次最长两分钟 |
 | 0.2.1 提供 `pilot.originalDrive`，新版 Mac 明确发送 `data = {"confirm":true,"value":"kissqy-v377"}`，签名域 `microduck-farm/local-pilot/v2/kissqy-v377` | 原装 V377 行走和转向各轴独立全行程，空闲两分钟释放 |
+| 0.3.0 提供 `pilot.gamepad`，Mac 明确发送 `data = {"confirm":true,"value":"gamepad-v377"}`，签名域 `microduck-farm/local-pilot/v3/gamepad-v377` | 沿用 v2 行程和空闲计时，增加下列 V377 按键。仅当前操作者可见 `pilot.padSkills` |
 
 签名域后接换行和实际请求体。旧客户端连新版 Bridge 仍然只能授权旧版范围。头部各轴保持 20%。`pilot.remainingMs` 在新会话表示剩余空闲时间，从接管、成功执行有效输入或结束当前连续输入时算起。连续有效操作没有总时限。轮询、心跳、反复发零值和行走各轴均小于 0.10 的输入不延长空闲期限。释放成功后 `pilot.released` 为真。
 
@@ -75,6 +102,21 @@ Mac 原生层记录本次签名时的系统锁屏和休眠事件计数。计数�
 
 Start 只允许按当前回读执行一次回位、启用或关闭步行策略。返回 `accepted` 后用 `pilot.pending` 等待新的采样，`pilot.completed` 关联刚刚确认状态变化的指令 ID，超过 4 秒就结束会话。短叫只确认中控接受输入。回中保留授权，`stop` 与 `release` 结束授权。`pilot.released` 只表示 Farm 输入释放已确认，不代表制动、卸力或策略关闭。现场核对方法见[操作指南](LOCAL-CONTROL.md)。
 
+#### v3 手柄按键
+
+Y 在本地切换摇杆模式，下次有摇杆输入时才发送相应模式。LT 按住持续叫，对应 `drive` 的 `call`。RT 短叫，对应 `action` 的 `Chirp`。两键均要求已回位。
+
+下表的新增按键要求 `data.confirm=true`，并受[当前状态](../bridge/internal/zero/pad.go)与[模型、绑定检查](../bridge/internal/zero/buttons.go)限制。技能需要已回位、已启用步行、有效的扭矩与 IMU 反馈、对应能力和已载入模型。A、RB、方向下和 X 在开始时还要核对 `pad.bindings`。只有已回位且已关闭步行时可用 Select。回执只确认输入，动作完成、扭矩状态和关机结果仍需现场核实。
+
+| 操作 | `data.value` 和行为 |
+| --- | --- |
+| `action` | A 捡拾 `ground_pick`、RB 右踢 `kick_right`、方向下坐起切换 `sit_toggle`。Select 确认卸力 `torque_off` 后结束授权 |
+| `drive` | X 持续翻滚 `roulade`、方向左装死 `play_dead`、Select 持续按住 2 秒请求关机 `power_hold`。首帧带 `enable=true`，续帧带 `enable=false`，续帧不能启动动作。回中结束连续输入 |
+
+捡拾、右踢、起坐、翻滚和装死只能在明确收到未跌倒、未被抱起的反馈后启动。持续翻滚允许动作中的倾倒，但检测到被抱起或缺少姿态标志时结束授权。装死由方向左短按触发，随后按原中控回执维持约 5.2 秒的零速输入。此时姿态变化不会触发第二次按键。
+
+装死中断可能导致卸力。装死、卸力和关机均须现场确认并扶稳鸭子。取消关机长按时释放本次输入，避免合成一次短按卸力。B、Home、双击 Y、滚轮模式和按下摇杆等实体专用或未绑定功能不发送到实机。
+
 ## 命令、时效和制动
 
 | 字段 | 含义 |
@@ -87,8 +129,8 @@ Start 只允许按当前回读执行一次回位、启用或关闭步行策略�
 
 - 登录和重连默认查看。claim 明确确认后从静止接管。request 提出交接，handoff 先归零并结束旧租约，decline 保持原状态。GameSir、原中控、AI 或占用不明均阻止新的 Farm 写入。
 - drive 只保留当前输入，TTL 240 ms。其他客户端命令 TTL 950 ms。模拟设备的有效速度 215 ms，驾驶或合唱心跳间隔 200 ms，失联上限 845 ms。模拟器还用独立 Go 进程的 205 ms 和 810 ms 计时器监护。速度超时、退出行为、回 HOME、卸力是四种不同动作。
-- 任何已授权端都可请求 stop，作用仅限 Farm。主动 release 释放自身控制权。返回查看后不重放旧指令。停止未获确认会阻止再次接管并提示现场核实。
-- 反馈超过 1 秒冻结姿态。异地控制还要求持续可核实的画面。独立回环模拟器把采集时钟写进每个 VP8 图像，浏览器从解码结果核验。到 500 ms、时间不可读、画面关闭或退后台均不得继续盲开。真实相机源未验证，默认拒绝。
+- 模拟设备允许已授权端请求 stop，实机限定当前现场操作者。主动 release 释放自身控制权。返回查看后不重放旧指令。停止未获确认会阻止再次接管并提示现场核实。
+- 反馈超过 1 秒冻结姿态。异地驾驶仅限模拟器，且要求持续可核实的画面。独立回环模拟器把采集时钟写进每个 VP8 图像，浏览器从解码结果核验。到 500 ms、时间不可读、画面关闭或退后台均不得继续盲开。实机控制要求本人在现场直接观察。
 - 真实 [Bridge](../bridge/internal/farm/state.go) 先检查设备、凭据、会话、代次、顺序、时效和重复 ID，再检查现场范围、外部占用与硬件写门。硬件默认只读。只有[已登记 Mac 的现场会话](#已登记-mac-的现场会话)可以使用限定的手柄输入。未证实的停机只返回未确认，不把软件回执解释为机身已站稳。
 
 ## 模拟姿态

@@ -1,5 +1,19 @@
 # 接入依据
 
+## 2026-12-27 · Bridge 0.3.0 对照 V377
+
+本次离线核对使用本机的 [Console Studio V377 发行包](https://github.com/kissqy/Microduck-kissqy/releases/tag/console-studio-v377)、包内 `source/Microduck-R3-0.23.2-HD1910.tar.gz` 和此前的 V377 接口审查记录。下表列出可复查的文件和 Farm 的适配范围。协议细节见[单鸭协议](PROTOCOL.md)。
+
+| 范围 | V377 对照文件 | Farm 采用的行为 |
+| --- | --- | --- |
+| 原始反馈 | `raw_telemetry.py`、`static/raw-telemetry.js`、`robotd/src/raw_stream.rs`、`robotd/src/raw_codec.rs` | 固定订阅 `robot.rawSubscribe`，核对 `r17.raw.v1` 与 `u32le`。类型 1 更新 JSON 元数据，类型 2 读取当帧动态数据，类型 4 检查慢速健康信息。旧动态读数不能冒充新帧 |
+| 关节和健康 | `zero_robot.py`、`service_data.py`、`static/metrics.js`、`duck-control/src/feetech_snapshot.rs` | 8091 摘要保留 CPU 温度、策略和占用。R17 提供控制循环、实测角与逐路反馈。总线电压沿用移动端的中间样本，最低单路电压单列。原始计数不能直接当成 mA |
+| 3D 姿态 | `static/pose-state.js`、`static/duck.js`、`telemetry.py` | 按关节名和 ID 对齐左右腿与颈头转轴，机身姿态来自重力向量和相对航向。[Farm 模型](../src/web/views/kinematics.ts)有 14 个活动关节，34 号鸭嘴反馈在健康页单列。目标值不参与实测姿态 |
+| 视频 | `static/camera.js`、`mediad/src/producer.rs`、`mediad/src/pipeline.rs` | 参照 `welcome → list → startSession` 选择首个视频生产者。Bridge 在 ZERO 本机协商，按观看会话转发 H.264。源不可用或编码不兼容时不提供画面。无法从解码时刻验证采集延迟 |
+| 模拟手柄 | `static/webpad-controls.js`、`remote_input.py`、`controls.py`、`robotd/src/main.rs`、`robotd/src/play_dead.rs` | 对照按键绑定、装死期间的零速保持、Select 短按卸力和长按关机。新增按键须由现场 Mac 单独签署 v3 范围。旧版接管保留原行程、时限和按键范围，远程连接仍只读 |
+
+[反馈解码](../bridge/internal/zero/feedback_test.go)、[视频转发](../bridge/internal/rtc/camera_test.go)、[按键帧](../bridge/internal/zero/pad_test.go)和[授权范围](../bridge/internal/farm/pilot_test.go)均有隔离测试。[姿态页面](../tests/browser/feedback.spec.ts)和[相机开关](../tests/browser/camera.spec.ts)使用合成数据。这些用例无法确认目标 ZERO 上的套接字权限、mediad 配置、标定方向和实际动作结果。实机验收仍由现场用户完成。
+
 ## 2026-12-27 · V377 桌面模拟手柄
 
 参考本机的 [kissqy Console Studio V377](https://github.com/kissqy/Microduck-kissqy/releases/tag/console-studio-v377) 发行包，核对模拟手柄的按键映射、环回输入帧、控制归属和释放语义。用户在同一只设备上分别验证过原装中控和 Farm 的行走。自动化运动测试只使用隔离的模拟接口。适配与画面由 Farm 独立实现，没有随包分发中控代码、模型、音频或图形。支持范围见[现场操纵](LOCAL-CONTROL.md)。

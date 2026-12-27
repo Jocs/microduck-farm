@@ -1,5 +1,14 @@
 # MicroDuck Farm 验收报告
 
+## Bridge 0.3.0 与原生控制台
+
+2026-12-27 的软件检查均使用本地替身或模拟器。未连接实机。
+
+- [关节流](../bridge/internal/zero/feedback_test.go)验证 R17 数据帧、标定、失效样本和 IMU。[模型](../tests/rig.test.ts)检查关节轴、方向、着地和缺测保持。[控制台](../tests/browser/feedback.spec.ts)对比关节读数变化前后的 WebGL 画面，并核对 15 路、缺一路、全部过期和恢复。
+- [视频会话](../bridge/internal/farm/camera_test.go)和[转发器](../bridge/internal/rtc/camera_test.go)检查会话归属、迟到的请求、共享上游、最后一个观看端退出和同一会话重新订阅。[摄像头界面](../tests/browser/camera.spec.ts)覆盖关闭再开、后台关闭、失败重试和切换页签。每次连接都用不同宽度的合成视频验证客户端已解码新画面。未测量传感器到屏幕的延迟。
+- [现场手柄](../tests/browser/pilot.spec.ts)和[原配对升级](../tests/browser/motion.spec.ts)使用模拟原生接口。无网卡 ARM64 虚拟机的 20 项检查通过，包括安装、升级、回退、服务中断与旧会话失效。新增动作键使用独立的软件替身验证。
+- [iOS 模拟器](../src-tauri/ios/UITests/FarmTests.swift)检查启动到控制台、点击文档进入后台和返回控制台。Windows 完成交叉构建，Android 完成 Rust 检查及 Kotlin 主机编译和接口测试。两者均未做设备运行测试。
+
 ## Bridge 0.2.1 现场操纵的软件检查
 
 新版增加已登记的 0.2.0 直接升级、兼容旧授权、独立轴行程、拖过外圈、松手、取消再次接管和空闲释放。Mac 原生测试用临时身份和环回服务器检查两种授权、设备与会话绑定、验证过期、切换、锁屏失效及旧连接关闭。WebView 用模拟接口测试确认交互、操控地址提示及释放等待期间的按键锁定。用户在一只真机上确认了前后、侧移和转向，详见[现场验收记录](HARDWARE.md)。
