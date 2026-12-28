@@ -1,5 +1,57 @@
 # MicroDuck Farm 验收报告
 
+## iPhone 与 iPad 导航重构
+
+2026-12-28 在 Apple Silicon 上通过 XCUITest 测试应用内的 WKWebView。标准款 iPad 使用 26.4.1 模拟器和深色模式，其他机型使用 26.5。下表为全屏竖向逻辑尺寸，单位为点。每台也都旋转到横向，检查中英文界面、页签位置、侧栏开合与切鸭、模拟接管和合唱停止。可在[离线图库](SCREENS.html#ios)按机型与场景筛选。
+
+| 模拟器 | 竖向尺寸 | 原生用例 | 截图 |
+| --- | --- | --- | --- |
+| iPhone SE 第三代 | 375 × 667 | [4 项](evidence/ios/iphone-se-3rd-generation.json) | [小屏横向控制](evidence/ios/iphone-se-3rd-generation-chinese-wide-controls.webp) |
+| iPhone 17 | 402 × 874 | [6 项](evidence/ios.json) | [侧栏](evidence/ios/chinese-drawer.webp) · [健康](evidence/ios/chinese-health.webp) · [日志](evidence/ios/chinese-logs.webp) · [设备设置](evidence/ios/chinese-device.webp) |
+| iPhone 17 Pro Max | 440 × 956 | [4 项](evidence/ios/iphone-17-pro-max.json) | [竖向控制](evidence/ios/iphone-17-pro-max-chinese-controls.webp) · [旋转后日志](evidence/ios/iphone-17-pro-max-logs-landscape.webp) |
+| iPad mini A17 Pro | 744 × 1133 | [4 项](evidence/ios/ipad-mini-a17-pro.json) | [竖屏健康](evidence/ios/ipad-mini-a17-pro-chinese-health.webp) · [横屏控制](evidence/ios/ipad-mini-a17-pro-chinese-wide-controls.webp) |
+| iPad A16 | 820 × 1180 | [4 项](evidence/ios/ipad-a16.json) | [深色侧栏](evidence/ios/ipad-a16-chinese-drawer.webp) · [深色健康](evidence/ios/ipad-a16-chinese-health.webp) · [横屏控制](evidence/ios/ipad-a16-chinese-wide-controls.webp) |
+| iPad Pro 13 英寸 M5 | 1032 × 1376 | [4 项](evidence/ios/ipad-pro-13-inch-m5.json) | [横屏健康](evidence/ios/ipad-pro-13-inch-m5-chinese-wide-health.webp) · [竖屏控制](evidence/ios/ipad-pro-13-inch-m5-chinese-controls.webp) |
+
+[XCUITest](../src-tauri/ios/UITests/FarmTests.swift)检查每个页签可点击、至少 44 × 44 点且在窗口内。iPhone 17 另测添加流程、跳转系统浏览器和 20 次前后台切换。每次返回都要求已释放模拟控制。所有操纵只针对模拟鸭，未连接硬件。
+
+在 iPad mini 模拟器中，另用深色模式检查了[反向横屏](evidence/ios/ipad-mini-a17-pro-window-right.webp)和[倒置竖屏](evidence/ios/ipad-mini-a17-pro-window-inverted.webp)，合计覆盖四个方向。拖动系统窗口右下角，把 744 × 1133 点的窗口缩到 375 × 938.5 点，[健康页切为单列](evidence/ios/ipad-mini-a17-pro-window-health.webp)，四个页签都能点击。在窄窗切到日志、[开合侧栏](evidence/ios/ipad-mini-a17-pro-window-menu.webp)，再放大到 744 × 1026 点，仍显示[同一只鸭子的日志](evidence/ios/ipad-mini-a17-pro-window-restored.webp)。
+
+浮窗另测了手势冲突。从左侧 5 至 30 点范围内起滑时，WKWebView 收到了系统的手势取消事件。扩展识别范围后，在 375 × 947 点的窗口分别从左侧 36、40、44、48、56、60 点向右滑，再反向滑回，六次均能开合。随后在 375 × 742 点的浮窗内从 44 点处复测成功。
+
+在全屏 iPhone 17 上，距左边缘 10、16 点处向右滑均能开栏，再反向滑动收起。36、44、56 点处起滑及从 10 点处纵向拖动均未误开侧栏。轻点健康列表左侧可以进入关节详情。浏览器还覆盖了输入框选择文字和相同窗口宽度下的两种手势范围。
+
+iPad mini 和 iPhone SE 在首次模拟合唱时都出现过自动停止。用全新 SE 模拟器记录到，开始合唱后同时加载两张 3D 预览，页面主线程两次采样间隔达 956 毫秒，超过 845 毫秒的心跳时限。现在每只模拟鸭准备好时就初始化预览，开始合唱时复用原画布。换另一台全新 SE 复测，首次加载仍有 897 毫秒的间隔，但发生在加入前。两张预览就绪后，合唱期间最长心跳间隔为 206 毫秒。停止条件和时限保持不变。iPad mini 另在深色模式下连续三次完成合唱、单只退出、等待和全部停止。WebKit 与 Chromium 另有回归用例检查两个画布在加入前后都保持挂载。
+
+在 iPhone SE 上，日志搜索无结果时，键盘工具栏曾挡住「清除筛选」。现在操作位于事件计数行。[键盘展开时的实际画面](evidence/ios/iphone-se-3rd-generation-search-keyboard.webp)中可以直接清除条件。原生测试实际输入关键词，核对按钮位置并点击，要求空结果提示消失。浏览器测试还检查中文输入法选字时按回车会保留焦点。
+
+在同一机型上，清空搜索后立即从左侧拉出列表，曾出现松手时侧栏停在半途的情况。现在侧栏在整个窗口接收松手或取消事件。修复后，连续五轮输入、清除、侧滑、切鸭和旋转都通过了。浏览器另外覆盖手指在侧栏范围外松开，以及手势被系统取消的情况。
+
+iPhone 17 Pro Max 曾在清除搜索、切换鸭子后旋转时把底栏挤出窗口。回归测试让可见区域先收缩，再调整外层窗口，确保键盘留白只影响日志内容。修复后，模拟器连续三轮导航通过，WebKit 和 Chromium 各复测五次。模拟器截图会隐藏灵动岛，原生测试还单独检查横屏搜索框和暂停按钮与两侧边缘的距离。
+
+取消邀请后再手动输入模拟码，表单应为空，首次进入模拟农场仍显示三只示例鸭。切换农场后才到达的配对响应不能添加鸭子或改变当前页面。模拟接管确认期间收到断网事件时，弹窗会关闭，恢复连接后需要重新确认。
+
+分享测试用内存中的服务替身延迟注册响应。在等待时退出模拟、重新进入并切换到 Echo，再送达旧响应。只有本次刚创建且尚未分享的模拟房间会被清理，旧连接不会重开，重新加载后仍选中 Echo。上述场景均在 WebKit 和 Chromium 中通过。
+
+浏览器主套件共通过 204 项，没有跳过或重试。Chromium 和 WebKit 各运行了 14 项 [iOS 布局测试](../tests/browser/ios-layout.spec.ts)，用内存中的配对记录和本地模拟器覆盖重名鸭、长列表、离线与过期读数、撤销、筛选记忆、旋转及窗口缩放。配对硬件只呈现查看入口。[视频测试](../tests/browser/camera.spec.ts)使用合成画面和本地 WebRTC 对端，验证点开才订阅，离开即关闭。
+
+最终 `FARM_QUICK=1 pnpm test:all` 通过，含 59 项 TypeScript 测试、Go 竞态检查、32 项 Rust 测试、2 项 Worker 测试和独立监护检查。浏览器主套件加上生命周期及多终端配对共 207 项。并行运行模拟器或编译任务时，三轮本地 WebRTC 测试曾出现输入过期，其中两次在直连阶段，一次在回环中继阶段。最终一轮保持原时限，直连和回环中继各 20 次均通过。评审期间，在曾出现直连失败的工作副本中单独复跑同样的 40 次，也没有输入过期或拒绝。这次使用快速模式，未重复 30 分钟长测。
+
+启动 `pnpm dev` 后，在另一终端执行 `node tests/accessibility.mjs --ios`。这次[自动无障碍检查](evidence/axe-ios.json)在 WebKit 和 Chromium 中分别检查简体中文的浅色和深色界面，覆盖 8 种窗口尺寸和 10 个场景。320 次扫描未检出违规项。扫描范围为浏览器中的 iOS 界面，未做真机 VoiceOver 测试。
+
+首次验收在六台模拟器上共通过 26 项原生用例。评审修复后，在全新 iPhone 17 和 iPad mini A17 Pro 模拟器上分别复测了 6 项和 4 项，全部通过。安装从模拟器 ZIP 解压的应用后，分别检查了 [iPhone 17](evidence/ios/exported-app.webp)、[iPad mini](evidence/ios/ipad-mini-a17-pro-exported-app.webp) 和 [iPad A16](evidence/ios/ipad-a16-exported-app.webp) 的中文深色启动页。模拟器包和设备包均核对了 SHA-256、目标平台及设备类型，均支持 iPad 的四个方向和窗口模式。设备 ZIP 保持未签名。评审前的构建另做开发签名，在一台 iPhone 上验证了安装与启动。此次评审修复后未重装到该手机，iPad 只在模拟器中验证。
+
+复测前用 `xcrun simctl list devices available` 查询空白专用模拟器，命令中的 `<UDID>` 换成相应设备的标识符。
+
+```sh
+pnpm build:ios
+FARM_SIMULATOR_ID="<UDID>" pnpm test:ios
+FARM_SIMULATOR_ID="<UDID>" pnpm test:ios:layout
+pnpm test:gallery
+```
+
+完整测试用于主机型，其他机型逐台运行 `test:ios:layout`，结果按机型保存。要连续复测手势流程，可运行 `FARM_SIMULATOR_ID="<UDID>" bash scripts/ios-test.sh -only-testing:FarmTests/FarmTests/testNavigationLayout -test-iterations 5`。iPad 窗口缩放另行检查，需要在系统中启用窗口模式。
+
 ## Bridge 0.3.0 与原生控制台
 
 2026-12-27 的软件检查均使用本地替身或模拟器。未连接实机。

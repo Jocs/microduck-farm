@@ -1,6 +1,6 @@
 {
-  "startTime": 1797947318.844,
-  "finishTime": 1797947547.532,
+  "startTime": 1798402930.879,
+  "finishTime": 1798403223.631,
   "devices": [
     {
       "model": "iPhone 17",
@@ -8,126 +8,134 @@
       "os": "26.5"
     }
   ],
-  "passedTests": 2,
+  "passedTests": 6,
   "failedTests": 0,
+  "tests": [
+    "testChorusStop",
+    "testNavigationLayout",
+    "testSimulationNavigation",
+    "testChineseLayout",
+    "testBundledFarm",
+    "testGuideLeavesConsole"
+  ],
   "returns": [
     {
       "cycle": 1,
-      "started": "2026-12-22T13:49:10.509Z",
+      "started": "2026-12-27T20:22:43.854Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 2,
-      "started": "2026-12-22T13:49:18.143Z",
+      "started": "2026-12-27T20:22:51.620Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 3,
-      "started": "2026-12-22T13:49:25.668Z",
+      "started": "2026-12-27T20:22:59.308Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 4,
-      "started": "2026-12-22T13:49:33.186Z",
+      "started": "2026-12-27T20:23:06.931Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 5,
-      "started": "2026-12-22T13:49:40.690Z",
+      "started": "2026-12-27T20:23:14.683Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 6,
-      "started": "2026-12-22T13:49:48.213Z",
+      "started": "2026-12-27T20:23:22.339Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 7,
-      "started": "2026-12-22T13:49:55.758Z",
+      "started": "2026-12-27T20:23:30.005Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 8,
-      "started": "2026-12-22T13:50:03.283Z",
+      "started": "2026-12-27T20:23:37.805Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 9,
-      "started": "2026-12-22T13:50:10.790Z",
+      "started": "2026-12-27T20:23:45.425Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 10,
-      "started": "2026-12-22T13:50:18.396Z",
+      "started": "2026-12-27T20:23:52.992Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 11,
-      "started": "2026-12-22T13:50:26.101Z",
+      "started": "2026-12-27T20:24:00.560Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 12,
-      "started": "2026-12-22T13:50:33.630Z",
+      "started": "2026-12-27T20:24:08.140Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 13,
-      "started": "2026-12-22T13:50:41.184Z",
+      "started": "2026-12-27T20:24:15.749Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 14,
-      "started": "2026-12-22T13:50:48.702Z",
+      "started": "2026-12-27T20:24:23.344Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 15,
-      "started": "2026-12-22T13:50:56.239Z",
+      "started": "2026-12-27T20:24:30.918Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 16,
-      "started": "2026-12-22T13:51:03.766Z",
+      "started": "2026-12-27T20:24:38.496Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 17,
-      "started": "2026-12-22T13:51:11.343Z",
+      "started": "2026-12-27T20:24:46.082Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 18,
-      "started": "2026-12-22T13:51:18.886Z",
+      "started": "2026-12-27T20:24:53.706Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 19,
-      "started": "2026-12-22T13:51:26.427Z",
+      "started": "2026-12-27T20:25:01.443Z",
       "background": true,
       "returnedToViewOnly": true
     },
     {
       "cycle": 20,
-      "started": "2026-12-22T13:51:33.986Z",
+      "started": "2026-12-27T20:25:09.042Z",
       "background": true,
       "returnedToViewOnly": true
     }
@@ -135,75 +143,207 @@
   "records": [
     {
       "name": "health",
-      "at": "2026-12-22T13:51:48.751Z",
+      "at": "2026-12-27T20:25:22.533Z",
       "width": 874,
       "height": 1900
     },
     {
       "name": "landscape",
-      "at": "2026-12-22T13:51:44.327Z",
+      "at": "2026-12-27T20:25:19.472Z",
       "width": 1360,
       "height": 626
     },
     {
       "name": "foreground",
-      "at": "2026-12-22T13:51:41.623Z",
+      "at": "2026-12-27T20:25:16.734Z",
       "width": 874,
       "height": 1900
     },
     {
       "name": "simulated-stop",
-      "at": "2026-12-22T13:49:10.508Z",
+      "at": "2026-12-27T20:22:43.851Z",
       "width": 874,
       "height": 1900
     },
     {
       "name": "driving",
-      "at": "2026-12-22T13:49:07.867Z",
+      "at": "2026-12-27T20:22:41.200Z",
       "width": 874,
       "height": 1900
     },
     {
       "name": "native-installer",
-      "at": "2026-12-22T13:48:57.894Z",
+      "at": "2026-12-27T20:22:31.160Z",
       "width": 874,
       "height": 1900
     },
     {
       "name": "invitation",
-      "at": "2026-12-22T13:48:54.233Z",
+      "at": "2026-12-27T20:22:25.894Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "chinese-device",
+      "at": "2026-12-27T20:25:38.054Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "chinese-logs",
+      "at": "2026-12-27T20:25:37.600Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "chinese-wide-controls",
+      "at": "2026-12-27T20:25:35.169Z",
+      "width": 1360,
+      "height": 626
+    },
+    {
+      "name": "chinese-wide-health",
+      "at": "2026-12-27T20:25:34.721Z",
+      "width": 1360,
+      "height": 626
+    },
+    {
+      "name": "chinese-drawer",
+      "at": "2026-12-27T20:25:32.463Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "chinese-health",
+      "at": "2026-12-27T20:25:32.036Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "chinese-controls",
+      "at": "2026-12-27T20:25:31.588Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "chinese-farm",
+      "at": "2026-12-27T20:25:30.626Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "chinese-welcome",
+      "at": "2026-12-27T20:25:30.207Z",
       "width": 874,
       "height": 1900
     },
     {
       "name": "scrolled-controls",
-      "at": "2026-12-22T13:52:26.954Z",
+      "at": "2026-12-27T20:26:12.564Z",
       "width": 874,
       "height": 1900
     },
     {
       "name": "chorus-stopped",
-      "at": "2026-12-22T13:52:19.615Z",
+      "at": "2026-12-27T20:26:07.300Z",
       "width": 1360,
       "height": 626
     },
     {
       "name": "chorus-waiting",
-      "at": "2026-12-22T13:52:18.114Z",
+      "at": "2026-12-27T20:26:05.767Z",
       "width": 1360,
       "height": 626
     },
     {
       "name": "chorus",
-      "at": "2026-12-22T13:52:15.606Z",
+      "at": "2026-12-27T20:26:03.203Z",
       "width": 1360,
       "height": 626
     },
     {
       "name": "chorus-ready",
-      "at": "2026-12-22T13:52:09.216Z",
+      "at": "2026-12-27T20:25:56.800Z",
       "width": 874,
       "height": 1900
+    },
+    {
+      "name": "app-settings",
+      "at": "2026-12-27T20:26:39.605Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "device-settings",
+      "at": "2026-12-27T20:26:38.779Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "health-landscape",
+      "at": "2026-12-27T20:26:36.482Z",
+      "width": 1360,
+      "height": 626
+    },
+    {
+      "name": "logs-landscape",
+      "at": "2026-12-27T20:26:35.995Z",
+      "width": 1360,
+      "height": 626
+    },
+    {
+      "name": "duck-logs",
+      "at": "2026-12-27T20:26:34.217Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "duck-list",
+      "at": "2026-12-27T20:26:33.749Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "search-keyboard",
+      "at": "2026-12-27T20:26:31.110Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "joint-details",
+      "at": "2026-12-27T20:26:28.761Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "overview",
+      "at": "2026-12-27T20:26:28.253Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "controls",
+      "at": "2026-12-27T20:26:26.477Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "my-farm",
+      "at": "2026-12-27T20:26:25.495Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "welcome",
+      "at": "2026-12-27T20:26:25.071Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "rotated-controls",
+      "at": "2026-12-27T20:27:01.137Z",
+      "width": 1360,
+      "height": 626
     }
   ]
 }

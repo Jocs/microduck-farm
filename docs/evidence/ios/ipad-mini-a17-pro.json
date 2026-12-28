@@ -1,0 +1,93 @@
+{
+  "startTime": 1798403366.707,
+  "finishTime": 1798403467.849,
+  "devices": [
+    {
+      "model": "iPad mini (A17 Pro)",
+      "platform": "iOS Simulator",
+      "os": "26.5"
+    }
+  ],
+  "passedTests": 4,
+  "failedTests": 0,
+  "tests": [
+    "testChorusStop",
+    "testNavigationLayout",
+    "testSimulationNavigation",
+    "testChineseLayout"
+  ],
+  "records": [
+    {
+      "name": "chinese-device",
+      "at": "2026-12-27T20:29:46.643Z",
+      "width": 1248,
+      "height": 1900
+    },
+    {
+      "name": "chinese-logs",
+      "at": "2026-12-27T20:29:46.176Z",
+      "width": 1248,
+      "height": 1900
+    },
+    {
+      "name": "chinese-wide-controls",
+      "at": "2026-12-27T20:29:43.434Z",
+      "width": 1360,
+      "height": 893
+    },
+    {
+      "name": "chinese-wide-health",
+      "at": "2026-12-27T20:29:42.898Z",
+      "width": 1360,
+      "height": 893
+    },
+    {
+      "name": "chinese-drawer",
+      "at": "2026-12-27T20:29:40.175Z",
+      "width": 1248,
+      "height": 1900
+    },
+    {
+      "name": "chinese-health",
+      "at": "2026-12-27T20:29:39.691Z",
+      "width": 1248,
+      "height": 1900
+    },
+    {
+      "name": "chinese-controls",
+      "at": "2026-12-27T20:29:39.201Z",
+      "width": 1248,
+      "height": 1900
+    },
+    {
+      "name": "chinese-farm",
+      "at": "2026-12-27T20:29:38.030Z",
+      "width": 1248,
+      "height": 1900
+    },
+    {
+      "name": "chorus",
+      "at": "2026-12-27T20:30:12.693Z",
+      "width": 1360,
+      "height": 893
+    },
+    {
+      "name": "logs-landscape",
+      "at": "2026-12-27T20:30:39.600Z",
+      "width": 1360,
+      "height": 893
+    },
+    {
+      "name": "search-keyboard",
+      "at": "2026-12-27T20:30:34.276Z",
+      "width": 1248,
+      "height": 1900
+    },
+    {
+      "name": "rotated-controls",
+      "at": "2026-12-27T20:31:05.239Z",
+      "width": 1360,
+      "height": 893
+    }
+  ]
+}

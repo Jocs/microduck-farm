@@ -1,0 +1,93 @@
+{
+  "startTime": 1798403210.391,
+  "finishTime": 1798403312.065,
+  "devices": [
+    {
+      "model": "iPad Pro 13-inch (M5)",
+      "platform": "iOS Simulator",
+      "os": "26.5"
+    }
+  ],
+  "passedTests": 4,
+  "failedTests": 0,
+  "tests": [
+    "testChorusStop",
+    "testNavigationLayout",
+    "testSimulationNavigation",
+    "testChineseLayout"
+  ],
+  "records": [
+    {
+      "name": "chinese-device",
+      "at": "2026-12-27T20:27:09.923Z",
+      "width": 1360,
+      "height": 1813
+    },
+    {
+      "name": "chinese-logs",
+      "at": "2026-12-27T20:27:09.419Z",
+      "width": 1360,
+      "height": 1813
+    },
+    {
+      "name": "chinese-wide-controls",
+      "at": "2026-12-27T20:27:06.537Z",
+      "width": 1360,
+      "height": 1020
+    },
+    {
+      "name": "chinese-wide-health",
+      "at": "2026-12-27T20:27:05.969Z",
+      "width": 1360,
+      "height": 1020
+    },
+    {
+      "name": "chinese-drawer",
+      "at": "2026-12-27T20:27:03.486Z",
+      "width": 1360,
+      "height": 1813
+    },
+    {
+      "name": "chinese-health",
+      "at": "2026-12-27T20:27:02.971Z",
+      "width": 1360,
+      "height": 1813
+    },
+    {
+      "name": "chinese-controls",
+      "at": "2026-12-27T20:27:02.459Z",
+      "width": 1360,
+      "height": 1813
+    },
+    {
+      "name": "chinese-farm",
+      "at": "2026-12-27T20:27:01.401Z",
+      "width": 1360,
+      "height": 1813
+    },
+    {
+      "name": "chorus",
+      "at": "2026-12-27T20:27:35.560Z",
+      "width": 1360,
+      "height": 1020
+    },
+    {
+      "name": "logs-landscape",
+      "at": "2026-12-27T20:28:02.024Z",
+      "width": 1360,
+      "height": 1020
+    },
+    {
+      "name": "search-keyboard",
+      "at": "2026-12-27T20:27:56.693Z",
+      "width": 1360,
+      "height": 1813
+    },
+    {
+      "name": "rotated-controls",
+      "at": "2026-12-27T20:28:29.249Z",
+      "width": 1360,
+      "height": 1020
+    }
+  ]
+}

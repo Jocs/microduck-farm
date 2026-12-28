@@ -41,10 +41,14 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       page.on('request', (r) => {
         if (!r.url().startsWith('file:')) errors.push('unexpected-network')
       })
-      await page.goto(origin)
+      await page.goto(origin + '#ios')
       await page.evaluate(() => document.fonts.ready)
       const l = (id) => page.locator('#' + id)
       const cards = page.locator('.capture')
+      await expect(l('stage')).toHaveValue('ios')
+      await expect(l('engine')).toBeDisabled()
+      await expect(l('size-label')).toHaveText('机型')
+      await expect(cards).toHaveCount(list.ios.length)
       const verify = async () => {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
           true,
@@ -78,6 +82,19 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         }
         await expect(cards).toHaveCount(list[stage].length)
         await verify()
+        if (stage === 'ios') {
+          await expect(l('size')).toBeEnabled()
+          for (const option of await l('size').locator('option').all()) {
+            const value = await option.getAttribute('value')
+            if (!value) continue
+            await l('size').selectOption(value)
+            await expect(cards.first()).toContainText(await option.innerText())
+            await expect(cards.last()).toContainText(await option.innerText())
+          }
+          await l('size').selectOption('')
+          await l('scene').selectOption('chinese-health')
+          await expect(cards).toHaveCount((await l('size').locator('option').count()) - 1)
+        }
       }
       await l('reset').click()
       await expect(l('stage')).toHaveValue('production')

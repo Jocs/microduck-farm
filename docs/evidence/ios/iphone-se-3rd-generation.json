@@ -1,0 +1,93 @@
+{
+  "startTime": 1798402996.247,
+  "finishTime": 1798403093.017,
+  "devices": [
+    {
+      "model": "iPhone SE (3rd generation)",
+      "platform": "iOS Simulator",
+      "os": "26.5"
+    }
+  ],
+  "passedTests": 4,
+  "failedTests": 0,
+  "tests": [
+    "testChorusStop",
+    "testNavigationLayout",
+    "testSimulationNavigation",
+    "testChineseLayout"
+  ],
+  "records": [
+    {
+      "name": "chinese-device",
+      "at": "2026-12-27T20:23:36.580Z",
+      "width": 1068,
+      "height": 1900
+    },
+    {
+      "name": "chinese-logs",
+      "at": "2026-12-27T20:23:36.151Z",
+      "width": 1068,
+      "height": 1900
+    },
+    {
+      "name": "chinese-wide-controls",
+      "at": "2026-12-27T20:23:33.649Z",
+      "width": 1360,
+      "height": 765
+    },
+    {
+      "name": "chinese-wide-health",
+      "at": "2026-12-27T20:23:33.212Z",
+      "width": 1360,
+      "height": 765
+    },
+    {
+      "name": "chinese-drawer",
+      "at": "2026-12-27T20:23:30.701Z",
+      "width": 1068,
+      "height": 1900
+    },
+    {
+      "name": "chinese-health",
+      "at": "2026-12-27T20:23:30.299Z",
+      "width": 1068,
+      "height": 1900
+    },
+    {
+      "name": "chinese-controls",
+      "at": "2026-12-27T20:23:29.893Z",
+      "width": 1068,
+      "height": 1900
+    },
+    {
+      "name": "chinese-farm",
+      "at": "2026-12-27T20:23:28.946Z",
+      "width": 1068,
+      "height": 1900
+    },
+    {
+      "name": "chorus",
+      "at": "2026-12-27T20:24:01.889Z",
+      "width": 1360,
+      "height": 765
+    },
+    {
+      "name": "logs-landscape",
+      "at": "2026-12-27T20:24:26.056Z",
+      "width": 1360,
+      "height": 765
+    },
+    {
+      "name": "search-keyboard",
+      "at": "2026-12-27T20:24:21.421Z",
+      "width": 1068,
+      "height": 1900
+    },
+    {
+      "name": "rotated-controls",
+      "at": "2026-12-27T20:24:50.721Z",
+      "width": 1360,
+      "height": 765
+    }
+  ]
+}

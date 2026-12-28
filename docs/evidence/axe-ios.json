@@ -1,0 +1,3202 @@
+[
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "control",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "health",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "joints",
+    "checks": 30,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "device-settings",
+    "checks": 23,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "app-settings",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "control",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "health",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "joints",
+    "checks": 30,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "device-settings",
+    "checks": 23,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "app-settings",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "control",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "joints",
+    "checks": 30,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "app-settings",
+    "checks": 23,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "control",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "joints",
+    "checks": 30,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "app-settings",
+    "checks": 23,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "control",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "health",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "joints",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "logs",
+    "checks": 26,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "drawer",
+    "checks": 19,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "device-settings",
+    "checks": 23,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "app-settings",
+    "checks": 14,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "offline",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "control",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "health",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "joints",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "logs",
+    "checks": 26,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "drawer",
+    "checks": 19,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "device-settings",
+    "checks": 23,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "app-settings",
+    "checks": 14,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "offline",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "control",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "joints",
+    "checks": 30,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "app-settings",
+    "checks": 23,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "control",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "joints",
+    "checks": 30,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "app-settings",
+    "checks": 23,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "control",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "joints",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "app-settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "control",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "joints",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "app-settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "control",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "joints",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "app-settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "control",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "joints",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "app-settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "control",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "joints",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "app-settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "control",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "joints",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "app-settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "control",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "joints",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "app-settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "control",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "joints",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "app-settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "control",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "health",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "joints",
+    "checks": 30,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "device-settings",
+    "checks": 23,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "app-settings",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "control",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "health",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "joints",
+    "checks": 30,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "device-settings",
+    "checks": 23,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "app-settings",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "height": 568,
+    "theme": "dark",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "control",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "joints",
+    "checks": 30,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "app-settings",
+    "checks": 23,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "light",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "control",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "joints",
+    "checks": 30,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "app-settings",
+    "checks": 23,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "height": 667,
+    "theme": "dark",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "control",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "health",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "joints",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "logs",
+    "checks": 26,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "drawer",
+    "checks": 19,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "device-settings",
+    "checks": 23,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "app-settings",
+    "checks": 14,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "light",
+    "view": "offline",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "control",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "health",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "joints",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "logs",
+    "checks": 26,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "drawer",
+    "checks": 19,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "device-settings",
+    "checks": 23,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "app-settings",
+    "checks": 14,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 667,
+    "height": 375,
+    "theme": "dark",
+    "view": "offline",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "control",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "joints",
+    "checks": 30,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "app-settings",
+    "checks": 23,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "light",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "control",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "joints",
+    "checks": 30,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "app-settings",
+    "checks": 23,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "height": 874,
+    "theme": "dark",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "control",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "joints",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "app-settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "light",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "control",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "joints",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "app-settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 744,
+    "height": 1133,
+    "theme": "dark",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "control",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "joints",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "app-settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "light",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "control",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "joints",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "app-settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1133,
+    "height": 744,
+    "theme": "dark",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "control",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "joints",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "app-settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "light",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "control",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "joints",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "app-settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1032,
+    "height": 1376,
+    "theme": "dark",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "control",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "joints",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "app-settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "light",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "welcome",
+    "checks": 20,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "control",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "health",
+    "checks": 24,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "joints",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "logs",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "empty-search",
+    "checks": 25,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "drawer",
+    "checks": 18,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "device-settings",
+    "checks": 22,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "app-settings",
+    "checks": 13,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1376,
+    "height": 1032,
+    "theme": "dark",
+    "view": "offline",
+    "checks": 21,
+    "failures": [],
+    "errors": []
+  }
+]

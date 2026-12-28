@@ -1,0 +1,93 @@
+{
+  "startTime": 1798403102.899,
+  "finishTime": 1798403200.155,
+  "devices": [
+    {
+      "model": "iPhone 17 Pro Max",
+      "platform": "iOS Simulator",
+      "os": "26.5"
+    }
+  ],
+  "passedTests": 4,
+  "failedTests": 0,
+  "tests": [
+    "testChorusStop",
+    "testNavigationLayout",
+    "testSimulationNavigation",
+    "testChineseLayout"
+  ],
+  "records": [
+    {
+      "name": "chinese-device",
+      "at": "2026-12-27T20:25:22.594Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "chinese-logs",
+      "at": "2026-12-27T20:25:22.134Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "chinese-wide-controls",
+      "at": "2026-12-27T20:25:19.661Z",
+      "width": 1360,
+      "height": 626
+    },
+    {
+      "name": "chinese-wide-health",
+      "at": "2026-12-27T20:25:19.195Z",
+      "width": 1360,
+      "height": 626
+    },
+    {
+      "name": "chinese-drawer",
+      "at": "2026-12-27T20:25:16.848Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "chinese-health",
+      "at": "2026-12-27T20:25:16.320Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "chinese-controls",
+      "at": "2026-12-27T20:25:15.829Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "chinese-farm",
+      "at": "2026-12-27T20:25:14.718Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "chorus",
+      "at": "2026-12-27T20:25:47.925Z",
+      "width": 1360,
+      "height": 626
+    },
+    {
+      "name": "logs-landscape",
+      "at": "2026-12-27T20:26:13.194Z",
+      "width": 1360,
+      "height": 626
+    },
+    {
+      "name": "search-keyboard",
+      "at": "2026-12-27T20:26:07.915Z",
+      "width": 874,
+      "height": 1900
+    },
+    {
+      "name": "rotated-controls",
+      "at": "2026-12-27T20:26:37.787Z",
+      "width": 1360,
+      "height": 626
+    }
+  ]
+}

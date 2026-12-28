@@ -78,7 +78,7 @@ dialog img{max-height:68svh}.view-tools{padding:5px}
   <div class="wrap heading">
     <div>
       <h1><span>MicroDuck Farm</span>验收截图</h1>
-      <p>浏览器与 iOS 模拟器实测 · <time datetime="2026-12-22">2026-12-22</time></p>
+      <p>浏览器与 iOS 模拟器实测 · 支持按场景和设备筛选</p>
     </div>
     <a href="TESTS.md">查看测试报告</a>
   </div>
@@ -92,7 +92,7 @@ dialog img{max-height:68svh}.view-tools{padding:5px}
  <label>浏览器<select id="engine">
    <option value="chromium">Chromium</option><option value="webkit">WebKit</option><option value="">两种引擎</option>
  </select></label>
- <label>视口<select id="size">
+ <label><span id="size-label">视口</span><select id="size">
    <option value="1440">1440 × 900</option><option value="390">390 × 844</option>
    <option value="844">844 × 390</option><option value="768">768 × 1024</option>
    <option value="1920">1920 × 1080</option><option value="detail">专项交互</option><option value="">全部视口</option>
@@ -120,6 +120,16 @@ dialog img{max-height:68svh}.view-tools{padding:5px}
 const byId = id => document.getElementById(id)
 const stage=byId('stage'),engine=byId('engine'),size=byId('size'),scene=byId('scene'),grid=byId('grid'),box=byId('lightbox')
 const labels = {
+ 'chinese-health':'健康 · 竖屏','chinese-wide-health':'健康 · 横屏','chinese-drawer':'抽屉切鸭',
+ 'chinese-farm':'我的农场','chinese-controls':'模拟控制 · 竖屏','chinese-wide-controls':'模拟控制 · 横屏',
+ 'chinese-logs':'日志筛选','chinese-device':'设备设置','chinese-welcome':'首次添加',
+ 'search-keyboard':'搜索时清除筛选',
+ 'window-health':'缩窄窗口 · 健康','window-menu':'缩窄窗口 · 侧栏','window-restored':'放大窗口 · 保留日志页',
+ 'window-right':'深色模式 · 反向横屏','window-inverted':'深色模式 · 倒置竖屏',
+ 'rotated-controls':'旋转后释放模拟控制','my-farm':'我的农场 · 空列表',welcome:'首次打开',controls:'模拟控制',
+ 'duck-list':'模拟农场列表','duck-logs':'切换后的日志',overview:'健康总览','joint-details':'关节详情',
+ 'device-settings':'当前鸭子设置','app-settings':'应用设置','logs-landscape':'横屏日志','health-landscape':'横屏健康',
+ 'chorus-ready':'合唱准备','chorus-waiting':'合唱等待','scrolled-controls':'滚动后的控制栏',
  home:'官网首屏',demo:'首页找球',target:'命中紫球',empty:'真实列表初始状态',pair:'单鸭配对',drive:'接管驾驶',health:'健康摘要',
  joints:'关节与 3D',fault:'低压故障',chorus:'两鸭合唱',stop:'已停止',navigation:'手机导航',games:'四种玩法',downloads:'客户端发布状态',
  'look-left':'首屏向左看','look-right':'首屏向右看','invite-steps':'邀请接入图解',
@@ -134,6 +144,19 @@ const labels = {
 const sequence=Object.keys(labels)
 const make=(tag,cls,txt)=>{ const item=document.createElement(tag); item.className=cls; if(txt)item.textContent=txt;return item }
 let current=[],index=0
+const webSizes=Array.from(size.options)
+let webSize='',webEngine=''
+function devices(mobile){
+ if(engine.disabled===mobile)return
+ engine.disabled=mobile
+ byId('size-label').textContent=mobile?'机型':'视口'
+ if(mobile){
+   webSize=size.value;webEngine=engine.value;engine.value='webkit'
+   size.replaceChildren(new Option('全部机型',''),...Object.entries(farmIOSModels).map(([prefix,model])=>new Option(model.split(' · ')[0],prefix)))
+ }else{
+   size.replaceChildren(...webSizes);size.value=webSize;engine.value=webEngine
+ }
+}
 function view(i){
  index=(i+current.length)%current.length
  const v=current[index]
@@ -145,14 +168,19 @@ function view(i){
 }
 function render(){
  const mobile=stage.value==='ios'
- engine.disabled=size.disabled=mobile
+ devices(mobile)
  const rows=farmCaptures[stage.value].map(f=>{
+   if(mobile){
+     const w=Object.keys(farmIOSModels).find(k=>k!=='main'&&f.startsWith(k))||'main'
+     const key=f.slice(w==='main'?0:w.length,-5)
+     return {key,w,subtitle:farmIOSModels[w],title:labels[key]||key,url:'evidence/ios/'+f}
+   }
    const m=f.match(/^(chromium|webkit)-(?:(?:tour-)?(390|844|768|1440|1920)-)?(.*)\.jpg$/)
-   const key=mobile?f.slice(0,-5):m[3], w=mobile?'ios':m[2]||'detail'
-   const brand=mobile?'ios':m[1]
-   const subtitle=mobile?'iPhone 17 · iOS 26.5':(brand==='webkit'?'WebKit':'Chromium')+(w==='detail'?'':(' · '+w+'px'))
+   const key=m[3], w=m[2]||'detail'
+   const brand=m[1]
+   const subtitle=(brand==='webkit'?'WebKit':'Chromium')+(w==='detail'?'':(' · '+w+'px'))
    return {key,w,brand,subtitle,title:labels[key]||key,url:'evidence/'+stage.value+'/'+f}
- }).filter(v=>mobile||((!engine.value||v.brand===engine.value)&&(!size.value||v.w===size.value)))
+ }).filter(v=>(mobile||!engine.value||v.brand===engine.value)&&(!size.value||v.w===size.value))
  .sort((a,b)=>sequence.indexOf(a.key)-sequence.indexOf(b.key)||a.w.localeCompare(b.w))
  const old=scene.value
  scene.replaceChildren(new Option('全部场景',''))
@@ -179,12 +207,14 @@ box.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();view(index+(e.key==='ArrowRight'?1:-1))}
 })
 function reset(){
+ devices(false)
  stage.value='production';size.value=innerWidth<700?'390':innerHeight<=480?'844':'1440';engine.value=size.value==='1440'?'chromium':'webkit'
  scene.value='';render()
 }
 byId('filters').onreset=e=>{e.preventDefault();reset()}
 byId('filters').onchange=render
 reset()
+if(location.hash==='#ios'){stage.value='ios';render()}
 </script>
 </body>
 </html>
