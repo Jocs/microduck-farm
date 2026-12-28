@@ -30,11 +30,38 @@ const browser = spawn(
   { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] },
 )
 const done = once(browser, 'exit')
-const pending = new Map()
+type DuckSnapshot = {
+  gen: number
+  owned: boolean
+  viewers: number
+  velocity: number
+  zero: boolean
+  time: number
+  lastZero: number
+}
+type Counters = { locks: number; freezes: number; cameraReleases: number }
+type Commands = {
+  'Browser.getVersion': { product: string }
+  'Target.createTarget': { targetId: string }
+  'Target.getTargets': { targetInfos: { type: string; targetId: string }[] }
+  'Target.attachToTarget': { sessionId: string }
+  'Runtime.evaluate': {
+    exceptionDetails?: { exception?: { description: string }; text: string }
+    result: { value: unknown }
+  }
+}
+type Reply = { error?: { message: string }; result: unknown }
+const pending = new Map<number, (message: Reply) => void>()
+const input = browser.stdio[3]
+const output = browser.stdio[4]
+assert.ok(input && 'write' in input && output && 'setEncoding' in output)
 let n = 0,
   buffer = '',
-  sessionId
-function send(method, params = {}, session = sessionId) {
+  sessionId: string | undefined
+const write = input.write.bind(input)
+function send<K extends keyof Commands>(method: K, params?: object): Promise<Commands[K]>
+function send(method: string, params?: object, session?: string): Promise<unknown>
+function send(method: string, params = {}, session = sessionId) {
   const id = ++n
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
@@ -46,11 +73,11 @@ function send(method, params = {}, session = sessionId) {
       if (m.error) reject(new Error(method + ' ' + m.error.message))
       else resolve(m.result)
     })
-    browser.stdio[3].write(JSON.stringify({ method, params, id, sessionId: session }) + '\0')
+    write(JSON.stringify({ method, params, id, sessionId: session }) + '\0')
   })
 }
-browser.stdio[4].setEncoding('utf8')
-browser.stdio[4].on('data', (chunk) => {
+output.setEncoding('utf8')
+output.on('data', (chunk) => {
   buffer += chunk
   while (buffer.includes('\0')) {
     const end = buffer.indexOf('\0'),
@@ -60,18 +87,18 @@ browser.stdio[4].on('data', (chunk) => {
     pending.delete(m.id)
   }
 })
-async function evaluate(expression) {
+async function evaluate<T = unknown>(expression: string) {
   const { exceptionDetails, result } = await send('Runtime.evaluate', { expression, returnByValue: true })
   if (exceptionDetails)
     throw new Error(
       'No page result: ' + (exceptionDetails.exception?.description || exceptionDetails.text),
     )
-  return result.value
+  return result.value as T
 }
-async function until(expression, timeout = 8000) {
+async function until<T = boolean>(expression: string, timeout = 8000) {
   const deadline = performance.now() + timeout
   while (performance.now() < deadline) {
-    const value = await evaluate(expression)
+    const value = await evaluate<T>(expression)
     if (value) return value
     await wait(30)
   }
@@ -81,14 +108,30 @@ async function until(expression, timeout = 8000) {
   )
   throw new Error('Unmet screen state ' + expression + ' ' + JSON.stringify(snapshot))
 }
-const result = { started: new Date(), stage, complete: false, samples: [] }
+export type LockSample = {
+  round: number
+  locks: number
+  freezes: number
+  unsubscribed: boolean
+  zero: boolean
+  deviceDeltaMs: number
+}
+const result: {
+  started: Date
+  stage: string
+  complete: boolean
+  samples: LockSample[]
+  browser?: string
+} = { started: new Date(), stage, complete: false, samples: [] }
 const save = () => writeFileSync('docs/evidence/lock-' + stage + '.json', JSON.stringify(result, null, 2))
 try {
   result.browser = (await send('Browser.getVersion')).product
   const cover = (await send('Target.createTarget', { url: 'about:blank', background: true })).targetId
-  const targetId = (await send('Target.getTargets')).targetInfos.find(
+  const pageTarget = (await send('Target.getTargets')).targetInfos.find(
     (i) => i.type === 'page' && i.targetId !== cover,
-  ).targetId
+  )
+  assert.ok(pageTarget)
+  const { targetId } = pageTarget
   sessionId = (await send('Target.attachToTarget', { targetId, flatten: true })).sessionId
   const coverSession = (await send('Target.attachToTarget', { targetId: cover, flatten: true })).sessionId
   await send('Page.enable')
@@ -99,33 +142,40 @@ try {
       (() => {
         // The controls below are located by their English labels.
         Object.defineProperty(navigator, 'languages', { value: ['en-US'] })
-        window.locks = 0
-        window.freezes = 0
-        window.cameraReleases = 0
+        const probe = window as typeof window &
+          Counters & {
+            duck?: DuckSnapshot
+            button: (name: string) => HTMLButtonElement | undefined
+            clickReady: (element?: HTMLButtonElement | HTMLInputElement) => boolean
+            fresh: () => boolean | undefined
+          }
+        probe.locks = 0
+        probe.freezes = 0
+        probe.cameraReleases = 0
         document.addEventListener('visibilitychange', () => {
-          if (document.hidden) window.locks++
+          if (document.hidden) probe.locks++
         })
-        document.addEventListener('freeze', () => window.freezes++)
-        window.button = (name) =>
+        document.addEventListener('freeze', () => probe.freezes++)
+        probe.button = (name) =>
           Array.from(document.querySelectorAll('button')).find(
             (b) => b.textContent.trim() === name && !b.disabled,
           )
         // Check and click in the same renderer task. A stale sample can disable
         // a previously enabled control between two separate CDP calls.
-        window.clickReady = (element) => {
+        probe.clickReady = (element) => {
           if (!element || element.disabled || document.hidden || !document.hasFocus()) return false
           element.click()
           return true
         }
-        window.fresh = () =>
-          window.duck && performance.timeOrigin + performance.now() - window.duck.time < 250
-        window.Worker = class extends Worker {
-          constructor(...args) {
+        probe.fresh = () =>
+          probe.duck && performance.timeOrigin + performance.now() - probe.duck.time < 250
+        probe.Worker = class extends Worker {
+          constructor(...args: ConstructorParameters<typeof Worker>) {
             super(...args)
             this.addEventListener('message', ({ data: { duck: d } }) => {
               if (d?.skin === 'pip') {
-                if (window.duck?.viewers && !d.viewers.length) window.cameraReleases++
-                window.duck = {
+                if (probe.duck?.viewers && !d.viewers.length) probe.cameraReleases++
+                probe.duck = {
                   gen: d.gen,
                   owned: !!d.owner,
                   viewers: d.viewers.length,
@@ -167,7 +217,9 @@ try {
       code: 'KeyW',
       windowsVirtualKeyCode: 87,
     })
-    const before = await until('fresh() && duck.owned && duck.velocity>0 && duck.viewers===1 && duck')
+    const before = await until<DuckSnapshot>(
+      'fresh() && duck.owned && duck.velocity>0 && duck.viewers===1 && duck',
+    )
     assert.ok(before.velocity > 0)
     await send('Emulation.setIdleOverride', { isUserActive: false, isScreenUnlocked: false })
     await send('Page.setWebLifecycleState', { state: 'frozen' })
@@ -186,7 +238,9 @@ try {
     })
     await until("!!button('Take control')")
     await until('duck.viewers===1&&cameraReleases>=' + i)
-    const after = await evaluate('({...duck,locks,freezes,cameraReleases,visible:!document.hidden})')
+    const after = await evaluate<DuckSnapshot & Counters & { visible: boolean }>(
+      '({...duck,locks,freezes,cameraReleases,visible:!document.hidden})',
+    )
     assert.ok(after.visible && after.zero && after.gen > before.gen)
     assert.equal(after.locks, i)
     assert.equal(after.freezes, i)

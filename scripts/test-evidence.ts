@@ -9,7 +9,7 @@ const source = stripVTControlCharacters(readFileSync('.work/check-' + kind + '.l
   '',
 )
 const lines = source.split('\n').map((s) => s.trimEnd())
-let keep,
+let keep: string[],
   extension = '.log.txt'
 if (kind === 'device' || kind === 'worker') {
   extension = '.tap'

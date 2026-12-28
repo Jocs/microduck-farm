@@ -2,6 +2,9 @@ import { createHash, randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
 
+import type { Pending, Terminal } from '../src/web/api'
+type Invite = { code: string; expires: number }
+type Roster = { pending?: Pending; terminals: Terminal[] }
 const name = (process.argv[2] || 'Pip').replace(/[^a-z0-9]/gi, '').slice(0, 18)
 const origin = process.env.FARM_ORIGIN || 'http://127.0.0.1:8787'
 if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))
@@ -10,8 +13,11 @@ const { key, admin } = JSON.parse(readFileSync('.work/sim/' + name + '.json', 'u
 const id = createHash('sha256').update(key).digest('hex').slice(0, 32)
 const localForm = randomBytes(32).toString('hex')
 let host = '',
-  invitation
-async function manage(action, data = {}) {
+  invitation: Invite | undefined
+function manage(action: 'issue'): Promise<Invite>
+function manage(action: 'terminals'): Promise<Roster>
+function manage(action: string, data: Record<string, string>): Promise<unknown>
+async function manage(action: string, data = {}) {
   const r = await fetch(origin + '/api/v1/d/' + id + '/' + action, {
     method: 'POST',
     headers: {
@@ -25,8 +31,8 @@ async function manage(action, data = {}) {
   if (!r.ok) throw new Error('Manager request could not be completed')
   return r.json()
 }
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
-const form = (op, label, subject = '') =>
+const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
+const form = (op: string, label: string, subject = '') =>
   '<form action="/" method="post"><input type="hidden" name="nonce" value="' +
   localForm +
   '"><input type="hidden" name="op" value="' +
@@ -53,7 +59,7 @@ const server = createServer(async (req, res) => {
     res.end()
     return
   }
-  if (req.headers.host !== host || req.url !== '/' || !['GET', 'POST'].includes(req.method)) {
+  if (req.headers.host !== host || req.url !== '/' || !['GET', 'POST'].includes(req.method ?? '')) {
     res.writeHead(404)
     res.end('Not found')
     return
@@ -75,7 +81,7 @@ const server = createServer(async (req, res) => {
         if (body.length > 650) throw new Error('Invalid request')
       }
       const input = new URLSearchParams(body),
-        op = input.get('op'),
+        op = input.get('op') ?? '',
         subject = input.get('subject') || ''
       if (input.get('nonce') !== localForm || !['issue', 'confirm', 'deny', 'revoke'].includes(op)) {
         res.writeHead(403)
@@ -95,7 +101,7 @@ const server = createServer(async (req, res) => {
       return
     }
     const { pending, terminals } = await manage('terminals')
-    if (pending || invitation?.expires < Date.now()) invitation = undefined
+    if (pending || (invitation && invitation.expires < Date.now())) invitation = undefined
     const approve = pending
       ? '<section><h2>Access request</h2><p>' +
         esc(pending.label) +
@@ -152,7 +158,9 @@ const server = createServer(async (req, res) => {
 })
 server.requestTimeout = 9000
 server.listen(0, '127.0.0.1', () => {
-  host = '127.0.0.1:' + server.address().port
+  const address = server.address()
+  if (!address || typeof address === 'string') throw new Error('Missing manager port')
+  host = '127.0.0.1:' + address.port
   console.log('Local simulator manager  http://' + host + '/')
 })
 for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => server.close())

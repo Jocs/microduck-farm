@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert'
-import { spawn, fork } from 'node:child_process'
+import { spawn, fork, type ChildProcess } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
 import { createWriteStream, writeFileSync, mkdirSync, mkdtempSync, rmSync, existsSync } from 'node:fs'
@@ -7,16 +7,120 @@ import { createInterface } from 'node:readline'
 import { platform, release, arch } from 'node:os'
 import { setTimeout as delay } from 'node:timers/promises'
 import { chromium } from '@playwright/test'
-import { driveIntervalMs } from '../src/core/protocol.ts'
+import { driveIntervalMs, type Duck, type Operation } from '../src/core/protocol.ts'
 const origin = process.env.FARM_ORIGIN || 'http://127.0.0.1:8791'
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw new Error('Local test only')
 const soak = process.argv.includes('--soak'),
   duration = soak ? 1800 : Number(process.env.RTC_SECONDS || 7)
 const loops = Number(process.env.RTC_ROUNDS || 3)
 const file = soak ? 'soak' : 'rtc'
-const children = [],
+type DeviceStats = {
+  type: 'stats' | 'snapshot'
+  active: number
+  driving: boolean
+  messages: number
+  acceptedDrives: number
+  maxDriveGap: number
+  peakDriveGap: number
+  zero: number
+  rss: number
+  cpu: NodeJS.CpuUsage
+  temp: number
+}
+type Ready = { type: 'ready'; admin: string; id: string }
+type PeerStats = {
+  local: string
+  remote: string
+  decoded: number
+  lost: number
+  bytes: number
+  dropped: number
+  rttMs: number
+}
+type Session = {
+  pc: RTCPeerConnection
+  dc: RTCDataChannel
+  ws: WebSocket
+  d?: Duck
+  session: string
+  seq: number
+  frames: number
+  states: number
+  firstState: number
+  firstVideo: number
+  age: number
+  rx: number
+  lastFrame: number
+  stale: number
+  unknown: number
+  controlTicks: number
+  errors: string[]
+  drive: boolean
+  video: boolean
+  live: boolean
+  releases: number
+  peakAge: number
+  ages: number[]
+  maxGap: number
+  interval?: number
+  send: (op: Operation, data?: object) => void
+  stats: () => Promise<PeerStats>
+}
+declare global {
+  interface Window {
+    farm: Session
+  }
+}
+type Device = Awaited<ReturnType<typeof device>>
+type Peer = Awaited<ReturnType<typeof read>>
+type Monitor = {
+  name: string
+  ready: boolean
+  requests: { Reason: string; Confirmed: boolean; Kind: string; AfterMS: number }[]
+}
+type SoakClient = Peer & {
+  name: string
+  hz: number
+  samples: number
+  peakRSS: number
+  firstRSS: number
+  lastRSS: number
+  cpu: NodeJS.CpuUsage
+  device: DeviceStats
+}
+export type Observation = Awaited<ReturnType<typeof observe>>
+export type RTCReport = {
+  started: string
+  ended?: string
+  platform: string[]
+  targetSeconds: number
+  driveIntervalMs: number
+  clients: Peer[]
+  routes: {
+    duck: string
+    firstState: number
+    firstVideo: number
+    frames: number
+    drive: boolean
+    stats: PeerStats
+  }[]
+  samples: { relay: boolean; n: number; p95Connection: number; p95Video: number }[]
+  monitors: Monitor[]
+  ok: boolean
+}
+type SoakFields = {
+  initial: Observation[]
+  runStart: string
+  runEnd: string
+  interruptions: number[]
+  highestInputGap: number
+  wallSeconds: number
+}
+export type SoakReport = Omit<RTCReport, 'clients'> & SoakFields & { clients: SoakClient[] }
+
+const children: ChildProcess[] = [],
   started = new Date().toISOString(),
-  rows = []
+  rows: Peer[] = []
 const pw = randomBytes(24).toString('hex')
 const turn = spawn('./artifacts/relay', [], { env: { ...process.env, LOCAL_RELAY_SECRET: pw } })
 children.push(turn)
@@ -29,8 +133,8 @@ const browser = await chromium.launch({
     '--disable-backgrounding-occluded-windows',
   ],
 })
-const p95 = (a) => a.slice().sort((a, b) => a - b)[Math.ceil(0.95 * a.length) - 1]
-const result = {
+const p95 = (a: number[]) => a.slice().sort((a, b) => a - b)[Math.ceil(0.95 * a.length) - 1]
+const result: RTCReport & Partial<SoakFields> = {
   started,
   platform: [platform(), release(), arch(), browser.version()],
   targetSeconds: duration,
@@ -41,14 +145,14 @@ const result = {
   monitors: [],
   ok: false,
 }
-const supervisors = []
+const supervisors: { watcher: ChildProcess; end: Promise<unknown>; dir: string }[] = []
 mkdirSync('docs/evidence', { recursive: true })
 const log = createWriteStream('docs/evidence/' + file + '.ndjson')
-async function device(name) {
+async function device(name: string) {
   const dir = mkdtempSync('/tmp/farm-rtc-')
   const watcher = spawn('./artifacts/lease-guard', [dir])
   const end = once(watcher, 'exit')
-  const monitor = { name, requests: [], ready: false }
+  const monitor: Monitor = { name, requests: [], ready: false }
   result.monitors.push(monitor)
   supervisors.push({ watcher, end, dir })
   createInterface({ input: watcher.stdout }).on('line', (s) =>
@@ -63,10 +167,10 @@ async function device(name) {
     env: { ...process.env, FARM_ORIGIN: origin, FARM_SIM_GUARD: socket },
   })
   children.push(child)
-  const entry = { name, child, stats: [] }
-  const { admin, id } = await new Promise((resolve, reject) => {
+  const entry = { name, child, stats: [] as DeviceStats[] }
+  const { admin, id } = await new Promise<Ready>((resolve, reject) => {
     const timeout = setTimeout(() => reject(new Error('Simulator initialization timeout')), 16000)
-    child.on('message', (m) => {
+    child.on('message', (m: Ready | (DeviceStats & { id: string })) => {
       if (m.type === 'ready') {
         clearTimeout(timeout)
         resolve(m)
@@ -81,7 +185,7 @@ async function device(name) {
   const page = await browser.newPage()
   page.on('pageerror', (e) => console.error(e.name, e.message.slice(0, 130)))
   await page.goto(origin)
-  const manage = async (action, body = {}) => {
+  const manage = async <T = unknown>(action: string, body = {}): Promise<T> => {
     const r = await fetch(origin + '/api/v1/d/' + id + '/' + action, {
       method: 'POST',
       headers: {
@@ -92,9 +196,9 @@ async function device(name) {
       body: JSON.stringify(body),
     })
     assert.equal(r.status, 200, 'Native ' + action + ' ' + r.status)
-    return r.json()
+    return r.json() as Promise<T>
   }
-  const { code } = await manage('issue')
+  const { code } = await manage<{ code: string }>('issue')
   const response = await page.evaluate(
     async (code) =>
       (
@@ -107,11 +211,11 @@ async function device(name) {
     code,
   )
   assert.equal(response, 202)
-  const { pending } = await manage('terminals')
+  const { pending } = await manage<{ pending: { claim: string } }>('terminals')
   await manage('confirm', { claim: pending.claim })
   return { ...entry, id, page }
 }
-async function open(dev, relay, video) {
+async function open(dev: Device, relay: boolean, video: boolean) {
   const r = await dev.page.evaluate(
     async ({ id, relay, video, pw, address, driveIntervalMs }) => {
       const start = performance.now()
@@ -124,7 +228,11 @@ async function open(dev, relay, video) {
       if (video) pc.addTransceiver('video', { direction: 'recvonly' })
       const dc = pc.createDataChannel('farm.v1')
       const stream = document.querySelector('video')
-      const s = {
+      if (!stream) throw new Error('Missing video element')
+      const s: Session = {
+        send,
+        stats,
+        ws: new WebSocket(location.origin.replace(/^http/, 'ws') + '/api/v1/d/' + id + '/ws'),
         pc,
         dc,
         session: '',
@@ -149,7 +257,7 @@ async function open(dev, relay, video) {
         maxGap: 0,
       }
       window.farm = s
-      const send = (op, data = {}) => {
+      function send(op: Operation, data = {}) {
         if (dc.readyState !== 'open' || !s.d) return
         dc.send(
           JSON.stringify({
@@ -166,7 +274,6 @@ async function open(dev, relay, video) {
           }),
         )
       }
-      s.send = send
       pc.ontrack = (e) => {
         stream.muted = true
         stream.srcObject = e.streams[0]
@@ -174,7 +281,8 @@ async function open(dev, relay, video) {
           s.errors.push('playback')
         })
         const stamp = new OffscreenCanvas(192, 8).getContext('2d', { willReadFrequently: true })
-        function frame(time) {
+        if (!stamp) throw new Error('Missing canvas context')
+        const frame = (time: number) => {
           if (!s.live) return
           if (!s.firstVideo) s.firstVideo = time - start
           s.frames++
@@ -205,14 +313,13 @@ async function open(dev, relay, video) {
         }
         if (msg.duck.owner === s.session) s.drive = true
       }
-      const ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/api/v1/d/' + id + '/ws')
-      s.ws = ws
+      const ws = s.ws
       ws.onmessage = async (e) => {
         const m = JSON.parse(e.data)
         if (m.type === 'connected') s.session = m.session
         if (m.type === 'available') {
           await pc.setLocalDescription(await pc.createOffer())
-          await new Promise((res) => {
+          await new Promise<void>((res) => {
             if (pc.iceGatheringState === 'complete') return res()
             pc.onicegatheringstatechange = () => {
               if (pc.iceGatheringState === 'complete') res()
@@ -224,12 +331,12 @@ async function open(dev, relay, video) {
         if (m.type === 'rtc') await pc.setRemoteDescription(m.sdp)
         if (m.type === 'offline') s.errors.push('Device offline')
       }
-      const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+      const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
       while (performance.now() - start < 12500 && (!s.firstState || (video && !s.firstVideo)))
         await sleep(20)
-      const stats = async () => {
+      async function stats(): Promise<PeerStats> {
         const rows = await pc.getStats()
-        let pair
+        let pair: RTCIceCandidatePairStats | undefined
         rows.forEach((r) => {
           if (r.type === 'transport' && r.selectedCandidatePairId)
             pair = rows.get(r.selectedCandidatePairId)
@@ -239,8 +346,8 @@ async function open(dev, relay, video) {
         })
         const rx = [...rows.values()].find((r) => r.type === 'inbound-rtp' && r.kind === 'video')
         return {
-          local: rows.get(pair?.localCandidateId)?.candidateType,
-          remote: rows.get(pair?.remoteCandidateId)?.candidateType,
+          local: rows.get(pair?.localCandidateId ?? '')?.candidateType,
+          remote: rows.get(pair?.remoteCandidateId ?? '')?.candidateType,
           decoded: rx?.framesDecoded || 0,
           lost: rx?.packetsLost || 0,
           bytes: rx?.bytesReceived || 0,
@@ -248,10 +355,9 @@ async function open(dev, relay, video) {
           rttMs: (pair?.currentRoundTripTime || 0) * 1000,
         }
       }
-      s.stats = stats
       if (!s.firstState || (video && !s.firstVideo))
         return {
-          fail: true,
+          fail: true as const,
           session: !!s.session,
           state: s.firstState,
           frames: s.frames,
@@ -263,13 +369,13 @@ async function open(dev, relay, video) {
       if (video) {
         send('claim', { confirm: true })
         for (let i = 0; i < 40 && !s.drive; i++) await sleep(25)
-        s.interval = setInterval(() => {
+        s.interval = window.setInterval(() => {
           if (performance.now() - s.rx > 1000 || performance.now() - s.lastFrame > 500) {
             s.stale++
             send('stop')
             return
           }
-          if (!s.drive || s.d.owner !== s.session) {
+          if (!s.drive || s.d?.owner !== s.session) {
             s.releases++
             return
           }
@@ -290,7 +396,7 @@ async function open(dev, relay, video) {
     },
     { id: dev.id, relay, video, pw, address, driveIntervalMs },
   )
-  if (r.fail) throw new Error(JSON.stringify(r))
+  if ('fail' in r) throw new Error(JSON.stringify(r))
   if (video) {
     assert.ok(r.drive)
     assert.ok(r.frames >= 1)
@@ -310,12 +416,13 @@ async function open(dev, relay, video) {
   )
   return r
 }
-async function read(dev, finish = false) {
+async function read(dev: Device, finish = false) {
   return dev.page.evaluate(async (finish) => {
     const s = window.farm
     if (finish) {
       clearInterval(s.interval)
       if (s.video) {
+        if (!s.d) throw new Error('No device state')
         s.send('stop')
         for (let i = 0; i < 100 && s.d.owner; i++) await new Promise((r) => setTimeout(r, 10))
         if (s.d.owner || Object.values(s.d.vel).some((n) => n !== 0))
@@ -342,7 +449,8 @@ async function read(dev, finish = false) {
       s.dc.close()
       s.pc.close()
       s.ws.close()
-      document.querySelector('video').srcObject = null
+      const stream = document.querySelector('video')
+      if (stream) stream.srcObject = null
     }
     const recent = (finish ? s.ages : s.ages.slice(-32)).slice().sort((a, b) => a - b)
     return {
@@ -360,7 +468,7 @@ async function read(dev, finish = false) {
     }
   }, finish)
 }
-async function finish(dev) {
+async function finish(dev: Device) {
   const r = await read(dev, true)
   assert.equal(r.errors.length, 0, JSON.stringify(r.errors))
   assert.equal(r.releases, 0)
@@ -375,9 +483,9 @@ async function finish(dev) {
 // The simulator's periodic health summary and this test's second boundaries
 // are independent. Request a fresh IPC snapshot for each measured second.
 // The regular health stream is still counted separately, at its own rate.
-function snapshot(dev) {
-  return new Promise((resolve, reject) => {
-    const done = (m) => {
+function snapshot(dev: Device) {
+  return new Promise<DeviceStats>((resolve, reject) => {
+    const done = (m: DeviceStats & { id: string }) => {
       if (m.type !== 'snapshot') return
       clearTimeout(deadline)
       dev.child.off('message', done)
@@ -392,11 +500,11 @@ function snapshot(dev) {
     dev.child.send({ type: 'snapshot' })
   })
 }
-async function observe(dev) {
+async function observe(dev: Device) {
   const [peer, device] = await Promise.all([read(dev), snapshot(dev)])
   return { name: dev.name, peer, device }
 }
-async function ready(devs) {
+async function ready(devs: Device[]) {
   const deadline = performance.now() + 5000
   while (performance.now() < deadline) {
     const states = await Promise.all(devs.map(observe))
@@ -466,6 +574,8 @@ try {
     }
     result.wallSeconds = (performance.now() - wallStart) / 1000
     result.runEnd = new Date().toISOString()
+    const clients: SoakClient[] = []
+    result.clients = clients
     const totals = states.map((s) => s.peer)
     for (const [i, dev] of devs.entries()) {
       const s = totals[i]
@@ -474,14 +584,14 @@ try {
         final = states[i].device
       const hz = (s.states - initial[i].peer.states) / result.wallSeconds
       const rss = [first.rss, ...samples.map((d) => d.rss), final.rss]
-      result.clients.push({
+      clients.push({
         name: dev.name,
         hz,
         ...s,
         samples: samples.length,
         peakRSS: Math.max(...rss),
         firstRSS: rss[0],
-        lastRSS: rss.at(-1),
+        lastRSS: final.rss,
         cpu: { user: final.cpu.user - first.cpu.user, system: final.cpu.system - first.cpu.system },
         device: final,
       })
@@ -491,7 +601,7 @@ try {
     assert.ok(result.wallSeconds >= 1800)
     assert.ok(result.highestInputGap > 0 && result.highestInputGap < 205)
     assert.equal(result.interruptions.length, 0)
-    for (const client of result.clients) {
+    for (const client of clients) {
       assert.ok(client.hz >= 15)
       assert.ok(client.maxGap < 1000)
     }

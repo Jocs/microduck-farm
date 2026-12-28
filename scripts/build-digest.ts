@@ -4,10 +4,20 @@ import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
+export type Release = {
+  created: string
+  stage: string
+  address: string
+  version: string
+  build: string
+  deployment: string
+  percent: number
+}
+
 export function buildDigest(root = '.') {
   const h = createHash('sha256')
   for (const dir of ['dist', 'src/core', 'src/worker']) {
-    const files = readdirSync(join(root, dir), { recursive: true })
+    const files = readdirSync(join(root, dir), { recursive: true, encoding: 'utf8' })
       .map((name) => name.replaceAll('\\', '/'))
       .sort()
     for (const relative of files) {

@@ -71,7 +71,7 @@ grep -q 'simulation connected' "$work/device.log" || {
   echo "Simulator did not connect to the isolated Worker." >&2
   exit 1
 }
-(cd "$work" && exec node "$root/scripts/manage.mjs" Pip) >"$work/manager.log" 2>&1 &
+(cd "$work" && exec node "$root/scripts/manage.ts" Pip) >"$work/manager.log" 2>&1 &
 manager=$!
 for i in {1..100}; do
   kill -0 "$manager" 2>/dev/null || break
@@ -81,5 +81,5 @@ done
 FARM_MANAGER=$(awk '/^Local simulator manager / {print $NF; exit}' "$work/manager.log")
 export FARM_MANAGER
 mkdir -p docs/evidence
-node tests/manager.mjs
+node tests/manager.ts
 echo "Loopback manager, simulator, control, video and revocation checks passed."

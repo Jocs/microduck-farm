@@ -44,7 +44,10 @@ fn main() {
                         std::process::exit(1);
                     }
                     let (tx, rx) = mpsc::channel();
-                    let script = format!("({})({step})", include_str!("sandbox.js"));
+                    let script = format!(
+                        "({})({step})",
+                        include_str!("../../.work/native-sandbox.js")
+                    );
                     if view
                         .eval_with_callback(script, move |data| {
                             let _ = tx.send(data);

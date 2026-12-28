@@ -1,6 +1,6 @@
 import sharp from 'sharp'
 import { execFileSync } from 'node:child_process'
-import { chromium } from '@playwright/test'
+import { chromium, type Browser } from '@playwright/test'
 import { createServer } from 'vite'
 const path = 'public/media/'
 for (const name of ['workbench', 'bench-mobile']) {
@@ -23,10 +23,11 @@ execFileSync('node_modules/.bin/gltfpack', [
 const vite = await createServer({
   server: { port: 0, strictPort: false, host: '127.0.0.1', open: false },
 })
-let browser
+let browser: Browser | undefined
 try {
   await vite.listen()
-  const origin = vite.resolvedUrls.local[0]
+  const origin = vite.resolvedUrls?.local[0]
+  if (!origin) throw new Error('Vite did not expose a local URL')
   browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
   const page = await browser.newPage()
   page.on('pageerror', (e) => console.error(e.message))
@@ -41,7 +42,10 @@ try {
     }),
   )
   await page.goto(origin)
-  const stills = await page.evaluate(async () => (await import('/art/portraits.ts')).portraits())
+  const stills = await page.evaluate(async (url) => {
+    const module: typeof import('../art/portraits') = await import(url)
+    return module.portraits()
+  }, '/art/portraits.ts')
   for (const [key, bytes] of Object.entries(stills)) {
     const shot = sharp(Buffer.from(bytes, 'base64'))
     const { width, height } = await shot.metadata()
@@ -56,4 +60,4 @@ try {
   await vite.close()
 }
 
-await import('../art/cards.mjs')
+await import('../art/cards.ts')

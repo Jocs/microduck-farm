@@ -2,14 +2,24 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 import { basename } from 'node:path'
+import type { JSONReport, JSONReportSuite } from '@playwright/test/reporter'
+export type BrowserRun = {
+  file: string
+  name: string
+  browser: string
+  start: string
+  elapsedMs: number
+  status?: string
+  retry: number
+}
 const [label, ...names] = process.argv.slice(2)
 assert.match(label || '', /^[a-z0-9-]+$/)
 assert.ok(names.length > 0, 'Pass at least one Playwright JSON report')
 const runs = []
 for (const name of names) {
-  const { config, suites, stats } = JSON.parse(readFileSync(name, 'utf8'))
-  const tests = []
-  function visit(suite) {
+  const { config, suites, stats }: JSONReport = JSON.parse(readFileSync(name, 'utf8'))
+  const tests: BrowserRun[] = []
+  function visit(suite: JSONReportSuite) {
     for (const spec of suite.specs || []) {
       for (const t of spec.tests) {
         for (const run of t.results) {

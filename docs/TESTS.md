@@ -39,7 +39,7 @@ iPhone 17 Pro Max 曾在清除搜索、切换鸭子后旋转时把底栏挤出�
 
 最终 `FARM_QUICK=1 pnpm test:all` 通过，含 59 项 TypeScript 测试、Go 竞态检查、32 项 Rust 测试、2 项 Worker 测试和独立监护检查。浏览器主套件加上生命周期及多终端配对共 207 项。并行运行模拟器或编译任务时，三轮本地 WebRTC 测试曾出现输入过期，其中两次在直连阶段，一次在回环中继阶段。最终一轮保持原时限，直连和回环中继各 20 次均通过。评审期间，在曾出现直连失败的工作副本中单独复跑同样的 40 次，也没有输入过期或拒绝。这次使用快速模式，未重复 30 分钟长测。
 
-启动 `pnpm dev` 后，在另一终端执行 `node tests/accessibility.mjs --ios`。这次[自动无障碍检查](evidence/axe-ios.json)在 WebKit 和 Chromium 中分别检查简体中文的浅色和深色界面，覆盖 8 种窗口尺寸和 10 个场景。320 次扫描未检出违规项。扫描范围为浏览器中的 iOS 界面，未做真机 VoiceOver 测试。
+启动 `pnpm dev` 后，在另一终端执行 `node tests/accessibility.ts --ios`。这次[自动无障碍检查](evidence/axe-ios.json)在 WebKit 和 Chromium 中分别检查简体中文的浅色和深色界面，覆盖 8 种窗口尺寸和 10 个场景。320 次扫描未检出违规项。扫描范围为浏览器中的 iOS 界面，未做真机 VoiceOver 测试。
 
 首次验收在六台模拟器上共通过 26 项原生用例。评审修复后，在全新 iPhone 17 和 iPad mini A17 Pro 模拟器上分别复测了 6 项和 4 项，全部通过。安装从模拟器 ZIP 解压的应用后，分别检查了 [iPhone 17](evidence/ios/exported-app.webp)、[iPad mini](evidence/ios/ipad-mini-a17-pro-exported-app.webp) 和 [iPad A16](evidence/ios/ipad-a16-exported-app.webp) 的中文深色启动页。模拟器包和设备包均核对了 SHA-256、目标平台及设备类型，均支持 iPad 的四个方向和窗口模式。设备 ZIP 保持未签名。评审前的构建另做开发签名，在一台 iPhone 上验证了安装与启动。此次评审修复后未重装到该手机，iPad 只在模拟器中验证。
 
@@ -79,7 +79,7 @@ pnpm test:gallery
 
 本轮对象为模拟预览、公开站、单鸭授权和信令、独立设备模拟器、原生软件与 ARM64 服务。日期为 2026-12-22，证据时间统一用 UTC。没有实体鸭。本文所说的速度归零、行为退出、关节反馈、控制归属，均以软件中可检查的状态或请求为准。真实运动写入保持关闭。硬件验收另列在[第二阶段清单](HARDWARE.md)。
 
-[本轮实测表](RESULTS.md) · [完整测量摘要](evidence/acceptance.json) · [可重算统计代码](../scripts/report.mjs) · [部署历史](evidence/deployments.json) · [离线截图浏览器](SCREENS.html) · [生产原图](evidence/production/) · [实机差距](HARDWARE.md)
+[本轮实测表](RESULTS.md) · [完整测量摘要](evidence/acceptance.json) · [可重算统计代码](../scripts/report.ts) · [部署历史](evidence/deployments.json) · [离线截图浏览器](SCREENS.html) · [生产原图](evidence/production/) · [实机差距](HARDWARE.md)
 
 ## 提交前复查
 
@@ -153,11 +153,11 @@ pnpm test:gallery
 | S | `pnpm run build:native && pnpm run build:peers` 后 `(cd src-tauri && cargo test --locked --lib)` | Rust russh 对隔离 Go SSH 服务与离线 TLS 服务。4 项，含拒绝分支。[结果](evidence/rust.log.txt) |
 | V | `pnpm run test:linux-service` | 无网卡 ARM64 虚拟机与实际 systemd 安装包。[实测](evidence/linux-service.json) |
 | K | `pnpm run build:peers && pnpm run test:guard` | Node 手动、探索、追光、人物、踢球五种进程与独立 Go 监护。[50 轮](evidence/guard.json) |
-| R | `pnpm run test:all` 内的 `tests/rtc.mjs` | 三个独立设备、三个浏览器上下文、实际视频、真实 TURN 候选。[短测](evidence/rtc.json)、[逐次记录](evidence/rtc.ndjson)、[长测](evidence/soak.json)、[逐秒记录](evidence/soak.ndjson) |
-| L | `pnpm run test:all` 内的 `tests/lock.mjs`、`tests/browser/lifecycle.spec.ts`、`tests/competition.ts` | Chromium CDP 冻结、断网事件及三端 WS 争抢。公网运行见[发布手册](DEPLOY.md) |
+| R | `pnpm run test:all` 内的 `tests/rtc.ts` | 三个独立设备、三个浏览器上下文、实际视频、真实 TURN 候选。[短测](evidence/rtc.json)、[逐次记录](evidence/rtc.ndjson)、[长测](evidence/soak.json)、[逐秒记录](evidence/soak.ndjson) |
+| L | `pnpm run test:all` 内的 `tests/lock.ts`、`tests/browser/lifecycle.spec.ts`、`tests/competition.ts` | Chromium CDP 冻结、断网事件及三端 WS 争抢。公网运行见[发布手册](DEPLOY.md) |
 | I | `pnpm run build:ios && pnpm run test:ios` | iPhone 17、iOS Simulator 26.5、真实本地 WebView、XCUITest。[生命周期](evidence/ios.json)、[画面](evidence/ios/) |
 
-[测试记录脚本](../scripts/test-evidence.mjs)只提取通过的测试名、统计和预期的构建属性，不归档命令行原始输出。全量本地命令从根目录运行，先按 [README](../README.md) 准备各工具链。设置 `FARM_NATIVE=0` 时仍运行适用的 Rust 测试、Guard、Web、Bridge、RTC 和长测，原生包可单独构建。设置 `FARM_QUICK=1` 会省略干净安装、30 分钟长测和末尾原生构建，保留短 RTC 与安全回归。VM 与公网单独运行。不要用缩短时钟的预览替代生产票据过期测试。
+[测试记录脚本](../scripts/test-evidence.ts)只提取通过的测试名、统计和预期的构建属性，不归档命令行原始输出。全量本地命令从根目录运行，先按 [README](../README.md) 准备各工具链。设置 `FARM_NATIVE=0` 时仍运行适用的 Rust 测试、Guard、Web、Bridge、RTC 和长测，原生包可单独构建。设置 `FARM_QUICK=1` 会省略干净安装、30 分钟长测和末尾原生构建，保留短 RTC 与安全回归。VM 与公网单独运行。不要用缩短时钟的预览替代生产票据过期测试。
 
 ### 安装包与服务的独立复验
 
@@ -178,9 +178,9 @@ V 使用 [Ubuntu Minimal Noble arm64](https://cloud-images.ubuntu.com/minimal/re
 | 05 | T `three terminals`，W `02 DO`，B `pair.spec.ts · handoff`，L `competition.ts` | 至多一个运动来源，停止和交接无需二次争抢 | 三端每轮恰一人获得权限，两份越权写拒绝。旧端先归零，新端再操作。AI、原中控、手柄和未知占用触发保护，旧包拒绝 |
 | 06 | T `measured and target differ`，B `control.spec.ts · 06`，G `probe_test.go · TestReferenceReadOnly`、`TestMissingStaleAndDenial` | 15 个关节显示反馈和目标，缺测保持未知，状态过期冻结 | 检查投影、转头、姿态图旋转缩放、选中行、关节缺测、ToF 及 stale。V340 只报在线数量时不伪造角度。左右及俯仰的实物映射仍待标定 |
 | 07 | T `pair, HID and virtual fault`，B `control.spec.ts · 07 controller` 和 `pair.spec.ts · preemption` | 首配安全门、灯态、发现、HID 和虚拟输入分层可恢复 | 模拟慢闪、快闪、候选、实体与虚拟层故障、重连、忘记。模拟手柄接入时两端退回查看，断开无自动接管。未使用真实蓝牙 |
-| 08 | T `behaviors progress`、`simulator fault matrix`，B `control.spec.ts · 08 exploration`、`missions.spec.ts · Four mission links`，T `Auto soccer`，K `guard.mjs`，G `TestSurvivesKills`，L `competition.ts` | 自主活动按条件开始、退出，断连与进程失效可控 | 核验避障、暂时驾驶和恢复、拖动红点、人物跟走确认、目标丢失、足球射门计分、再开一球和四种模式结束。模拟设备进程被杀后由独立监护发出退出请求。超时仍存活的设备拒绝迟到指令 |
+| 08 | T `behaviors progress`、`simulator fault matrix`，B `control.spec.ts · 08 exploration`、`missions.spec.ts · Four mission links`，T `Auto soccer`，K `guard.ts`，G `TestSurvivesKills`，L `competition.ts` | 自主活动按条件开始、退出，断连与进程失效可控 | 核验避障、暂时驾驶和恢复、拖动红点、人物跟走确认、目标丢失、足球射门计分、再开一球和四种模式结束。模拟设备进程被杀后由独立监护发出退出请求。超时仍存活的设备拒绝迟到指令 |
 | 09 | T `simulated BLE preparation` 和 `chorus.test.ts`，B `control.spec.ts · 09 synchronized parts`、[声音观测](../tests/browser/sound.ts)，I `testChorusStop` | 两只合唱，区分等待、实际声部和退出，可单独恢复 | 分别确认卸力与准备。验证同拍、两种实际合成波形、加入第三声部、休止、单只退出、等待、全停及音库缺失。逐鸭检查 mode、part、owner 与速度清空。核对迟到的加入回执、新场次隔离和未确认成员 |
-| 10 | R `rtc.mjs`，T `remote path requires vision`、`metrics.test.ts`，B `standalone.spec.ts · 10 full Web console` | 真实 WebRTC 帧、单路视频、远程低速、停止和强制中继 | host / host 与 relay / host 各 20 轮。独立浏览器还通过本地 Worker 完成管理确认、实际视频、驾驶、冻结、恢复、撤销。TURN 为回环测试进程，未经过家庭宽带或手机蜂窝 |
+| 10 | R `rtc.ts`，T `remote path requires vision`、`metrics.test.ts`，B `standalone.spec.ts · 10 full Web console` | 真实 WebRTC 帧、单路视频、远程低速、停止和强制中继 | host / host 与 relay / host 各 20 轮。独立浏览器还通过本地 Worker 完成管理确认、实际视频、驾驶、冻结、恢复、撤销。TURN 为回环测试进程，未经过家庭宽带或手机蜂窝 |
 | 11 | T `clock.test.ts`，B `degrade.spec.ts · 11 touch`、`control.spec.ts · 04 / 11`、`suspend.spec.ts`，L，I | 视频停止或失焦即结束持续输入，恢复只查看 | 停止取帧、画面时间不可读、触控取消、重叠挂起、失焦、切换和掉线均检查归零、释放、重新订阅。浏览器冻结和 iOS 模拟器切后台分开运行 |
 | 12 | S `network.rs · offline_tls_reconnect_checks_root_name_session_and_grant` 与 `ssh.rs`，G `TestOfflinePinnedLAN`、`TestDeniedMotionAndRedactedSummary`，T/B 诊断导出 | 无外网可用有效本地凭据，主机变化拒绝，诊断无敏感值 | 切换 TLS 根、身份、授权、SSH 指纹，旧凭据与会话失败。断外网来宾仍可重连。按鸭筛日志、暂停搜索、预览和下载脱敏 JSON |
 | 13 | S `real_ssh_transfer_and_recovery`，G `TestUpgradeRollbackAndForeignUnits`、`TestBothUnitsMustStartInOneTransaction`、`TestRejectCorruptServiceAndVersionOnRollback`，V | 升级失败可恢复，卸载不损坏原系统 | 在实际 systemd 注入启动失败，恢复旧槽并重试，验手工回退、篡改阻断与离线撤销。卸载后第二次卸载幂等，参考服务、标定和模型保持可用 |

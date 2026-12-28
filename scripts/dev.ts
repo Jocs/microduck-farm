@@ -1,13 +1,13 @@
-import { spawn } from 'node:child_process'
+import { spawn, type ChildProcess } from 'node:child_process'
 import { once } from 'node:events'
 import { setTimeout as wait } from 'node:timers/promises'
 
-const children = new Set()
+const children = new Set<ChildProcess>()
 const args = process.argv.slice(2)
 const preview = args.includes('--preview')
 const port = Number(process.env.FARM_PORT || 8787)
 let stopping = false
-function start(name, params) {
+function start(name: string, params: string[]) {
   const child = spawn(name, params, {
     shell: process.platform === 'win32',
     stdio: 'inherit',

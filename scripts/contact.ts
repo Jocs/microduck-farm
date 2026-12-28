@@ -5,7 +5,7 @@ const stage = process.argv[2] || 'local',
 mkdirSync('.work/sheets', { recursive: true })
 for (const engine of ['chromium', 'webkit']) {
   const all = readdirSync(folder).filter((x) => x.startsWith(engine + '-') && x.endsWith('.jpg'))
-  const group = (s) => s.slice(engine.length + 1).match(/^(?:tour-)?\d+(?=-)/)?.[0] || 'extras'
+  const group = (s: string) => s.slice(engine.length + 1).match(/^(?:tour-)?\d+(?=-)/)?.[0] || 'extras'
   const items = [...new Set(all.map(group))]
   for (const key of items) {
     const files = all.filter((s) => group(s) === key)

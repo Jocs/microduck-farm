@@ -6,9 +6,11 @@ await build({
   build: { ssr: 'src/web/prerender.tsx', outDir: '.work/ssr', emptyOutDir: true, copyPublicDir: false },
   logLevel: 'error',
 })
-const { html } = await import(pathToFileURL(resolve('.work/ssr/prerender.js')))
+const { html }: typeof import('../src/web/prerender') = await import(
+  pathToFileURL(resolve('.work/ssr/prerender.js')).href
+)
 const base = await readFile('dist/index.html', 'utf8')
-const fill = (page, content) =>
+const fill = (page: string, content: string) =>
   page.replace('<div id="root"></div>', () => '<div id="root">' + content + '</div>')
 const shell = base.replace(/<link rel="preload"[^>]+as="image"[^>]*>/g, '')
 const docs = shell

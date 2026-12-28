@@ -13,5 +13,5 @@
     "skipLibCheck": true,
     "types": ["vite/client", "node", "@cloudflare/workers-types"]
   },
-  "include": ["src", "tests", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src", "tests", "scripts/*.ts", "art", "vite.config.ts", "playwright.config.ts"]
 }

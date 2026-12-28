@@ -10,7 +10,7 @@ case "$#" in
   *) exit 2 ;;
 esac
 root="$PWD"
-base=$(node scripts/prime-assets.mjs)
+base=$(node scripts/prime-assets.ts)
 cd "$base"
 live=$(node -p 'require("./.work/primed.json").old')
 wrangler="$root/node_modules/.bin/wrangler"
@@ -31,13 +31,13 @@ if (live.deployment !== row.id || !row.versions.some(
 )) throw Error('Production changed. Recheck deployment history before publishing.')
 JS
 "$wrangler" deploy --env "" --keep-vars --message "MicroDuck Farm: add previewed immutable bundles before the HTML change" | tee .work/upload-production.log
-node "$root/scripts/deployment.mjs" production
-node "$root/scripts/release-assets.mjs" archive production
+node "$root/scripts/deployment.ts" production
+node "$root/scripts/release-assets.ts" archive production
 cp .work/primed.json "$root/docs/evidence/primed-bundles.json"
 # Keep recovery information independent from the candidate release files.
 printf '%s\n' "$base" > "$root/.work/primed-production-path"
 export FARM_ORIGIN="$(cat .work/production.origin)"
 export FARM_VERSION="$(cat .work/production.version)"
-node "$root/scripts/propagation.mjs"
-node "$root/scripts/public-smoke.mjs"
+node "$root/scripts/propagation.ts"
+node "$root/scripts/public-smoke.ts"
 cp docs/evidence/http-production.json "$root/docs/evidence/http-primed.json"

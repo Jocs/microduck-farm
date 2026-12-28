@@ -1,4 +1,4 @@
-import { chromium } from '@playwright/test'
+import { chromium, type Locator } from '@playwright/test'
 import sharp from 'sharp'
 const base = process.env.FARM_ORIGIN || 'http://127.0.0.1:8787'
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(base)) throw new Error('Use the local Static Assets preview.')
@@ -12,9 +12,9 @@ try {
   })
   page.setDefaultTimeout(9500)
   page.on('pageerror', (e) => console.error(e.message.slice(0, 120)))
-  const button = (name) => page.getByRole('button', { name, exact: true })
-  const click = async (name) => button(name).click()
-  const capture = async (name, locator) => {
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const click = async (name: string) => button(name).click()
+  const capture = async (name: string, locator: Locator) => {
     const r = await locator.boundingBox()
     if (!r) throw Error(name + ' is not visible')
     const width =

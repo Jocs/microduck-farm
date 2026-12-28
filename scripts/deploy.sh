@@ -13,12 +13,12 @@ pnpm typecheck
 pnpm lint
 pnpm test
 pnpm build
-node scripts/release-assets.mjs prepare "$stage"
+node scripts/release-assets.ts prepare "$stage"
 node_modules/.bin/wrangler deploy --dry-run --env "$envname" --outdir ".work/dry-$stage"
 node_modules/.bin/wrangler deploy --env "$envname" --keep-vars --message "MicroDuck Farm simulated preview 0.1.0" | tee ".work/upload-$stage.log"
-node scripts/deployment.mjs "$stage"
-node scripts/release-assets.mjs archive "$stage"
+node scripts/deployment.ts "$stage"
+node scripts/release-assets.ts archive "$stage"
 export FARM_ORIGIN="$(cat ".work/$stage.origin")"
 export FARM_VERSION="$(cat ".work/$stage.version")"
-node scripts/propagation.mjs
-node scripts/public-smoke.mjs
+node scripts/propagation.ts
+node scripts/public-smoke.ts

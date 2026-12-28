@@ -12,20 +12,20 @@ import {
   cpSync,
 } from 'node:fs'
 import { join } from 'node:path'
-import { buildDigest } from './build-digest.mjs'
+import { buildDigest, type Release } from './build-digest.ts'
 
 const [action, stage] = process.argv.slice(2)
 assert.ok(['prepare', 'archive'].includes(action))
 assert.ok(['preview', 'production'].includes(stage) || (action === 'prepare' && stage === 'local'))
-const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
+const read = (file: string) => JSON.parse(readFileSync(file, 'utf8'))
 const log = 'docs/evidence/deployments.json'
-const records = existsSync(log) ? read(log) : []
-const digest = (file) => createHash('sha256').update(readFileSync(file)).digest('hex')
-const versionPath = (version) => {
+const records: Release[] = existsSync(log) ? read(log) : []
+const digest = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex')
+const versionPath = (version: string) => {
   assert.match(version, /^[a-f0-9-]{36}$/)
   return join('artifacts', 'releases', version)
 }
-const list = (path) =>
+const list = (path: string) =>
   Object.fromEntries(
     readdirSync(path)
       .sort()

@@ -1,5 +1,6 @@
-import { cp, rename } from 'node:fs/promises'
+import { cp, rename, mkdir, writeFile } from 'node:fs/promises'
 import { build } from 'vite'
+import { checkSandbox } from '../tests/native-sandbox.ts'
 
 // Use a separate entry graph so no native route can render the website.
 await build({
@@ -22,3 +23,8 @@ for (const file of [
 ]) {
   await cp('public/' + file, 'dist-native/' + file, { recursive: true })
 }
+
+// The macOS example injects a plain function into its isolated WKWebView.
+// Node has already stripped the types. Keep it outside the shipped client.
+await mkdir('.work', { recursive: true })
+await writeFile('.work/native-sandbox.js', checkSandbox.toString())

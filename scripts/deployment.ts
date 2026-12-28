@@ -1,7 +1,7 @@
 import { stripVTControlCharacters } from 'node:util'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
-import { buildDigest } from './build-digest.mjs'
+import { buildDigest } from './build-digest.ts'
 import { strict as assert } from 'node:assert'
 
 const stage = process.argv[2]
@@ -25,7 +25,12 @@ const run = spawnSync('node_modules/.bin/wrangler', options, {
   env: { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true' },
 })
 assert.equal(run.status, 0, 'Cannot read deployment list')
-const raw = JSON.parse(run.stdout)
+type Deployment = {
+  id: string
+  created_on: string
+  versions: { version_id: string; percentage: number }[]
+}
+const raw: Deployment[] | { deployments: Deployment[] } = JSON.parse(run.stdout)
 const rows = (Array.isArray(raw) ? raw : raw.deployments).sort(
   (a, b) => Date.parse(b.created_on) - Date.parse(a.created_on),
 )
@@ -44,7 +49,7 @@ const record = {
   build: buildDigest(),
 }
 mkdirSync('docs/evidence', { recursive: true })
-const all = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : []
+const all: (typeof record)[] = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : []
 const existing = all.find((x) => x.deployment === row.id)
 if (existing) {
   assert.equal(existing.version, version)

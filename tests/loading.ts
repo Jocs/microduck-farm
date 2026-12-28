@@ -1,5 +1,5 @@
 /** Real cold-context page timings, default motion, with no access to device credentials. */
-import { chromium, webkit, expect } from '@playwright/test'
+import { chromium, webkit, expect, type Browser } from '@playwright/test'
 import { strict as assert } from 'node:assert'
 import { existsSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -12,7 +12,38 @@ const stage =
       ? 'preview'
       : 'local'
 if (stage === 'local') assert.match(origin, /^http:\/\/127[.]0[.]0[.]1:\d+$/)
-const metrics = {
+type Timing = { shift: number | null; largestPaint: number | null }
+type LayoutShift = PerformanceEntry & { hadRecentInput: boolean; value: number }
+declare global {
+  interface Window {
+    coldTiming: Timing
+  }
+}
+export type Measurement = {
+  engine: string
+  width: number
+  height: number
+  path: string
+  readyMs: number
+  demoOpenMs?: number
+  renderer?: string | null
+  layoutShiftSum: number | null
+  overflowPx: number
+  observedBytes: number | null
+  ttfbMs: number | null
+  firstContentMs: number | null
+  largestContentMs: number | null
+}
+const metrics: {
+  started: string
+  ended?: string
+  stage: string
+  origin: string
+  coldContexts: boolean
+  motion: string
+  measurements: Measurement[]
+  complete: boolean
+} = {
   started: new Date().toISOString(),
   stage,
   origin,
@@ -26,11 +57,12 @@ function save() {
 }
 function observe() {
   const types = PerformanceObserver.supportedEntryTypes
-  const samples = { shift: types.includes('layout-shift') ? 0 : null, largestPaint: null }
+  const samples: Timing = { shift: types.includes('layout-shift') ? 0 : null, largestPaint: null }
   window.coldTiming = samples
   if (types.includes('layout-shift')) {
     new PerformanceObserver((list) => {
-      for (const item of list.getEntries()) if (!item.hadRecentInput) samples.shift += item.value
+      for (const item of list.getEntries() as LayoutShift[])
+        if (samples.shift !== null && !item.hadRecentInput) samples.shift += item.value
     }).observe({ type: 'layout-shift', buffered: true })
   }
   if (types.includes('largest-contentful-paint')) {
@@ -39,14 +71,14 @@ function observe() {
     }).observe({ type: 'largest-contentful-paint', buffered: true })
   }
 }
-async function measure(browser, engine, width, height, path) {
+async function measure(browser: Browser, engine: string, width: number, height: number, path: string) {
   const page = await browser.newPage({
     viewport: { width, height },
     locale: 'en-US',
     hasTouch: width < 1000,
     reducedMotion: 'no-preference',
   })
-  const faults = []
+  const faults: (string | number)[] = []
   page.on('pageerror', (e) => faults.push(e.name))
   page.on('console', (c) => {
     if (c.type() === 'error') faults.push('console error')
@@ -61,14 +93,14 @@ async function measure(browser, engine, width, height, path) {
   try {
     await page.addInitScript(observe)
     const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded' })
-    assert.equal(response.status(), 200)
+    assert.equal(response?.status(), 200)
     const poster = page.locator('.hero-img').first()
-    let renderer
+    let renderer: string | null | undefined
     if (path === '/') {
       await expect(page.getByRole('heading', { name: 'Microduck Farm', level: 1 })).toHaveCount(1)
-      await poster.evaluate((img) => img.decode())
+      await poster.evaluate((img) => (img as HTMLImageElement).decode())
       assert.ok(
-        (await poster.evaluate((img) => img.currentSrc)).endsWith(
+        (await poster.evaluate((img) => (img as HTMLImageElement).currentSrc)).endsWith(
           width <= 720 ? 'bench-mobile.webp' : 'bench.webp',
         ),
       )
@@ -99,9 +131,12 @@ async function measure(browser, engine, width, height, path) {
     })
     await page.waitForLoadState('networkidle')
     const data = await page.evaluate(() => {
-      const navigation = performance.getEntriesByType('navigation')[0]
-      const resources = [navigation, ...performance.getEntriesByType('resource')]
-      const format = (x) => (x ? Math.round(x) : null)
+      const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming
+      const resources = [
+        navigation,
+        ...(performance.getEntriesByType('resource') as PerformanceResourceTiming[]),
+      ]
+      const format = (x: number) => (x ? Math.round(x) : null)
       const s = window.coldTiming
       return {
         protocol: navigation.nextHopProtocol || null,
@@ -120,7 +155,7 @@ async function measure(browser, engine, width, height, path) {
       }
     })
     assert.equal(data.overflowPx, 0)
-    const row = { engine, width, height, path, readyMs, ...data, renderer }
+    const row: Measurement = { engine, width, height, path, readyMs, ...data, renderer }
     if (path === '/') {
       const start = await page.evaluate(() => performance.now())
       await page.locator('.hero').getByRole('link', { name: 'Try the demo', exact: true }).click()

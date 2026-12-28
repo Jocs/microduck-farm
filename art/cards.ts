@@ -2,34 +2,41 @@
 import sharp from 'sharp'
 const media = 'public/media/'
 const ink = '#0d0d20'
-const ducks = {}
+const ducks: Record<string, string> = {}
 for (const key of ['pip', 'hike', 'shoot', 'track', 'singer', 'reply']) {
   const file = (key === 'pip' ? media : '.work/') + key + '.webp'
   ducks[key] = 'data:image/png;base64,' + (await sharp(file).png().toBuffer()).toString('base64')
 }
-const many = (count, fn) => Array.from({ length: count }, (_, i) => fn(i)).join('')
+const many = (count: number, fn: (index: number) => string) =>
+  Array.from({ length: count }, (_, i) => fn(i)).join('')
 const bird = (
-  name,
-  x,
-  y,
-  h,
+  name: string,
+  x: number,
+  y: number,
+  h: number,
   angle = 0,
 ) => `<g transform="translate(${x} ${y}) rotate(${angle} 0 ${h / 2})">
 <image x="${(-h * 340) / 780}" width="${(h * 680) / 780}" height="${h}" xlink:href="${ducks[name]}" filter="url(#badge)"/></g>`
-const line = (d, c = ink, w = 3, more = '') =>
+const line = (d: string, c = ink, w = 3, more = '') =>
   `<path d="${d}" stroke="${c}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`
-const shape = (d, c, b = 'none', w = 2) =>
+const shape = (d: string, c: string, b = 'none', w = 2) =>
   `<path d="${d}" fill="${c}" stroke="${b}" stroke-width="${w}" stroke-linejoin="round"/>`
-const dot = (x, y, r, c, b = 'none', w = 2) =>
+const dot = (x: number, y: number, r: number, c: string, b = 'none', w = 2) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${b}" stroke-width="${w}"/>`
-const rect = (x, y, w, h, c, b = 'none', r = 0, thick = 3) =>
+const rect = (x: number, y: number, w: number, h: number, c: string, b = 'none', r = 0, thick = 3) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="${b}" rx="${r}" stroke-width="${thick}"/>`
-const rays = (x, y, count, c, a) =>
+const rays = (x: number, y: number, count: number, c: string, a: number) =>
   `<g opacity="${a}" transform="translate(${x} ${y})">${many(count, (i) => `<path transform="rotate(${(i * 360) / count})" d="M0 -1L-52 -720H35Z" fill="${c}"/>`)}</g>`
-const star = (x, y, r, c) =>
+const star = (x: number, y: number, r: number, c: string) =>
   `<path d="M-3 -23L2 -5 16 -1 3 4 1 21 -3 5 -16 0 -5 -4Z" transform="translate(${x} ${y}) scale(${r})" fill="${c}" stroke="${ink}" stroke-width="2.6"/>`
-const ellipse = (x, y, a, b, c) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"/>`
-const slices = (x, y, n, flip = 1) => `<g transform="translate(${x} ${y}) scale(${flip} 1)">
+const ellipse = (x: number, y: number, a: number, b: number, c: string) =>
+  `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"/>`
+const slices = (
+  x: number,
+  y: number,
+  n: number,
+  flip = 1,
+) => `<g transform="translate(${x} ${y}) scale(${flip} 1)">
   ${many(n, (i) => shape(`M${(-i % 2) * 28} ${i * 13}l${i % 2 ? 104 : 79} -15 -98 22Z`, '#fff'))}</g>`
 const defs = `<defs>
  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#00abe5"/><stop offset="1" stop-color="#afffff"/></linearGradient>
@@ -48,14 +55,19 @@ const defs = `<defs>
    <feMerge><feMergeNode in="sticker"/><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
  </filter>
 </defs>`
-async function save(name, content, w = 400, h = 360, k = 2) {
+async function save(name: string, content: string, w = 400, h = 360, k = 2) {
   const markup = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w * k}" height="${h * k}" viewBox="0 0 ${w} ${h}">${defs}${content}</svg>`
   await sharp(Buffer.from(markup))
     .webp({ quality: 92, effort: 6 })
     .toFile(media + name + '.webp')
 }
 const screen = `<g opacity=".32">${shape('M0 100L208 0H0ZM0 76L285 0H0ZM400 310l-220 50h221Z', 'url(#dots)')}</g>`
-const pine = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})">
+const pine = (
+  x: number,
+  y: number,
+  s: number,
+  c: string,
+) => `<g transform="translate(${x} ${y}) scale(${s})">
   ${shape('M-6 9V-22H-47L-27 -60H-38L-20 -90H-29L0 -145 29 -90H20L38 -60H27L47 -22H6V9Z', c, ink, 3)}
   ${shape('M0 -139L-25 -93H-16L-32 -63H-23L-41 -26H-28L-11 -68H-20L-5 -97H-12Z', '#a6ffe1')}
 </g>`
@@ -170,7 +182,13 @@ await save(
     star(84, 81, 1.08, '#68fff3'),
   ].join(''),
 )
-const note = (x, y, s, angle, c) => `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${s})">
+const note = (
+  x: number,
+  y: number,
+  s: number,
+  angle: number,
+  c: string,
+) => `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${s})">
  ${shape('M0 0V-35L36 -42V-6a10 8 0 1 1-6-7V-29L6-24V7A11 8 0 1 1 0 0Z', c, ink, 3)}
 </g>`
 await save(

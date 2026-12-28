@@ -48,47 +48,47 @@ run_local_acceptance() {
   pnpm lint
   pnpm typecheck
   pnpm test | tee .work/check-device.log
-  node scripts/test-evidence.mjs device
+  node scripts/test-evidence.ts device
   python3 tests/android-config.py
   python3 tests/macos-release.py
   pnpm build
   bash scripts/bridge.sh
   bash scripts/peers.sh
-  node scripts/bundle.mjs
+  node scripts/bundle.ts
   if [ "$quick" != 1 ];then
     bash scripts/clean-build.sh 2>&1 | tee .work/check-clean-build.log
-    node scripts/test-evidence.mjs clean-build
+    node scripts/test-evidence.ts clean-build
   fi
   (cd bridge && go mod verify && go vet ./... && go test -v -race -count=1 ./...) | tee .work/check-bridge.log
-  node scripts/test-evidence.mjs bridge
+  node scripts/test-evidence.ts bridge
   if [ "$(uname)" = Darwin ] || [ -n "${FARM_HOST_RUST:-}" ];then
    (cd src-tauri && cargo fmt --all -- --check && cargo clippy --locked --tests -- -D warnings && cargo test --locked --lib) | tee .work/check-rust.log
-   node scripts/test-evidence.mjs rust
+   node scripts/test-evidence.ts rust
   fi
-  node tests/guard.mjs
+  node tests/guard.ts
 
   # The clean Vite output above is also the native package input. Only the
   # web release needs previous lazy chunks for tabs still running older HTML.
-  node scripts/release-assets.mjs prepare local
+  node scripts/release-assets.ts prepare local
   # Keep the server's per-address limits in force. Each group has its own
   # ephemeral SQLite databases and listens on loopback only.
   start_worker full
   pnpm run test:worker | tee .work/check-worker.log
-  node scripts/test-evidence.mjs worker
-  node scripts/public-smoke.mjs
+  node scripts/test-evidence.ts worker
+  node scripts/public-smoke.ts
   start_worker full
   browser_tests local
-  node tests/accessibility.mjs --both
-  node tests/lock.mjs
+  node tests/accessibility.ts --both
+  node tests/lock.ts
   FARM_STRESS=yes browser_tests lifecycle lifecycle.spec.ts --project=chromium
   start_worker full
   FARM_ROSTER=yes browser_tests roster pair.spec.ts --grep '02 separate'
   node --import tsx tests/competition.ts
-  node scripts/evidence.mjs local .work/local.json .work/lifecycle.json .work/roster.json
-  node scripts/contact.mjs local
+  node scripts/evidence.ts local .work/local.json .work/lifecycle.json .work/roster.json
+  node scripts/contact.ts local
   start_worker rtc
-  RTC_ROUNDS="${RTC_ROUNDS:-20}" RTC_SECONDS="${RTC_SECONDS:-3}" node tests/rtc.mjs
-  if [ "$quick" != 1 ];then node tests/rtc.mjs --soak;fi
+  RTC_ROUNDS="${RTC_ROUNDS:-20}" RTC_SECONDS="${RTC_SECONDS:-3}" node tests/rtc.ts
+  if [ "$quick" != 1 ];then node tests/rtc.ts --soak;fi
   stop_worker
   unset FARM_ORIGIN
   if [ "$quick" != 1 ] && [ "${FARM_NATIVE:-1}" != 0 ];then

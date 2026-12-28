@@ -13,14 +13,15 @@ const name = readdirSync(logs)
   .at(-1)
 if (!name) throw new Error('Run scripts/ios-test.sh first')
 const folder = mkdtempSync('.work/ios-export-')
-const tool = (...args) =>
+const tool = (...args: string[]) =>
   execFileSync('xcrun', ['xcresulttool', ...args, '--path', join(logs, name)], { encoding: 'utf8' })
 tool('export', 'attachments', '--output-path', folder)
 const summary = JSON.parse(tool('get', 'test-results', 'summary'))
 assert.equal(summary.failedTests, 0)
 const results = JSON.parse(tool('get', 'test-results', 'tests'))
 const passed = new Set()
-function collectPassed(nodes) {
+type ResultNode = { nodeType: string; result: string; nodeIdentifier: string; children?: ResultNode[] }
+function collectPassed(nodes: ResultNode[]) {
   for (const node of nodes) {
     if (node.nodeType === 'Test Case' && node.result === 'Passed') passed.add(node.nodeIdentifier)
     if (node.children) collectPassed(node.children)
@@ -46,7 +47,7 @@ function checkReturns() {
     for (const activity of run.activities) {
       const match = activity.title?.match(/^Return to view mode (\d+)$/)
       if (!match) continue
-      const steps = activity.childActivities.map((a) => a.title)
+      const steps: string[] = activity.childActivities.map((a: { title: string }) => a.title)
       assert.ok(!activity.isAssociatedWithFailure)
       const home = steps.indexOf('Pressing Home button')
       assert.ok(home >= 0)
@@ -68,11 +69,13 @@ function checkReturns() {
 }
 const returns = layout ? undefined : checkReturns()
 const { startTime, finishTime, passedTests, failedTests } = summary
-const devices = summary.devicesAndConfigurations.map(({ device: d }) => ({
-  model: d.modelName,
-  platform: d.platform,
-  os: d.osVersion,
-}))
+const devices = summary.devicesAndConfigurations.map(
+  ({ device: d }: { device: { modelName: string; platform: string; osVersion: string } }) => ({
+    model: d.modelName,
+    platform: d.platform,
+    os: d.osVersion,
+  }),
+)
 assert.equal(devices.length, 1)
 const model = devices[0].model
   .toLowerCase()

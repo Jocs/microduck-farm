@@ -101,10 +101,10 @@ pnpm run test:deployed production
 FARM_ORIGIN=https://microduckfarm.dev node --import tsx tests/competition.ts
 ```
 
-- [发布脚本](../scripts/deploy.sh)执行类型、lint、单元、构建、上一版资源兼容、针对目标的 dry-run 和正式上传。检查 `DUCKS → DuckRoom`、`TICKETS → TicketDesk`、`ASSETS`、`VERSION`、`STAGE` 及包体。上传后查部署列表，要求最新部署以 100% 流量指向刚上传的版本。Wrangler 的 deployment ID 和 version ID 分别记录在[历史](evidence/deployments.json)。每次检查生成的[构建摘要](../scripts/build-digest.mjs)覆盖 dist、核心、Worker 源码及配置。归档、加载上一版和重算验收报告均复核相应摘要。[独立复查](evidence/release-check.json)核对了两次 100% 部署和本地副本，并在临时目录故意改动备份配置，准备流程按预期中止。
-- [归档脚本](../scripts/release-assets.mjs)保存 dist、当前模块清单及 SHA-256、Worker dry-run 包、公共内核、配置与依赖锁，位置为 `artifacts/releases/<version>/`。保管目录时不需要复制 `.work`。下次发布带上上一生产版仍可能被请求的哈希模块，验证内容并拒绝同名冲突。若出现归档缺失告警，先从发布备份恢复。可重复发布前应恢复过期测试产生的本地 dist 到目标版本。
-- [版本等待](../scripts/propagation.mjs)在有上限的等待期内连续两次检查环境、版本、首页、演示、控制台和文档的 HTML，以及所有当前和保留的 JS / CSS 分块的实际字节。正式逐项校验随后单独执行。若上传已成功但查询断开，先检查 `pnpm exec wrangler deployments list --env ""` 与服务端状态，核对最近版本和 `.work/upload-production.log`，再按需执行 `node scripts/deployment.mjs production`、`node scripts/release-assets.mjs archive production` 和公共复核。不要因单个网络错误重复发布。
-- [HTTP 验收](../scripts/public-smoke.mjs)检查 DNS、TLS 主机与证书、HTML 正文及内容类型、标题、哈希资源、保护头、拒绝路径、健康版本和 WebSocket 101。测试结束撤销本次沙盒。用目标版本的 dist 作逐字节比对。
+- [发布脚本](../scripts/deploy.sh)执行类型、lint、单元、构建、上一版资源兼容、针对目标的 dry-run 和正式上传。检查 `DUCKS → DuckRoom`、`TICKETS → TicketDesk`、`ASSETS`、`VERSION`、`STAGE` 及包体。上传后查部署列表，要求最新部署以 100% 流量指向刚上传的版本。Wrangler 的 deployment ID 和 version ID 分别记录在[历史](evidence/deployments.json)。每次检查生成的[构建摘要](../scripts/build-digest.ts)覆盖 dist、核心、Worker 源码及配置。归档、加载上一版和重算验收报告均复核相应摘要。[独立复查](evidence/release-check.json)核对了两次 100% 部署和本地副本，并在临时目录故意改动备份配置，准备流程按预期中止。
+- [归档脚本](../scripts/release-assets.ts)保存 dist、当前模块清单及 SHA-256、Worker dry-run 包、公共内核、配置与依赖锁，位置为 `artifacts/releases/<version>/`。保管目录时不需要复制 `.work`。下次发布带上上一生产版仍可能被请求的哈希模块，验证内容并拒绝同名冲突。若出现归档缺失告警，先从发布备份恢复。可重复发布前应恢复过期测试产生的本地 dist 到目标版本。
+- [版本等待](../scripts/propagation.ts)在有上限的等待期内连续两次检查环境、版本、首页、演示、控制台和文档的 HTML，以及所有当前和保留的 JS / CSS 分块的实际字节。正式逐项校验随后单独执行。若上传已成功但查询断开，先检查 `pnpm exec wrangler deployments list --env ""` 与服务端状态，核对最近版本和 `.work/upload-production.log`，再按需执行 `node scripts/deployment.ts production`、`node scripts/release-assets.ts archive production` 和公共复核。不要因单个网络错误重复发布。
+- [HTTP 验收](../scripts/public-smoke.ts)检查 DNS、TLS 主机与证书、HTML 正文及内容类型、标题、哈希资源、保护头、拒绝路径、健康版本和 WebSocket 101。测试结束撤销本次沙盒。用目标版本的 dist 作逐字节比对。
 - [公网验收](../scripts/accept-public.sh)不启本地服务器。全新 Chromium 与 WebKit 上下文验证首页、首屏转头、黄带、找球、分享分镜、合唱试听、上手路径、兼容性、常见问题、自主踢球、深链、驾驶、健康、故障、合唱、单鸭配对、竞争、撤销及停止，再检查无障碍、锁屏模拟、独立名单与网络切换。测试使用自己的随机身份。只清理自己创建的沙盒，限流计数与过期票据按对象告警回收。保留 `docs/evidence` 下的净化摘要与截图，不发布原始 trace、Headers、完整链接或内部日志。
 - 定期检查控制时效、503、429、握手及媒体失败阶段、时长、码率和实际 relay 比例。没有实时视频上传到 Worker。对异常先撤销写权限并提示现场确认。不可通过关闭校验、重放动作或强制赋权恢复连接。
 
@@ -156,7 +156,7 @@ pnpm exec wrangler rollback "$GOOD_VERSION" --env "" --message "Restore last ver
 - 13:31:38 UTC 的玩法版本已完成上传，13:32:06 开始的[首次资源核对](evidence/http-first-assets.json)中控制台 JS 一次返回 404，两个并行 Chromium 场景未加载。13:32:36 独立校验同一版所有 44 份资源、WebSocket 及清理均通过。将发布门槛由连续两次核对 HTML 和版本扩展至所有 JS / CSS，包括延迟加载与上一版文件。预览、生产各核对两轮，两个引擎另做 57 项复测。随后修复游戏弹窗的小屏布局并重新验收。
 
 - 升级前一次直接查询授权和一次 Python HTTP 探测分别返回 403。用现有 Wrangler 会话核对身份，再用 curl 和 Node 对两个域名校验 HTTPS 与已知版本，未放宽访问控制。一次 curl 直连超时后，使用本机已有的网络连接配置完成了上述复核。
-- 10:59:20 UTC 预览升级后，健康接口已是新版本，首次读取首页成功。紧接着请求 `/#demo` 得到与上一版归档完全一致的旧 HTML。[校验记录](evidence/iterations/preview-propagation.json)。本次失败停在公开页面内容比较，尚未创建模拟身份。没有重复上传。10:59:53 UTC 在同一版本上重跑，52 个请求检查、34 份资源、WebSocket 与模拟授权清理均通过。随后收紧[版本等待](../scripts/propagation.mjs)，要求版本和静态入口同时就绪，预览实测两次连续核对通过。
+- 10:59:20 UTC 预览升级后，健康接口已是新版本，首次读取首页成功。紧接着请求 `/#demo` 得到与上一版归档完全一致的旧 HTML。[校验记录](evidence/iterations/preview-propagation.json)。本次失败停在公开页面内容比较，尚未创建模拟身份。没有重复上传。10:59:53 UTC 在同一版本上重跑，52 个请求检查、34 份资源、WebSocket 与模拟授权清理均通过。随后收紧[版本等待](../scripts/propagation.ts)，要求版本和静态入口同时就绪，预览实测两次连续核对通过。
 
 
 - 第一次预览上传成功，当前网络访问 workers.dev 时 TLS 未建立，详见[失败记录](evidence/http-workersdev-attempt.json)。检查未占用的预览子域后改用独立 Custom Domain，随后验证可信 HTTPS 与 WebSocket。这没有改生产域的解析。

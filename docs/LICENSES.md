@@ -7,10 +7,10 @@
 | 交付物 | 来源与生成方法 | 使用范围 |
 |---|---|---|
 | Pip、Echo、Dot、控制器、球、工具台、灯光和材质 | [art/studio.py](../art/studio.py) 中的原创参数化几何、布光和镜头。鸭的装配尺寸、关节轴和 HOME 角度参照 [kissqy V377](https://github.com/kissqy/Microduck-kissqy/releases/tag/console-studio-v377)。固定种子 81，Blender Cycles 渲染 | 自有画面用于本站及内嵌界面，不含第三方网格、产品照片、贴图或训练模型 |
-| 主图、竖屏构图、三个选鸭头像、可动模型 | [media.mjs](../scripts/media.mjs) 用 gltfpack 压缩保留节点名的 GLB，[portraits.ts](../art/portraits.ts) 在同一套 WebGL 材质下输出首帧和角色 WebP | 分发成品在 [public/media](../public/media/)，姿态视图由模拟器或关节反馈驱动。未采用原厂 CAD 或网格 |
-| 探索、球场、激光、合唱卡面与跨网图解 | [cards.mjs](../art/cards.mjs) 自绘分镜、透视背景与漫画网点，组合原创姿势。接入示意图由 [Connect.tsx](../src/web/site/Connect.tsx) 生成 | 四幅游戏卡面是玩法插画，入口指向可操作的模拟器 |
-| 第一视角、控制器、合唱分镜与分享图 | [scenes.mjs](../scripts/scenes.mjs) 操作实际本地前端和模拟器后取景，生成 control、controller、chorus 和 og.jpg | 项目自产运行画面，含下列获许可字体和 UI 图标 |
-| 品牌标记、应用图标、手柄按键图、网点与放射纹 | [SVG 标记](../public/favicon.svg)、[图标生成](../scripts/icon.mjs)、前端自绘图形和样式 | 本项目原创，没有移用上游 Logo、网页代码、品牌文案或影片 |
+| 主图、竖屏构图、三个选鸭头像、可动模型 | [media.ts](../scripts/media.ts) 用 gltfpack 压缩保留节点名的 GLB，[portraits.ts](../art/portraits.ts) 在同一套 WebGL 材质下输出首帧和角色 WebP | 分发成品在 [public/media](../public/media/)，姿态视图由模拟器或关节反馈驱动。未采用原厂 CAD 或网格 |
+| 探索、球场、激光、合唱卡面与跨网图解 | [cards.ts](../art/cards.ts) 自绘分镜、透视背景与漫画网点，组合原创姿势。接入示意图由 [Connect.tsx](../src/web/site/Connect.tsx) 生成 | 四幅游戏卡面是玩法插画，入口指向可操作的模拟器 |
+| 第一视角、控制器、合唱分镜与分享图 | [scenes.ts](../scripts/scenes.ts) 操作实际本地前端和模拟器后取景，生成 control、controller、chorus 和 og.jpg | 项目自产运行画面，含下列获许可字体和 UI 图标 |
+| 品牌标记、应用图标、手柄按键图、网点与放射纹 | [SVG 标记](../public/favicon.svg)、[图标生成](../scripts/icon.ts)、前端自绘图形和样式 | 本项目原创，没有移用上游 Logo、网页代码、品牌文案或影片 |
 | 鸣叫和合唱 | [原创 16 拍旋律、低音与可选高音](../src/core/score.ts)，[Activities.tsx](../src/web/console/Activities.tsx) 用 Web Audio 实时合成正弦波与三角波 | 用户主动操作后发声。无第三方录音、BLE 曲库或采样音色 |
 | 传输测试 | Go peer 与测试图样、FFmpeg/libvpx 产生的合成 VP8 视频 | 运行时生成，命令行工具与虚拟机镜像均不随网页、Bridge 或客户端分发 |
 
@@ -28,15 +28,15 @@ python3.13 -m venv .work/venv
 .work/venv/bin/python -m pip install bpy==5.3.1
 .work/venv/bin/python art/studio.py --export
 .work/venv/bin/python art/studio.py --render
-node scripts/media.mjs
+node scripts/media.ts
 bash scripts/console-model.sh
-node scripts/icon.mjs
+node scripts/icon.ts
 pnpm exec tauri icon .work/icon.png
 cp src-tauri/icons/icon.ico public/favicon.ico
 pnpm preview
 ```
 
-脚本使用 Chrome WebGL 执行头像与活动插画渲染，镜头参数在 [stage.json](../art/stage.json)。第二个终端运行 `FARM_ORIGIN=http://127.0.0.1:8787 node scripts/scenes.mjs`。使用本机 Chrome，或指定可用的 Playwright `CHROME_CHANNEL`。停止预览后执行 `pnpm build`，复核各个宽度的裁切、关节名、照片与网页分镜。不要在压测、部署或验收一半时更新资产。
+脚本使用 Chrome WebGL 执行头像与活动插画渲染，镜头参数在 [stage.json](../art/stage.json)。第二个终端运行 `FARM_ORIGIN=http://127.0.0.1:8787 node scripts/scenes.ts`。使用本机 Chrome，或指定可用的 Playwright `CHROME_CHANNEL`。停止预览后执行 `pnpm build`，复核各个宽度的裁切、关节名、照片与网页分镜。不要在压测、部署或验收一半时更新资产。
 
 ## 随界面分发的依赖
 
@@ -44,7 +44,7 @@ pnpm preview
 - 中文采用[未来荧黑 0.93](https://github.com/welai/glow-sans/releases/tag/v0.93)，保留[字体许可](../public/fonts/GlowSans-OFL.txt)。从 `@fontpkg/glow-sans-sc@0.93.2` 提取 Normal 系列的 Medium 与 Heavy 两款 OTF。更新中文文案后，安装 `fonttools[woff]==4.69.1`，运行 `python3 scripts/subset-glow.py <OTF 所在目录>`，重新生成简繁中文界面共用的 WOFF2 子集。
 - GitHub 仓库入口使用 [Octicons 的 mark-github-16](https://github.com/primer/octicons/blob/main/icons/mark-github-16.svg)，随站点分发 [MIT 声明](../scripts/licenses/Octicons-MIT.txt)。
 - React、React DOM、Scheduler、Three.js、meshoptimizer 解码器、Tauri API、Vite 预加载助手和 Rolldown 运行时代码保留适用的 MIT 声明。Lucide React 图标沿用 ISC 和所含 Feather 衍生部分的 MIT 声明。以[实际许可文本](../public/notices.txt)及锁定版本为准。页面页脚和[线上文本](https://microduckfarm.dev/notices.txt)均可访问。
-- 依赖变更后检查实际产物和新增来源，用 `node scripts/notices.mjs` 更新。每次 `pnpm build` 都运行 `--check`。Playwright、axe、渲染器与构建工具仅供开发测试。参考站截图仅在本机比对，不随产品发布。
+- 依赖变更后检查实际产物和新增来源，用 `node scripts/notices.ts` 更新。每次 `pnpm build` 都运行 `--check`。Playwright、axe、渲染器与构建工具仅供开发测试。参考站截图仅在本机比对，不随产品发布。
 
 ## 原生和 Bridge
 

@@ -1,13 +1,13 @@
-function checkSandbox(step) {
+export function checkSandbox(step: number) {
   // Read and act only inside the product's isolated simulator. No system input.
-  const q = (selector) => document.querySelector(selector)
-  const txt = (selector) => q(selector)?.textContent || ''
-  const btn = (text) =>
+  const q = (selector: string) => document.querySelector<HTMLElement>(selector)
+  const txt = (selector: string) => q(selector)?.textContent || ''
+  const btn = (text: string) =>
     Array.from(document.querySelectorAll('button')).find(
       (b) => b.offsetWidth && b.textContent.trim() === text,
     )
-  const press = (node, message) => {
-    if (!node || node.disabled || !node.offsetWidth) return ''
+  const press = (node: HTMLElement | null | undefined, message: string) => {
+    if (!node || ('disabled' in node && node.disabled) || !node.offsetWidth) return ''
     node.click()
     return 'ok ' + message
   }
@@ -16,7 +16,8 @@ function checkSandbox(step) {
     // of branding and interactive elements in either sidebar state.
     const brand = q('.desktop-brand .brand')?.getBoundingClientRect()
     return (
-      brand?.width > 0 &&
+      brand &&
+      brand.width > 0 &&
       brand.top >= 35 &&
       [...document.querySelectorAll('.desktop-rail button, .desktop-rail a')].every((el) => {
         const rect = el.getBoundingClientRect()
@@ -24,7 +25,12 @@ function checkSandbox(step) {
       })
     )
   }
-  if (!window.__TAURI_INTERNALS__ || location.protocol !== 'tauri:' || !q('.console.desktop.mac'))
+  if (
+    !('__TAURI_INTERNALS__' in window) ||
+    !window.__TAURI_INTERNALS__ ||
+    location.protocol !== 'tauri:' ||
+    !q('.console.desktop.mac')
+  )
     return ''
   if (step >= 3 && step <= 17 && !q('.console.simulation .desktop-sandbox')) return ''
   switch (step) {
@@ -40,7 +46,7 @@ function checkSandbox(step) {
         return press(q('.desktop-toggle'), 'Mac overlay, draggable header and clear window controls')
       break
     case 1:
-      if (q('.desktop-sidebar.folded')?.offsetWidth >= 84 && sidebarClear())
+      if ((q('.desktop-sidebar.folded')?.offsetWidth ?? 0) >= 84 && sidebarClear())
         return press(q('.desktop-toggle'), 'Collapsed sidebar leaves room for all three window controls')
       break
     case 2:
@@ -67,7 +73,7 @@ function checkSandbox(step) {
       break
     case 6:
       return press(
-        [...document.querySelectorAll('.modes button')].find(
+        [...document.querySelectorAll<HTMLButtonElement>('.modes button')].find(
           (b) => b.querySelector('strong')?.textContent === 'Auto soccer',
         ),
         'Auto soccer available in Activities',
@@ -121,7 +127,10 @@ function checkSandbox(step) {
         document.querySelectorAll('.joints tbody tr').length === 15 &&
         q('.joint-pose .pose[data-renderer="ready"]')
       )
-        return press(q('.desktop-tabs [aria-label="Device settings"]'), '15-joint health view loaded with the animated model')
+        return press(
+          q('.desktop-tabs [aria-label="Device settings"]'),
+          '15-joint health view loaded with the animated model',
+        )
       break
     case 17: {
       const left = q('.device-hardware')?.getBoundingClientRect()

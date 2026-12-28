@@ -1,28 +1,29 @@
 // Human-readable companion to acceptance.json, derived from the same validated run.
-const when = (value) => value.replace('T', ' ').replace(/Z$/, '')
-const period = (start, end) =>
+import type { Acceptance, Stats } from './report'
+const when = (value: string) => value.replace('T', ' ').replace(/Z$/, '')
+const period = (start: string, end: string) =>
   when(start) + '–' + (start.slice(0, 10) === end.slice(0, 10) ? when(end).slice(11) : when(end))
-const windowOf = (x) => period(x.start, x.end)
-const spread = (s) => (s ? s.min + '–' + s.max : '无数据')
-const p95 = (s) => s.p95 + ' / ' + s.max
-const row = (...items) => '| ' + items.join(' | ') + ' |'
+const windowOf = (x: { start: string; end: string }) => period(x.start, x.end)
+const spread = (s: Stats | null) => (s ? s.min + '–' + s.max : '无数据')
+const p95 = (s: Stats) => s.p95 + ' / ' + s.max
+const row = (...items: (string | number)[]) => '| ' + items.join(' | ') + ' |'
 const title = { local: '本机', preview: '预览', production: '生产' }
 
-export function measurements(a) {
+export function measurements(a: Acceptance) {
   const { production: p, browser: b, soak: s, guard: g, rtc, coldLoad: cold, gallery, native } = a
-  const stages = Object.keys(title)
+  const stages = Object.keys(title) as (keyof typeof title)[]
   const paths = [
     ['直连', rtc.host],
     ['本地 TURN', rtc.localTurn],
-  ]
+  ] as const
   const checks = [
     ['客户端失联，含迟到输入', g.expiredZeroMs, g.expiredExitMs],
     ['模拟进程被终止', g.killZeroMs, g.killExitMs],
     ['Go 监护心跳超时', g.goHeartbeatZeroMs, g.goHeartbeatExitMs],
     ['Go 监护检测到主进程退出', g.goKillZeroMs, g.goKillExitMs],
-  ]
-  const timing = (x) => x.min + ' / ' + p95(x)
-  const engine = { chromium: 'Chromium', webkit: 'WebKit' }
+  ] as const
+  const timing = (x: Stats) => x.min + ' / ' + p95(x)
+  const engine: Record<string, string> = { chromium: 'Chromium', webkit: 'WebKit' }
   const ios = native.ios.device
   return `# MicroDuck Farm 本轮验收数据
 

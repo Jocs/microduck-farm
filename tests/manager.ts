@@ -1,11 +1,16 @@
-import { chromium, expect } from '@playwright/test'
+import { chromium, expect, type Page } from '@playwright/test'
 import { strict as assert } from 'node:assert'
 import { writeFileSync } from 'node:fs'
-const address = process.env.FARM_MANAGER
+const address = process.env.FARM_MANAGER ?? ''
 const origin = process.env.FARM_ORIGIN || 'http://127.0.0.1:8787'
 assert.match(address || '', /^http:\/\/127\.0\.0\.1:\d+\/$/)
 assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/)
-const report = { started: new Date(), verified: [], browser: '', ok: false }
+const report: { started: Date; ended?: Date; verified: string[]; browser: string; ok: boolean } = {
+  started: new Date(),
+  verified: [],
+  browser: '',
+  ok: false,
+}
 const browser = await chromium.launch({ executablePath: chromium.executablePath() })
 try {
   report.browser = browser.version()
@@ -19,10 +24,10 @@ try {
       if (m.type() === 'error') errors.push(m.type())
     })
   }
-  const button = (page, name) => page.getByRole('button', { name, exact: true })
-  const click = (page, name) => button(page, name).click()
+  const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+  const click = (page: Page, name: string) => button(page, name).click()
   const refresh = async () => manager.getByRole('link', { name: 'Refresh' }).click()
-  const record = (v) => report.verified.push(v)
+  const record = (v: string) => report.verified.push(v)
   const denied = await fetch(address, {
     method: 'POST',
     body: 'op=issue',
@@ -48,9 +53,13 @@ try {
     .waitFor({ timeout: 35000 })
   await controller.getByRole('tab', { name: 'Control' }).click()
   await click(controller, 'Open camera')
-  await controller.waitForFunction(() => document.querySelector('video')?.currentTime > 0.5, null, {
-    timeout: 35000,
-  })
+  await controller.waitForFunction(
+    () => (document.querySelector('video')?.currentTime ?? 0) > 0.5,
+    null,
+    {
+      timeout: 35000,
+    },
+  )
   record('decoded WebRTC video after idle')
   await click(controller, 'Take control')
   await controller.getByRole('checkbox').check()

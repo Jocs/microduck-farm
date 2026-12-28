@@ -11,12 +11,13 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { buildDigest } from './build-digest.mjs'
+import { buildDigest, type Release } from './build-digest.ts'
 
 const history = 'docs/evidence/deployments.json'
-const records = JSON.parse(readFileSync(history, 'utf8'))
+const records: Release[] = JSON.parse(readFileSync(history, 'utf8'))
 const live = records.findLast((r) => r.stage === 'production')
 const preview = records.findLast((r) => r.stage === 'preview')
+assert.ok(live && preview)
 assert.equal(live.address, 'https://microduckfarm.dev')
 assert.equal(preview.address, 'https://preview.microduckfarm.dev')
 assert.equal(buildDigest(), preview.build, 'Prepare the previewed build before staging assets')

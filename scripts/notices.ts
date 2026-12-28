@@ -3,9 +3,10 @@ import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { readFileSync, realpathSync, writeFileSync, existsSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
-const file = (path) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n').trim()
-const pkg = (path) => JSON.parse(file(join(path, 'package.json')))
-function modulePath(name, parent) {
+const file = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n').trim()
+const pkg = (path: string): { name: string; version: string } =>
+  JSON.parse(file(join(path, 'package.json')))
+function modulePath(name: string, parent?: string | null): string {
   if (!parent) return realpathSync(resolve('node_modules', name))
   const req = createRequire(join(modulePath(parent), 'package.json'))
   let dir = dirname(req.resolve(name))
@@ -15,7 +16,7 @@ function modulePath(name, parent) {
   }
   throw new Error('Missing package ' + name)
 }
-const entries = [
+const entries: [name: string, parent?: string | null, license?: string][] = [
   ['react'],
   ['react-dom'],
   ['scheduler', 'react-dom'],
@@ -47,7 +48,7 @@ parts.push(
 const text = parts.join('\n\n' + '-'.repeat(72) + '\n\n') + '\n'
 const output = 'public/notices.txt'
 if (process.argv.includes('--check')) {
-  assert.ok(file(output) === text.trim(), 'Update public notices with node scripts/notices.mjs')
+  assert.ok(file(output) === text.trim(), 'Update public notices with node scripts/notices.ts')
 } else {
   writeFileSync(output, text)
 }

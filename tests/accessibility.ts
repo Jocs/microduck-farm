@@ -1,4 +1,4 @@
-import { chromium, webkit } from '@playwright/test'
+import { chromium, webkit, type Page } from '@playwright/test'
 import { AxeBuilder } from '@axe-core/playwright'
 import { existsSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -12,9 +12,20 @@ const stage = ios
     : origin === 'https://microduckfarm.dev'
       ? 'production'
       : 'preview'
-const summary = []
+export type Audit = {
+  engine: string
+  width: number
+  height?: number
+  theme?: string
+  view: string
+  checks: number
+  failures: { id: string; count: number }[]
+  errors: string[]
+}
+const summary: Audit[] = []
 const includeWebKit = ios || process.argv.includes('--both')
-const screens = ios
+type Screen = [width: number, height: number, theme?: 'light' | 'dark']
+const screens: Screen[] = ios
   ? [
       [320, 568],
       [375, 667],
@@ -24,13 +35,15 @@ const screens = ios
       [1133, 744],
       [1032, 1376],
       [1376, 1032],
-    ].flatMap(([width, height]) => ['light', 'dark'].map((theme) => [width, height, theme]))
+    ].flatMap(([width, height]) =>
+      (['light', 'dark'] as const).map((theme): Screen => [width, height, theme]),
+    )
   : [
       [1440, 900],
       [390, 844],
     ]
 
-async function auditIOS(page, audit) {
+async function auditIOS(page: Page, audit: (view: string) => Promise<void>) {
   // Exercise the iOS shell with its local simulated farm. Never attach a
   // native transport or create a pairing while auditing the layout.
   await page.addInitScript(() => {
@@ -45,8 +58,8 @@ async function auditIOS(page, audit) {
     })
   })
   await page.goto(origin + '/app')
-  const button = (name) => page.getByRole('button', { name, exact: true })
-  const tab = (name) => page.getByRole('tab', { name, exact: true }).click()
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const tab = (name: string) => page.getByRole('tab', { name, exact: true }).click()
   await button('体验模拟控制').waitFor()
   await audit('welcome')
   await button('体验模拟控制').click()
@@ -96,9 +109,9 @@ for (const engine of includeWebKit ? [chromium, webkit] : [chromium]) {
         reducedMotion: 'reduce',
       })
       const page = await context.newPage()
-      const errors = []
+      const errors: string[] = []
       page.on('pageerror', (e) => errors.push(e.name))
-      const audit = async (view) => {
+      const audit = async (view: string) => {
         await page.evaluate(() => document.fonts.ready.then(() => null))
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

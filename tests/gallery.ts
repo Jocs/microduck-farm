@@ -1,16 +1,22 @@
 /** The reviewer can open docs/SCREENS.html directly, even with the network off. */
 import { chromium, webkit, expect } from '@playwright/test'
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
+import { writeFileSync, readdirSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 import { strict as assert } from 'node:assert'
 import sharp from 'sharp'
+import { readIndex } from '../scripts/gallery-index.ts'
 const root = 'docs/evidence/'
 const origin = pathToFileURL(resolve('docs/SCREENS.html')).href
-const report = { started: new Date().toISOString(), files: {}, runs: [] }
+export type GalleryReport = {
+  started: string
+  ended?: string
+  files: Record<string, number>
+  runs: { engine: string; width: number; height: number; resources: string; sources: number }[]
+}
+const report: GalleryReport = { started: new Date().toISOString(), files: {}, runs: [] }
 const sites = ['production', 'preview', 'local', 'ios']
-const index = readFileSync(root + 'screen-index.js', 'utf8').split('const farmCaptures = ')[1]
-const list = JSON.parse(index)
+const list = readIndex().farmCaptures
 for (const site of sites) {
   const files = readdirSync(root + site)
     .filter((f) => /\.(?:webp|jpg)$/.test(f))
@@ -21,7 +27,7 @@ for (const site of sites) {
     const size = file.match(/^(?:chromium|webkit)-(?:tour-)?(\d+)-/)
     if (size) {
       assert.equal(info.width, Number(size[1]))
-      assert.equal(info.height, { 390: 844, 844: 390, 768: 1024, 1440: 900, 1920: 1080 }[size[1]])
+      assert.equal(info.height, { 390: 844, 844: 390, 768: 1024, 1440: 900, 1920: 1080 }[Number(size[1])])
     }
     assert.ok(info.width > 0 && info.height > 0)
   }
@@ -36,14 +42,14 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       [1440, 900],
     ]) {
       const page = await browser.newPage({ viewport: { width, height }, locale: 'zh-CN' })
-      const errors = []
+      const errors: string[] = []
       page.on('pageerror', (e) => errors.push(e.name))
       page.on('request', (r) => {
         if (!r.url().startsWith('file:')) errors.push('unexpected-network')
       })
       await page.goto(origin + '#ios')
       await page.evaluate(() => document.fonts.ready)
-      const l = (id) => page.locator('#' + id)
+      const l = (id: string) => page.locator('#' + id)
       const cards = page.locator('.capture')
       await expect(l('stage')).toHaveValue('ios')
       await expect(l('engine')).toBeDisabled()
@@ -56,11 +62,12 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         await cards
           .first()
           .locator('img')
-          .evaluate((img) => img.decode())
+          .evaluate((img) => (img as HTMLImageElement).decode())
         await cards.first().click()
         await expect(l('lightbox')).toBeVisible()
-        await l('large').evaluate((img) => img.decode())
+        await l('large').evaluate((img) => (img as HTMLImageElement).decode())
         const first = await l('raw').getAttribute('href')
+        assert.ok(first)
         await page.keyboard.press('ArrowRight')
         await expect(l('raw')).not.toHaveAttribute('href', first)
         await page.keyboard.press('ArrowLeft')
@@ -101,7 +108,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       await expect(l('size')).toHaveValue(width < 700 ? '390' : height <= 480 ? '844' : '1440')
       await expect(l('engine')).toBeEnabled()
       for (const select of await page.locator('select').all())
-        assert.ok((await select.boundingBox()).height >= 44)
+        assert.ok(((await select.boundingBox())?.height ?? 0) >= 44)
       assert.deepEqual(errors, [])
       report.runs.push({ engine: name, width, height, resources: 'file only', sources: sites.length })
       await page.close()

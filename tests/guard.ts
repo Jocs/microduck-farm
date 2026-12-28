@@ -10,8 +10,24 @@ const folder = mkdtempSync('/tmp/farm-test-')
 const watch = spawn('./artifacts/lease-guard', [folder])
 const done = once(watch, 'exit')
 const lines = createInterface({ input: watch.stdout })
-const result = { platform: [platform(), release(), arch()], started: new Date(), ok: false, rounds: [] }
-let child
+export type GuardRound = {
+  scenario: string
+  iteration: number
+  mode: string
+  speed: number
+  Kind: string
+  Confirmed: boolean
+  Reason: string
+  AfterMS: number
+  after?: { stopped: boolean; revoked: boolean; rejectedLateInput: boolean }
+}
+const result: { platform: string[]; started: Date; ended?: Date; ok: boolean; rounds: GuardRound[] } = {
+  platform: [platform(), release(), arch()],
+  started: new Date(),
+  ok: false,
+  rounds: [],
+}
+let child: ReturnType<typeof fork> | undefined
 try {
   for (let i = 0; i < 100 && !existsSync(folder + '/watch.sock'); i++) await wait(20)
   assert.ok(existsSync(folder + '/watch.sock'))

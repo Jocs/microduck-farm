@@ -21,7 +21,28 @@ if (
   throw new Error('Expected the isolated preview origin')
 const host = new URL(origin).hostname,
   base = origin + '/api/demo/v1/'
-const report = {
+export type SmokeReport = {
+  origin: string
+  stage: string
+  started: Date
+  ok: boolean
+  dns: string[]
+  checks: { path: string; status: number; type: string; ms: number; size: number }[]
+  assets: { file: string; sha256: string }[]
+  webSocket: boolean
+  cleaned: boolean
+  version?: string
+  productionInjectionBlocked?: boolean
+  upgrade?: number
+  tls?: {
+    protocol: string | null
+    authorized: boolean
+    cn?: string | string[]
+    issuer?: string | string[]
+    validTo: string
+  }
+}
+const report: SmokeReport = {
   origin,
   stage,
   started: new Date(),
@@ -34,9 +55,9 @@ const report = {
 }
 mkdirSync('docs/evidence', { recursive: true })
 const save = () => writeFileSync('docs/evidence/http-' + stage + '.json', JSON.stringify(report, null, 2))
-const sha = (b) => createHash('sha256').update(b).digest('hex')
+const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex')
 const controller = () => AbortSignal.timeout(21000)
-async function check(path, status, type) {
+async function check(path: string, status: number, type: RegExp) {
   const time = performance.now(),
     r = await fetch(origin + path, { redirect: 'manual', signal: controller() })
   const b = Buffer.from(await r.arrayBuffer())
@@ -62,7 +83,7 @@ async function check(path, status, type) {
   if (path.startsWith('/api/')) assert.match(r.headers.get('cache-control') || '', /no-store/)
   return { r, b }
 }
-const types = {
+const types: Record<string, RegExp> = {
   css: /^text\/css$/,
   js: /(?:java|ecma)script$/,
   woff2: /woff2/,
@@ -77,8 +98,8 @@ const types = {
 }
 const id = randomBytes(16).toString('hex')
 let cookie = '',
-  ws
-async function demo(op, data = {}, status = 200) {
+  ws: WebSocket | undefined
+async function demo(op: string, data = {}, status = 200) {
   const response = await fetch(base + (op === 'register' ? '' : 'd/' + id + '/') + op, {
     method: 'POST',
     headers: { Origin: origin, Cookie: cookie, 'Content-Type': 'application/json' },
@@ -122,7 +143,7 @@ try {
       socket.end()
     }
   }
-  const health = JSON.parse((await check('/api/health', 200, /json/)).b)
+  const health = JSON.parse((await check('/api/health', 200, /json/)).b.toString())
   assert.deepEqual(Object.keys(health).sort(), ['product', 'protocol', 'stage', 'status', 'version'])
   assert.equal(health.product, 'Microduck Farm')
   assert.equal(health.protocol, 1)
@@ -179,14 +200,14 @@ try {
     await r.arrayBuffer()
   }
   report.productionInjectionBlocked = true
-  const files = readdirSync('dist', { recursive: true })
+  const files = readdirSync('dist', { recursive: true, encoding: 'utf8' })
     .filter((f) => statSync('dist/' + f).isFile() && !f.endsWith('.html'))
     .sort()
   for (let i = 0; i < files.length; i += 4) {
     await Promise.all(
       files.slice(i, i + 4).map(async (f) => {
         const file = f.replaceAll('\\', '/')
-        const { r, b } = await check('/' + file, 200, types[f.split('.').at(-1)] || /./)
+        const { r, b } = await check('/' + file, 200, types[f.split('.').pop() ?? ''] || /./)
         const hash = sha(b)
         assert.equal(hash, sha(readFileSync('dist/' + f)), file + ' integrity')
         if (file.startsWith('assets/')) assert.match(r.headers.get('cache-control') || '', /immutable/)
@@ -196,19 +217,20 @@ try {
   }
   await demo('register', { id, name: 'Smoke', skin: 'pip' }, 201)
   const uri = base.replace(/^http/, 'ws') + 'd/' + id + '/ws'
-  ws = new WebSocket(uri, {
+  const socket = new WebSocket(uri, {
     headers: { Origin: origin, Cookie: cookie },
     handshakeTimeout: 14000,
     agent: stage === 'local' ? undefined : globalAgent,
   })
-  const session = new Promise((resolve, reject) => {
+  ws = socket
+  const session = new Promise<void>((resolve, reject) => {
     let connected = false
     const timer = setTimeout(() => reject(new Error('No WebSocket telemetry')), 14000)
-    ws.on('upgrade', (r) => {
+    socket.on('upgrade', (r) => {
       report.upgrade = r.statusCode
     })
-    ws.on('error', reject)
-    ws.on('message', (buf) => {
+    socket.on('error', reject)
+    socket.on('message', (buf) => {
       const m = JSON.parse(String(buf))
       if (m.type === 'connected') connected = !!m.session
       if (

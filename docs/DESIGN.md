@@ -28,7 +28,7 @@ Pip、Echo 与 Dot 以 [kissqy Console Studio V377](https://github.com/kissqy/Mi
 - 390×844 单独渲染一台竖版机位。参考页在运动近景上叠字，Farm 把整台机器人放在上部，文案和两个入口放在下部暗区，黄色斜带后还能看到演示起点。紧凑导航保留控制台入口。关闭媒体后仍有单鸭图、标题和入口。无麦克风、摄像头或登录提示。[移动画面](evidence/preview/webkit-390-home.jpg)
 - 中段保留纸面网点、大型编号、放射底纹和交错分镜。选择器直接改变可驾驶的对象。小屏先看相机和姿态，驾驶横屏把转头、双摇杆与停止分开，菜单可以进入其他详情页。长名称、错误说明和第三只离线状态单独检查。[找球](evidence/preview/chromium-1440-demo.jpg) · [横屏驾驶](evidence/preview/webkit-844-drive.jpg) · [手机健康页](evidence/preview/webkit-390-health.jpg)
 - 迭代中处理了手机横屏邀请面板高度、输入失焦、停止后的状态文字、手柄引导的多步滚动和小屏布局。WebKit 截图时强制关闭动画曾把锚点滚回上个章节，现使用浏览器减少动态效果偏好，巡览拍摄前等待可见图片解码，并按章节验证视口。按宽度检查页宽、内容裁切、焦点、手势取消和控件覆盖。
-- [浏览器截图脚本](../tests/browser/site.spec.ts)遍历 390×844、844×390、768×1024、1440×900、1920×1080。[巡览脚本](../tests/browser/tour.spec.ts)覆盖导航、玩法、下载状态、三幅分镜、两种接入路径、安装、文档与隐私。用 `node scripts/contact.mjs production` 汇总，原始独立文件仍见[线上截图目录](evidence/production/)。
+- [浏览器截图脚本](../tests/browser/site.spec.ts)遍历 390×844、844×390、768×1024、1440×900、1920×1080。[巡览脚本](../tests/browser/tour.spec.ts)覆盖导航、玩法、下载状态、三幅分镜、两种接入路径、安装、文档与隐私。用 `node scripts/contact.ts production` 汇总，原始独立文件仍见[线上截图目录](evidence/production/)。
 
 ## 踢球准备弹窗
 

@@ -11,19 +11,20 @@ assert.match(
 )
 assert.match(version || '', /^[0-9a-f-]{36}$/)
 
-const entryPoints = [
+type Asset = [path: string, bytes: Buffer]
+const entryPoints: Asset[] = [
   ['/', 'index'],
   ['/#demo', 'index'],
   ['/app/demo', 'app'],
   ['/docs', 'docs'],
 ].map(([path, file]) => [path, readFileSync('dist/' + file + '.html')])
-const chunks = readdirSync('dist/assets')
+const chunks: Asset[] = readdirSync('dist/assets')
   .filter((name) => /\.(js|css)$/.test(name))
   .map((name) => ['/assets/' + name, readFileSync('dist/assets/' + name)])
 assert.ok(chunks.some(([path]) => path.endsWith('.js')))
 assert.ok(chunks.some(([path]) => path.endsWith('.css')))
 
-async function get(path) {
+async function get(path: string) {
   const response = await fetch(origin + path, {
     redirect: 'manual',
     cache: 'no-store',
@@ -38,7 +39,7 @@ async function get(path) {
 async function settled() {
   const health = await get('/api/health')
   if (!health) return false
-  const current = await health.json()
+  const current = (await health.json()) as { version: string; product: string; stage: string }
   if (current.version !== version) return false
   assert.equal(current.product, 'Microduck Farm')
   assert.equal(current.stage, origin === 'https://microduckfarm.dev' ? 'production' : 'preview')
@@ -49,7 +50,7 @@ async function settled() {
   }
   return true
 }
-async function matches(files) {
+async function matches(files: Asset[]) {
   const results = await Promise.all(
     files.map(async ([path, expected]) => {
       const r = await get(path)
@@ -75,7 +76,9 @@ while (consecutive < 2) {
       'ETIMEDOUT',
       'UND_ERR_CONNECT_TIMEOUT',
     ]
-    if (!transient.includes(err.cause?.code) && err.name !== 'TimeoutError') throw err
+    if (!(err instanceof Error)) throw err
+    const code = (err.cause as NodeJS.ErrnoException | undefined)?.code
+    if (!transient.includes(code ?? '') && err.name !== 'TimeoutError') throw err
     consecutive = 0
   }
   if (consecutive === 2) break
