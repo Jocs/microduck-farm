@@ -348,6 +348,9 @@ test('LAN stick samples can overlap one slow receipt without queuing old frames 
     )
   }
   send(1, 0.3)
+  // Hand the frame to IPC in the same turn as the ownership check. A
+  // protection notice can revoke the session before the next task.
+  assert.equal(sent[0]?.seq, 1)
   time += 5
   send(2, 0.4)
   time += 45
@@ -355,7 +358,6 @@ test('LAN stick samples can overlap one slow receipt without queuing old frames 
   time += 50
   send(4, 0.6)
   send(5, 0)
-  await setImmediate()
   assert.deepEqual(
     sent.map((c) => c.seq),
     [1, 3, 5],

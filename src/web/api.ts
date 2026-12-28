@@ -1,3 +1,4 @@
+import { invoke } from '@tauri-apps/api/core'
 import type { Skin } from '../core/protocol'
 export const isNative = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 export const isDesktop = () => isNative() && !('__FARM_MOBILE__' in window)
@@ -5,7 +6,8 @@ export const isIOS = () => isNative() && '__FARM_MOBILE__' in window && '__FARM_
 export const isMacWindow = () => isDesktop() && '__FARM_MACOS__' in window
 export async function native<T>(op: string, args: Record<string, unknown> = {}) {
   if (!isNative()) throw new Error('Use the installed app for on-site maintenance.')
-  const { invoke } = await import('@tauri-apps/api/core')
+  // Dispatch before yielding. A lazy import here can let an already sampled
+  // drive frame reach IPC after a newer state has revoked ownership.
   try {
     return await invoke<T>(op, args)
   } catch (e) {
