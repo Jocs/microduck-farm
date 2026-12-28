@@ -134,7 +134,11 @@ pnpm exec wrangler secret put TURN_KEY_API_TOKEN --env ""
 pnpm exec wrangler secret put TURN_DEVICE_IDS --env ""
 ```
 
-最后一项为获准使用的单鸭身份，逗号分隔、无空格。生产设备路径只给有效身份和白名单中的请求签发 TTL 3600 秒的 ICE 服务参数。缺配置或不在白名单时仅返回 STUN 与 `relay:false`。上游异常明确失败。受限设备注册、票据领取、TURN 申请及普通查询各有配额。可在 [tickets.ts](../src/worker/tickets.ts) 核验。不要把长期令牌发送给客户端。用 WebRTC 实际选中候选、接收帧和控制回执确认路径。测试用本机 TURN 不代表 Cloudflare 中继已经开通。
+最后一项设为 `paired` 时覆盖当前及以后完成配对的真机，无需逐只登记。也可填写用逗号分隔、不含空格的设备 ID 列表来限制范围。仅当 Bridge 和对应的原管理端或已配对终端都连接到信令服务时，才向双方签发有效期 3600 秒的 ICE 服务参数。访客、独立模拟器、配置缺失或范围以外的设备只返回 STUN 与 `relay:false`。上游异常明确失败。不要把长期令牌发送给客户端。
+
+配对双方拿到的 ICE 配置保留 STUN 3478 用于直连，TURN 仅使用 TLS over TCP 443。设备端需要在 7 秒内完成候选收集。验证中继时要持续收取完整状态，不能只检查数据通道是否开启。视频和遥测分别查看实际选中路径。远程连接只允许查看。
+
+设备注册、票据领取、TURN 申请及普通查询各有[请求配额](../src/worker/tickets.ts)。这些配额不限制中继字节数。按 [Cloudflare Realtime 计费说明](https://developers.cloudflare.com/realtime/sfu/platform/pricing/)核查账户用量。遥测与视频可能分别选择直连或中继，请分别核对 WebRTC 实际选中候选、接收帧和遥测时延。
 
 ## 回退与数据
 

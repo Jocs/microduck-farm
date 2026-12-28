@@ -1,35 +1,32 @@
-# Repository Guidelines
+# MicroDuck Farm
 
-## Project Structure
+## Hardware and authorization
 
-- `src/core/` defines the device state machine and protocol shared by the browser demo and `src/simulator/`.
-- `src/web/` contains the React site and console. `src/worker/` handles pairing and signaling through Cloudflare Durable Objects.
-- `bridge/` contains the Go device service and test peers. `src-tauri/` houses the Rust code for desktop and mobile clients.
-- `art/` contains asset generators. Place shipped images, models, and fonts in `public/`.
+- Read [the hardware checklist](docs/HARDWARE.md) and [on-site controls](docs/LOCAL-CONTROL.md) before device work. Never authorize a physical session or issue physical movement commands as an agent, test or automation. Use isolated simulators for motion tests. Report simulated results separately from observations made by a person on site. See [pairing and LAN control](docs/IOS-CONTROL.md) for the shared iOS and macOS workflow.
+- Keep iOS and macOS equal for pairing and operation. One type of single-use LAN code pairs either client directly with the duck. Both may issue codes for other devices. Preserve existing enrollments. Disable hardware invitations. Existing guests retain read-only access until expiry or revocation. Keep invitations confined to simulations. Full on-site control requires authenticated LAN. Only one terminal may control a duck at a time.
+- Require a fresh native confirmation for each control session. Release on exit, backgrounding, lock, switching ducks, lost connection, revoked access or invalid feedback. Never resume control automatically. Keep independent motion protection and input deadlines intact.
+- Hardware control is LAN-only on paired native clients. Keep WebRTC and cellular links read-only, including when an older peer advertises a remote permit.
+- Browsers, Android, guests, other remote links and unsupported clients remain read-only for hardware. Never expose secrets, pairing codes, private links or camera footage in logs or evidence.
 
-## Development Commands
+## Repository map
 
-Use Node.js 22.22.3 and pnpm 12.16.1 to match CI. Run commands from the repository root.
+- `src/core/` contains the shared protocol and device state machine. `src/simulator/` runs the simulator.
+- `src/web/` contains the React site and console. `src/worker/` handles pairing and signaling with Cloudflare Durable Objects.
+- `bridge/` contains the Go device service, independent monitor and test peers. `src-tauri/` contains Rust and platform-specific native client code.
+- `art/` contains asset generators. Put shipped images, models and fonts in `public/`.
 
-- `pnpm install --frozen-lockfile` installs locked dependencies.
-- `pnpm dev` starts Vite at `http://127.0.0.1:5173` and the local Worker at `http://127.0.0.1:8787`. Use the Worker to check prerendered routes and caching.
-- `pnpm build` checks third-party notices, bundles the site, and prerenders pages into `dist/`.
-- `pnpm lint` runs Biome. `pnpm typecheck` checks strict TypeScript without emitting files.
+## Develop and verify
 
-## Coding Style & Naming
+Use Node.js 22.22.3 and pnpm 12.16.1 from the repository root. Run `pnpm install --frozen-lockfile` to install dependencies. Source `scripts/tools.sh` for workspace Go and Rust toolchains when needed.
 
-Run `pnpm format` to apply Biome’s two-space indentation, 106-column line width, single quotes, and semicolons only where needed. Use PascalCase for React components and their files (`Cockpit.tsx`), camelCase for functions, and lowercase module names (`frame-age.ts`). Use `gofmt` for Go and `cargo fmt` in `src-tauri/` for Rust.
+- `pnpm dev` starts Vite at `http://127.0.0.1:5173` and the local Worker at `http://127.0.0.1:8787`. Check prerendering and caching through the Worker.
+- `pnpm build` verifies notices, bundles the site and prerenders into `dist/`. Use `pnpm build:mac` for macOS and `pnpm build:ios:device` for the unsigned iOS device build.
+- Run `pnpm lint`, `pnpm typecheck` and `pnpm test`. Add regression cases under `tests/*.test.ts` or `tests/browser/*.spec.ts`. Run `go test ./...` in `bridge/` and `cargo test --locked` in `src-tauri/` for changes there.
+- For browser tests, install Go and FFmpeg, run `pnpm exec playwright install chromium webkit` and `pnpm build:peers`, then run `pnpm test:e2e` with `pnpm dev` running.
+- `FARM_QUICK=1 pnpm test:all` runs PR software checks. Omit `FARM_QUICK=1` to include the 30-minute simulator soak. Review changes under `docs/evidence/` before staging.
 
-## Testing
+## Style and review
 
-- Run `pnpm test` for `node:test` cases in `tests/*.test.ts` via `tsx`. Add regression cases for changed behavior. CI sets no coverage percentage.
-- Put Playwright scenarios in `tests/browser/*.spec.ts`. With Go and FFmpeg installed, run `pnpm exec playwright install chromium webkit` and `pnpm build:peers`. Keep `pnpm dev` running in another terminal during `pnpm test:e2e`.
-- Run `FARM_QUICK=1 pnpm test:all` for the PR software checks. Omit `FARM_QUICK=1` to include the 30-minute simulator soak. Review changes under `docs/evidence/` before staging.
+Use Biome (`pnpm format`) with two spaces, 106 columns, single quotes and semicolons only where needed. Use PascalCase for React components and files, camelCase for functions and lowercase module names such as `frame-age.ts`. Use `gofmt` for Go and `cargo fmt` in `src-tauri/`.
 
-## Commits & Pull Requests
-
-Follow the imperative commit subjects in Git history, such as `fix(worker): ignore stale close events` or `docs: update hardware checks`. Describe the behavior change, link relevant issues, list checks run, and attach screenshots for UI changes. Redact pairing codes and credentials.
-
-## Hardware Boundaries
-
-Physical motion writes are disabled by default. Only the user, present on site, may authorize one control session for a specific paired duck in the Mac client and operate that duck personally. Require fresh authorization after release, switching ducks, losing the connection or ending the session. Browsers, guests, mobile clients and remote links remain read-only for hardware. Never issue physical movement commands from an agent, test or automation. Use the simulator for movement tests and distinguish simulated results from hardware observations. See [the hardware checklist](docs/HARDWARE.md) before working with a device.
+Write imperative commit subjects such as `fix(worker): ignore stale close events`. Describe changes, link issues, list checks and attach redacted screenshots for UI changes.
