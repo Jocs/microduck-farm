@@ -3,14 +3,83 @@ import { AxeBuilder } from '@axe-core/playwright'
 import { existsSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { strict as assert } from 'node:assert'
-const origin = process.env.FARM_ORIGIN || 'http://127.0.0.1:8787'
-const stage = origin.startsWith('http:')
-  ? 'local'
-  : origin === 'https://microduckfarm.dev'
-    ? 'production'
-    : 'preview'
+const ios = process.argv.includes('--ios')
+const origin = process.env.FARM_ORIGIN || (ios ? 'http://127.0.0.1:5173' : 'http://127.0.0.1:8787')
+const stage = ios
+  ? 'ios'
+  : origin.startsWith('http:')
+    ? 'local'
+    : origin === 'https://microduckfarm.dev'
+      ? 'production'
+      : 'preview'
 const summary = []
-const includeWebKit = process.argv.includes('--both')
+const includeWebKit = ios || process.argv.includes('--both')
+const screens = ios
+  ? [
+      [320, 568],
+      [375, 667],
+      [667, 375],
+      [402, 874],
+      [744, 1133],
+      [1133, 744],
+      [1032, 1376],
+      [1376, 1032],
+    ].flatMap(([width, height]) => ['light', 'dark'].map((theme) => [width, height, theme]))
+  : [
+      [1440, 900],
+      [390, 844],
+    ]
+
+async function auditIOS(page, audit) {
+  // Exercise the iOS shell with its local simulated farm. Never attach a
+  // native transport or create a pairing while auditing the layout.
+  await page.addInitScript(() => {
+    Object.assign(window, {
+      __FARM_MOBILE__: true,
+      __FARM_IOS__: true,
+      __TAURI_INTERNALS__: {
+        invoke: async () => {
+          throw Error('No native bridge in the accessibility test')
+        },
+      },
+    })
+  })
+  await page.goto(origin + '/app')
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  const tab = (name) => page.getByRole('tab', { name, exact: true }).click()
+  await button('体验模拟控制').waitFor()
+  await audit('welcome')
+  await button('体验模拟控制').click()
+  await button('接管控制').waitFor()
+  await audit('control')
+  await tab('健康')
+  await audit('health')
+  await page.getByRole('button', { name: /关节信号/ }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.locator('tbody tr').first().waitFor()
+  await audit('joints')
+  await dialog.locator('header button').last().click()
+  await tab('日志')
+  await audit('logs')
+  await page.getByRole('searchbox').fill('无匹配记录')
+  await audit('empty-search')
+  await button('清除筛选').click()
+  await button('菜单').click()
+  await audit('drawer')
+  await page.locator('button[data-duck="echo"]').click()
+  await tab('设备设置')
+  await audit('device-settings')
+  await button('菜单').click()
+  await button('应用设置').click()
+  await dialog.waitFor()
+  await audit('app-settings')
+  await dialog.locator('header button').last().click()
+  await page.locator('button[data-duck="dot"]').click()
+  await tab('健康')
+  await page.locator('.ios-waiting').waitFor()
+  await audit('offline')
+}
+
 for (const engine of includeWebKit ? [chromium, webkit] : [chromium]) {
   const executablePath = existsSync(engine.executablePath())
     ? engine.executablePath()
@@ -19,12 +88,10 @@ for (const engine of includeWebKit ? [chromium, webkit] : [chromium]) {
       : undefined
   const browser = await engine.launch({ executablePath })
   try {
-    for (const [width, height] of [
-      [1440, 900],
-      [390, 844],
-    ]) {
+    for (const [width, height, theme] of screens) {
       const context = await browser.newContext({
-        locale: 'en-US',
+        locale: ios ? 'zh-CN' : 'en-US',
+        ...(ios && { isMobile: true, hasTouch: true, colorScheme: theme }),
         viewport: { width, height },
         reducedMotion: 'reduce',
       })
@@ -45,6 +112,7 @@ for (const engine of includeWebKit ? [chromium, webkit] : [chromium]) {
         summary.push({
           engine: engine.name(),
           width,
+          ...(ios && { height, theme }),
           view,
           checks: results.passes.length,
           failures,
@@ -57,6 +125,11 @@ for (const engine of includeWebKit ? [chromium, webkit] : [chromium]) {
           failures.map((f) => f.id + ' ' + f.count).join(', ') || 'ok',
         )
         writeFileSync('docs/evidence/axe-' + stage + '.json', JSON.stringify(summary, null, 2))
+      }
+      if (ios) {
+        await auditIOS(page, audit)
+        await context.close()
+        continue
       }
       for (const route of ['/', '/docs', '/app', '/app/add', '/app/settings', '/app/demo']) {
         await page.goto(origin + route)

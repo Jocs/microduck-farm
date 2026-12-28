@@ -4,6 +4,8 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from
 import { join } from 'node:path'
 import sharp from 'sharp'
 
+// Keep captures from other window sizes alongside the primary phone run.
+const layout = process.argv.includes('--layout')
 const logs = '.work/ios-static/Logs/Test'
 const name = readdirSync(logs)
   .filter((n) => n.endsWith('.xcresult'))
@@ -25,76 +27,126 @@ function collectPassed(nodes) {
   }
 }
 collectPassed(results.testNodes)
-for (const test of ['testBundledFarm', 'testChorusStop', 'testGuideLeavesConsole']) {
+const required = [
+  'testChorusStop',
+  'testNavigationLayout',
+  'testSimulationNavigation',
+  'testChineseLayout',
+]
+if (!layout) required.push('testBundledFarm', 'testGuideLeavesConsole')
+for (const test of required) {
   assert.ok(passed.has(`FarmTests/${test}()`), `Missing passing iOS test: ${test}`)
 }
-const timeline = JSON.parse(
-  tool('get', 'test-results', 'activities', '--test-id', 'FarmTests/testBundledFarm()'),
-)
-const returns = []
-for (const run of timeline.testRuns) {
-  for (const activity of run.activities) {
-    const match = activity.title?.match(/^Return to view mode (\d+)$/)
-    if (!match) continue
-    const steps = activity.childActivities.map((a) => a.title)
-    assert.ok(!activity.isAssociatedWithFailure)
-    const home = steps.indexOf('Pressing Home button')
-    assert.ok(home >= 0)
-    assert.ok(steps.slice(home + 1).some((s) => s.includes('Running Background')))
-    assert.ok(steps.slice(home + 1).some((s) => s.includes('"Take control"')))
-    returns.push({
-      cycle: Number(match[1]),
-      started: new Date(1000 * activity.startTime),
-      background: true,
-      returnedToViewOnly: true,
-    })
+function checkReturns() {
+  const timeline = JSON.parse(
+    tool('get', 'test-results', 'activities', '--test-id', 'FarmTests/testBundledFarm()'),
+  )
+  const returns = []
+  for (const run of timeline.testRuns) {
+    for (const activity of run.activities) {
+      const match = activity.title?.match(/^Return to view mode (\d+)$/)
+      if (!match) continue
+      const steps = activity.childActivities.map((a) => a.title)
+      assert.ok(!activity.isAssociatedWithFailure)
+      const home = steps.indexOf('Pressing Home button')
+      assert.ok(home >= 0)
+      assert.ok(steps.slice(home + 1).some((s) => s.includes('Running Background')))
+      assert.ok(steps.slice(home + 1).some((s) => s.includes('"Take control"')))
+      returns.push({
+        cycle: Number(match[1]),
+        started: new Date(1000 * activity.startTime),
+        background: true,
+        returnedToViewOnly: true,
+      })
+    }
   }
+  assert.deepEqual(
+    returns.map((r) => r.cycle),
+    Array.from({ length: 20 }, (_, i) => i + 1),
+  )
+  return returns
 }
-assert.deepEqual(
-  returns.map((r) => r.cycle),
-  Array.from({ length: 20 }, (_, i) => i + 1),
-)
-const path = 'docs/evidence/ios'
-mkdirSync(path, { recursive: true })
-const records = []
-for (const group of JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8'))) {
-  for (const a of group.attachments) {
-    const tag = a.suggestedHumanReadableName.split('_')[0].replaceAll(' ', '-').toLowerCase()
-    if (!/^[a-z-]+$/.test(tag) || !a.exportedFileName.endsWith('.png')) continue
-    const { width, height } = await sharp(join(folder, a.exportedFileName))
-      .rotate()
-      .resize({ width: 1360, height: 1900, fit: 'inside' })
-      .webp({ quality: 87 })
-      .toFile(join(path, tag + '.webp'))
-    records.push({ name: tag, at: new Date(a.timestamp * 1000), width, height })
-  }
-}
-assert.ok(records.length >= 12)
-for (const name of ['chorus', 'chorus-waiting', 'chorus-stopped', 'landscape']) {
-  const record = records.find((item) => item.name === name)
-  assert.ok(record && record.width > record.height, 'Missing landscape check ' + name)
-}
-for (const name of [
-  'chorus-ready',
-  'scrolled-controls',
-  'driving',
-  'simulated-stop',
-  'foreground',
-  'invitation',
-  'native-installer',
-  'health',
-]) {
-  const record = records.find((item) => item.name === name)
-  assert.ok(record && record.height > record.width, 'Missing portrait check ' + name)
-}
+const returns = layout ? undefined : checkReturns()
 const { startTime, finishTime, passedTests, failedTests } = summary
 const devices = summary.devicesAndConfigurations.map(({ device: d }) => ({
   model: d.modelName,
   platform: d.platform,
   os: d.osVersion,
 }))
+assert.equal(devices.length, 1)
+const model = devices[0].model
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/-$/, '')
+const prefix = layout ? model + '-' : ''
+const path = 'docs/evidence/ios'
+mkdirSync(path, { recursive: true })
+const records = []
+const wide = [
+  'chinese-wide-controls',
+  'chinese-wide-health',
+  'rotated-controls',
+  'chorus',
+  'logs-landscape',
+]
+const tall = [
+  'chinese-drawer',
+  'chinese-health',
+  'chinese-controls',
+  'chinese-logs',
+  'chinese-device',
+  'chinese-farm',
+  'search-keyboard',
+]
+if (!layout) {
+  wide.push('chorus-waiting', 'chorus-stopped', 'landscape', 'health-landscape')
+  tall.push(
+    'chorus-ready',
+    'scrolled-controls',
+    'driving',
+    'simulated-stop',
+    'foreground',
+    'invitation',
+    'native-installer',
+    'health',
+    'welcome',
+    'my-farm',
+    'duck-list',
+    'duck-logs',
+    'controls',
+    'overview',
+    'device-settings',
+    'app-settings',
+    'joint-details',
+    'chinese-welcome',
+  )
+}
+for (const group of JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8'))) {
+  for (const a of group.attachments) {
+    const tag = a.suggestedHumanReadableName.split('_')[0].replaceAll(' ', '-').toLowerCase()
+    if (!(wide.includes(tag) || tall.includes(tag)) || !a.exportedFileName.endsWith('.png')) continue
+    const { width, height } = await sharp(join(folder, a.exportedFileName))
+      .rotate()
+      .resize({ width: 1360, height: 1900, fit: 'inside' })
+      .webp({ quality: 87 })
+      .toFile(join(path, prefix + tag + '.webp'))
+    records.push({ name: tag, at: new Date(a.timestamp * 1000), width, height })
+  }
+}
+for (const name of wide) {
+  const record = records.find((item) => item.name === name)
+  assert.ok(record && record.width > record.height, 'Missing landscape check ' + name)
+}
+for (const name of tall) {
+  const record = records.find((item) => item.name === name)
+  assert.ok(record && record.height > record.width, 'Missing portrait check ' + name)
+}
 writeFileSync(
-  'docs/evidence/ios.json',
-  JSON.stringify({ startTime, finishTime, devices, passedTests, failedTests, returns, records }, null, 2),
+  layout ? join(path, model + '.json') : 'docs/evidence/ios.json',
+  JSON.stringify(
+    { startTime, finishTime, devices, passedTests, failedTests, tests: required, returns, records },
+    null,
+    2,
+  ),
 )
 console.log('iOS UI checks', passedTests, 'screens', records.length)

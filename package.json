@@ -38,6 +38,7 @@
     "build:ios:device": "bash scripts/ios.sh device",
     "build:android": "bash scripts/android.sh",
     "test:ios": "bash scripts/ios-test.sh && node scripts/ios-evidence.mjs",
+    "test:ios:layout": "bash scripts/ios-test.sh --layout && node scripts/ios-evidence.mjs --layout",
     "test:android:rust": "bash scripts/android-check.sh",
     "test:android:kotlin": "python3 scripts/android-kotlin.py",
     "test:summary": "node scripts/release-assets.mjs prepare local && node scripts/report.mjs",
