@@ -341,3 +341,124 @@
     display: none;
   }
 }
+
+/* On short touch screens the simulator's two sticks float over the monitor.
+   The preview and zoom tools share the top edge, clear of both thumbs. */
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 480px) {
+  .web-console .desktop-main:has(.cockpit) {
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+    padding-top: env(safe-area-inset-top);
+    --monitor-height: max(
+      180px,
+      calc(100svh - 144px - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+    );
+    /* The 1px border surrounds an 80×45 or 96×54 camera target. */
+    --preview-width: 82px;
+    @media (min-height: 380px) {
+      --preview-width: 98px;
+    }
+  }
+  .web-console .desktop-main:has(.cockpit) .desktop-title {
+    min-height: 50px;
+    padding-block: 5px;
+  }
+  .web-console .desktop-title:has(#desktop-control-actions) .desktop-status {
+    display: none;
+  }
+  @media (max-width: 620px) {
+    .web-console .desktop-title:has(#desktop-control-actions) :is(h1, code) {
+      display: none;
+    }
+    .web-console .desktop-title:has(#desktop-control-actions) .desktop-identity {
+      min-width: 0;
+      flex: 1;
+    }
+  }
+  .web-console .desktop-main:has(.cockpit) .desktop-sandbox {
+    margin-bottom: 4px;
+    padding-block: 0;
+  }
+  .web-console .desktop-main .tab-content:has(.cockpit) {
+    margin-top: 6px;
+  }
+  .web-console .cockpit .machine:has(.sim-pad) {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .web-console .machine:has(.sim-pad) .monitor-pane {
+    grid-row: 1;
+  }
+  .web-console .cockpit .machine .monitor-pane .screens {
+    min-height: var(--monitor-height);
+    flex: none;
+  }
+  .web-console .machine:has(.sim-pad) .secondary-monitor {
+    inset: 6px 8px auto auto;
+    width: var(--preview-width);
+  }
+  .web-console .machine:has(.sim-pad) .primary-monitor .tools {
+    right: calc(var(--preview-width) + 16px);
+  }
+  .web-console .machine:has(.sim-pad) .primary-monitor :is(.video-rate, .view-readout) {
+    top: 40px;
+    bottom: auto;
+  }
+  .web-console .machine:has(.sim-pad) .input-pane,
+  .web-console .sim-pad {
+    overflow: visible;
+    container-type: normal;
+  }
+  .web-console .sim-pad .pilot-face {
+    position: absolute;
+    z-index: 2;
+    inset: 0 3vw auto;
+    width: auto;
+    height: var(--monitor-height);
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .web-console .sim-pad .pilot-face .stick-unit {
+    position: static;
+    transform: none;
+    pointer-events: auto;
+    gap: 2px;
+  }
+  .web-console .sim-pad .pilot-face > :not(.stick-unit, .pad-buttons),
+  .web-console .sim-pad .pad-buttons :not(.up),
+  .web-console .sim-pad .pad-legend {
+    display: none;
+  }
+  .web-console .sim-pad .pad-buttons {
+    display: block;
+    width: 36px;
+    left: auto;
+    right: calc(27svh + 14px);
+    top: auto;
+    bottom: 14px;
+    transform: none;
+    pointer-events: auto;
+  }
+  .web-console .sim-pad .pilot-face .stick {
+    width: clamp(80px, 27svh, 128px);
+    background: #101018ae;
+    box-shadow: none;
+  }
+  .web-console .cockpit .pitch-active {
+    grid-template-columns: minmax(0, 1fr) clamp(240px, 34%, 320px);
+  }
+  .web-console .pitch-active > :is(.monitor-pane, .input-pane) {
+    grid-column: auto;
+  }
+  .web-console .pitch-active .drive-bar {
+    display: none;
+  }
+  .web-console .pitch-active .playing {
+    display: flex;
+    flex-direction: column;
+    height: calc(var(--monitor-height) + 42px);
+    padding: 8px;
+    overflow: auto;
+  }
+}

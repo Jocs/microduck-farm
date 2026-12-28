@@ -398,14 +398,13 @@ function Add({
     </Dialog>
   )
 }
-function DeviceSettings({ farm, panel }: { farm: Farm; panel: Switch }) {
+function DeviceSettings({ farm, panel, desktop }: { farm: Farm; panel: Switch; desktop: boolean }) {
   const tr = useTranslation()
   const language = useLanguage()
   const p = farm.activeProfile,
     d = farm.duck
   const [name, set] = useState(p.name),
     [saved, mark] = useState(false)
-  const desktop = isDesktop()
   const policy = tr(
     d?.simulated
       ? 'Simulation only. No real movement.'
@@ -542,7 +541,7 @@ function DeviceSettings({ farm, panel }: { farm: Farm; panel: Switch }) {
         </section>
       </div>
       <div className="stack settings-column">
-        <Devices farm={farm} />
+        <Devices farm={farm} desktop={desktop} />
         <section className="block stack remove-duck">
           <h3>{tr('Remove from this device')}</h3>
           <p>
@@ -683,15 +682,19 @@ function Console({
   const [error, fail] = useState('')
   const [smallList, list] = useState(false)
   useEffect(() => {
-    if (desktop || ios) return
-    const narrow = matchMedia('(orientation:landscape) and (max-height:540px) and (min-width:600px)')
+    if (isDesktop() || ios) return
+    // Match the compact driving layout in desktop-control.css (web) or console.css (Android).
+    const minWidth = isNative() ? 600 : 480
+    const narrow = matchMedia(
+      `(orientation:landscape) and (max-height:540px) and (min-width:${minWidth}px)`,
+    )
     const rotate = () => {
       if (narrow.matches) change('Control')
       else if (matchMedia('(max-width: 650px) and (orientation:portrait)').matches) change('Health')
     }
     narrow.addEventListener('change', rotate)
     return () => narrow.removeEventListener('change', rotate)
-  }, [desktop, ios])
+  }, [ios])
   useScore(farm)
   const open = (m: Panel, target = farm.current) => {
     setDrawer(false)
@@ -1024,7 +1027,7 @@ function Console({
                 ) : tab === 'Logs' ? (
                   <Logs desktop={desktop} key={p.id} farm={f} exportData={() => open('report')} />
                 ) : (
-                  <DeviceSettings key={p.id} farm={f} panel={open} />
+                  <DeviceSettings key={p.id} farm={f} panel={open} desktop={desktop} />
                 )}
                 {tab !== 'Control' && <Feedback farm={f} />}
               </div>
@@ -1102,7 +1105,7 @@ function Console({
         'console ' +
         (farm.demo ? 'simulation' : 'live') +
         (ios ? ' ios' : desktop ? ' desktop' : tab === 'Control' ? ' in-control' : '') +
-        (isMacWindow() ? ' mac' : '')
+        (isMacWindow() ? ' mac' : !isNative() ? ' web-console' : '')
       }
     >
       {workspace}
@@ -1223,11 +1226,15 @@ function initialState(link?: typeof incoming) {
         : demo && ['controller', 'chorus'].includes(panel || '')
           ? (panel as Panel)
           : ''
-  const desktop = isDesktop()
+  // Layout only. Browser sessions retain web routing, storage and read-only hardware access.
+  const nativeDesktop = isDesktop()
+  const desktop = !isNative() || nativeDesktop
   const portrait =
-    !desktop && !isIOS() && matchMedia('(max-width: 650px) and (orientation:portrait)').matches
+    !nativeDesktop && !isIOS() && matchMedia('(max-width: 650px) and (orientation:portrait)').matches
+  // The web demo can still use its in-memory ducks when browser storage is blocked.
+  const showFarm = !farm.selected || (farm.alert && (nativeDesktop || !demo))
   const initialTab: DesktopPage =
-    desktop && (!farm.selected || farm.alert)
+    desktop && showFarm
       ? 'My farm'
       : desktop && !demo
         ? (desktopPage(panel) ?? 'Health')

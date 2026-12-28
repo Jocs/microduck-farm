@@ -20,7 +20,6 @@ import {
   type Access,
   api,
   type Invitation,
-  isDesktop,
   isIOS,
   isNative,
   isStorageDenied,
@@ -276,7 +275,7 @@ export function PairIn({
     </form>
   )
 }
-export function Devices({ farm }: { farm: Farm }) {
+export function Devices({ farm, desktop = false }: { farm: Farm; desktop?: boolean }) {
   const tr = useTranslation()
   const p = farm.activeProfile
   const [ticket, show] = useState<Ticket>()
@@ -288,7 +287,6 @@ export function Devices({ farm }: { farm: Farm }) {
   const [confirm, ask] = useState<string>()
   const [revoked, note] = useState('')
   const [copy, copied] = useState(false)
-  const desktop = isDesktop()
   const ready = p.link !== 'local' && p.level !== 'guest'
   const paused = farm.info(p.id).storagePaused
   const pairingRevision = farm.pairingRevision

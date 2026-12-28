@@ -36,10 +36,10 @@ import {
 import { createPortal } from 'react-dom'
 import { measured } from '../../core/feedback'
 import { type Profile, shortId } from '../../core/protocol'
-import { go, isMacWindow, url } from '../api'
+import { go, isMacWindow, isNative, url } from '../api'
 import type { Farm } from '../farm'
 import { useLanguage, useTranslation } from '../i18n'
-import { Portrait, Stop } from '../ui'
+import { Brand, Portrait, Stop } from '../ui'
 import type { Switch } from './Cockpit'
 import { DocsLink } from './DocsLink'
 import { controller, voltage } from './Health'
@@ -282,12 +282,16 @@ export function DesktopSidebar({
       {drawer && farm.owns && <Stop farm={farm} before={() => setDrawer(false)} />}
       <nav className="desktop-rail" aria-label={tr('Console navigation')}>
         <div className="desktop-brand" data-tauri-drag-region={isMacWindow() ? 'deep' : undefined}>
-          <div className="brand brand-sm">
-            <img src="/favicon.svg" alt="" width="36" height="30" />
-            <span>
-              Microduck <em>Farm</em>
-            </span>
-          </div>
+          {isNative() ? (
+            <div className="brand brand-sm">
+              <img src="/favicon.svg" alt="" width="36" height="30" />
+              <span>
+                Microduck <em>Farm</em>
+              </span>
+            </div>
+          ) : (
+            <Brand small />
+          )}
           <button
             className="desktop-toggle"
             aria-expanded={!folded}
