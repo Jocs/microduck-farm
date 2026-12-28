@@ -1,0 +1,875 @@
+/* Only the iOS WebView loads this sheet. Use the actual safe area rather
+   than a device list so the same layout follows iPad window resizing. */
+html:has(.console.ios),
+body:has(.console.ios) {
+  overscroll-behavior: none;
+  overflow: hidden;
+  background: #f7f7f4;
+}
+.console.ios {
+  --surface: #f7f7f4;
+  --card: #fff;
+  --soft: #eeefed;
+  --selection: #fff1b9;
+  --text: #17191f;
+  --muted: #60646d;
+  --line: #e4e5e4;
+  --ok: #08765c;
+  --warning: #885206;
+  --danger: #b8242c;
+  --gap: 18px;
+  --drawer: min(84vw, 348px);
+  --ease: 260ms cubic-bezier(0.21, 0.78, 0.25, 1);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--surface);
+  color: var(--text);
+  font: 400 1rem / 1.4 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.console.ios::before {
+  display: none;
+}
+.ios :is(button, a) {
+  font-weight: 550;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ios :is(button, a):active:not(:disabled) {
+  opacity: 0.72;
+}
+.ios :focus-visible {
+  outline: 3px solid #357ade;
+  outline-offset: -3px;
+}
+.ios :is(h1, h2, h3, strong, b) {
+  letter-spacing: normal;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.ios small {
+  font-size: 0.8125rem;
+  font-weight: 450;
+  color: var(--muted);
+}
+.ios code {
+  font: 500 0.75rem / 1.3 var(--mono);
+  color: var(--muted);
+}
+.ios .icon {
+  height: 44px;
+  width: 44px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--text);
+}
+.ios .icon svg {
+  width: 20px;
+  height: 20px;
+}
+.ios .button,
+.ios .stop {
+  min-height: 48px;
+  padding: 10px 15px;
+  white-space: normal;
+  border-radius: 15px;
+  background: var(--card);
+  color: var(--text);
+  font-weight: 620;
+  border: 1px solid var(--line);
+  box-shadow: none;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.ios .button.small {
+  min-height: 44px;
+  padding: 8px 13px;
+  font-size: 0.875rem;
+}
+.ios .button.primary {
+  background: var(--yellow);
+  color: #181919;
+  border-color: transparent;
+}
+.ios .button.danger-button,
+.ios .stop {
+  background: #c62834;
+  color: white;
+  border-color: transparent;
+}
+.ios .button:hover:not(:disabled),
+.ios .stop:hover {
+  transform: none;
+  box-shadow: none;
+}
+.ios .text-button,
+.ios-text {
+  min-height: 44px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+.ios-text svg {
+  width: 18px;
+  height: 18px;
+}
+.ios .ios-sr {
+  clip-path: inset(50%);
+  position: absolute;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ios-frame {
+  position: absolute;
+  inset: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateX(calc(var(--pull, var(--rest, 0)) * var(--drawer)));
+  transition: transform var(--ease);
+}
+.ios-frame[inert],
+.ios-overlay.visible {
+  --rest: 1;
+}
+.ios-header,
+.ios-heading,
+.ios-selected > span,
+.ios-policy,
+.ios-duck-data > span,
+.ios-current,
+.ios-overlay header,
+.ios-overlay footer :is(a, button),
+.ios-ducks button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ios-header {
+  width: 100%;
+  max-width: 1260px;
+  min-height: 62px;
+  margin: 0 auto;
+  flex: none;
+  gap: 12px;
+  padding: 6px var(--gap) 9px;
+}
+.ios .ios-menu {
+  background: var(--card);
+  box-shadow:
+    0 1px 4px #1216230b,
+    0 0 0 0.6px #5d677320;
+}
+.ios .ios-menu svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 2;
+}
+.ios-selected,
+.ios-duck-data {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+.ios-selected {
+  justify-content: center;
+  min-height: 44px;
+}
+.ios-selected > span:first-child {
+  gap: 6px;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  max-width: 100%;
+}
+.ios-selected strong,
+.ios-duck-data strong {
+  max-width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.ios-selected > span:nth-child(2),
+.ios-duck-data > span {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.75rem;
+  gap: 8px;
+  flex-wrap: wrap;
+  row-gap: 1px;
+}
+.ios-selected > span > span,
+.ios-duck-data > span > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.ios-selected > span > span::before,
+.ios-duck-data > span > span::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.ios .connected {
+  color: var(--ok);
+}
+.ios-selected b {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  padding: 3px 6px;
+  background: var(--yellow);
+  color: #191913;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.ios-policy {
+  flex: none;
+  gap: 5px;
+  border-radius: 50px;
+  color: var(--muted);
+  background: var(--soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 6px 10px;
+}
+.ios-header .stop {
+  min-height: 44px;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  padding: 8px 14px;
+}
+.ios-header .ios-text {
+  white-space: nowrap;
+}
+.ios-scroll,
+.ios-ducks {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  scroll-padding: 8px;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+}
+.ios-body {
+  max-width: 1260px;
+  min-height: 100%;
+  padding: 0 var(--gap) 16px;
+  margin: auto;
+}
+.ios-heading {
+  min-height: 56px;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.ios-heading h1,
+.ios-welcome h1 {
+  font-size: 1.875rem;
+  letter-spacing: -0.03em;
+  font-weight: 740;
+}
+.ios-heading .ios-text {
+  flex: none;
+}
+.ios .banner {
+  width: auto;
+  position: static;
+  min-height: 44px;
+  font-size: 0.875rem;
+  padding: 10px 14px;
+  margin: 0 0 12px;
+  box-shadow: none;
+  border: none;
+  border-radius: 16px;
+  color: #633f04;
+  background: #fff1d2;
+  overflow-wrap: anywhere;
+}
+.ios .banner.notice {
+  color: #145846;
+  background: #d4f2e7;
+}
+.ios .banner button {
+  margin-left: auto;
+}
+.ios .receipt {
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.ios .receipt:empty {
+  display: none;
+}
+.ios-tabs {
+  flex: none;
+  padding: 6px 12px;
+}
+.ios-tabs > div {
+  padding: 5px;
+  background: var(--card);
+  border-radius: 38px;
+  max-width: 560px;
+  display: flex;
+  margin: auto;
+  box-shadow:
+    0 0 0 0.6px #45485825,
+    0 3px 16px #282b3510;
+}
+.ios-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+  min-height: 55px;
+  padding: 4px 2px;
+  font-size: 0.72rem;
+  line-height: 1.15;
+  color: var(--muted);
+  border-radius: 34px;
+}
+.ios-tabs button svg {
+  stroke-width: 1.85;
+}
+.ios-tabs button[aria-selected="true"] {
+  background: var(--yellow);
+  color: #1b1d22;
+  font-weight: 700;
+}
+.ios-tabs button[aria-selected="true"] svg {
+  stroke-width: 2.4;
+}
+
+/* A hidden drawer stays mounted so scrolling a long roster is independent of
+   the page underneath. The shade and the frame follow the same finger. */
+.ios-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  overflow: hidden;
+}
+.ios-edge {
+  position: absolute;
+  inset: calc(env(safe-area-inset-top) + 56px) auto calc(env(safe-area-inset-bottom) + 72px) 0;
+  width: 20px;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+.ios-shade {
+  position: absolute;
+  inset: 0;
+  background: rgb(5 10 21 / 0.4);
+  width: 100%;
+  opacity: var(--pull, var(--rest, 0));
+  transition: opacity var(--ease);
+  touch-action: pan-y;
+}
+.ios-overlay.visible .ios-shade {
+  pointer-events: auto;
+}
+.ios-overlay aside {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--drawer);
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  touch-action: pan-y;
+  visibility: hidden;
+  padding: env(safe-area-inset-top) 14px max(env(safe-area-inset-bottom), 14px)
+    max(14px, env(safe-area-inset-left));
+  transform: translateX(calc((var(--pull, var(--rest, 0)) - 1) * 100%));
+  transition:
+    transform var(--ease),
+    visibility 0s 260ms;
+}
+.ios-overlay.visible aside,
+.ios-overlay.pulling aside {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+.ios-overlay.pulling :is(aside, .ios-shade),
+.ios:has(.pulling) .ios-frame {
+  transition: none;
+}
+.ios-overlay header {
+  padding: 10px 2px 16px 6px;
+  flex: none;
+}
+.ios-overlay header img {
+  width: 39px;
+}
+.ios-overlay header h2 {
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+}
+.ios-overlay header small {
+  display: block;
+  margin-top: 3px;
+}
+.ios-overlay header .icon {
+  margin-left: auto;
+}
+.ios-overlay > .ios-shade:active:not(:disabled) {
+  opacity: 1;
+}
+.ios-overlay aside > .button {
+  width: 100%;
+  flex: none;
+  min-height: 48px;
+}
+.ios-ducks {
+  padding: 6px 0;
+  position: relative;
+}
+.ios-ducks h3,
+.ios-columns h3,
+.ios-joints h3 {
+  font-size: 0.8125rem;
+  font-weight: 580;
+  color: var(--muted);
+  margin: 16px 5px 8px;
+}
+.ios-ducks p {
+  margin: 12px 6px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.ios-ducks button {
+  width: 100%;
+  text-align: left;
+  gap: 11px;
+  min-height: 74px;
+  padding: 9px 12px;
+  margin: 3px 0;
+  border-radius: 17px;
+  touch-action: pan-y;
+}
+.ios-ducks button[aria-pressed="true"] {
+  background: var(--selection);
+}
+.ios-duck-data strong {
+  font-size: 1.0625rem;
+}
+.ios-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #f4e3c3;
+  overflow: hidden;
+}
+.ios-avatar.skin-echo {
+  background: #cbede7;
+}
+.ios-avatar.skin-dot {
+  background: #e4ddf9;
+}
+.ios-avatar .portrait {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+.ios-current {
+  font-size: 0.75rem;
+  gap: 3px;
+  font-weight: 600;
+}
+.ios-alert-icon {
+  color: var(--warning);
+}
+.ios-overlay footer {
+  border-top: 1px solid var(--line);
+  padding-top: 7px;
+}
+.ios-overlay footer :is(a, button) {
+  width: 100%;
+  min-height: 52px;
+  gap: 14px;
+  padding: 9px 11px;
+  touch-action: pan-y;
+  font-size: 0.9375rem;
+}
+.ios-overlay footer svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+.ios-overlay footer svg:last-of-type {
+  margin-left: auto;
+  color: var(--muted);
+  width: 16px;
+  height: 16px;
+}
+.ios-overlay footer small {
+  display: block;
+  margin: 8px 11px;
+  font-size: 0.75rem;
+}
+.ios-overlay footer .docs-error {
+  max-width: calc(100% - 24px);
+}
+.ios-welcome,
+.ios-waiting {
+  margin: auto;
+  max-width: 390px;
+  min-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 104px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 12px 5px 26px;
+}
+.ios-welcome > div {
+  display: grid;
+  place-items: center;
+  width: 155px;
+  height: 155px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--selection);
+}
+.ios-welcome img {
+  width: 100%;
+  height: 161px;
+  object-fit: contain;
+  transform: rotate(-6deg);
+}
+.ios-waiting {
+  min-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 244px);
+}
+.ios-waiting > div:first-child {
+  padding: 18px;
+  background: var(--soft);
+  border-radius: 50%;
+  color: var(--muted);
+}
+.ios-waiting > div > svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+.ios-welcome p,
+.ios-waiting p {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  max-width: 340px;
+  margin: 0 0 14px;
+  overflow-wrap: anywhere;
+}
+.ios-welcome small {
+  margin-top: 9px;
+}
+.ios-welcome .button,
+.ios-waiting .button {
+  width: 100%;
+  min-height: 50px;
+}
+
+@media (min-width: 720px) and (min-height: 680px) {
+  .console.ios {
+    --gap: 30px;
+  }
+  .ios-header {
+    min-height: 74px;
+  }
+  .ios-selected {
+    flex-direction: row;
+    align-items: center;
+    justify-content: start;
+    gap: 14px;
+  }
+  .ios-selected > span:first-child {
+    max-width: 60%;
+  }
+  .ios-heading {
+    margin-bottom: 14px;
+  }
+  .ios-heading h1 {
+    font-size: 2.125rem;
+  }
+  .ios-tabs {
+    padding-block: 10px;
+  }
+  .ios-tabs button {
+    flex-direction: row;
+    gap: 8px;
+    font-size: 0.875rem;
+  }
+  .ios-overlay header {
+    padding-top: 18px;
+  }
+}
+@media (min-width: 720px) and (min-height: 680px) and (max-height: 835px) {
+  .ios-header {
+    min-height: 56px;
+    padding-block: 5px;
+  }
+  .ios-heading {
+    min-height: 44px;
+    margin-bottom: 5px;
+  }
+  .ios-tabs {
+    padding-block: 4px;
+  }
+  .ios-tabs button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 375px) {
+  .console.ios {
+    --gap: 13px;
+  }
+  .ios-header {
+    gap: 9px;
+  }
+  .ios-header .ios-text {
+    font-size: 0.8125rem;
+  }
+  .ios-overlay aside {
+    padding-inline: 10px;
+  }
+  .ios-ducks button {
+    padding: 8px;
+    gap: 8px;
+  }
+  .ios-duck-data > span {
+    gap: 5px;
+  }
+  .ios-duck-data code {
+    font-size: 0.6875rem;
+  }
+  .ios-heading h1,
+  .ios-welcome h1 {
+    font-size: 1.625rem;
+  }
+  .ios-tabs {
+    padding: 5px 9px;
+  }
+  .ios-tabs button {
+    font-size: 0.6875rem;
+  }
+}
+@media (max-width: 405px) {
+  .ios-tabs:lang(en) button:last-child {
+    flex: 1.27;
+  }
+}
+@media (max-width: 355px) {
+  .ios-header .ios-text svg,
+  .ios-overlay header img,
+  .ios-current svg {
+    display: none;
+  }
+  .ios-avatar {
+    height: 38px;
+    width: 38px;
+  }
+  .ios-tabs button {
+    font-size: 0.65rem;
+  }
+}
+@media (max-height: 700px) {
+  .ios-header {
+    min-height: 55px;
+    padding-block: 5px;
+  }
+  .ios-heading {
+    min-height: 48px;
+    margin-bottom: 5px;
+  }
+  .ios-tabs button {
+    min-height: 48px;
+  }
+  .ios-overlay header {
+    padding-block: 7px 10px;
+  }
+  .ios-overlay footer :is(a, button) {
+    min-height: 44px;
+  }
+  .ios-ducks button {
+    min-height: 62px;
+  }
+  .ios-welcome > div {
+    width: 108px;
+    height: 108px;
+  }
+  .ios-welcome img {
+    height: 110px;
+  }
+}
+/* Some iPhone WebViews keep the sensor inset at the top after a turn.
+   On tall phones in landscape, clear the larger inset on either side. */
+@media (max-height: 540px) and (min-aspect-ratio: 2 / 1) {
+  .console.ios {
+    --side-inset: max(env(safe-area-inset-top), env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  .ios-frame {
+    padding-inline: var(--side-inset);
+  }
+  .ios-overlay aside {
+    padding-left: max(14px, var(--side-inset));
+  }
+  .ios-edge {
+    width: max(20px, var(--side-inset));
+  }
+  .ios .sheet {
+    max-width: calc(100vw - 2 * var(--side-inset) - 26px);
+  }
+}
+@media (max-height: 540px) {
+  .ios-header {
+    padding-block: 3px;
+    min-height: 50px;
+  }
+  .ios-selected {
+    flex-direction: row;
+    justify-content: start;
+    align-items: center;
+    gap: 12px;
+  }
+  .ios-selected > span:first-child {
+    max-width: 53%;
+    font-size: 1.125rem;
+  }
+  .ios-heading {
+    min-height: 41px;
+    margin: 0 0 5px;
+  }
+  .ios-heading h1 {
+    font-size: 1.5rem;
+  }
+  .ios-tabs {
+    padding-block: 3px;
+  }
+  .ios-tabs > div {
+    padding: 3px;
+  }
+  .ios-tabs button {
+    min-height: 44px;
+    flex-direction: row;
+    gap: 6px;
+    font-size: 0.8125rem;
+  }
+  .ios-overlay header {
+    padding-block: 3px;
+  }
+  .ios-overlay header h2 {
+    font-size: 1.125rem;
+  }
+  .ios-overlay header small {
+    margin-top: 0;
+  }
+  .ios-overlay header img {
+    width: 29px;
+  }
+  .ios-overlay aside {
+    padding-bottom: max(3px, env(safe-area-inset-bottom));
+  }
+  .ios-overlay aside > .button {
+    min-height: 44px;
+    padding: 6px;
+  }
+  .ios-ducks {
+    padding-block: 2px;
+  }
+  .ios-ducks h3,
+  .ios-overlay footer small {
+    display: none;
+  }
+  .ios-ducks button {
+    min-height: 53px;
+    padding: 5px 8px;
+  }
+  .ios-avatar {
+    width: 38px;
+    height: 38px;
+  }
+  .ios-overlay footer {
+    padding: 0;
+  }
+  .ios-overlay footer :is(a, button) {
+    padding-block: 5px;
+  }
+  .ios-welcome {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 680px;
+    min-height: 0;
+    column-gap: 28px;
+  }
+  .ios-welcome > div {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    justify-self: center;
+    width: 130px;
+    height: 130px;
+    margin: 0;
+  }
+  .ios-welcome h1 {
+    font-size: 1.45rem;
+  }
+  .ios-welcome p {
+    grid-column: 1;
+    grid-row: 4 / 6;
+    margin: 0;
+  }
+  .ios-welcome small {
+    margin: 0;
+    grid-column: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ios-frame,
+  .ios-overlay aside,
+  .ios-overlay .ios-shade {
+    transition: none;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  html:has(.console.ios),
+  body:has(.console.ios) {
+    background: #14151b;
+  }
+  .console.ios {
+    --surface: #14151b;
+    --card: #212329;
+    --text: #f7f8f9;
+    --muted: #b9bec9;
+    --line: #353840;
+    --soft: #2e313b;
+    --selection: #48402b;
+    --ok: #72e4c4;
+    --warning: #ffcf82;
+    --danger: #ff9094;
+  }
+  .ios .ios-scroll {
+    color-scheme: dark;
+  }
+}

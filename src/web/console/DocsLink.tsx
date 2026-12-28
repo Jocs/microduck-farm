@@ -6,11 +6,13 @@ export function DocsLink({
   section,
   className,
   label,
+  opened,
   children,
 }: {
   section: '' | 'gamepad' | 'controls' | 'privacy'
   className?: string
   label?: string
+  opened?: () => void
   children: ReactNode
 }) {
   const tr = useTranslation()
@@ -27,7 +29,7 @@ export function DocsLink({
         if (!isNative()) return
         e.preventDefault()
         setFailed(false)
-        void native('open_docs', { section }).catch(() => setFailed(true))
+        void native('open_docs', { section }).then(opened, () => setFailed(true))
       }}
     >
       {children}

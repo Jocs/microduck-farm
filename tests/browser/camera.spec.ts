@@ -269,3 +269,45 @@ test('mobile Bridge video is opt-in, closes on demand and never requests motion'
   await expect(page.locator('html')).toHaveAttribute('data-camera', 'closed')
   await expect(page.locator('html')).not.toHaveAttribute('data-intent')
 })
+
+test('iOS opens the read-only camera on demand and ends its stream when leaving Control', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(() => {
+    Object.assign(window, { __FARM_MOBILE__: true, __FARM_IOS__: true })
+  })
+  await cameraFixture(page)
+  await page.getByRole('tab', { name: 'Control' }).click()
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const state = page.locator('html')
+  const video = page.locator('.camera video')
+  await expect(page.locator('.ios-readonly .pose')).toBeVisible()
+  await button('Video').click()
+  await expect(state).not.toHaveAttribute('data-camera')
+  await button('Open camera').click()
+  await expect(video).toHaveJSProperty('videoWidth', 320)
+  await page.getByRole('button', { name: /^Rotate video/ }).click()
+  for (const [width, height] of [
+    [844, 390],
+    [744, 1133],
+    [500, 960],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await expect(video).toHaveJSProperty('videoWidth', 320)
+    await expect(page.getByRole('button', { name: /^Rotate video/ })).toContainText('180°')
+    await expect(page.locator('.ios-readonly .camera')).toBeInViewport()
+    await expect(page.locator('.stop, .cockpit, [data-stick]')).toHaveCount(0)
+  }
+  await button('3D pose').click()
+  await expect(state).toHaveAttribute('data-camera', 'closed')
+  await button('Video').click()
+  await button('Open camera').click()
+  await expect(video).toHaveJSProperty('videoWidth', 336)
+  await page.getByRole('tab', { name: 'Health' }).click()
+  await expect(state).toHaveAttribute('data-camera', 'closed')
+  await page.getByRole('tab', { name: 'Control' }).click()
+  await expect(page.locator('.ios-readonly .pose')).toBeVisible()
+  await expect(video).toHaveCount(0)
+  await expect(state).not.toHaveAttribute('data-intent')
+})

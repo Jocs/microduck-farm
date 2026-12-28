@@ -24,9 +24,9 @@ import {
   X,
   Zap,
 } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { type Skin, shortId } from '../../core/protocol'
-import { go, incoming, isDesktop, isMacWindow, isNative, route, url } from '../api'
+import { go, incoming, isDesktop, isIOS, isMacWindow, isNative, route, url } from '../api'
 import { Farm, useFarm } from '../farm'
 import { LanguagePicker, useLanguage, useTranslation } from '../i18n'
 import { Brand, Dialog, Feedback, Portrait, Stop } from '../ui'
@@ -44,6 +44,7 @@ import { DocsLink } from './DocsLink'
 import { Cockpit, type Switch } from './Cockpit'
 import { controller, Diagnostic, Health, Logs, Readings, voltage } from './Health'
 import { Devices, PairIn, StorageRetry } from './Pair'
+import { IOSNavigation } from './ios/navigation'
 import { pilotLock, stopWarning, supplyReadings } from './supply'
 import {
   DesktopHeading,
@@ -59,6 +60,7 @@ import './console.css'
 import './desktop.css'
 
 const Install = lazy(() => import('./Install'))
+const IOSWorkspace = lazy(() => import('./ios/Workspace'))
 function Empty({ add, install, desktop }: { add: () => void; install: () => void; desktop?: boolean }) {
   const tr = useTranslation()
   return (
@@ -260,22 +262,53 @@ function Roster({ farm, open, select }: { farm: Farm; open: Switch; select: (id:
 }
 function Add({
   farm,
+  initialInvitation,
   close,
   install,
   done,
+  demoInvite,
 }: {
   farm: Farm
+  initialInvitation: string
   close: () => void
   install: () => void
   done: () => void
+  demoInvite?: () => void
 }) {
   const tr = useTranslation()
-  const [path, set] = useState(incoming ? 'code' : farm.demo ? 'pick' : 'code')
+  const ios = isIOS()
+  const direct = route().startsWith('/app/add')
+  const invitation = direct ? initialInvitation : ''
+  const [path, set] = useState(
+    ios ? (direct ? 'code' : 'pick') : farm.demo && !invitation ? 'pick' : 'code',
+  )
   const [skin, color] = useState<Skin>('pip'),
     [name, rename] = useState('')
   return (
     <Dialog title={tr(farm.demo ? 'Add a simulated duck' : 'Add a duck')} close={close}>
-      {path === 'pick' ? (
+      {path === 'pick' && !farm.demo ? (
+        <>
+          <button className="option" onClick={() => set('code')}>
+            <Link />
+            <span>
+              <b>{tr('Use an invitation')}</b>
+              <small>{tr('Invitation link or eight-digit code')}</small>
+            </span>
+            <ChevronRight />
+          </button>
+          <button className="option" onClick={install}>
+            <Cpu />
+            <span>
+              <b>{tr('Connect nearby')}</b>
+              <small>{tr('Local network · SSH')}</small>
+            </span>
+            <ChevronRight />
+          </button>
+          <button className="text-button" onClick={demoInvite}>
+            {tr('Use a demo code')}
+          </button>
+        </>
+      ) : path === 'pick' ? (
         <>
           <button className="option" onClick={() => set('create')}>
             <Plus />
@@ -333,9 +366,14 @@ function Add({
           </button>
         </form>
       ) : (
-        <PairIn farm={farm} back={close} done={done} />
+        <PairIn
+          farm={farm}
+          invitation={invitation}
+          back={ios && !direct ? () => set('pick') : close}
+          done={done}
+        />
       )}
-      {!farm.demo && (
+      {!ios && !farm.demo && (
         <div className="add-footer">
           <button className="option" onClick={install}>
             <Cpu />
@@ -521,7 +559,7 @@ function DeviceSettings({ farm, panel }: { farm: Farm; panel: Switch }) {
 function Preferences({ farm, close }: { farm: Farm; close: () => void }) {
   const tr = useTranslation()
   return (
-    <Dialog title={tr('Settings')} close={close}>
+    <Dialog title={tr(isIOS() ? 'App settings' : 'Settings')} close={close}>
       <h3>{tr('About this terminal')}</h3>
       <p>
         {tr(isNative() ? 'Native app' : 'Web browser')} ·{' '}
@@ -572,17 +610,23 @@ function fixText(issue: string) {
 function Console({
   farm,
   initial,
+  initialInvitation,
   initialTab,
   desktop,
   returnPage,
   mission,
+  ios,
+  switchFarm,
 }: {
   farm: Farm
   initial: Panel
+  initialInvitation: string
   initialTab: DesktopPage
   desktop: boolean
   returnPage?: DesktopPage
   mission?: Mission
+  ios?: IOSNavigation
+  switchFarm: (demo: boolean, invite?: boolean) => void
 }) {
   const language = useLanguage()
   const tr = useTranslation()
@@ -593,6 +637,25 @@ function Console({
   const [modal, set] = useState<Panel>(initial)
   const [tab, change] = useState<DesktopPage>(initialTab)
   const [drawer, setDrawer] = useState(false)
+  const returnToDrawer = useRef(false)
+  const previousDuck = useRef(p?.id)
+  const switchMode = (invite = false) => {
+    if (ios && !farm.demo && tab !== 'My farm') ios.realTab = tab
+    switchFarm(!farm.demo, invite)
+  }
+  useLayoutEffect(() => {
+    if (!ios) return
+    ios.retain(farm.demo, farm.profiles)
+    const old = previousDuck.current
+    previousDuck.current = p?.id
+    if (!old || farm.profiles.some((profile) => profile.id === old) || modal === 'reset') return
+    // A remote revocation must also dismiss details for the previous duck.
+    returnToDrawer.current = false
+    set('')
+    change(farm.demo ? 'Control' : 'Health')
+    setDrawer(!!p)
+    history.replaceState(null, '', url(farm.demo ? '/app/demo' : '/app'))
+  }, [ios, farm, farm.profiles, p, modal])
   const [pickerOpen, setPickerOpen] = useState(false)
   const [removeId, setRemoveId] = useState('')
   const [removing, setRemoving] = useState(false)
@@ -615,7 +678,7 @@ function Console({
   const [error, fail] = useState('')
   const [smallList, list] = useState(false)
   useEffect(() => {
-    if (desktop) return
+    if (desktop || ios) return
     const narrow = matchMedia('(orientation:landscape) and (max-height:540px) and (min-width:600px)')
     const rotate = () => {
       if (narrow.matches) change('Control')
@@ -623,10 +686,11 @@ function Console({
     }
     narrow.addEventListener('change', rotate)
     return () => narrow.removeEventListener('change', rotate)
-  }, [desktop])
+  }, [desktop, ios])
   useScore(farm)
   const open = (m: Panel, target = farm.current) => {
     setDrawer(false)
+    if (ios && drawer && (m === 'add' || m === 'settings')) returnToDrawer.current = true
     if (m === 'remove') setRemoveId(target)
     setPreset(undefined)
     fail('')
@@ -639,14 +703,20 @@ function Console({
       (modal === 'settings' && route() === '/app/settings')
     ) {
       if (farm.demo && farm.profiles.length === 0) {
-        go('/app')
+        if (ios) switchMode()
+        else go('/app')
         return
       }
       history.replaceState(null, '', url(farm.demo ? demoHome : '/app'))
     }
     open('')
+    if (returnToDrawer.current) {
+      returnToDrawer.current = false
+      setDrawer(true)
+    }
   }
   const finishAdd = () => {
+    returnToDrawer.current = false
     open('')
     const stayOnFarm = overview && !route().startsWith('/app/add')
     change(stayOnFarm ? 'My farm' : farm.demo ? 'Control' : 'Health')
@@ -668,7 +738,7 @@ function Console({
       if (desktop) {
         if (next) change(next)
         else if (overview) change('Health')
-      } else
+      } else if (!ios)
         change(matchMedia('(max-width: 650px) and (orientation:portrait)').matches ? 'Health' : 'Control')
       history.replaceState(null, '', url(farm.demo ? demoHome : '/app/ducks/' + id))
     } finally {
@@ -722,15 +792,88 @@ function Console({
       </button>
     </div>
   )
-  return (
-    <div
-      className={
-        'console ' +
-        (farm.demo ? 'simulation' : 'live') +
-        (desktop ? ' desktop' : tab === 'Control' ? ' in-control' : '') +
-        (isMacWindow() ? ' mac' : '')
-      }
-    >
+  const warnings = (
+    <>
+      {f.blocked.size > 0 && (
+        <div className="banner error" role="alert" id="stop-warning">
+          <TriangleAlert />
+          {lock ? (
+            <div className="pilot-lock-note">
+              <strong>{tr(lock.title)}</strong>
+              {lock.trip ? (
+                <>
+                  <div>{supplyReadings(lock.trip, tr)}</div>
+                  {lock.reason === 'Drive input expired. Check the duck before taking control again.' &&
+                    tr(lock.reason)}
+                  {tr(
+                    'Check on site that the duck is stationary. After unlocking, take control again to drive.',
+                  )}
+                </>
+              ) : (
+                <>
+                  {lock.reason && <span>{tr(lock.reason)} </span>}
+                  {tr('Confirming a stop only clears the lock. Take control again to drive.')}
+                </>
+              )}
+            </div>
+          ) : (
+            tr(stopWarning)
+          )}
+          {desktop &&
+            f.profiles
+              .filter((profile) => f.blocked.has(profile.id))
+              .map((profile) => (
+                <button
+                  key={profile.id}
+                  className="text-button"
+                  onClick={() => select(profile.id, 'Control')}
+                >
+                  {profile.name} #{shortId(profile.id)}
+                </button>
+              ))}
+          {!overview && f.canConfirmStop() && (
+            <button type="button" className="button small" onClick={() => f.confirmStopObservation()}>
+              {tr('I have confirmed the duck is stationary on site')}
+            </button>
+          )}
+        </div>
+      )}
+      {!overview && p && d?.fault && (
+        <div className="banner issue" role="alert">
+          <TriangleAlert />
+          <div>
+            <b>{tr(d.fault)}</b> · {tr(fixText(d.fault), { name: p.name })}
+          </div>
+          {p.level === 'owner' && (!ios || (f.demo && d.simulated)) && (
+            <button className="button small" onClick={() => void f.send('recover')}>
+              <RefreshCw />
+              {tr('Recover')}
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  )
+  const workspace = ios ? (
+    <Suspense fallback={null}>
+      <IOSWorkspace
+        farm={f}
+        memory={ios}
+        tab={tab === 'My farm' ? 'Health' : tab}
+        navigate={navigate}
+        drawer={drawer}
+        setDrawer={setDrawer}
+        select={select}
+        open={open}
+        modal={modal}
+        switchMode={switchMode}
+      >
+        {notice}
+        {warnings}
+      </IOSWorkspace>
+    </Suspense>
+  ) : (
+    <>
       {!desktop && <Header farm={f} panel={open} home={home} />}
       {!desktop && notice}
       {desktop || p ? (
@@ -802,69 +945,7 @@ function Console({
                 )
               )}
               {desktop && notice}
-              {f.blocked.size > 0 && (
-                <div className="banner error" role="alert" id="stop-warning">
-                  <TriangleAlert />
-                  {lock ? (
-                    <div className="pilot-lock-note">
-                      <strong>{tr(lock.title)}</strong>
-                      {lock.trip ? (
-                        <>
-                          <div>{supplyReadings(lock.trip, tr)}</div>
-                          {lock.reason ===
-                            'Drive input expired. Check the duck before taking control again.' &&
-                            tr(lock.reason)}
-                          {tr(
-                            'Check on site that the duck is stationary. After unlocking, take control again to drive.',
-                          )}
-                        </>
-                      ) : (
-                        <>
-                          {lock.reason && <span>{tr(lock.reason)} </span>}
-                          {tr('Confirming a stop only clears the lock. Take control again to drive.')}
-                        </>
-                      )}
-                    </div>
-                  ) : (
-                    tr(stopWarning)
-                  )}
-                  {desktop &&
-                    f.profiles
-                      .filter((profile) => f.blocked.has(profile.id))
-                      .map((profile) => (
-                        <button
-                          key={profile.id}
-                          className="text-button"
-                          onClick={() => select(profile.id, 'Control')}
-                        >
-                          {profile.name} #{shortId(profile.id)}
-                        </button>
-                      ))}
-                  {!overview && f.canConfirmStop() && (
-                    <button
-                      type="button"
-                      className="button small"
-                      onClick={() => f.confirmStopObservation()}
-                    >
-                      {tr('I have confirmed the duck is stationary on site')}
-                    </button>
-                  )}
-                </div>
-              )}
-              {!overview && p && d?.fault && (
-                <div className="banner issue" role="alert">
-                  <TriangleAlert />
-                  <div>
-                    <b>{tr(d.fault)}</b> · {tr(fixText(d.fault), { name: p.name })}
-                  </div>
-                  {p.level === 'owner' && (
-                    <button className="button small" onClick={() => void f.send('recover')}>
-                      <RefreshCw />
-                      {tr('Recover')}
-                    </button>
-                  )}
-                </div>
-              )}
+              {warnings}
               {!desktop && (
                 <div className="tabs" role="tablist" aria-label={tr('Duck details')}>
                   {tabs.map((t, i) => {
@@ -1014,8 +1095,29 @@ function Console({
           {roster}
         </Dialog>
       )}
+    </>
+  )
+  return (
+    <div
+      className={
+        'console ' +
+        (farm.demo ? 'simulation' : 'live') +
+        (ios ? ' ios' : desktop ? ' desktop' : tab === 'Control' ? ' in-control' : '') +
+        (isMacWindow() ? ' mac' : '')
+      }
+    >
+      {workspace}
       {modal === 'settings' && <Preferences farm={f} close={close} />}
-      {modal === 'add' && <Add farm={f} close={close} install={install} done={finishAdd} />}
+      {modal === 'add' && (
+        <Add
+          farm={f}
+          initialInvitation={initialInvitation}
+          close={close}
+          install={install}
+          done={finishAdd}
+          demoInvite={() => switchMode(true)}
+        />
+      )}
       {(modal === 'install' || modal === 'enroll') && isNative() && (
         <Suspense fallback={<p>{tr('Reading local installer…')}</p>}>
           <Install
@@ -1072,7 +1174,8 @@ function Console({
               try {
                 await farm.remove(removeProfile.id)
                 open('')
-                change(desktop ? 'My farm' : 'Control')
+                change(desktop ? 'My farm' : ios && !farm.demo ? 'Health' : 'Control')
+                if (ios) setDrawer(!!farm.selected)
                 history.replaceState(null, '', url(farm.demo ? demoHome : '/app'))
               } catch (e) {
                 fail((e as Error).message)
@@ -1095,43 +1198,71 @@ function Console({
     </div>
   )
 }
+function initialState(link?: typeof incoming) {
+  const [path, params] = route().split('?')
+  const q = new URLSearchParams(params || location.search)
+  const add = path === '/app/add'
+  const demo = path === '/app/demo' || (add && !!(link?.demo || q.get('demo') === '1'))
+  const initialInvitation = add && link?.demo === demo ? link.value : ''
+  const farm = new Farm(demo, false, add)
+  const selected = path.match(/^\/app\/ducks\/([^/]+)$/)?.[1]
+  if (selected) {
+    if (farm.profiles.some((p) => p.id === selected)) farm.current = selected
+    else farm.alert = 'This duck is not paired here. Request a fresh invitation.'
+  }
+  const panel = q.get('panel')
+  const mission =
+    demo && !add
+      ? (['Explore', 'Football', 'Laser'] as const).find((name) => name.toLowerCase() === panel)
+      : undefined
+  const initial: Panel = add
+    ? 'add'
+    : path === '/app/settings'
+      ? 'settings'
+      : mission
+        ? 'modes'
+        : demo && ['controller', 'chorus'].includes(panel || '')
+          ? (panel as Panel)
+          : ''
+  const desktop = isDesktop()
+  const portrait =
+    !desktop && !isIOS() && matchMedia('(max-width: 650px) and (orientation:portrait)').matches
+  const initialTab: DesktopPage =
+    desktop && (!farm.selected || farm.alert)
+      ? 'My farm'
+      : desktop && !demo
+        ? (desktopPage(panel) ?? 'Health')
+        : (!demo || portrait) && panel !== 'control' && !mission
+          ? 'Health'
+          : 'Control'
+  return {
+    farm,
+    initial,
+    initialInvitation,
+    initialTab,
+    mission,
+    desktop,
+    returnPage: desktopPage(q.get('returnTo')),
+  }
+}
+
 export function App() {
-  const [state] = useState(() => {
-    const [path, params] = route().split('?')
-    const q = new URLSearchParams(params || location.search)
-    const add = path === '/app/add'
-    const demo = path === '/app/demo' || (add && !!(incoming?.demo || q.get('demo') === '1'))
-    const farm = new Farm(demo, false, add)
-    const selected = path.match(/^\/app\/ducks\/([^/]+)$/)?.[1]
-    if (selected) {
-      if (farm.profiles.some((p) => p.id === selected)) farm.current = selected
-      else farm.alert = 'This duck is not paired here. Request a fresh invitation.'
-    }
-    const panel = q.get('panel')
-    const mission =
-      demo && !add
-        ? (['Explore', 'Football', 'Laser'] as const).find((name) => name.toLowerCase() === panel)
-        : undefined
-    const initial: Panel = add
-      ? 'add'
-      : path === '/app/settings'
-        ? 'settings'
-        : mission
-          ? 'modes'
-          : demo && ['controller', 'chorus'].includes(panel || '')
-            ? (panel as Panel)
-            : ''
-    const desktop = isDesktop()
-    const portrait = !desktop && matchMedia('(max-width: 650px) and (orientation:portrait)').matches
-    const initialTab: DesktopPage =
-      desktop && (!farm.selected || farm.alert)
-        ? 'My farm'
-        : desktop && !demo
-          ? (desktopPage(panel) ?? 'Health')
-          : (!demo || portrait) && panel !== 'control' && !mission
-            ? 'Health'
-            : 'Control'
-    return { farm, initial, initialTab, mission, desktop, returnPage: desktopPage(q.get('returnTo')) }
-  })
-  return <Console {...state} />
+  // Only the initial route owns the link. Switching farms stays in the same WebView.
+  const [state, update] = useState(() => initialState(incoming))
+  const [ios] = useState(() => (isIOS() ? new IOSNavigation() : undefined))
+  function switchFarm(demo: boolean, invite = false) {
+    if (!ios) return
+    history.replaceState(null, '', url(invite ? '/app/add?demo=1' : demo ? '/app/demo' : '/app'))
+    const next = initialState()
+    if (!demo) next.initialTab = ios.realTab
+    update(next)
+  }
+  return (
+    <Console
+      key={state.farm.demo ? 'simulated' : 'paired'}
+      {...state}
+      ios={ios}
+      switchFarm={switchFarm}
+    />
+  )
 }

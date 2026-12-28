@@ -24,7 +24,7 @@ import { actions, readMotion, shortId } from '../../core/protocol'
 import type { Farm } from '../farm'
 import { useTranslation } from '../i18n'
 import { Dialog, Feedback } from '../ui'
-import { useDrive } from '../views/Input'
+import { Joystick, useDrive } from '../views/Input'
 import { CameraView, Pose } from '../views/Media'
 import { type Panel, Playing, prepareChirp, sound } from './Activities'
 import { SimulatorPad } from './Gamepad'
@@ -105,6 +105,7 @@ export function Cockpit({
   modal,
   toHealth,
   desktop = false,
+  ios = false,
   navigationOpen = false,
 }: {
   farm: Farm
@@ -112,6 +113,7 @@ export function Cockpit({
   modal: Panel
   toHealth: () => void
   desktop?: boolean
+  ios?: boolean
   navigationOpen?: boolean
 }) {
   const tr = useTranslation()
@@ -124,6 +126,7 @@ export function Cockpit({
   const approval = useRef<AbortController | null>(null)
   const [granted, setGranted] = useState<{ session: string; generation: number }>()
   const [wide, expand] = useState(false)
+  const [fullPad, showPad] = useState(false)
   const [safe, check] = useState(false)
   const [error, fail] = useState('')
   const auto = !!d.mode && d.mode !== 'Explore'
@@ -162,6 +165,11 @@ export function Cockpit({
   useLayoutEffect(() => {
     if (navigationOpen) drive.clear()
   }, [navigationOpen, drive.clear])
+  useLayoutEffect(() => {
+    if (!ios) return
+    window.addEventListener('resize', drive.clearForLayout)
+    return () => window.removeEventListener('resize', drive.clearForLayout)
+  }, [ios, drive.clearForLayout])
   useLayoutEffect(() => {
     if (!desktop || !cockpit.current) return
     setActionsHost(document.getElementById('desktop-control-actions'))
@@ -423,7 +431,7 @@ export function Cockpit({
     <>
       <div className="screens" data-main={primary} {...(d.simulated ? drive.bind : {})}>
         {monitorView(cameraFirst ? 'camera' : 'pose')}
-        {monitorView(cameraFirst ? 'pose' : 'camera')}
+        {!ios && monitorView(cameraFirst ? 'pose' : 'camera')}
       </div>
       <div className="screen-actions">
         {dual && (
@@ -462,7 +470,7 @@ export function Cockpit({
           className="expand"
           aria-label={tr(wide ? 'Exit full view' : 'Full view')}
           onClick={() => {
-            if (desktop) drive.clearForLayout()
+            if (desktop || ios) drive.clearForLayout()
             expand(!wide)
           }}
         >
@@ -511,7 +519,27 @@ export function Cockpit({
           </button>
         </div>
       )}
-      {d.simulated && !auto && (
+      {ios && d.simulated && !auto && !fullPad && (
+        <div className="ios-sticks">
+          <Joystick drive={drive} name="move" label={tr('Move')} />
+          <div className="switch">
+            {[true, false].map((look) => (
+              <button
+                key={String(look)}
+                aria-pressed={head === look}
+                onClick={() => {
+                  drive.clear()
+                  turnHead(look)
+                }}
+              >
+                {tr(look ? 'Head' : 'Turn')}
+              </button>
+            ))}
+          </div>
+          <Joystick drive={drive} name="look" label={tr(head ? 'Head' : 'Turn')} />
+        </div>
+      )}
+      {d.simulated && !auto && (!ios || fullPad) && (
         <SimulatorPad
           farm={farm}
           drive={drive}
@@ -557,7 +585,7 @@ export function Cockpit({
         className={!d.simulated ? 'machine hardware' : d.soccer ? 'machine pitch-active' : 'machine'}
         inert={navigationOpen}
       >
-        {!desktop && driveBar}
+        {!desktop && !ios && driveBar}
         {d.requester && farm.owns && (
           <div role="alert" className="handoff">
             <b>
@@ -582,7 +610,15 @@ export function Cockpit({
           </div>
         )}
         {!d.simulated && !farm.owns && <ControlAccess farm={farm} upgrade={open} />}
-        {desktop ? (
+        {ios ? (
+          <>
+            <div className="ios-monitor">{monitor}</div>
+            <div className="ios-inputs">
+              {inputs}
+              {driveBar}
+            </div>
+          </>
+        ) : desktop ? (
           <>
             <div className="monitor-pane">{monitor}</div>
             <div className="input-pane">
@@ -599,13 +635,26 @@ export function Cockpit({
         )}
         {!pilot && (!desktop || d.simulated) && (
           <div className="action-row">
+            {ios && !auto && (
+              <button
+                className="ios-text"
+                aria-pressed={fullPad}
+                onClick={() => {
+                  drive.clear()
+                  showPad(!fullPad)
+                }}
+              >
+                <Gamepad2 />
+                {tr(fullPad ? 'Compact joysticks' : 'Full gamepad')}
+              </button>
+            )}
             <h3>{tr('Actions')}</h3>
             <Actions farm={farm} panel={open} />
           </div>
         )}
       </div>
       <aside className="instruments">
-        <Summary farm={farm} age={age} open={toHealth} />
+        {!ios && <Summary farm={farm} age={age} open={toHealth} />}
         {!desktop && <QuickLinks farm={farm} panel={open} />}
       </aside>
       {!pilot && modal === 'take' && (

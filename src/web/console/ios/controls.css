@@ -1,0 +1,503 @@
+.ios-readonly .ios-segment {
+  display: flex;
+  gap: 3px;
+  border-radius: 15px;
+  background: var(--soft);
+  padding: 3px;
+  margin-bottom: 12px;
+}
+.ios-segment button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 0.9375rem;
+}
+.ios-segment button[aria-pressed="true"] {
+  background: var(--card);
+  box-shadow: 0 1px 3px #10101810;
+}
+.ios-segment svg {
+  width: 18px;
+  height: 18px;
+}
+.ios-readonly .view {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+}
+.ios .view .tools button {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+.ios .view :is(.view-label, .video-rate, .view-readout) {
+  border-radius: 9px;
+  max-width: calc(100% - 20px);
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+}
+.ios .view-label svg {
+  color: var(--yellow);
+}
+.ios-readonly .ios-lock {
+  display: flex;
+  gap: 10px;
+  color: var(--text);
+  background: var(--selection);
+  border-radius: 17px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  padding: 15px;
+  margin: 14px 0;
+}
+.ios-lock svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 2px;
+}
+.ios-lock p {
+  margin-top: 4px;
+}
+.ios-readonly .control-access {
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+.ios-readonly .readings {
+  margin: 0;
+  padding-inline: 15px;
+}
+.ios-readonly .readings dt {
+  color: var(--muted);
+}
+.ios-readonly .readings > div {
+  min-height: 45px;
+}
+.ios-readonly .readings > div:last-child {
+  border: none;
+}
+.ios .cockpit {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+.ios .machine {
+  border: none;
+  border-radius: 21px;
+  background: #181b26;
+  box-shadow: none;
+}
+.ios .ios-monitor,
+.ios .ios-inputs {
+  min-width: 0;
+}
+.ios .ios-inputs {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #202330;
+}
+.ios .screens {
+  display: block;
+}
+.ios .primary-monitor {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  width: 100%;
+}
+.ios .primary-monitor .camera canvas {
+  object-fit: contain;
+}
+.ios .screen-actions {
+  padding: 0 12px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 44px;
+  flex-wrap: wrap;
+}
+.ios .screen-actions button {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 0.8125rem;
+  gap: 5px;
+  justify-content: center;
+}
+.ios .screen-actions .expand {
+  margin-left: auto;
+}
+.ios-sticks {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: 8px;
+  padding: 15px 8px 2px;
+}
+.ios-sticks .stick-unit {
+  font-size: 0.75rem;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 500;
+}
+.ios-sticks .stick {
+  width: clamp(90px, 27vw, 142px);
+  padding: 0;
+  min-inline-size: 0;
+  border-color: #818795;
+}
+.ios-sticks .switch {
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 15px;
+  background: #14151f;
+  border: none;
+}
+.ios-sticks .switch button {
+  font-size: 0.8125rem;
+  min-width: 66px;
+  min-height: 44px;
+  border-radius: 12px;
+  color: #c6c8d7;
+}
+.ios-sticks .switch button[aria-pressed="true"] {
+  background: #454858;
+  color: white;
+}
+.ios .drive-bar {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  min-height: 64px;
+}
+.ios .drive-bar .authority {
+  border-radius: 10px;
+  min-height: 34px;
+  line-height: 1.25;
+}
+.ios .drive-bar .button {
+  min-height: 44px;
+  padding: 8px 12px;
+  color: #17191f;
+  background: #f4f4f5;
+}
+.ios .drive-bar .ownership {
+  flex-shrink: 0;
+}
+.ios .drive-bar .button.primary {
+  background: var(--yellow);
+}
+.ios .drive-bar .limit {
+  display: none;
+}
+.ios .ios-inputs .receipt {
+  margin: 0;
+  font-size: 0.8125rem;
+  min-height: 0;
+  padding: 5px 14px;
+  flex-wrap: wrap;
+}
+.ios .ios-inputs .receipt:empty {
+  display: none;
+}
+.ios .action-row {
+  padding: 8px 13px 14px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0;
+}
+.ios .action-row h3 {
+  display: block;
+  font-size: 0.875rem;
+  color: #b9bdcb;
+  order: -1;
+}
+.ios .action-buttons {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ios .action-buttons button {
+  border-radius: 11px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  font-size: 0.8125rem;
+}
+.ios .instruments,
+.ios .instruments .quick {
+  display: block;
+}
+.ios .instruments .quick {
+  background: var(--card);
+  border-radius: 19px;
+  box-shadow: none;
+  border: none;
+  padding: 0 16px;
+}
+.ios .instruments .quick h3 {
+  display: none;
+}
+.ios .quick button {
+  padding: 12px 0;
+  min-height: 51px;
+  border: none;
+  gap: 12px;
+  font-size: 0.9375rem;
+}
+.ios .quick button + button {
+  border-top: 1px solid var(--line);
+}
+.ios .quick button svg:last-child {
+  width: 17px;
+  height: 17px;
+  color: var(--muted);
+}
+.ios .sim-pad {
+  padding: 14px 8px;
+}
+.ios .sim-pad .sim-keys {
+  flex-wrap: wrap;
+}
+.ios .sim-pad .keyboard {
+  display: none;
+}
+.ios .sim-pad .aim-pad button {
+  width: 44px;
+  min-height: 44px;
+}
+.ios .sim-pad .pad-info summary {
+  min-height: 44px;
+}
+.ios .machine .device-limit {
+  padding-inline: 12px;
+  align-items: flex-start;
+}
+.ios .machine .handoff {
+  white-space: normal;
+}
+.ios .machine .handoff button {
+  min-height: 44px;
+}
+.ios .expanded .primary-monitor {
+  aspect-ratio: auto;
+  height: clamp(200px, 47vh, 63vw);
+}
+.ios .expanded .machine {
+  margin-inline: calc(-1 * var(--gap));
+  width: calc(100% + 2 * var(--gap));
+  max-width: none;
+  border-radius: 0;
+}
+.ios-body:has(.expanded) .ios-heading,
+.ios .expanded :is(.action-row, .instruments) {
+  display: none;
+}
+@media (max-width: 375px) {
+  .ios-sticks .stick {
+    width: 25vw;
+  }
+  .ios-sticks .switch button {
+    min-width: 54px;
+  }
+  .ios .screen-actions {
+    padding-inline: 8px;
+    gap: 8px;
+  }
+  .ios .screen-actions button {
+    font-size: 0.75rem;
+  }
+  .ios .screen-actions .expand span {
+    display: none;
+  }
+}
+@media (min-width: 720px) and (min-height: 680px), (min-width: 550px) and (max-height: 540px) {
+  .ios-readonly .ios-lock {
+    margin-top: 0;
+  }
+  .ios .machine {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(296px, 1fr);
+    align-items: stretch;
+  }
+  .ios .machine > :not(.ios-monitor, .ios-inputs) {
+    grid-column: 1 / -1;
+  }
+  .ios .ios-monitor {
+    display: flex;
+    flex-direction: column;
+  }
+  .ios .screens {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ios .primary-monitor {
+    height: 100%;
+    aspect-ratio: auto;
+    min-height: 177px;
+  }
+  .ios .primary-monitor .view {
+    height: 100%;
+  }
+  .ios .ios-sticks .stick {
+    width: clamp(85px, 13vw, 146px);
+  }
+  .ios .machine:has(.sim-pad) {
+    grid-template-columns: minmax(0, 1fr) minmax(345px, 1fr);
+  }
+  .ios .ios-inputs .sim-pad {
+    display: block;
+  }
+  .ios .drive-bar .limit {
+    display: inline;
+  }
+  .ios .expanded .primary-monitor {
+    height: clamp(200px, 46vh, 38vw);
+  }
+  .ios .instruments .quick {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+  }
+  .ios .instruments .quick button:nth-child(3) {
+    border: none;
+  }
+}
+@media (min-width: 720px) and (min-height: 680px) {
+  .ios .ios-monitor {
+    container-type: inline-size;
+  }
+  .ios .primary-monitor {
+    min-height: 56.25cqi;
+  }
+  .ios .expanded .machine:has(.ios-sticks) {
+    grid-template-columns: minmax(0, 1fr) minmax(310px, 32%);
+  }
+}
+/* A tall iPad has room for a full-width preview and both thumbs below it.
+   Keep the full gamepad alongside the preview to avoid pushing controls away. */
+@media (min-width: 720px) and (min-height: 980px) and (max-aspect-ratio: 4 / 5) {
+  .ios .cockpit .machine:has(.ios-sticks) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ios .cockpit:not(.expanded) .machine:has(.ios-sticks) .primary-monitor {
+    /* Reserve space for the sticks, actions, shortcuts and system bars. */
+    min-height: min(56.25cqi, max(240px, calc(88vh - 610px)));
+  }
+  .ios .ios-sticks {
+    justify-content: space-between;
+    padding: 10px 7% 2px;
+  }
+  .ios .ios-sticks .stick {
+    width: clamp(115px, 12vh, 170px);
+  }
+  .ios .ios-sticks .switch {
+    flex-direction: row;
+  }
+  .ios .ios-sticks .switch button {
+    min-width: 85px;
+  }
+  .ios .action-buttons {
+    gap: 4px;
+  }
+  .ios .action-buttons button {
+    padding-inline: 6px;
+  }
+}
+@media (min-width: 1000px) and (min-height: 680px),
+  (min-width: 720px) and (min-height: 980px) and (max-aspect-ratio: 4 / 5) {
+  .ios .instruments .quick {
+    display: flex;
+    gap: 0;
+    padding: 8px 0;
+  }
+  .ios .instruments .quick button {
+    flex: 1;
+    min-height: 44px;
+    padding: 8px clamp(10px, 1.4vw, 18px);
+    gap: 6px;
+    border-top: none;
+  }
+  .ios .instruments .quick button + button {
+    border-left: 1px solid var(--line);
+  }
+}
+@media (min-width: 1000px) and (min-height: 680px) and (max-height: 835px) {
+  .ios .action-row {
+    flex-direction: row-reverse;
+    gap: 12px;
+    padding: 8px 16px;
+  }
+  .ios .action-row h3 {
+    display: none;
+  }
+  .ios .action-buttons {
+    flex: 1;
+  }
+}
+@media (max-height: 540px) {
+  .ios-body:has(.cockpit) .ios-heading {
+    display: none;
+  }
+  .ios .ios-sticks {
+    padding-top: 7px;
+  }
+  .ios .ios-sticks .stick {
+    /* Leave space for one command receipt, the release button and the
+       monitor toolbar even if the status bar stays visible in landscape. */
+    width: clamp(
+      73px,
+      min(13vw, 26vh, calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 221px)),
+      128px
+    );
+  }
+  .ios .ios-sticks .switch button {
+    min-width: 54px;
+  }
+  .ios .primary-monitor {
+    min-height: max(120px, calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 160px));
+  }
+  .ios .drive-bar {
+    padding: 4px 10px;
+    min-height: 52px;
+  }
+  .ios .drive-bar .limit {
+    display: none;
+  }
+  .ios .ios-inputs .receipt {
+    font-size: 0.75rem;
+    padding: 1px 9px;
+  }
+  .ios .screen-actions .expand span {
+    display: none;
+  }
+  .ios-readonly .view {
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (max-height: 540px) and (max-width: 725px) {
+  .ios .machine {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 1fr);
+  }
+  .ios .machine:has(.sim-pad) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ios .screen-actions {
+    gap: 6px;
+    padding-inline: 5px;
+  }
+  .ios .screen-actions button {
+    font-size: 0.75rem;
+  }
+}

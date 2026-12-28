@@ -1,5 +1,5 @@
 import { useTranslation } from '../i18n'
-import { useCallback, useEffect, useEffectEvent, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   ArrowRight,
   Check,
@@ -15,9 +15,9 @@ import { shortId } from '../../core/protocol'
 import {
   type Access,
   api,
-  incoming,
   type Invitation,
   isDesktop,
+  isIOS,
   isNative,
   isStorageDenied,
   retryStorage,
@@ -71,9 +71,20 @@ function Countdown({ expires }: { expires: number }) {
     </span>
   )
 }
-export function PairIn({ farm, back, done }: { farm: Farm; back: Close; done: Close }) {
+export function PairIn({
+  farm,
+  invitation,
+  back,
+  done,
+}: {
+  farm: Farm
+  invitation: string
+  back: Close
+  done: Close
+}) {
   const tr = useTranslation()
-  const [value, change] = useState(incoming?.value || '')
+  const form = useRef<HTMLFormElement>(null)
+  const [value, change] = useState(invitation)
   const [preview, set] = useState<Invitation>()
   const [waiting, wait] = useState(false)
   const [paused, pause] = useState(false)
@@ -99,16 +110,17 @@ export function PairIn({ farm, back, done }: { farm: Farm; back: Close; done: Cl
     }
   }
   async function complete(info: Invitation) {
+    // Native replies can arrive after Cancel or a switch to another farm.
+    if (!form.current) return
     await farm.addGrant(info)
-    wait(false)
-    done()
+    if (form.current) done()
   }
   const finishWaiting = useEffectEvent(complete)
   async function request() {
-    if (!preview) return
+    if (!form.current || !preview) return
     if (farm.profiles.some((p) => p.id === preview.id)) {
       await farm.select(preview.id)
-      done()
+      if (form.current) done()
       return
     }
     lock(true)
@@ -164,10 +176,11 @@ export function PairIn({ farm, back, done }: { farm: Farm; back: Close; done: Cl
   }, [waiting, preview, demo, paused])
   return (
     <form
+      ref={form}
       className="stack"
       onSubmit={(e) => {
         e.preventDefault()
-        if (!waiting && !paused) void (preview ? request() : lookup())
+        if (!busy && !waiting && !paused) void (preview ? request() : lookup())
       }}
     >
       <div className="eyebrow">
@@ -349,7 +362,9 @@ export function Devices({ farm }: { farm: Farm }) {
       <div className="callout">
         <ShieldCheck />
         {tr(
-          'This terminal can view this duck and request control. Only its manager can invite another terminal.',
+          isIOS() && !farm.demo
+            ? 'Guests can view this duck. Only its manager can invite another terminal.'
+            : 'This terminal can view this duck and request control. Only its manager can invite another terminal.',
         )}
       </div>
     )

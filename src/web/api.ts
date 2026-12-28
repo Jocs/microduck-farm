@@ -1,6 +1,7 @@
 import type { Skin } from '../core/protocol'
 export const isNative = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 export const isDesktop = () => isNative() && !('__FARM_MOBILE__' in window)
+export const isIOS = () => isNative() && '__FARM_MOBILE__' in window && '__FARM_IOS__' in window
 export const isMacWindow = () => isDesktop() && '__FARM_MACOS__' in window
 export async function native<T>(op: string, args: Record<string, unknown> = {}) {
   if (!isNative()) throw new Error('Use the installed app for on-site maintenance.')

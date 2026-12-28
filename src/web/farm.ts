@@ -16,6 +16,7 @@ import {
 import {
   api,
   type Invitation,
+  isIOS,
   isNative,
   isStorageDenied,
   native,
@@ -65,6 +66,7 @@ export class Farm {
   audioIssue = ''
   private stopped = false
   private suspended = false
+  private suspension = 0
   private appInactive = false
   private pairEvent = 0
   private chorusSession?: ChorusSession
@@ -300,13 +302,19 @@ export class Farm {
     window.addEventListener('pagehide', this.suspend)
     window.addEventListener('farm-suspend', this.onPause)
     window.addEventListener('farm-resume', this.onResume)
+    if (isIOS()) {
+      window.addEventListener('pointerdown', this.checkForeground, true)
+      window.addEventListener('keydown', this.checkForeground, true)
+    }
     window.addEventListener('pageshow', this.visibility)
     window.addEventListener('offline', this.suspend)
     window.addEventListener('online', this.reconnect)
     document.addEventListener('visibilitychange', this.visibility)
     document.addEventListener('freeze', this.suspend)
     document.addEventListener('resume', this.visibility)
-    this.save()
+    // Merely previewing a demo invitation must not replace the first-run samples
+    // with an empty roster. Explicit removals are still persisted by forget().
+    if (!this.demo || this.profiles.length) this.save()
     this.emit()
   }
   private connect(p: Profile) {
@@ -336,6 +344,15 @@ export class Farm {
     if (!this.suspended) this.suspend()
     this.visibility()
   }
+  // If WebKit missed a resume while frozen, verify the foreground on the
+  // next interaction. Resume viewing only, never replay a command or grant.
+  private checkForeground = async (event: Event) => {
+    if (!event.isTrusted || !this.suspended || document.hidden) return
+    const pending = this.suspension
+    const active = await native<boolean>('ios_active').catch(() => false)
+    if (active && pending === this.suspension && this.suspended && !this.stopped && !document.hidden)
+      this.onResume()
+  }
   private visibility = () => {
     if (document.hidden || this.appInactive) this.suspend()
     else if (this.suspended) {
@@ -345,6 +362,7 @@ export class Farm {
     }
   }
   private suspend = () => {
+    this.suspension++
     if (this.suspended) return
     this.suspended = true
     this.controlTarget = ''
@@ -695,7 +713,8 @@ export class Farm {
     const clearVerification = this.localPilot(source) ? this.lockPilot(source, this.sid) : null
     await this.release(source)
     await clearVerification
-    if (source !== this.current) return
+    // The farm may close or the target may be revoked while releasing.
+    if (this.stopped || source !== this.current || !this.profiles.some((p) => p.id === id)) return
     this.current = id
     this.local?.postMessage({ op: 'select', id })
     this.save()
@@ -708,8 +727,19 @@ export class Farm {
       throw new Error('End the chorus before pairing.')
     if (p.link === 'local') {
       await this.release(p.id)
+      if (this.stopped || !this.profiles.includes(p)) throw new Error('Invitation canceled')
       if (this.blocked.size) throw new Error('Verify stop before pairing.')
-      await api(true, 'register', { id: p.id, skin: p.skin, name: p.name })
+      const created = await api<{ id: string }>(true, 'register', {
+        id: p.id,
+        skin: p.skin,
+        name: p.name,
+      })
+      if (this.stopped || !this.profiles.includes(p)) {
+        // Registration creates a new, still unshared sandbox. Undo just that
+        // registration without reopening a connection or saving a stale roster.
+        if (created.id === p.id) await unit(true, p.id, 'wipe')
+        throw new Error('Invitation canceled')
+      }
       this.local?.postMessage({ op: 'remove', id: p.id })
       // Keep Device settings mounted while the remote sandbox starts. Its
       // one-time ticket lives only in that component and must survive the swap.
@@ -930,6 +960,8 @@ export class Farm {
     window.removeEventListener('pagehide', this.suspend)
     window.removeEventListener('farm-suspend', this.onPause)
     window.removeEventListener('farm-resume', this.onResume)
+    window.removeEventListener('pointerdown', this.checkForeground, true)
+    window.removeEventListener('keydown', this.checkForeground, true)
     window.removeEventListener('offline', this.suspend)
     window.removeEventListener('online', this.reconnect)
     window.removeEventListener('pageshow', this.visibility)

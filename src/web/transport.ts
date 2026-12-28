@@ -1,6 +1,6 @@
 import { LinkStats } from '../core/connection'
 import { type Command, type Notice, type Profile, valid } from '../core/protocol'
-import { APIError, base, isNative, isStorageDenied, native, unit } from './api'
+import { APIError, base, isIOS, isNative, isStorageDenied, native, unit } from './api'
 import { BridgeVideo, gatherOffer, type VideoSignal } from './bridge-video'
 
 export type PathInfo = {
@@ -101,7 +101,7 @@ export class Transport {
             void native('local_close', { id, session: packet.session }).catch(() => undefined)
           return
         }
-        this.info.onsiteMac = packet?.onsiteMac === true
+        this.info.onsiteMac = !isIOS() && packet?.onsiteMac === true
         if (packet?.available) {
           this.authenticated = i
           this.retries = 0

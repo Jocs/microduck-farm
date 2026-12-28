@@ -381,6 +381,23 @@ async fn open_docs(_app: AppHandle, section: String) -> Result<()> {
 }
 
 #[cfg(target_os = "ios")]
+#[tauri::command]
+async fn ios_active(app: AppHandle) -> bool {
+    // A WKWebView may miss the resume script when it was frozen by iOS.
+    // Check UIKit on the main thread. An unavailable answer is never active.
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    let _ = app.run_on_main_thread(move || {
+        use objc2::{class, msg_send, runtime::AnyObject};
+        unsafe {
+            let app: *mut AnyObject = msg_send![class!(UIApplication), sharedApplication];
+            let state: isize = msg_send![app, applicationState];
+            let _ = tx.send(state == 0); // UIApplicationStateActive
+        }
+    });
+    rx.await.unwrap_or(false)
+}
+
+#[cfg(target_os = "ios")]
 fn open_ios_url(app: &AppHandle, target: String) -> bool {
     app.run_on_main_thread(move || {
         use objc2::{class, msg_send, runtime::AnyObject};
@@ -448,6 +465,8 @@ pub fn run() {
     // window must not enter the phone's orientation-driven controls.
     #[cfg(mobile)]
     let app = app.append_invoke_initialization_script("\nwindow.__FARM_MOBILE__ = true;\n");
+    #[cfg(target_os = "ios")]
+    let app = app.append_invoke_initialization_script("\nwindow.__FARM_IOS__ = true;\n");
     #[cfg(target_os = "macos")]
     let app = app
         .append_invoke_initialization_script("\nwindow.__FARM_MACOS__ = true;\n")
@@ -489,6 +508,8 @@ pub fn run() {
         maintain,
         end_maintenance,
         system_settings,
+        #[cfg(target_os = "ios")]
+        ios_active,
         open_docs,
         export_diagnostics,
         vault::retry_storage,

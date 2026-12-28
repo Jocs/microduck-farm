@@ -31,7 +31,7 @@ import {
   redact,
   shortId,
 } from '../../core/protocol'
-import { isNative, native } from '../api'
+import { isIOS, isNative, native } from '../api'
 import type { Farm } from '../farm'
 import { useLanguage, useTranslation } from '../i18n'
 import type { Translate } from '../locale'
@@ -39,6 +39,9 @@ import { Dialog } from '../ui'
 import { angleText, Pose } from '../views/Media'
 import { ControlAccess, controlAccess, motionLabels } from './MotionReadback'
 import { supplyTripText, supplyVoltage } from './supply'
+import { Detail } from './ios/Detail'
+import { HealthOverview } from './ios/HealthOverview'
+import type { PageMemory } from './ios/navigation'
 import './desktop-details.css'
 
 const rangeCells = Array.from({ length: 16 }, (_, i) => 'r' + Math.floor(i / 4) + 'c' + (i % 4))
@@ -217,14 +220,18 @@ function eventRows(entries: Duck['logs'], tr: Translate) {
 }
 type DetailProps = { farm: Farm; exportData: () => void; desktop?: boolean }
 
-export function Logs({ farm, exportData, desktop }: DetailProps) {
+export function Logs({ farm, exportData, desktop, memory }: DetailProps & { memory?: PageMemory }) {
   const tr = useTranslation()
   const d = farm.activeDuck
   const language = useLanguage()
-  const [level, filter] = useState('All levels')
-  const [source, set] = useState('All sources')
+  const [level, filter] = useState(memory?.filters?.level ?? 'All levels')
+  const [source, set] = useState(memory?.filters?.source ?? 'All sources')
   const [frozen, pause] = useState<Duck['logs']>()
-  const [q, search] = useState('')
+  const [q, search] = useState(memory?.filters?.query ?? '')
+  const hasFilters = q !== '' || level !== 'All levels' || source !== 'All sources'
+  useEffect(() => {
+    if (memory) memory.filters = { query: q, level, source }
+  }, [memory, q, level, source])
   const logs = useMemo(
     () =>
       eventRows(frozen || d.logs, tr)
@@ -240,8 +247,8 @@ export function Logs({ farm, exportData, desktop }: DetailProps) {
     [frozen, d.logs, level, source, q, tr],
   )
   return (
-    <section className={desktop ? 'event-log stack' : 'block stack'}>
-      {!desktop && (
+    <section className={desktop ? 'event-log stack' : memory ? 'ios-logs stack' : 'block stack'}>
+      {!desktop && !memory && (
         <div className="row between">
           <h3>
             <Activity />
@@ -262,6 +269,9 @@ export function Logs({ farm, exportData, desktop }: DetailProps) {
             aria-label={tr('Search events')}
             value={q}
             onChange={(e) => search(e.target.value)}
+            onKeyDown={(e) => {
+              if (memory && e.key === 'Enter' && !e.nativeEvent.isComposing) e.currentTarget.blur()
+            }}
           />
         </label>
         <select aria-label={tr('Log level')} value={level} onChange={(e) => filter(e.target.value)}>
@@ -280,20 +290,42 @@ export function Logs({ farm, exportData, desktop }: DetailProps) {
             ),
           )}
         </select>
-        <button className="button small" onClick={() => pause(frozen ? undefined : d.logs)}>
+        <button
+          className="button small"
+          aria-label={tr(frozen ? 'Resume' : 'Pause')}
+          onClick={() => pause(frozen ? undefined : d.logs)}
+        >
           {frozen ? (
             <>
               <Play />
-              {tr('Resume')}
+              {!memory && tr('Resume')}
             </>
           ) : (
             <>
               <Pause />
-              {tr('Pause')}
+              {!memory && tr('Pause')}
             </>
           )}
         </button>
       </div>
+      {memory && (
+        <div className="ios-log-count">
+          <span>{logs.length === 1 ? tr('1 event') : tr('{n} events', { n: logs.length })}</span>
+          <span>{tr(!d.online ? 'Offline' : frozen ? 'paused' : 'Newest first')}</span>
+          {hasFilters && (
+            <button
+              className="ios-text"
+              onClick={() => {
+                search('')
+                filter('All levels')
+                set('All sources')
+              }}
+            >
+              {tr('Clear filters')}
+            </button>
+          )}
+        </div>
+      )}
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: The event history can exceed the viewport. */}
       <section className="log-box" aria-label={tr('Filtered event log')} tabIndex={0}>
         {desktop && (
@@ -306,6 +338,11 @@ export function Logs({ farm, exportData, desktop }: DetailProps) {
         )}
         {logs.map((e) => (
           <div key={e.key} className={'log-line ' + e.level}>
+            {memory && (
+              <span className="ios-log-icon">
+                {e.level === 'info' ? <Activity size={16} /> : <TriangleAlert size={16} />}
+              </span>
+            )}
             <time>
               {e.time > 1e12
                 ? new Date(e.time).toLocaleTimeString(language, { hour12: false })
@@ -318,10 +355,12 @@ export function Logs({ farm, exportData, desktop }: DetailProps) {
         ))}
         {!logs.length && <p>{tr('No matching events.')}</p>}
       </section>
-      <small>
-        {logs.length} {tr('events · newest first ·')} {tr(frozen ? 'paused' : 'live')}{' '}
-        {tr('· up to 1,000 local events')}
-      </small>
+      {!memory && (
+        <small>
+          {logs.length} {tr('events · newest first ·')} {tr(frozen ? 'paused' : 'live')}{' '}
+          {tr('· up to 1,000 local events')}
+        </small>
+      )}
     </section>
   )
 }
@@ -355,6 +394,12 @@ function Readout({
   useEffect(() => {
     if (desktop && attention) setOpen(true)
   }, [desktop, attention])
+  if (isIOS())
+    return (
+      <Detail title={title} value={value} icon={icon} alert={attention}>
+        {children}
+      </Detail>
+    )
   return (
     <>
       {desktop && (
@@ -410,6 +455,10 @@ export function Health({
   const locate = (id: number) => {
     setFocus(focus === id ? 0 : id)
     if (focus !== id && view.current) {
+      if (isIOS()) {
+        view.current.scrollIntoView({ block: 'nearest' })
+        return
+      }
       const rect = view.current.getBoundingClientRect()
       const sticky = document.querySelector('.sticky-head')
       const head = sticky
@@ -451,24 +500,23 @@ export function Health({
   )
   const hasCurrent = d.joints.some((j) => j.currentMa != null)
   const hasSpeed = d.joints.some((j) => j.rpm != null)
-  const rows = d.joints
-    .map((j) => {
-      const delay = sampleAge(d, j.at, age)
-      const expired = delay > 1000 || (stale && !d.feedback)
-      const status = !d.online
-        ? 'Offline'
-        : j.actual == null
-          ? 'No feedback'
-          : expired
-            ? 'Stale'
-            : j.temp != null && (j.temp >= 60 || (d.fault === 'High temperature' && j.temp === d.hottest))
-              ? 'High'
-              : ''
-      // Older Bridges expose summary values without individual timestamps.
-      const hide = !d.simulated && (d.feedback ? expired : stale)
-      return { j, delay, status, hide }
-    })
-    .filter(({ status }) => !filtered || status)
+  const allRows = d.joints.map((j) => {
+    const delay = sampleAge(d, j.at, age)
+    const expired = delay > 1000 || (stale && !d.feedback)
+    const status = !d.online
+      ? 'Offline'
+      : j.actual == null
+        ? 'No feedback'
+        : expired
+          ? 'Stale'
+          : j.temp != null && (j.temp >= 60 || (d.fault === 'High temperature' && j.temp === d.hottest))
+            ? 'High'
+            : ''
+    // Older Bridges expose summary values without individual timestamps.
+    const hide = !d.simulated && (d.feedback ? expired : stale)
+    return { j, delay, status, hide }
+  })
+  const rows = allRows.filter(({ status }) => !filtered || status)
   const on = !!d.viewers.length
   const cameraStatus = stale
     ? 'Disconnected'
@@ -499,6 +547,245 @@ export function Health({
         : d.fall
           ? 'Fallen'
           : 'Upright'
+  const joints = (
+    <section className={'block stack joint-panel' + (filtered ? ' filtered' : '')}>
+      <div className="row between">
+        <h3>
+          <Activity />
+          {tr('15 joint signals')}
+        </h3>
+        <label className="checkbox">
+          <input type="checkbox" checked={filtered} onChange={(e) => filter(e.target.checked)} />
+          {tr('Only issues')}
+        </label>
+      </div>
+      <div className="joints">
+        <div className="joint-pose" ref={view}>
+          <Pose d={d} focus={focus} summaryAge={age} />
+          <span>
+            {focus
+              ? tr('Joint') + ' ' + focus + ' · ' + tr(jointName(focus))
+              : tr('Select a joint to locate it')}
+            {jointById[focus]?.axis === null && ' · ' + tr('Fixed in 3D')}
+          </span>
+        </div>
+        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keep horizontal scroll operable by keyboard on narrow screens. */}
+        <section className="scroll-table" aria-label={tr('Joint measurements')} tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                {[
+                  'Joint',
+                  'Angle',
+                  'Target',
+                  'Δ',
+                  'Temp',
+                  'Volts',
+                  'Torque',
+                  'Age',
+                  ...(hasSpeed ? ['RPM'] : []),
+                  ...(hasCurrent ? ['mA'] : []),
+                ].map((v) => (
+                  <th key={v}>{tr(v)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(({ j, delay, status, hide }) => (
+                <tr key={j.id} className={focus === j.id ? 'selected' : status ? 'problem' : ''}>
+                  <td>
+                    <button className="joint" aria-pressed={focus === j.id} onClick={() => locate(j.id)}>
+                      {j.id} {tr(jointName(j.id))} {status && <small>{tr(status)}</small>}
+                    </button>
+                  </td>
+                  <td>{hide ? '—' : degrees(j.actual)}</td>
+                  <td>{hide ? '—' : degrees(j.target)}</td>
+                  <td>
+                    {hide || j.target == null || j.actual == null ? '—' : degrees(j.actual - j.target)}
+                  </td>
+                  <td>{hide ? '—' : decimal(j.temp, '°C')}</td>
+                  <td>{hide ? '—' : voltage(j.volt, '')}</td>
+                  <td>{tr(hide || j.torque == null ? '—' : j.torque ? 'On' : 'Off')}</td>
+                  <td>{tr(j.actual == null ? '—' : seen(delay))}</td>
+                  {hasSpeed && <td>{hide ? '—' : decimal(j.rpm)}</td>}
+                  {hasCurrent && <td>{hide ? '—' : decimal(j.currentMa)}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {filtered && !rows.length && <p className="empty-log">{tr('No joint issues reported.')}</p>}
+        </section>
+      </div>
+      <small>
+        {tr(
+          known
+            ? 'Δ = measured − target. Bus voltage is the median of reporting servos.'
+            : d.feedback !== undefined
+              ? 'Waiting for measured joint angles. Check robotd and calibration on the ZERO.'
+              : 'Individual angles unavailable from the device summary. No target pose substituted.',
+        )}
+      </small>
+    </section>
+  )
+  const readouts = (
+    <>
+      <Readout
+        desktop={desktop}
+        className="zero-services"
+        title={tr('ZERO & services')}
+        value={tr(serviceStatus)}
+        icon={<Cpu />}
+        attention={!d.service || !!d.fault || (desktop && !d.simulated && !!controlAccess(farm).action)}
+      >
+        {!d.simulated && <ControlAccess farm={farm} upgrade={upgrade} actionsOnly />}
+        <Readings
+          entries={[
+            ['Firmware', d.firmware],
+            ['Device app', d.app],
+            ['Bridge', d.bridge + ' · ' + (d.online ? 'online' : 'offline')],
+            ['Motion service', serviceStatus],
+            ['Policy', summaryExpired ? 'Unknown' : d.model || 'Unknown'],
+            ...motion,
+            ['Uptime', summaryExpired ? '—' : metric(d.uptime, ' s')],
+            ['CPU', stale ? '—' : decimal(d.cpu, '%')],
+            ['ZERO temp', stale ? '—' : decimal(d.cpuTemp, ' °C')],
+            ['Control loop', stale ? '—' : decimal(d.hz, ' Hz')],
+            ['Lowest servo voltage', volts.length ? voltage(Math.min(...volts)) : '—'],
+            [
+              'Servos online',
+              stale || d.reportedJoints === null
+                ? '—'
+                : (d.reportedJoints ?? d.joints.filter((j) => j.actual != null).length) + '/15',
+            ],
+          ]}
+        />
+        {showMotion && !report && <small>{tr('No current reading from a supported console.')}</small>}
+      </Readout>
+      <Readout
+        desktop={desktop}
+        title={tr('IMU & range')}
+        value={tr(balance)}
+        icon={<Radio />}
+        attention={d.imu === false || d.fall || d.lifted || d.fault === 'Missing ToF'}
+      >
+        <Readings
+          entries={[
+            ['Body IMU', stale && imuAge > 1000 ? 'Unknown' : yes(d.imu)],
+            ['Sample age', seen(imuAge)],
+            [
+              'Pitch / roll',
+              imuAge <= 1000
+                ? degrees(d.pose.lean) + ' / ' + degrees(d.simulated ? d.pose.roll : -d.pose.roll)
+                : 'Unknown',
+            ],
+            ['Head IMU', summaryExpired ? 'Unknown' : yes(d.headImu)],
+            ['Balance', balance],
+            ['ToF', tof ? tr('Nearest') + ' ' + Math.min(...tof) + ' mm' : 'Optional · unavailable'],
+          ]}
+        />
+        {tof && (
+          <div className="tof">
+            {tof.map((n, i) => (
+              <div
+                key={rangeCells[i]}
+                style={{ backgroundColor: 'hsl(163 55% ' + Math.min(93, 63 + n / 65) + '%)' }}
+              >
+                {n}
+              </div>
+            ))}
+          </div>
+        )}
+      </Readout>
+      <Readout
+        desktop={desktop}
+        title={tr('Camera')}
+        value={tr(cameraStatus)}
+        icon={<Camera />}
+        attention={d.camera === 'failed' || d.fault === 'Camera busy' || d.fault === 'Frozen video'}
+      >
+        <Readings
+          entries={[
+            ['Status', cameraStatus],
+            [
+              d.camera ? 'Source' : 'Viewers',
+              d.camera
+                ? 'On demand · mediad'
+                : d.viewers
+                    .map((id) =>
+                      id === farm.sid ? tr('This terminal') : tr('Terminal') + ' ' + id.slice(-4),
+                    )
+                    .join(', ') || (d.simulated ? 'None' : 'Unknown'),
+            ],
+            [
+              'Behavior',
+              !d.simulated
+                ? labels.behavior
+                : d.mode === 'Laser' || d.mode === 'Person' || d.mode === 'Football'
+                  ? d.mode
+                  : 'None',
+            ],
+            [
+              'Rate',
+              on && farm.viewingCamera() ? metric(farm.demo ? d.fps : info.frameRate, ' fps') : '—',
+            ],
+            [
+              'Frame age',
+              on && farm.viewingCamera()
+                ? seen(
+                    farm.demo
+                      ? d.now - d.frame
+                      : info.videoAt
+                        ? performance.now() - info.videoAt
+                        : Infinity,
+                  )
+                : '—',
+            ],
+          ]}
+        />
+      </Readout>
+      <Readout
+        desktop={desktop}
+        className="connection-readings"
+        title={tr('Connection')}
+        value={tr(stale ? info.state : info.route)}
+        icon={<Wifi />}
+        attention={stale || !!info.failure}
+      >
+        <Readings
+          entries={[
+            ['Path', info.route],
+            ['Link', info.state],
+            ['Round trip', metric(info.delay, ' ms')],
+            ['Session', Math.round((Date.now() - info.since) / 1000) + ' s'],
+            ['Video', info.bitrate + ' kbps'],
+            ['Time on relay', metric(info.relayPercent, ' %')],
+            ['Last failure', info.failure || 'None'],
+            ['Out of order', d.simulated ? d.missed : 'Unknown'],
+            ['Sample age', seen(age)],
+          ]}
+        />
+      </Readout>
+    </>
+  )
+  if (isIOS())
+    return (
+      <HealthOverview
+        farm={farm}
+        temperature={!stale && d.service ? decimal(d.hottest) : '—'}
+        voltage={!stale && d.service ? voltage(d.volts, '') : '—'}
+        updated={seen(age)}
+        signals={d.joints.filter((j) => measured(d, j, age)).length}
+        readings={allRows.map(({ j, hide, status }) => ({
+          id: j.id,
+          issue: status,
+          angle: hide ? '—' : degrees(j.actual),
+          temperature: hide ? '—' : decimal(j.temp, '°C'),
+        }))}
+        joints={joints}
+      >
+        {readouts}
+      </HealthOverview>
+    )
   return (
     <div className="health stack">
       <div className="health-head block">
@@ -528,226 +815,8 @@ export function Health({
           )}
         </div>
       </div>
-      <section className={'block stack joint-panel' + (filtered ? ' filtered' : '')}>
-        <div className="row between">
-          <h3>
-            <Activity />
-            {tr('15 joint signals')}
-          </h3>
-          <label className="checkbox">
-            <input type="checkbox" checked={filtered} onChange={(e) => filter(e.target.checked)} />
-            {tr('Only issues')}
-          </label>
-        </div>
-        <div className="joints">
-          <div className="joint-pose" ref={view}>
-            <Pose d={d} focus={focus} summaryAge={age} />
-            <span>
-              {focus
-                ? tr('Joint') + ' ' + focus + ' · ' + tr(jointName(focus))
-                : tr('Select a joint to locate it')}
-              {jointById[focus]?.axis === null && ' · ' + tr('Fixed in 3D')}
-            </span>
-          </div>
-          {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keep horizontal scroll operable by keyboard on narrow screens. */}
-          <section className="scroll-table" aria-label={tr('Joint measurements')} tabIndex={0}>
-            <table>
-              <thead>
-                <tr>
-                  {[
-                    'Joint',
-                    'Angle',
-                    'Target',
-                    'Δ',
-                    'Temp',
-                    'Volts',
-                    'Torque',
-                    'Age',
-                    ...(hasSpeed ? ['RPM'] : []),
-                    ...(hasCurrent ? ['mA'] : []),
-                  ].map((v) => (
-                    <th key={v}>{tr(v)}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(({ j, delay, status, hide }) => (
-                  <tr key={j.id} className={focus === j.id ? 'selected' : status ? 'problem' : ''}>
-                    <td>
-                      <button
-                        className="joint"
-                        aria-pressed={focus === j.id}
-                        onClick={() => locate(j.id)}
-                      >
-                        {j.id} {tr(jointName(j.id))} {status && <small>{tr(status)}</small>}
-                      </button>
-                    </td>
-                    <td>{hide ? '—' : degrees(j.actual)}</td>
-                    <td>{hide ? '—' : degrees(j.target)}</td>
-                    <td>
-                      {hide || j.target == null || j.actual == null ? '—' : degrees(j.actual - j.target)}
-                    </td>
-                    <td>{hide ? '—' : decimal(j.temp, '°C')}</td>
-                    <td>{hide ? '—' : voltage(j.volt, '')}</td>
-                    <td>{tr(hide || j.torque == null ? '—' : j.torque ? 'On' : 'Off')}</td>
-                    <td>{tr(j.actual == null ? '—' : seen(delay))}</td>
-                    {hasSpeed && <td>{hide ? '—' : decimal(j.rpm)}</td>}
-                    {hasCurrent && <td>{hide ? '—' : decimal(j.currentMa)}</td>}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {filtered && !rows.length && <p className="empty-log">{tr('No joint issues reported.')}</p>}
-          </section>
-        </div>
-        <small>
-          {tr(
-            known
-              ? 'Δ = measured − target. Bus voltage is the median of reporting servos.'
-              : d.feedback !== undefined
-                ? 'Waiting for measured joint angles. Check robotd and calibration on the ZERO.'
-                : 'Individual angles unavailable from the device summary. No target pose substituted.',
-          )}
-        </small>
-      </section>
-      <div className={'readout-grid' + (showMotion && !desktop ? ' with-motion' : '')}>
-        <Readout
-          desktop={desktop}
-          className="zero-services"
-          title={tr('ZERO & services')}
-          value={tr(serviceStatus)}
-          icon={<Cpu />}
-          attention={!d.service || !!d.fault || (desktop && !d.simulated && !!controlAccess(farm).action)}
-        >
-          {!d.simulated && <ControlAccess farm={farm} upgrade={upgrade} actionsOnly />}
-          <Readings
-            entries={[
-              ['Firmware', d.firmware],
-              ['Device app', d.app],
-              ['Bridge', d.bridge + ' · ' + (d.online ? 'online' : 'offline')],
-              ['Motion service', serviceStatus],
-              ['Policy', summaryExpired ? 'Unknown' : d.model || 'Unknown'],
-              ...motion,
-              ['Uptime', summaryExpired ? '—' : metric(d.uptime, ' s')],
-              ['CPU', stale ? '—' : decimal(d.cpu, '%')],
-              ['ZERO temp', stale ? '—' : decimal(d.cpuTemp, ' °C')],
-              ['Control loop', stale ? '—' : decimal(d.hz, ' Hz')],
-              ['Lowest servo voltage', volts.length ? voltage(Math.min(...volts)) : '—'],
-              [
-                'Servos online',
-                stale || d.reportedJoints === null
-                  ? '—'
-                  : (d.reportedJoints ?? d.joints.filter((j) => j.actual != null).length) + '/15',
-              ],
-            ]}
-          />
-          {showMotion && !report && <small>{tr('No current reading from a supported console.')}</small>}
-        </Readout>
-        <Readout
-          desktop={desktop}
-          title={tr('IMU & range')}
-          value={tr(balance)}
-          icon={<Radio />}
-          attention={d.imu === false || d.fall || d.lifted || d.fault === 'Missing ToF'}
-        >
-          <Readings
-            entries={[
-              ['Body IMU', stale && imuAge > 1000 ? 'Unknown' : yes(d.imu)],
-              ['Sample age', seen(imuAge)],
-              [
-                'Pitch / roll',
-                imuAge <= 1000
-                  ? degrees(d.pose.lean) + ' / ' + degrees(d.simulated ? d.pose.roll : -d.pose.roll)
-                  : 'Unknown',
-              ],
-              ['Head IMU', summaryExpired ? 'Unknown' : yes(d.headImu)],
-              ['Balance', balance],
-              ['ToF', tof ? tr('Nearest') + ' ' + Math.min(...tof) + ' mm' : 'Optional · unavailable'],
-            ]}
-          />
-          {tof && (
-            <div className="tof">
-              {tof.map((n, i) => (
-                <div
-                  key={rangeCells[i]}
-                  style={{ backgroundColor: 'hsl(163 55% ' + Math.min(93, 63 + n / 65) + '%)' }}
-                >
-                  {n}
-                </div>
-              ))}
-            </div>
-          )}
-        </Readout>
-        <Readout
-          desktop={desktop}
-          title={tr('Camera')}
-          value={tr(cameraStatus)}
-          icon={<Camera />}
-          attention={d.camera === 'failed' || d.fault === 'Camera busy' || d.fault === 'Frozen video'}
-        >
-          <Readings
-            entries={[
-              ['Status', cameraStatus],
-              [
-                d.camera ? 'Source' : 'Viewers',
-                d.camera
-                  ? 'On demand · mediad'
-                  : d.viewers
-                      .map((id) =>
-                        id === farm.sid ? tr('This terminal') : tr('Terminal') + ' ' + id.slice(-4),
-                      )
-                      .join(', ') || (d.simulated ? 'None' : 'Unknown'),
-              ],
-              [
-                'Behavior',
-                !d.simulated
-                  ? labels.behavior
-                  : d.mode === 'Laser' || d.mode === 'Person' || d.mode === 'Football'
-                    ? d.mode
-                    : 'None',
-              ],
-              [
-                'Rate',
-                on && farm.viewingCamera() ? metric(farm.demo ? d.fps : info.frameRate, ' fps') : '—',
-              ],
-              [
-                'Frame age',
-                on && farm.viewingCamera()
-                  ? seen(
-                      farm.demo
-                        ? d.now - d.frame
-                        : info.videoAt
-                          ? performance.now() - info.videoAt
-                          : Infinity,
-                    )
-                  : '—',
-              ],
-            ]}
-          />
-        </Readout>
-        <Readout
-          desktop={desktop}
-          className="connection-readings"
-          title={tr('Connection')}
-          value={tr(stale ? info.state : info.route)}
-          icon={<Wifi />}
-          attention={stale || !!info.failure}
-        >
-          <Readings
-            entries={[
-              ['Path', info.route],
-              ['Link', info.state],
-              ['Round trip', metric(info.delay, ' ms')],
-              ['Session', Math.round((Date.now() - info.since) / 1000) + ' s'],
-              ['Video', info.bitrate + ' kbps'],
-              ['Time on relay', metric(info.relayPercent, ' %')],
-              ['Last failure', info.failure || 'None'],
-              ['Out of order', d.simulated ? d.missed : 'Unknown'],
-              ['Sample age', seen(age)],
-            ]}
-          />
-        </Readout>
-      </div>
+      {joints}
+      <div className={'readout-grid' + (showMotion && !desktop ? ' with-motion' : '')}>{readouts}</div>
     </div>
   )
 }

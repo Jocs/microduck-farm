@@ -22,6 +22,7 @@ import { useEffect, useRef, useState } from 'react'
 import { blocker, choirBlock, padSteps } from '../../core/device'
 import { type Failure, failures, type Mode, modes, shortId } from '../../core/protocol'
 import { noteAt, tempo } from '../../core/score'
+import { isIOS } from '../api'
 import { DocsLink } from './DocsLink'
 import type { Farm } from '../farm'
 import { useTranslation } from '../i18n'
@@ -493,6 +494,7 @@ export function Chorus({ farm, close }: Props) {
   const [msg, note] = useState('')
   const stopping = farm.stoppingChorus
   const performing = !!farm.chorusTargets.length || stopping
+  const previewPrepared = farm.demo && isIOS()
   const MemberName = performing ? 'div' : 'label'
   const stop = useRef<HTMLButtonElement>(null)
   const result = useRef<HTMLParagraphElement>(null)
@@ -657,6 +659,9 @@ export function Chorus({ farm, close }: Props) {
           const d = farm.ducks.get(p.id),
             checked = chosen.includes(p.id)
           if (!d || (performing && !checked)) return null
+          // A cold WebKit shader compile can block the first chorus heartbeat.
+          // Start each preview at preparation and reuse its canvas during join.
+          const preview = previewPrepared && checked && d.simulated && d.online && d.prepared
           const member = d.choir && farm.inChorus(d.id, d.choir.group)
           const issue = !farm.demo
             ? 'Hardware sync unverified'
@@ -681,7 +686,7 @@ export function Chorus({ farm, close }: Props) {
                 <strong>{p.name}</strong>
                 <code>#{shortId(d.id)}</code>
               </MemberName>
-              {d.choir ? <Pose d={d} compact /> : <Portrait skin={d.skin} />}
+              {d.choir || preview ? <Pose d={d} compact /> : <Portrait skin={d.skin} />}
               <b>
                 {tr(
                   issue ||
