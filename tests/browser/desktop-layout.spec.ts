@@ -561,16 +561,96 @@ test('narrow desktop windows keep the drawer, duck menu and farm actions reachab
   await expect(page.getByRole('tab', { name: 'Health', selected: true })).toBeVisible()
 })
 
-test('wide browsers and native phones keep their existing console shell', async ({ page }) => {
+test('web uses desktop navigation and browser routes while native phones keep their own shell', async ({
+  page,
+}) => {
   await page.goto('/app')
-  await expect(page.locator('.console-header')).toBeVisible()
-  await expect(page.locator('.desktop-sidebar')).toHaveCount(0)
+  const rail = page.locator('.desktop-rail')
+  await expect(rail).toBeVisible()
+  await expect(rail.locator('.brand')).toHaveAttribute('href', '/')
+  await expect(rail.getByRole('link', { name: 'Docs' })).toHaveAttribute('href', '/docs')
+  await expect(
+    page.locator('.console-header, .desktop-main .tabs, [data-tauri-drag-region]'),
+  ).toHaveCount(0)
+  await expect(buttons(page, 'Connect nearby')).toHaveCount(0)
+  await click(page, 'Setup guide')
+  await expect(page).toHaveURL(/\/docs#install$/)
   await page.addInitScript(() => {
     Object.assign(window, { __TAURI_INTERNALS__: {}, __FARM_MOBILE__: true })
   })
   await page.goto('/app')
   await expect(page.locator('.console-header')).toBeVisible()
   await expect(page.locator('.desktop-sidebar')).toHaveCount(0)
+})
+
+test('web shares the desktop farm, persists folding and keeps the current section when switching', async ({
+  page,
+}) => {
+  await page.goto('/app/demo')
+  const sidebar = page.locator('.desktop-sidebar')
+  await expect(sidebar).toHaveCSS('width', '224px')
+  await expect(page.locator('.primary-monitor .pose')).toBeVisible()
+  await expect(page.locator('.secondary-monitor .camera')).toBeVisible()
+  await visibleTarget(buttons(page, 'Take control'))
+  const monitor = await page.locator('.monitor-pane').boundingBox()
+  const pad = await page.locator('.input-pane').boundingBox()
+  if (!monitor || !pad) throw Error('Missing monitor or virtual gamepad')
+  expect(monitor.x + monitor.width).toBeLessThan(pad.x)
+  await click(sidebar, 'Collapse sidebar')
+  await page.reload()
+  await expect(sidebar).toHaveCSS('width', '64px')
+  await click(sidebar, 'My farm')
+  await expect(page.locator('.farm-row')).toHaveCount(3)
+  await page.locator('.farm-name').first().click()
+  await expect(page.getByRole('tab', { name: 'Health', selected: true })).toBeVisible()
+  await tab(page, 'Logs')
+  await switchDuck(page, 'echo')
+  await expect(page.locator('.desktop-identity strong')).toHaveText('Echo')
+  await expect(page.getByRole('tab', { name: 'Logs', selected: true })).toBeVisible()
+  await expect(page.locator('.event-log')).toBeVisible()
+  await click(sidebar, 'Expand sidebar')
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await expect(sidebar).toHaveCSS('width', '64px')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(sidebar).toBeHidden()
+  await tab(page, 'Device settings')
+  await expect(page.locator('.settings-grid .pair-steps')).toBeVisible()
+  await expect(sidebar).toBeHidden()
+  await pageSize(page)
+})
+
+test('web landscape keeps both sticks, preview, zoom and stop reachable without scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 480 })
+  await page.goto('/app/demo')
+  await expect(page.locator('.health-head')).toBeVisible()
+  for (const [width, height] of [
+    [480, 320],
+    [568, 320],
+    [667, 375],
+    [844, 390],
+    [932, 430],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await pageSize(page)
+    await visibleTarget(buttons(page, 'Stop'))
+    await visibleTarget(buttons(page, 'Take control'))
+    await visibleTarget(page.locator('.swap-preview'))
+    await visibleTarget(buttons(page, 'Reset 3D view'))
+    for (const name of ['move', 'look']) {
+      const stick = page.locator(`[data-stick="${name}"]`)
+      await expect(stick).toBeInViewport({ ratio: 0.999 })
+      await expect
+        .poll(() =>
+          stick.evaluate((el) => {
+            const r = el.getBoundingClientRect()
+            return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+          }),
+        )
+        .toBe(true)
+    }
+  }
 })
 
 test('a duck offline before the first reading can be identified, renamed and removed', async ({

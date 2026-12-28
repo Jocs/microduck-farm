@@ -166,7 +166,7 @@ test('04 / 11 keyboard focus, pointer cancellation, switching, background, loss 
   await page.mouse.up()
   await drive(page)
   await select(page, 'echo')
-  await expect(page.locator('.duck-title h1')).toHaveText('Echo')
+  await expect(page.locator('.desktop-identity strong')).toHaveText('Echo')
   await page.keyboard.up('w')
   await zero(page)
   await zero(page, 'echo')

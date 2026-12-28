@@ -3,6 +3,7 @@ import {
   expect,
   click,
   tab,
+  select,
   take,
   zero,
   buttons,
@@ -36,9 +37,9 @@ async function manager(owner: Page) {
   await expect(buttons(owner, 'Take control')).toBeEnabled()
   await tab(owner, 'Device settings')
   await click(owner, 'Generate pairing code')
-  await expect(
-    owner.getByText(/The link and code share one use and expire in five minutes/),
-  ).toContainText('An approved device keeps access until you revoke it here')
+  const steps = owner.locator('.pair-steps')
+  await expect(steps).toContainText('share one use and expire in five minutes')
+  await expect(steps).toContainText('Revoke the terminal below to end access')
   const code = await owner.getByLabel('Pairing code').innerText()
   if (!/^\d{8}$/.test(code)) throw new Error('Expected an eight-digit one-time code')
   const id = await owner.evaluate(
@@ -70,7 +71,9 @@ async function removeShared(owner: Page, id: string) {
       await response.dispose()
     }
   })
-  await expect(owner.locator('.duck-card[data-duck="pip"]')).toHaveCount(0)
+  await owner.locator('.desktop-switcher').click()
+  await expect(owner.locator('.desktop-picker')).toBeVisible()
+  await expect(owner.locator('.desktop-picker [data-duck="pip"]')).toHaveCount(0)
 }
 test('02 05 07 two terminals, competing redemption, approved guest, handoff, preemption, stop, reconnect and revocation', async ({
   page: owner,
@@ -98,16 +101,16 @@ test('02 05 07 two terminals, competing redemption, approved guest, handoff, pre
     expect((await invoke(stranger, { id, op: 'status' })).status).toBe(403)
     await stranger.goto('/app/ducks/' + id)
     await expect(stranger.getByText(/not paired here/)).toBeVisible()
-    await expect(stranger.locator('.duck-card')).toHaveCount(0)
+    await expect(stranger.locator('.desktop-link small')).toHaveText('0')
     await expect(buttons(owner, 'Approve')).toBeVisible()
     const requested = (await dialog(guest).innerText()).match(/terminal #(\w{4})/i)
     if (!requested) throw new Error('No terminal identifier in approval request')
     expect((await owner.locator('.request').innerText()).includes(requested[0])).toBe(true)
     await shot(owner, info, 'approval')
     await click(owner, 'Approve')
-    await expect(guest.locator('.duck-card')).toHaveCount(1, { timeout: 16500 })
-    await expect(guest.locator('.detail-title h1')).toHaveText('Pip')
-    await expect(guest.locator('.demo-banner')).toContainText('Guest')
+    await expect(guest.locator('.desktop-link small')).toHaveText('1', { timeout: 16500 })
+    await expect(guest.locator('.desktop-identity strong')).toHaveText('Pip')
+    await expect(guest.locator('.desktop-sandbox')).toContainText('Guest')
     await expect(buttons(guest, 'Take control')).toBeEnabled()
     await expect(guest.locator('.quick')).not.toContainText('Simulator lab')
     expect((await invoke(guest, { id, op: 'issue' })).status).toBe(403)
@@ -115,7 +118,7 @@ test('02 05 07 two terminals, competing redemption, approved guest, handoff, pre
       () => JSON.parse(localStorage.getItem('farm.sandbox.1') || '{}').profiles.length,
     )
     expect(keyCount).toBe(1)
-    await expect(owner.locator('.duck-card')).toHaveCount(3)
+    await expect(owner.locator('.desktop-link small')).toHaveText('3')
     await tab(owner, 'Control')
     await take(owner)
     await expect(buttons(guest, 'Request control')).toBeVisible()
@@ -158,7 +161,7 @@ test('02 05 07 two terminals, competing redemption, approved guest, handoff, pre
     await click(owner, 'Revoke')
     await click(dialog(owner), 'Revoke access')
     await expect(guest.getByText(/authorization ended/)).toBeVisible()
-    await expect(guest.locator('.duck-card')).toHaveCount(0)
+    await expect(guest.locator('.desktop-link small')).toHaveText('0')
     await zero(owner)
     expect((await invoke(guest, { id, op: 'status' })).status).toBe(403)
     await guest.reload()
@@ -209,12 +212,12 @@ test('02 fragment cleared, no referrer or persisted ticket, deny, refresh, remov
     await preview(guest, next.body.code)
     await click(guest, 'Request access')
     await click(owner, 'Approve')
-    await expect(guest.locator('.duck-card')).toHaveCount(1)
+    await expect(guest.locator('.desktop-link small')).toHaveText('1')
     await tab(guest, 'Device settings')
     await click(guest, 'Remove duck')
     await click(dialog(guest), 'Confirm removal')
     await expect(guest.locator('.empty-farm')).toBeVisible()
-    await expect(owner.locator('.duck-card')).toHaveCount(3)
+    await expect(owner.locator('.desktop-link small')).toHaveText('3')
     expect((await invoke(guest, { id, op: 'status' })).status).toEqual(403)
   } finally {
     await removeShared(owner, id)
@@ -254,11 +257,11 @@ if (process.env.FARM_ROSTER === 'yes')
     const phone = await probe(browser, { width: 390, height: 844 })
     const web = await probe(browser)
     await owner.goto('/app/demo')
-    await owner.locator('.duck-card[data-duck="dot"]').click()
+    await select(owner, 'dot')
     await tab(owner, 'Device settings')
     await click(owner, 'Remove duck')
     await click(dialog(owner), 'Confirm removal')
-    await expect(owner.locator('.duck-card')).toHaveCount(2)
+    await expect(owner.locator('.desktop-link small')).toHaveText('2')
     const { id, code } = await manager(owner)
     try {
       const authorize = async (p: Page, key: string, label: string) => {
@@ -267,8 +270,8 @@ if (process.env.FARM_ROSTER === 'yes')
         await click(p, 'Request access')
         await expect(owner.locator('.request')).toContainText(label)
         await click(owner, 'Approve')
-        await expect(p.locator('.duck-card')).toHaveCount(1, { timeout: 15500 })
-        await expect(p.locator('.duck-title h1')).toHaveText('Pip')
+        await expect(p.locator('.desktop-link small')).toHaveText('1', { timeout: 15500 })
+        await expect(p.locator('.desktop-identity strong')).toHaveText('Pip')
         await zero(p)
       }
       await authorize(phone, code, 'Phone')
@@ -281,18 +284,19 @@ if (process.env.FARM_ROSTER === 'yes')
       await preview(web, dup.body.code)
       await click(web, 'Open existing duck')
       await expect(dialog(web)).toBeHidden()
-      await expect(web.locator('.duck-card')).toHaveCount(1)
+      await expect(web.locator('.desktop-link small')).toHaveText('1')
       await expect(owner.locator('.terminal')).toHaveCount(3)
-      await owner.locator('.add-dashed').click()
+      await owner.locator('.desktop-switcher').click()
+      await click(owner.locator('.desktop-picker'), 'Add a duck')
       await dialog(owner).getByText('Create a simulated duck').click()
       await dialog(owner).getByRole('textbox').fill('Scout')
       await click(dialog(owner), 'Lilac')
       await click(dialog(owner), 'Add to my farm')
-      await expect(owner.locator('.duck-card')).toHaveCount(3)
-      await expect(owner.locator('.duck-title h1')).toHaveText('Scout')
+      await expect(owner.locator('.desktop-link small')).toHaveText('3')
+      await expect(owner.locator('.desktop-identity strong')).toHaveText('Scout')
       for (const p of [phone, web]) {
-        await expect(p.locator('.duck-card')).toHaveCount(1)
-        await expect(p.locator('.duck-card strong')).toHaveText('Pip')
+        await expect(p.locator('.desktop-link small')).toHaveText('1')
+        await expect(p.locator('.desktop-identity strong')).toHaveText('Pip')
       }
       await shot(phone, info, 'paired-phone')
       await tab(phone, 'Device settings')
@@ -302,9 +306,9 @@ if (process.env.FARM_ROSTER === 'yes')
       expect((await invoke(phone, { id, op: 'status' })).status).toEqual(403)
       expect((await invoke(web, { id, op: 'status' })).status).toEqual(200)
       await web.reload()
-      await expect(web.locator('.duck-card')).toHaveCount(1)
+      await expect(web.locator('.desktop-link small')).toHaveText('1')
       await zero(web)
-      await expect(owner.locator('.duck-card')).toHaveCount(3)
+      await expect(owner.locator('.desktop-link small')).toHaveText('3')
     } finally {
       await removeShared(owner, id)
     }

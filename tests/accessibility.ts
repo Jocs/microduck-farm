@@ -151,10 +151,11 @@ for (const engine of includeWebKit ? [chromium, webkit] : [chromium]) {
           await page.locator('.hero').getByRole('link', { name: 'Try the demo', exact: true }).click()
           await page.locator('.game-panel').waitFor()
         }
-        if (route === '/app/demo') await page.locator('.detail-title').waitFor()
+        if (route === '/app/demo') await page.locator('.desktop-identity').waitFor()
         await audit(route)
       }
       for (const name of ['Health', 'Logs', 'Device settings', 'Control']) {
+        if (await page.locator('.desktop-menu').isVisible()) await page.locator('.desktop-menu').click()
         await page.getByRole('tab', { name, exact: true }).click()
         await audit(name)
       }

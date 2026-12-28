@@ -21,10 +21,19 @@ export const buttons = (scope: Page | Locator, label: string) =>
   scope.getByRole('button', { name: label, exact: true })
 export const click = (scope: Page | Locator, label: string) => buttons(scope, label).click()
 export const dialog = (page: Page) => page.getByRole('dialog').last()
-export const tab = (page: Page, label: string) =>
-  page.getByRole('tab', { name: label, exact: true }).click()
-export const select = (page: Page, skin: string) =>
-  page.locator('.duck-card[data-duck="' + skin + '"]').click()
+export async function openNavigation(page: Page) {
+  const menu = page.locator('.desktop-main:not([inert]) .desktop-menu')
+  if (await menu.isVisible()) await menu.click()
+}
+export async function tab(page: Page, label: string) {
+  await openNavigation(page)
+  await page.getByRole('tab', { name: label, exact: true }).click()
+}
+export async function select(page: Page, skin: string) {
+  await openNavigation(page)
+  await page.locator('.desktop-switcher').click()
+  await page.locator(`.desktop-picker [data-duck="${skin}"]`).click()
+}
 export const close = (page: Page) => click(dialog(page), 'Close dialog')
 export const take = async (page: Page, request = false) => {
   await click(page, request ? 'Request control' : 'Take control')

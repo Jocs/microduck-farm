@@ -1,13 +1,15 @@
 import type { Page } from '@playwright/test'
-import { click, dialog, expect, pageSize, select, tab, test } from './helpers'
+import { click, dialog, expect, openNavigation, pageSize, select, tab, test } from './helpers'
 
 async function pick(page: Page, name: string) {
   const inConsole = new URL(page.url()).pathname.startsWith('/app')
-  if (inConsole)
+  if (inConsole) {
+    await openNavigation(page)
     await page
-      .locator('.console-header')
-      .getByRole('button', { name: /^(Settings|设置|設定)$/ })
+      .locator('.desktop-tools')
+      .getByRole('button', { name: /^(App settings|应用设置|應用程式設定)$/ })
       .click()
+  }
   const trigger = page.locator('footer .language-trigger, dialog .language-trigger')
   await trigger.click()
   await page.getByRole('menuitemradio', { name, exact: true }).click()
@@ -47,13 +49,13 @@ test('language persists across the site, docs and console without resetting a si
   await click(dialog(page), '确认接管')
   await expect(page.getByRole('button', { name: '释放控制', exact: true })).toBeVisible()
   await pick(page, '繁體中文')
-  await expect(page.locator('.detail-title h1')).toHaveText('Echo')
+  await expect(page.locator('.desktop-identity strong')).toHaveText('Echo')
   await click(page, '釋放控制')
   await tab(page, '記錄')
   await expect(page.getByPlaceholder('搜尋事件')).toBeVisible()
   await pick(page, 'English')
   await expect(page.getByPlaceholder('Search events')).toBeVisible()
-  await expect(page.locator('.detail-title h1')).toHaveText('Echo')
+  await expect(page.locator('.desktop-identity strong')).toHaveText('Echo')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.locator('header .language-trigger')).toHaveCount(0)
@@ -166,7 +168,7 @@ test('language menu supports keyboard navigation, dismissal and focus return', a
 
 test('Escape closes the settings menu before the dialog', async ({ page }) => {
   await page.goto('/app')
-  await click(page, 'Settings')
+  await click(page, 'App settings')
   const picker = dialog(page).getByRole('button', { name: 'Language · English' })
   await picker.click()
   await expect(page.getByRole('menu')).toBeVisible()

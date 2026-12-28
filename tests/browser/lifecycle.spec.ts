@@ -46,7 +46,7 @@ if (process.env.FARM_STRESS === 'yes')
           expect(after.gen).toBeGreaterThan(before.gen)
           expect(after.lastZero).toBeGreaterThanOrEqual(before.lastZero)
           if (event === 'switch') {
-            await expect(page.locator('.duck-title h1')).toHaveText('Echo')
+            await expect(page.locator('.desktop-identity strong')).toHaveText('Echo')
             await zero(page, 'echo')
             await select(page, 'pip')
           }

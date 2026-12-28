@@ -110,7 +110,7 @@ async function measure(browser: Browser, engine: string, width: number, height: 
         ratio: 0.95,
       })
     } else if (path === '/app/demo') {
-      await expect(page.locator('.detail-title h1')).toHaveText('Pip', { timeout: 15000 })
+      await expect(page.locator('.desktop-identity strong')).toHaveText('Pip', { timeout: 15000 })
       if (width === 390) await expect(page.locator('.health-head')).toBeVisible()
       else {
         await expect(page.getByRole('button', { name: 'Take control', exact: true })).toBeEnabled()

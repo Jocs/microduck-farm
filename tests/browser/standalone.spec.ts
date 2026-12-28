@@ -92,7 +92,7 @@ if (stage === 'local')
       const { pending } = await manager('terminals')
       if (!pending) throw new Error('Request disappeared')
       await manager('confirm', { claim: pending.claim })
-      await expect(page.locator('.duck-title h1'), 'Guest approval').toHaveText('Pip')
+      await expect(page.locator('.desktop-identity strong'), 'Guest approval').toHaveText('Pip')
       await expect
         .poll(async () => (await snapshot()).active, {
           message: 'Simulator WebRTC data channel',
@@ -100,12 +100,12 @@ if (stage === 'local')
         })
         .toBe(1)
       await expect(page.locator('.health-head')).toContainText('Simulated telemetry', { timeout: 30000 })
-      await expect(page.locator('.duck-title .status')).toHaveText('Simulated')
+      await expect(page.locator('.desktop-identity .status')).toHaveText('Simulated')
       const path = stopRelay ? 'TURN relay' : /Direct · (host pair|ICE)/
       await expect(page.locator('.health')).toContainText(path)
       expect(await snapshot()).toMatchObject({ active: 1, peers: 0 })
       await expect(page.locator('video')).toHaveCount(0)
-      await expect(page.locator('.demo-banner')).toHaveCount(0)
+      await expect(page.locator('.desktop-sandbox')).toHaveCount(0)
       await tab(page, 'Control')
       await expect(buttons(page, 'Take control')).toBeDisabled()
       await click(page, 'Open camera')
@@ -219,7 +219,7 @@ if (stage === 'local')
       await manager('revoke', { terminal: guest.id })
       await expect(page.getByText(/authorization ended/)).toBeVisible()
       await expect.poll(async () => (await snapshot()).active).toBe(0)
-      await expect(page.locator('.duck-card')).toHaveCount(0)
+      await expect(page.locator('.desktop-link small')).toHaveText('0')
     } finally {
       await stopRelay?.()
       if (child.exitCode === null && child.signalCode === null) {
