@@ -3,6 +3,8 @@ set -euo pipefail
 source scripts/tools.sh
 source scripts/native-paths.sh
 if [ "${FARM_SKIP_WEB:-}" != 1 ]; then pnpm build:native; fi
+# Match the Rust and C dependencies to the Xcode project's minimum OS.
+export IPHONEOS_DEPLOYMENT_TARGET=15.0
 profile=debug
 target=aarch64-apple-ios-sim
 sdk=iphonesimulator

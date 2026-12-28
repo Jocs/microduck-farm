@@ -76,15 +76,15 @@ export const paths = [
   },
   {
     title: 'I have an invite.',
-    text: 'Open the private link or enter your code. Check the duck’s name and ID, then request access.',
+    text: 'Open a demo invitation or enter its code. Check the duck’s name and ID before requesting access.',
     links: [
-      ['Enter a code', '/app/add'],
+      ['Enter a code', '/app/add?demo=1'],
       ['Pairing guide', '/docs#pair'],
     ],
   },
   {
     title: 'I have a Microduck.',
-    text: 'Check the hardware target and setup guide before you build the app. Real robot movement is still disabled.',
+    text: 'Check compatibility and read the setup guide before pairing in the iOS or macOS app.',
     links: [
       ['Check compatibility', '#compatibility'],
       ['Setup guide', '/docs#install'],
@@ -188,11 +188,11 @@ export const guides = [
     'pair',
     'Pair one duck',
     [
-      'On a managing terminal, open the duck, then Device settings → Connect another device. Share the link privately or use its eight-digit code. Both expire after five minutes and share one redemption.',
-      'As a guest, open the private link or enter the code in Add a duck. Check the duck’s name and short ID, then request access. Wait for approval.',
-      'Match the guest’s terminal ID before approval. A guest can view a real duck until you revoke access. Only the demo allows guests to request control.',
-      'Removing a duck clears this terminal’s access. A manager can revoke one guest without affecting the others. If the manager is lost, use SSH recovery on the local network. Uninstalling the service disconnects all terminals.',
-      'To practise, create an invite in the demo console and open its link in a private window. Use demo codes only in the demo console. The regular Add a duck page is for real invitations.',
+      'Connect both devices and the duck to the same local network. In Device settings on a paired iPhone or Mac, generate a pairing code. It works once for five minutes.',
+      'In the other app, choose Add a duck → Pair with a code. Match the short ID and certificate fingerprint, then enter the eight-digit code.',
+      'Only share a code with someone you trust. Either paired device can take control on site, pair more devices or revoke another pairing.',
+      'Removing a duck clears access on this device. Revoke a lost device from another paired device. Uninstalling Bridge disconnects all terminals.',
+      'To practise, create an invite in the demo console and open its link in a private window. Invitations work only in the simulation.',
     ],
   ],
   [
@@ -201,7 +201,7 @@ export const guides = [
     [
       'On V377 with Bridge 0.3.0 or later, open Control to start or close the camera preview. The 3D model follows measured joint angles and body tilt. Check Health for missing angles, servo voltage, control frequency and separate ZERO and servo temperatures.',
       'Practise with both sticks in the demo. Use Y to switch between driving and head control. Choose Stop & hand over to let a guest drive a simulated duck.',
-      'Hardware starts in view-only mode. Only the operator beside a supported duck can approve each control session on its enrolled Mac over authenticated LAN. A disconnect or a change of duck requires new approval.',
+      'Hardware starts in view-only mode. Confirm each session beside the duck on a paired Mac or iPhone over authenticated LAN. Disconnecting or switching ducks ends authorization.',
       'STOP releases Farm input. Verify that the duck has stopped in person and keep an independent emergency stop available. Support the duck before using Select or Play dead. Torque can switch off even if Play dead is interrupted.',
     ],
   ],
@@ -219,7 +219,7 @@ export const guides = [
     'network',
     'Network and video',
     [
-      'An authorized native build tries the authenticated local path first. An existing local credential can work without external internet. New web sessions and first-time pairing need connectivity. A guest network can isolate devices even when Wi-Fi names match.',
+      'Pair directly on a local network that allows devices to reach each other. Guest networks may isolate devices on the same Wi-Fi. Remote viewing requires internet access.',
       'The duck needs power and a network connection. Pair your phone separately with each duck. A home computer can stay off by design. Remote driving on hardware is disabled pending field tests.',
       'For remote access the Bridge connects outbound. WebRTC tries a direct ICE path, then a relay when configured. Never forward SSH, port 8091 or raw control interfaces. A relay may incur bandwidth charges.',
       'Open the camera explicitly. Close preview to release your subscription. A behavior or another viewer may still use the camera. When safety feedback stalls, release control and investigate before resuming.',

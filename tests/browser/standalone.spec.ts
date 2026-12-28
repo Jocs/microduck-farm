@@ -82,7 +82,7 @@ if (stage === 'local')
       // Chromium tests a direct path. WebKit on virtual Macs may have no usable
       // host candidates, so exercise a real loopback TURN server on that engine.
       if (browserName === 'webkit') stopRelay = await loopbackTurn(page, 'worker')
-      await page.goto('/app/add')
+      await page.goto('/app/add?simulator=1')
       const { code } = await manager('issue')
       await dialog(page).getByRole('textbox', { name: 'Pairing code' }).fill(code)
       await click(page, 'Check invitation')

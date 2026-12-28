@@ -11,6 +11,7 @@
  <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
  <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
  <key>UILaunchScreen</key><dict/>
+ <key>NSFaceIDUsageDescription</key><string>Verify your identity before taking control of this Microduck.</string>
  <key>NSLocalNetworkUsageDescription</key><string>Find the robots you choose to install or manage on your network.</string>
  <key>NSBonjourServices</key><array><string>_duckfarm._tcp</string><string>_ssh._tcp</string></array>
  <key>UIFileSharingEnabled</key><true/>

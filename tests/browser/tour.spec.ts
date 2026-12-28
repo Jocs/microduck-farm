@@ -94,7 +94,7 @@ for (const [width, height] of [
         expect(Math.min(...inset)).toBeGreaterThan(5)
         await page.setViewportSize({ width, height })
       }
-      await expect(page.locator('#start a[href="/app/add"]')).toBeVisible()
+      await expect(page.locator('#start a[href="/app/add?demo=1"]')).toBeVisible()
       await expect(page.locator('#start .invite-tip')).toContainText('For a demo invite')
       await page.locator('#start a[href="#compatibility"]').click()
       await expect(page.locator('#compatibility h3')).toBeInViewport()
@@ -107,7 +107,7 @@ for (const [width, height] of [
       await expect(page.locator('#faq-9 p')).toBeInViewport()
       await capture('faq')
       await expect(page.locator('.sendoff a[href="/#demo"]')).toBeVisible()
-      await expect(page.locator('.sendoff a[href="/app/add"]')).toBeVisible()
+      await expect(page.locator('.sendoff a[href="/app/add?demo=1"]')).toBeVisible()
       await page.locator('#start a[href="/docs#install"]').click()
       await expect(page.locator('#install')).toBeInViewport()
       const sections = page.locator('.docs-body section')

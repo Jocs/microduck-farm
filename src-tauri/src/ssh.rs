@@ -159,7 +159,18 @@ fn script(op: &str, password: Option<&str>, operator: Option<&str>) -> Result<St
         return Err("Rebuild the Bridge package.".into());
     }
     Ok(TRANSFER
-        .replace("@PILOT@", operator.unwrap_or_default())
+        .replace(
+            "@PILOT@",
+            operator.unwrap_or(
+                if (cfg!(target_os = "ios") && matches!(op, "upgrade" | "repair"))
+                    || (cfg!(target_os = "macos") && op == "upgrade")
+                {
+                    "preserve"
+                } else {
+                    ""
+                },
+            ),
+        )
         .replace("@IMAGE@", image)
         .replace("@ARCHIVE@", archive)
         .replace("@SIZE@", &ARCHIVE.len().to_string())
@@ -355,6 +366,18 @@ impl Session {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn upgrading_without_a_new_key_keeps_the_existing_mac_enrollment() {
+        assert!(
+            script("upgrade", None, None)
+                .unwrap()
+                .contains("--pilot=preserve")
+        );
+        for op in ["install", "repair"] {
+            assert!(!script(op, None, None).unwrap().contains("--pilot=preserve"));
+        }
+    }
     #[test]
     fn bounded_inputs() {
         assert_eq!(parse("pi@192.168.2.4").unwrap().0, "pi");
@@ -456,12 +479,8 @@ mod integration {
             ("interrupt", "interrupted"),
         ] {
             let mut s = open(user).await.unwrap();
-            assert!(
-                s.run("install", |_| {})
-                    .await
-                    .unwrap_err()
-                    .contains(message)
-            );
+            let error = s.run("install", |_| {}).await.unwrap_err();
+            assert!(error.contains(message), "{user} fixture returned {error}");
         }
         let mut desktop = open("desktop").await.unwrap();
         assert_eq!(desktop.run("probe", |_| {}).await.unwrap()["active"], false);

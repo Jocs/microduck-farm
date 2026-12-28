@@ -58,7 +58,7 @@ export function controlAccess(farm: Farm) {
       reason:
         d.bridge === '0.1.0'
           ? 'Update Bridge to see HOME and walking policy on this duck.'
-          : 'Install Bridge 0.3.2 with on-site controls enabled for this Mac.',
+          : 'Install Bridge 0.4.6 with on-site controls enabled for this Mac.',
     }
   if (manager && info.onsiteMac && info.route !== 'Authenticated LAN')
     return {
@@ -70,27 +70,42 @@ export function controlAccess(farm: Farm) {
     return {
       action: 'upgradeDrive',
       reason:
-        'Bridge 0.2.0 limits walking and turning to 25%. Upgrade to 0.3.2 for full range and idle release.',
+        'Bridge 0.2.0 limits walking and turning to 25%. Upgrade to 0.4.6 for full range and idle release.',
     }
   if (manager && d.bridge === '0.2.1' && d.pilot?.enrolled !== false)
     return {
       action: info.onsiteMac && d.pilot?.enrolled ? 'upgradeDrive' : 'upgrade',
       reason: 'Upgrade Bridge for live joint feedback, 3D pose and head camera.',
     }
+  if (
+    manager &&
+    info.onsiteMac &&
+    ['0.4.1', '0.4.2', '0.4.3', '0.4.4', '0.4.5'].includes(d.bridge) &&
+    !d.owner &&
+    farm.localPilot()
+  )
+    return {
+      action: 'upgradeDrive',
+      reason: 'Upgrade to Bridge 0.4.6 to restrict control to the authenticated LAN.',
+    }
+  if (manager && info.onsiteMac && d.bridge === '0.4.0' && !d.owner && farm.localPilot())
+    return { action: 'upgradeDrive', reason: 'Upgrade to Bridge 0.4.6 for Mac and iPhone pairing.' }
+  if (manager && info.onsiteMac && d.bridge === '0.3.2' && !d.owner && farm.localPilot())
+    return { action: 'upgradeDrive', reason: 'Upgrade to Bridge 0.4.6 for independent iOS control.' }
   if ((d.bridge === '0.3.0' || d.bridge === '0.3.1') && !d.owner && farm.localPilot())
     return {
       action: 'upgradeDrive',
       reason:
         d.bridge === '0.3.0'
-          ? 'Upgrade to Bridge 0.3.2 to fix sit/stand and add left kicks.'
-          : 'Upgrade to Bridge 0.3.2 to see voltage and servo temperature when protection ends control.',
+          ? 'Upgrade to Bridge 0.4.6 to fix sit/stand and add left kicks.'
+          : 'Upgrade to Bridge 0.4.6 to see voltage and servo temperature when protection ends control.',
     }
   if (manager && info.onsiteMac && d.pilot?.enrolled === false)
     return {
       action: 'enroll',
       reason: 'This duck is paired. Enroll this Mac to request on-site control.',
     }
-  return { action: '', reason: 'On-site control requires a paired Mac on authenticated LAN.' }
+  return { action: '', reason: 'On-site control requires a paired Mac or iPhone on authenticated LAN.' }
 }
 
 export function ControlAccess({ farm, upgrade, actionsOnly }: AccessProps) {

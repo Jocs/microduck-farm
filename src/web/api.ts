@@ -78,11 +78,19 @@ export function url(path: string) {
 export function go(path: string) {
   location.href = url(path)
 }
+// Standalone WebRTC fixtures run only on the loopback preview Worker.
+export const standaloneSimulator = () =>
+  !isNative() &&
+  typeof location !== 'undefined' &&
+  ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) &&
+  location.pathname === '/app/add' &&
+  new URLSearchParams(location.search).get('simulator') === '1'
 export function getTicket() {
   if (typeof location === 'undefined') return
   const m = location.hash.match(/^#(ticket|sandbox)=([a-f0-9]{64})$/)
   if (!m) return
   history.replaceState(null, '', location.pathname + location.search)
-  return { demo: m[1] === 'sandbox', value: m[2] }
+  // Scrub retired hardware links without retaining or redeeming their secrets.
+  if (m[1] === 'sandbox') return { demo: true, value: m[2] }
 }
 export const incoming = getTicket()

@@ -196,6 +196,11 @@
   column-gap: 24px;
   margin-top: 6px;
 }
+/* A momentary loss of motion data must not shift the sections below it. */
+.desktop .motion-readback-note {
+  display: block;
+  min-height: 1lh;
+}
 .desktop .readout-panel .tof {
   max-width: 320px;
 }

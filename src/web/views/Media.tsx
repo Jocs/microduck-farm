@@ -201,8 +201,6 @@ function IncomingVideo({
           at = 0
         }
       }
-      // The Bridge re-packetizes the encoded feed. Its WebRTC captureTime
-      // describes the relay clock and cannot certify the sensor timestamp.
       info.videoAt = at
       info.frameReceived = now
       handle = v.requestVideoFrameCallback(frame)
@@ -314,6 +312,7 @@ export function CameraView({
       <div className="view-label">
         <Camera size={14} />{' '}
         {tr(simulated ? 'Pov · simulated' : d.simulated ? 'WebRTC · simulated' : 'Head camera')}
+        {open && !d.simulated && info.videoRoute && ' · ' + tr(info.videoRoute)}
       </div>
       {open && !failed && (
         <span className="video-rate">

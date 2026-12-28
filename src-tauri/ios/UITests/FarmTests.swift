@@ -10,6 +10,68 @@ final class FarmTests: XCTestCase {
         return web
     }
 
+    func testControlConfirmationPresenter() throws {
+        #if targetEnvironment(simulator)
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-control-dialog")
+        app.launch()
+        let prompt = app.alerts.firstMatch
+        XCTAssertTrue(prompt.waitForExistence(timeout: 12))
+        let title = "Take on-site control of Microduck #000000?"
+        XCTAssertTrue(prompt.staticTexts[title].exists)
+        XCTAssertTrue(prompt.buttons["Confirm control"].exists)
+        prompt.buttons["Cancel"].tap()
+        XCTAssertTrue(prompt.waitForNonExistence(timeout: 3))
+        #else
+        throw XCTSkip("Simulator only")
+        #endif
+    }
+
+    #if targetEnvironment(simulator)
+    private func verifySimulatorOwner(delayed: Bool) -> XCUIApplication {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["--preview-control-dialog", "--preview-face-id"]
+        if delayed { app.launchArguments.append("--delay-control-window") }
+        app.launch()
+        let system = XCUIApplication(bundleIdentifier: "com.apple.LocalAuthenticationUIService")
+        let field = system.secureTextFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        field.typeText("simulator\n")
+        return app
+    }
+
+    func testSimulatorOwnerTransition() {
+        let app = verifySimulatorOwner(delayed: false)
+        let prompt = app.alerts.firstMatch
+        XCTAssertTrue(prompt.waitForExistence(timeout: 15))
+        XCTAssertTrue(prompt.buttons["Confirm control"].exists)
+        prompt.buttons["Cancel"].tap()
+    }
+
+    func testSimulatorDelayedWindow() {
+        let app = verifySimulatorOwner(delayed: true)
+        let prompt = app.alerts.firstMatch
+        XCTAssertFalse(prompt.waitForExistence(timeout: 1.5))
+        XCTAssertTrue(prompt.waitForExistence(timeout: 6))
+        XCTAssertTrue(prompt.buttons["Confirm control"].exists)
+        prompt.buttons["Cancel"].tap()
+    }
+
+    func testSimulatorOwnerBackground() {
+        let app = verifySimulatorOwner(delayed: true)
+        XCUIDevice.shared.press(.home)
+        expectation(for: NSPredicate { _, _ in
+            app.state == .runningBackground || app.state == .runningBackgroundSuspended
+        }, evaluatedWith: app)
+        waitForExpectations(timeout: 5)
+        app.activate()
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 6))
+        XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 4))
+    }
+    #endif
+
     func testGuideLeavesConsole() {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
@@ -121,10 +183,9 @@ final class FarmTests: XCTestCase {
         }
         tap("Add duck")
         XCTAssertTrue(web.buttons["Connect nearby Local network · SSH"].waitForExistence(timeout: 8))
-        tap("Use an invitation Invitation link or eight-digit code")
-        XCTAssertTrue(web.buttons["Cancel"].waitForExistence(timeout: 8))
-        capture("Invitation")
-        tap("Cancel")
+        XCTAssertFalse(web.buttons["Open a view-only link"].exists)
+        XCTAssertTrue(web.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Pair with a code")).firstMatch.exists)
+        capture("Pairing")
         tap("Connect nearby Local network · SSH")
         let find = web.buttons["Find nearby ducks"]
         let identify = web.buttons["Check identity"]

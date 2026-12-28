@@ -67,7 +67,7 @@ function Compatibility() {
           </dt>
           <dd>
             {tr(
-              'You can build from source locally. Public installers aren’t available yet. First setup requires a native app. Use the web to accept invitations and visit paired ducks.',
+              'You can build from source locally. Public installers aren’t available yet. Use the native app for hardware pairing and the browser for demo invitations.',
             )}
           </dd>
         </div>
@@ -118,7 +118,7 @@ export function Start() {
         <p className="invite-tip">
           <MailOpen size={18} />
           {tr(
-            'For a demo invite, open the private link in a separate browser or private window. Enter only real duck codes on the regular Add a duck page.',
+            'For a demo invite, open the link in a private window. Enter hardware pairing codes in the iOS or macOS app on the same Wi-Fi.',
           )}
         </p>
         <Compatibility />

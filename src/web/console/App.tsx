@@ -1,6 +1,3 @@
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
-import { Label } from '@/components/ui/Label'
 import {
   ArrowUpRight,
   BookOpen,
@@ -28,8 +25,21 @@ import {
   Zap,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+import { Label } from '@/components/ui/Label'
 import { type Skin, shortId } from '../../core/protocol'
-import { go, incoming, isDesktop, isIOS, isMacWindow, isNative, route, url } from '../api'
+import {
+  go,
+  incoming,
+  isDesktop,
+  isIOS,
+  isMacWindow,
+  isNative,
+  route,
+  standaloneSimulator,
+  url,
+} from '../api'
 import { Farm, useFarm } from '../farm'
 import { LanguagePicker, useLanguage, useTranslation } from '../i18n'
 import { Brand, Dialog, Feedback, Portrait, Stop } from '../ui'
@@ -43,22 +53,23 @@ import {
   Relax,
   useScore,
 } from './Activities'
-import { DocsLink } from './DocsLink'
 import { Cockpit, type Switch } from './Cockpit'
-import { controller, Diagnostic, Health, Logs, Readings, voltage } from './Health'
-import { Devices, PairIn, StorageRetry } from './Pair'
-import { IOSNavigation } from './ios/navigation'
-import { pilotLock, stopWarning, supplyReadings } from './supply'
 import {
   DesktopHeading,
+  type DesktopPage,
   DesktopSidebar,
   desktopLink,
   desktopPage,
   FarmOverview,
-  tabs,
-  type DesktopPage,
   type Tab,
+  tabs,
 } from './Desktop'
+import { DevicePair } from './DevicePair'
+import { DocsLink } from './DocsLink'
+import { controller, Diagnostic, Health, Logs, Readings, voltage } from './Health'
+import { IOSNavigation } from './ios/navigation'
+import { Devices, PairIn, StorageRetry } from './Pair'
+import { pilotLock, stopWarning, supplyReadings } from './supply'
 import './console.css'
 import './desktop.css'
 
@@ -82,11 +93,7 @@ function Empty({ add, install, desktop }: { add: () => void; install: () => void
       <section className="welcome">
         <div>
           <h2>{tr('Meet your first duck.')}</h2>
-          <p>
-            {tr(
-              'Have an invitation? Add one duck using a private link or an eight-digit code from its manager.',
-            )}
-          </p>
+          <p>{tr('Pair your Mac or iPhone with an eight-digit code on the same local network.')}</p>
           <div className="row">
             <Button variant="primary" onClick={add}>
               <Plus />
@@ -277,27 +284,30 @@ function Add({
   initialInvitation: string
   close: () => void
   install: () => void
-  done: () => void
+  done: (paired?: boolean) => void
   demoInvite?: () => void
 }) {
   const tr = useTranslation()
   const ios = isIOS()
-  const direct = route().startsWith('/app/add')
+  const apple = !farm.demo && (ios || isMacWindow())
+  const direct = farm.demo && route().startsWith('/app/add')
   const invitation = direct ? initialInvitation : ''
   const [path, set] = useState(
-    ios ? (direct ? 'code' : 'pick') : farm.demo && !invitation ? 'pick' : 'code',
+    (direct && (ios || invitation)) || (!farm.demo && standaloneSimulator()) ? 'code' : 'pick',
   )
   const [skin, color] = useState<Skin>('pip'),
     [name, rename] = useState('')
   return (
     <Dialog title={tr(farm.demo ? 'Add a simulated duck' : 'Add a duck')} close={close}>
-      {path === 'pick' && !farm.demo ? (
+      {path === 'pair' && apple ? (
+        <DevicePair farm={farm} done={() => done(true)} back={() => set('pick')} />
+      ) : apple ? (
         <>
-          <button className="option" onClick={() => set('code')}>
-            <Link />
+          <button className="option" onClick={() => set('pair')}>
+            <Gamepad2 />
             <span>
-              <b>{tr('Use an invitation')}</b>
-              <small>{tr('Invitation link or eight-digit code')}</small>
+              <b>{tr('Pair with a code')}</b>
+              <small>{tr('Control this duck independently after pairing.')}</small>
             </span>
             <ChevronRight />
           </button>
@@ -309,10 +319,18 @@ function Add({
             </span>
             <ChevronRight />
           </button>
-          <Button variant="link" onClick={demoInvite}>
-            {tr('Use a demo code')}
-          </Button>
+          {ios ? (
+            <Button variant="link" onClick={demoInvite}>
+              {tr('Use a demo code')}
+            </Button>
+          ) : (
+            <Button variant="link" asChild>
+              <a href={url('/app/add?demo=1')}>{tr('Use a demo code')}</a>
+            </Button>
+          )}
         </>
+      ) : !farm.demo && !standaloneSimulator() ? (
+        <p>{tr('Pair your Mac or iPhone with an eight-digit code on the same local network.')}</p>
       ) : path === 'pick' ? (
         <>
           <button className="option" onClick={() => set('create')}>
@@ -378,7 +396,7 @@ function Add({
           done={done}
         />
       )}
-      {!ios && !farm.demo && (
+      {!apple && !farm.demo && !standaloneSimulator() && (
         <div className="add-footer">
           <button className="option" onClick={install}>
             <Cpu />
@@ -409,7 +427,7 @@ function DeviceSettings({ farm, panel, desktop }: { farm: Farm; panel: Switch; d
     d?.simulated
       ? 'Simulation only. No real movement.'
       : farm.localPilot()
-        ? 'On-site Mac only · authorize each session'
+        ? 'On-site only · authorize each session'
         : 'Hardware · read only',
   )
   return (
@@ -522,7 +540,14 @@ function DeviceSettings({ farm, panel, desktop }: { farm: Farm; panel: Switch; d
                 entries={[
                   ['Status', farm.info().state],
                   ['Last seen', p.lastSeen > 0 ? new Date(p.lastSeen).toLocaleString(language) : '—'],
-                  ['This terminal', p.level === 'guest' ? 'Guest' : 'Manager'],
+                  [
+                    'This terminal',
+                    p.level === 'guest'
+                      ? 'Guest'
+                      : p.level === 'operator'
+                        ? 'Paired controller'
+                        : 'Manager',
+                  ],
                   ['Path', farm.info().route],
                 ]}
               />
@@ -723,12 +748,12 @@ function Console({
       setDrawer(true)
     }
   }
-  const finishAdd = () => {
+  const finishAdd = (paired = false) => {
     returnToDrawer.current = false
     open('')
     const stayOnFarm = overview && !route().startsWith('/app/add')
-    change(stayOnFarm ? 'My farm' : farm.demo ? 'Control' : 'Health')
-    if (stayOnFarm)
+    change(paired ? 'Control' : stayOnFarm ? 'My farm' : farm.demo ? 'Control' : 'Health')
+    if (stayOnFarm && !paired)
       requestAnimationFrame(() => {
         document.querySelector('.farm-row.selected')?.scrollIntoView({ block: 'nearest' })
       })
@@ -1205,12 +1230,12 @@ function initialState(link?: typeof incoming) {
   const q = new URLSearchParams(params || location.search)
   const add = path === '/app/add'
   const demo = path === '/app/demo' || (add && !!(link?.demo || q.get('demo') === '1'))
-  const initialInvitation = add && link?.demo === demo ? link.value : ''
+  const initialInvitation = add && demo && link?.demo ? link.value : ''
   const farm = new Farm(demo, false, add)
   const selected = path.match(/^\/app\/ducks\/([^/]+)$/)?.[1]
   if (selected) {
     if (farm.profiles.some((p) => p.id === selected)) farm.current = selected
-    else farm.alert = 'This duck is not paired here. Request a fresh invitation.'
+    else farm.alert = 'This duck is not paired here.'
   }
   const panel = q.get('panel')
   const mission =

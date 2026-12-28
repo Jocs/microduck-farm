@@ -71,8 +71,20 @@ const actions = {
   ],
 } as const
 type Op = keyof typeof actions
-const enrollmentTarget = '0.3.2'
-const upgradeVersions = ['0.2.0', '0.2.1', '0.3.0', '0.3.1']
+const enrollmentTarget = '0.4.6'
+const upgradeVersions = [
+  '0.2.0',
+  '0.2.1',
+  '0.3.0',
+  '0.3.1',
+  '0.3.2',
+  '0.4.0',
+  '0.4.1',
+  '0.4.2',
+  '0.4.3',
+  '0.4.4',
+  '0.4.5',
+]
 const stages: Record<string, string> = {
   upload: 'Transferring the package',
   checking: 'Checking the archive and executable',
@@ -615,9 +627,11 @@ export default function Install({
           <p className="callout">
             <ShieldCheck />
             {tr(
-              probe.macPilotAvailable
-                ? 'Local control is optional. No firmware update or changes to calibration, models or the original console.'
-                : 'Version unverified. Read-only access only. No firmware update or changes to calibration, models or the original console.',
+              enrollment && enrollOp === 'repair' && !enrollmentBlocked && !block
+                ? 'Preflight passed. This Mac is not enrolled yet. Continue and confirm to save the enrollment.'
+                : probe.macPilotAvailable
+                  ? 'Local control is optional. No firmware update or changes to calibration, models or the original console.'
+                  : 'Version unverified. Read-only access only. No firmware update or changes to calibration, models or the original console.',
             )}
           </p>
           {probe.diagnostic && (
@@ -667,7 +681,11 @@ export default function Install({
                 disabled={!!block || busy}
                 onClick={() => chooseOp(v as Op)}
               >
-                {tr(enrollment && enrollOp !== 'upgrade' ? 'Review enrollment' : actions[v as Op][0])}
+                {tr(
+                  enrollment && enrollOp !== 'upgrade'
+                    ? 'Continue to enrollment confirmation'
+                    : actions[v as Op][0],
+                )}
               </Button>
             ))}
           </div>
@@ -718,9 +736,11 @@ export default function Install({
                 </Label>
                 <small>
                   {tr(
-                    probe.macPilotAvailable
-                      ? 'Registers this Mac for the new Bridge. Each session needs your approval. Leave unchecked to install a read-only version.'
-                      : 'Mac enrollment unavailable. Check the app and firmware readings, then run preflight again.',
+                    op === 'upgrade'
+                      ? 'Upgrading keeps the existing Mac enrollment. Check to register this Mac instead. Each session needs your approval.'
+                      : probe.macPilotAvailable
+                        ? 'Registers this Mac for the new Bridge. Each session needs your approval. Leave unchecked to install a read-only version.'
+                        : 'Mac enrollment unavailable. Check the app and firmware readings, then run preflight again.',
                   )}
                 </small>
               </div>

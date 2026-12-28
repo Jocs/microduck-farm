@@ -3,7 +3,7 @@ import './onsite.css'
 import { ClipboardCopy, Clock3, ExternalLink, Gamepad2, Keyboard, RefreshCw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { type Duck, type MotionReport, readMotion } from '../../core/protocol'
-import { isMacWindow, native } from '../api'
+import { isIOS, isMacWindow, native } from '../api'
 import type { Farm } from '../farm'
 import { useTranslation } from '../i18n'
 import type { Translate } from '../locale'
@@ -40,8 +40,7 @@ export function useWebpadPreparation(farm: Farm, report: MotionReport | null, ac
   const eligible = !!(
     active &&
     session &&
-    isMacWindow() &&
-    info.consoleUrl &&
+    ((isMacWindow() && info.consoleUrl) || (isIOS() && info.iosPilot && d.pilot?.ios)) &&
     !farm.blocked.size &&
     needsWebpad(d, report)
   )
@@ -114,7 +113,23 @@ export function pilotBlockText(d: Duck, m: MotionReport | null, tr: Translate) {
   const block = d.pilot?.blocked
   if (!m) return tr(block || 'Waiting for feedback')
   const reasons: string[] = []
-  if (block === supplyWarning && ['0.2.0', '0.2.1', '0.3.0', '0.3.1', '0.3.2'].includes(d.bridge)) {
+  if (
+    block === supplyWarning &&
+    [
+      '0.2.0',
+      '0.2.1',
+      '0.3.0',
+      '0.3.1',
+      '0.3.2',
+      '0.4.0',
+      '0.4.1',
+      '0.4.2',
+      '0.4.3',
+      '0.4.4',
+      '0.4.5',
+      '0.4.6',
+    ].includes(d.bridge)
+  ) {
     const { volts, hottest } = d
     if (volts == null || !Number.isFinite(volts)) reasons.push(tr('Voltage reading unavailable.'))
     else if (volts < 7 || volts > 8.5)
@@ -253,7 +268,9 @@ export function OnsitePad({
             ? 'Take control to confirm on this Mac. No new password needed.'
             : m.policyEnabled
               ? 'Walking is already enabled. After approval, use the sticks without pressing Start.'
-              : 'Approve this duck on the paired Mac.'
+              : isIOS()
+                ? 'Confirm on this iOS device.'
+                : 'Confirm control on this device.'
           : wait
             ? 'Waiting for original console feedback.'
             : !m.homed
@@ -303,7 +320,7 @@ export function OnsitePad({
             {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
           </span>
         ) : (
-          <span>{tr('On-site · Mac')}</span>
+          <span>{tr(isIOS() ? 'On-site · iOS' : 'On-site · Mac')}</span>
         )}
       </div>
       <div
@@ -331,6 +348,11 @@ export function OnsitePad({
             tr(hint)
           ))}
       </div>
+      {retry && isIOS() && (
+        <button type="button" className="pilot-key" onClick={retry}>
+          {tr('Retry')}
+        </button>
+      )}
       {retry && consoleUrl && (
         <ConsoleAddress key={consoleUrl} farm={farm} url={consoleUrl} retry={retry} />
       )}

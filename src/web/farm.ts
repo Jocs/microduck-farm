@@ -21,6 +21,7 @@ import {
   isStorageDenied,
   native,
   retryStorage,
+  standaloneSimulator,
   type Ticket,
   unit,
 } from './api'
@@ -147,9 +148,16 @@ export class Farm {
       isNative() &&
       d?.simulated === false &&
       d.pilot?.enrolled === true &&
-      this.info(id).onsiteMac === true &&
       this.info(id).route === 'Authenticated LAN' &&
-      this.profiles.some((p) => p.id === id && p.level === 'native' && p.link === 'bridge')
+      this.profiles.some(
+        (p) =>
+          p.id === id &&
+          p.link === 'bridge' &&
+          (isIOS()
+            ? this.info(id).iosPilot === true && d.pilot?.ios === true && d.pilot.leftKick === true
+            : this.info(id).onsiteMac === true &&
+              (p.level === 'native' || (p.level === 'operator' && d.pilot?.paired === true))),
+      )
     )
   }
   canConfirmStop() {
@@ -179,6 +187,32 @@ export class Farm {
       // An old prompt cannot invalidate a replacement LAN connection.
       if (!this.stopped && this.sessions.get(id) === session) this.connections.get(id)?.retry()
     }
+  }
+  // The idle Bridge polls every 650 ms. Leave at least half of the one-second
+  // sample lifetime for its independent pad checks. Never retry a claim.
+  private freshForClaim() {
+    const duck = this.duck
+    if (!duck) return false
+    const age = this.age()
+    const motion = readMotion(duck, age)
+    return !!motion && age + motion.sourceAgeMs <= 500
+  }
+  private waitForClaimSample(signal: AbortSignal, ready: () => boolean) {
+    return new Promise<boolean>((resolve) => {
+      const finish = (fresh: boolean) => {
+        unsubscribe()
+        clearTimeout(timer)
+        signal.removeEventListener('abort', cancel)
+        resolve(fresh)
+      }
+      const cancel = () => finish(false)
+      const unsubscribe = this.subscribe(() => {
+        if (!ready()) cancel()
+        else if (this.freshForClaim()) finish(true)
+      })
+      const timer = window.setTimeout(cancel, 1000)
+      signal.addEventListener('abort', cancel, { once: true })
+    })
   }
   async authorizePilot(signal: AbortSignal, quick = false) {
     const id = this.current,
@@ -215,10 +249,21 @@ export class Farm {
         generation,
         options: { originalDrive, gamepad, leftKick, quick },
       })
-      if (!ready()) {
+      const fresh = ready() && (this.freshForClaim() || (await this.waitForClaimSample(signal, ready)))
+      if (!fresh || !ready() || !this.freshForClaim()) {
         // A permit may have arrived after cancellation or a telemetry change.
+        const waiting =
+          !signal.aborted &&
+          this.current === id &&
+          this.sid === session &&
+          this.duck?.gen === generation &&
+          !this.duck.pilot?.blocked &&
+          !this.freshForClaim()
         await this.lockPilot(id, session)
-        throw new Error('Mac authorization cancelled or expired.')
+        if (waiting) throw new Error('No recent motion sample. Control was not requested.')
+        throw new Error(
+          isIOS() ? 'iOS authorization cancelled or expired.' : 'Mac authorization cancelled or expired.',
+        )
       }
       const value = leftKick ? 'gamepad-v377-lb' : gamepad ? 'gamepad-v377' : 'kissqy-v377'
       return await this.send('claim', originalDrive ? { confirm: true, value } : { confirm: true }, id)
@@ -303,6 +348,7 @@ export class Farm {
     window.addEventListener('farm-suspend', this.onPause)
     window.addEventListener('farm-resume', this.onResume)
     if (isIOS()) {
+      window.addEventListener('farm-path-change', this.pathChanged)
       window.addEventListener('pointerdown', this.checkForeground, true)
       window.addEventListener('keydown', this.checkForeground, true)
     }
@@ -381,9 +427,14 @@ export class Farm {
       this.checkCamera(id, d)
     }
   }
+  private pathChanged = () => {
+    if (this.demo || this.stopped) return
+    this.suspend()
+    this.reconnect()
+  }
   private reconnect = () => {
+    for (const c of this.connections.values()) c.restart()
     this.visibility()
-    for (const c of this.connections.values()) c.retry()
   }
   private ending(id: string, d: Duck) {
     const pending = this.endings.get(id)
@@ -718,7 +769,8 @@ export class Farm {
     if (id === this.current || !this.profiles.some((p) => p.id === id)) return
     const source = this.current
     this.camera(false, source)
-    const clearVerification = this.localPilot(source) ? this.lockPilot(source, this.sid) : null
+    const session = this.sid
+    const clearVerification = this.localPilot(source) ? this.lockPilot(source, session) : null
     await this.release(source)
     await clearVerification
     // The farm may close or the target may be revoked while releasing.
@@ -730,7 +782,7 @@ export class Farm {
   }
   async offer() {
     const p = this.selected
-    if (!p || p.level === 'guest') throw new Error('Needs management permission.')
+    if (!this.demo || !p || p.level !== 'owner') throw new Error('Needs management permission.')
     if (this.chorusTargets.includes(p.id) || this.endingChorus)
       throw new Error('End the chorus before pairing.')
     if (p.link === 'local') {
@@ -767,8 +819,8 @@ export class Farm {
     if (!existing) {
       this.profiles = [...this.profiles, p]
       this.connect(p)
-    } else if (p.level === 'native') {
-      existing.level = 'native'
+    } else if (p.level === 'native' || p.level === 'operator') {
+      if (existing.level !== 'native') existing.level = p.level
       existing.name = p.name
       const connection = this.connections.get(p.id)
       if (connection && !connection.info.storagePaused) connection.retry()
@@ -782,13 +834,14 @@ export class Farm {
     this.emit()
     return this.select(p.id)
   }
-  addGrant(r: Invitation) {
+  addDemoGrant(r: Invitation) {
+    if (!this.demo && !standaloneSimulator()) throw new Error('Invalid invitation')
     return this.add({
       id: r.id,
       skin: r.skin,
       name: r.name,
       lastSeen: 0,
-      level: r.manager ? (this.demo ? 'owner' : 'native') : 'guest',
+      level: this.demo && r.manager ? 'owner' : 'guest',
       link: this.demo ? 'sandbox' : 'bridge',
     })
   }
@@ -944,14 +997,14 @@ export class Farm {
     }
   }
   retry() {
-    this.connections.get(this.current)?.retry()
+    this.connections.get(this.current)?.restart()
   }
   retryLocal() {
     const profile = this.selected
     if (
       !this.demo &&
       isNative() &&
-      profile?.level === 'native' &&
+      (profile?.level === 'native' || profile?.level === 'operator') &&
       profile.link === 'bridge' &&
       !this.duck?.owner &&
       !this.blocked.size &&
@@ -968,6 +1021,7 @@ export class Farm {
     window.removeEventListener('pagehide', this.suspend)
     window.removeEventListener('farm-suspend', this.onPause)
     window.removeEventListener('farm-resume', this.onResume)
+    window.removeEventListener('farm-path-change', this.pathChanged)
     window.removeEventListener('pointerdown', this.checkForeground, true)
     window.removeEventListener('keydown', this.checkForeground, true)
     window.removeEventListener('offline', this.suspend)

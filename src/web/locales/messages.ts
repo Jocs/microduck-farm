@@ -159,23 +159,22 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '在瀏覽器裡認識 Pip 和 Echo，無需註冊，也不用準備 Microduck。',
   ],
   'I have an invite.': ['朋友邀请了我', '朋友邀請了我'],
-  'Open the private link or enter your code. Check the duck’s name and ID, then request access.': [
-    '打开私人邀请链接或输入配对码。核对鸭子的名字和 ID，再申请访问。',
-    '開啟私人邀請連結或輸入配對碼。核對鴨子的名字和 ID，再申請存取。',
+  'Open a demo invitation or enter its code. Check the duck’s name and ID before requesting access.': [
+    '打开模拟邀请链接或输入模拟邀请码，核对鸭子的名字和 ID 后再申请访问。',
+    '開啟模擬邀請連結或輸入模擬邀請碼，核對鴨子的名稱和 ID 後再申請存取。',
   ],
   'Enter a code': ['输入配对码', '輸入配對碼'],
   'Pairing guide': ['配对指南', '配對指南'],
   'I have a Microduck.': ['我有自己的 Microduck', '我有自己的 Microduck'],
-  'Check the hardware target and setup guide before you build the app. Real robot movement is still disabled.':
-    [
-      '构建应用前，先确认目标硬件并阅读接入指南。目前仍未开放实机运动。',
-      '建置應用程式前，先確認目標硬體並閱讀接入指南。目前仍未開放實機運動。',
-    ],
+  'Check compatibility and read the setup guide before pairing in the iOS or macOS app.': [
+    '先检查硬件兼容性并阅读接入指南，再用 iOS 或 macOS 客户端配对。',
+    '先檢查硬體相容性並閱讀設定指南，再用 iOS 或 macOS 用戶端配對。',
+  ],
   'Check compatibility': ['查看兼容性', '檢視相容性'],
-  'For a demo invite, open the private link in a separate browser or private window. Enter only real duck codes on the regular Add a duck page.':
+  'For a demo invite, open the link in a private window. Enter hardware pairing codes in the iOS or macOS app on the same Wi-Fi.':
     [
-      '收到模拟邀请，请在其他浏览器或隐私窗口打开邀请链接。普通添加页只接受实机配对码。',
-      '收到模擬邀請，請在其他瀏覽器或私密視窗開啟邀請連結。一般新增頁面只接受實機配對碼。',
+      '模拟邀请链接可在隐私窗口打开。真机配对码请在同一 Wi-Fi 下的 iOS 或 macOS 客户端输入。',
+      '模擬邀請連結可在私密視窗開啟。實機配對碼請在同一 Wi-Fi 下的 iOS 或 macOS 用戶端輸入。',
     ],
   'Compatibility & availability': ['兼容性与可用性', '相容性與可用性'],
   'Available now': ['现在可以体验', '現在可以體驗'],
@@ -190,10 +189,10 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
       '首個驗證目標是已校正的 kissqy R3，配備 Radxa ZERO 3W、15 個飛特 HD1910 伺服馬達、普通腳掌，執行 V377 與 control.141。其他硬體和 Pollen Robotics 原廠機型尚未確認相容。',
     ],
   'Desktop & mobile': ['桌面端与手机端', '桌面版與手機版'],
-  'You can build from source locally. Public installers aren’t available yet. First setup requires a native app. Use the web to accept invitations and visit paired ducks.':
+  'You can build from source locally. Public installers aren’t available yet. Use the native app for hardware pairing and the browser for demo invitations.':
     [
-      '目前可参考源码本地构建。正式安装包暂未开放下载。首次接入需要原生端，网页用于接受邀请和后续访问。',
-      '目前可從原始碼在本機建置。正式安裝套件暫未開放下載。首次接入需要原生應用程式，網頁用於接受邀請和後續存取。',
+      '目前可从源码本地构建，暂未提供公开安装包。真机配对请使用原生客户端，模拟邀请可在浏览器中打开。',
+      '目前可從原始碼在本機建置，暫未提供公開安裝套件。實機配對請使用原生用戶端，模擬邀請可在瀏覽器中開啟。',
     ],
   'Independent project': ['独立项目', '獨立專案'],
   'Microduck Farm is an independent community project.': [
@@ -300,20 +299,20 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
       '邀请链接和配对码五分钟内有效，共用一次兑换机会。收回控制权后，已批准的设备仍能访问。要结束共享，请在这里撤销该设备的访问权。',
       '邀請連結和配對碼五分鐘內有效，共用一次兌換機會。收回控制權後，已批准的裝置仍能存取。要結束分享，請在這裡撤銷該裝置的存取權。',
     ],
-  'As a guest, open the private link or enter the code in Add a duck. Check the duck’s name and short ID, then request access. Wait for approval.':
+  'In the other app, choose Add a duck → Pair with a code. Match the short ID and certificate fingerprint, then enter the eight-digit code.':
     [
-      '访客打开私人链接，或在「添加一只 Microduck」中输入配对码。核对鸭子的名称和短 ID，申请访问并等待批准。',
-      '訪客開啟私人連結，或在「新增一隻 Microduck」中輸入配對碼。核對鴨子的名稱和短 ID，申請存取並等待批准。',
+      '在另一台设备的客户端选择「添加鸭子 → 使用配对码」。核对短 ID 和证书指纹后，输入八位配对码。',
+      '在另一台裝置的用戶端選擇「新增鴨子 → 使用配對碼」。核對短 ID 和憑證指紋後，輸入八位配對碼。',
     ],
-  'Match the guest’s terminal ID before approval. A guest can view a real duck until you revoke access. Only the demo allows guests to request control.':
+  'Only share a code with someone you trust. Either paired device can take control on site, pair more devices or revoke another pairing.':
     [
-      '管理端核对访客的终端 ID 后再批准。实机访客只能查看，访问权持续到撤销为止。只有演示中的访客可以申请接手。',
-      '管理端核對訪客的終端 ID 後再批准。實機訪客只能檢視，存取權持續到撤銷為止。只有示範中的訪客可以申請接手。',
+      '只把配对码交给信任的人。配对后的设备可独立在现场接管、配对新设备或撤销其他配对。',
+      '只把配對碼交給信任的人。配對後的裝置可獨立在現場接管、配對新裝置或撤銷其他配對。',
     ],
-  'To practise, create an invite in the demo console and open its link in a private window. Use demo codes only in the demo console. The regular Add a duck page is for real invitations.':
+  'To practise, create an invite in the demo console and open its link in a private window. Invitations work only in the simulation.':
     [
-      '想先练习时，在演示控制台创建邀请，用隐私窗口打开链接。模拟配对码只在演示控制台中使用，普通添加页只接受实机邀请。',
-      '想先練習時，在演示控制台建立邀請，用私密視窗開啟連結。模擬配對碼只在演示控制台中使用，一般新增頁面只接受實機邀請。',
+      '练习时可在模拟控制台创建邀请，在隐私窗口打开链接。邀请仅用于模拟。',
+      '練習時可在模擬控制台建立邀請，在私密視窗開啟連結。邀請僅用於模擬。',
     ],
   'Practise with both sticks in the demo. Use Y to switch between driving and head control. Choose Stop & hand over to let a guest drive a simulated duck.':
     [
@@ -352,15 +351,15 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
       '可以從原始碼在本地構建原生應用進行測試。預覽版暫未提供已簽名的商店下載。安裝程式不會新增韌體、模型或校準檔案。',
     ],
   'Pair one duck': ['配对一只 Microduck', '配對一隻 Microduck'],
-  'On a managing terminal, open the duck, then Device settings → Connect another device. Share the link privately or use its eight-digit code. Both expire after five minutes and share one redemption.':
+  'Connect both devices and the duck to the same local network. In Device settings on a paired iPhone or Mac, generate a pairing code. It works once for five minutes.':
     [
-      '在管理终端上打开 Microduck，选择「设备设置」→「连接其他设备」。私下分享邀请链接或八位配对码。两者在五分钟后过期，且共用一次兑换机会。',
-      '在管理終端裝置上開啟 Microduck，選擇「裝置設定」→「連線其他裝置」。私下分享邀請連結或八位配對碼。兩者在五分鐘後過期，且共用一次兌換機會。',
+      '让两台设备和鸭子连入同一局域网。在已配对的 iPhone 或 Mac 上打开「设备设置」，生成配对码。配对码五分钟内有效，只能使用一次。',
+      '讓兩台裝置和鴨子連入同一區域網路。在已配對的 iPhone 或 Mac 上開啟「裝置設定」，產生配對碼。配對碼五分鐘內有效，只能使用一次。',
     ],
-  'Removing a duck clears this terminal’s access. A manager can revoke one guest without affecting the others. If the manager is lost, use SSH recovery on the local network. Uninstalling the service disconnects all terminals.':
+  'Removing a duck clears access on this device. Revoke a lost device from another paired device. Uninstalling Bridge disconnects all terminals.':
     [
-      '移除 Microduck 会清除本机访问权限。管理端可以单独撤销某位访客的权限。若管理端丢失，可在局域网内通过 SSH 恢复。卸载服务会断开所有终端。',
-      '移除 Microduck 會清除本機存取權限。管理端可以單獨撤銷某位訪客的權限。若管理端丟失，可在區域網內透過 SSH 恢復。解除安裝服務會斷開所有終端裝置。',
+      '移除鸭子会清除本机访问权限。设备遗失时，请从另一台已配对设备撤销其权限。卸载 Bridge 会断开所有终端。',
+      '移除鴨子會清除本機存取權限。裝置遺失時，請從另一台已配對裝置撤銷其權限。解除安裝 Bridge 會中斷所有終端。',
     ],
   'Control and stop': ['操控与停止', '操控與停止'],
   'On V377 with Bridge 0.3.0 or later, open Control to start or close the camera preview. The 3D model follows measured joint angles and body tilt. Check Health for missing angles, servo voltage, control frequency and separate ZERO and servo temperatures.':
@@ -368,10 +367,10 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
       'V377 搭配 Bridge 0.3.0 或更高版本时，在「控制」页打开或关闭摄像头预览。3D 模型跟随实测关节角度和机身倾角。「健康」页显示缺失的关节、舵机总线电压、控制频率、ZERO 温度和最高舵机温度。',
       'V377 搭配 Bridge 0.3.0 或更新版本時，在「控制」頁開啟或關閉攝影機預覽。3D 模型跟隨實測關節角度和機身傾角。「健康」頁顯示缺失的關節、伺服馬達匯流排電壓、控制頻率、ZERO 溫度和最高伺服馬達溫度。',
     ],
-  'Hardware starts in view-only mode. Only the operator beside a supported duck can approve each control session on its enrolled Mac over authenticated LAN. A disconnect or a change of duck requires new approval.':
+  'Hardware starts in view-only mode. Confirm each session beside the duck on a paired Mac or iPhone over authenticated LAN. Disconnecting or switching ducks ends authorization.':
     [
-      '实机默认只读。仅限现场操作者在已登记的 Mac 上，通过已认证的局域网为受支持的鸭子逐次授权。断线或切换鸭子后需重新授权。',
-      '實機預設唯讀。僅限現場操作者在已登記的 Mac 上，透過已驗證的區域網路為支援的鴨子逐次授權。斷線或切換鴨子後需重新授權。',
+      '实机默认只读。请在鸭子旁使用已配对的 Mac 或 iPhone，通过已认证的局域网逐次授权。断线或切换鸭子后需重新授权。',
+      '實機預設唯讀。請在鴨子旁使用已配對的 Mac 或 iPhone，透過已驗證的區域網路逐次授權。斷線或切換鴨子後需重新授權。',
     ],
   'STOP releases Farm input. Verify that the duck has stopped in person and keep an independent emergency stop available. Support the duck before using Select or Play dead. Torque can switch off even if Play dead is interrupted.':
     [
@@ -399,10 +398,10 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
       '在已驗證的 V377 運動模式下，先按 Start 回到 HOME，待就緒後再按 Start 啟用行走。雙擊 Y 切換探索。探索中首次按 Start 只會退出探索。請在實機上核對按鍵對映。',
     ],
   'Network and video': ['网络与视频', '網路與影像'],
-  'An authorized native build tries the authenticated local path first. An existing local credential can work without external internet. New web sessions and first-time pairing need connectivity. A guest network can isolate devices even when Wi-Fi names match.':
+  'Pair directly on a local network that allows devices to reach each other. Guest networks may isolate devices on the same Wi-Fi. Remote viewing requires internet access.':
     [
-      '已授权的原生应用优先尝试经过身份验证的本地连接。已有的本地凭据在外网断开时仍可能有效。新的网页会话和首次配对需要联网。即使 Wi-Fi 同名，访客网络也可能隔离设备。',
-      '已授權的原生應用優先嚐試經過身份驗證的本地連線。已有的本地憑據在外網斷開時仍可能有效。新的網頁會話和首次配對需要聯網。即使 Wi-Fi 同名，訪客網路也可能隔離裝置。',
+      '在设备能互访的局域网内直接配对。访客网络可能隔离同一 Wi-Fi 下的设备。远程查看需要互联网。',
+      '在裝置能互訪的區域網路內直接配對。訪客網路可能隔離同一 Wi-Fi 下的裝置。遠端檢視需要網際網路。',
     ],
   'For remote access the Bridge connects outbound. WebRTC tries a direct ICE path, then a relay when configured. Never forward SSH, port 8091 or raw control interfaces. A relay may incur bandwidth charges.':
     [
@@ -679,12 +678,10 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Add duck': ['添加鸭子', '新增鴨子'],
   'Add simulated duck': ['添加模拟鸭', '新增模擬鴨'],
   'Add your first duck': ['添加你的第一只鸭子', '新增你的第一隻鴨子'],
-  'Use an invitation link, an eight-digit code or your local network.': [
-    '使用邀请链接、8 位配对码，或在本地网络连接附近的鸭子。',
-    '使用邀請連結、8 位配對碼，或在區域網路連接附近的鴨子。',
+  'Pair your Mac or iPhone with an eight-digit code on the same local network.': [
+    '在同一局域网内，用 8 位配对码配对 Mac 或 iPhone。',
+    '在同一區域網路內，用 8 位配對碼配對 Mac 或 iPhone。',
   ],
-  'Use an invitation': ['使用邀请', '使用邀請'],
-  'Invitation link or eight-digit code': ['邀请链接或 8 位配对码', '邀請連結或 8 位配對碼'],
   'Try simulation': ['体验模拟控制', '體驗模擬控制'],
   'Simulated farm': ['模拟农场', '模擬農場'],
   Simulator: ['模拟控制', '模擬控制'],
@@ -727,10 +724,6 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Hardware & versions': ['硬件与版本', '硬體與版本'],
   'Pairing & access': ['配对与访问', '配對與存取'],
   'Device management': ['设备管理', '裝置管理'],
-  'Guests can view this duck. Only its manager can invite another terminal.': [
-    '访客可以查看这只鸭子。只有管理端能邀请其他终端。',
-    '訪客可以檢視這隻鴨子。只有管理端能邀請其他終端。',
-  ],
   'Open App settings in the sidebar to change the language or read the privacy guide.': [
     '打开侧栏底部的「应用设置」可更改语言、查看隐私说明。',
     '打開側邊欄下方的「應用程式設定」可更改語言、查看隱私說明。',
@@ -752,10 +745,6 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   Level: ['级别', '等級'],
   Event: ['事件', '事件'],
   'Meet your first duck.': ['认识你的第一只 Microduck。', '認識你的第一隻 Microduck。'],
-  'Have an invitation? Add one duck using a private link or an eight-digit code from its manager.': [
-    '收到邀请了？用管理端提供的私密链接或八位配对码，就可以添加一只 Microduck。',
-    '收到邀請了？用管理端提供的私密連結或八位配對碼，就可以新增一隻 Microduck。',
-  ],
   'Add a duck': ['添加 Microduck', '新增 Microduck'],
   'Try the demo': ['体验演示', '體驗演示'],
   'No account needed. Your list stays on this device.': [
@@ -882,7 +871,7 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Enroll this Mac': ['登记这台 Mac', '登記這台 Mac'],
   'Confirm Mac enrollment': ['确认登记这台 Mac', '確認登記這台 Mac'],
   'Check Mac enrollment': ['核对登记状态', '核對登記狀態'],
-  'Review enrollment': ['核对登记信息', '核對登記資訊'],
+  'Continue to enrollment confirmation': ['下一步，确认登记', '下一步，確認登記'],
   'Restart enrollment': ['重新开始登记', '重新開始登記'],
   'SSH username': ['SSH 用户名', 'SSH 使用者名稱'],
   'Back to Control': ['返回控制页', '返回控制頁'],
@@ -925,6 +914,11 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '等待原配對裝置確認登記。請返回控制頁核對區域網路連線和模擬手把狀態。',
   ],
   'Enable on-site controls from this Mac': ['允许这台 Mac 申请现场操纵', '允許這台 Mac 申請現場操縱'],
+  'Upgrading keeps the existing Mac enrollment. Check to register this Mac instead. Each session needs your approval.':
+    [
+      '升级默认保留原 Mac 的登记。勾选后改为登记当前 Mac。每次接管仍需本人确认。',
+      '升級預設保留原 Mac 的登記。勾選後改為登記目前的 Mac。每次接管仍需本人確認。',
+    ],
   'Registers this Mac for the new Bridge. Each session needs your approval. Leave unchecked to install a read-only version.':
     [
       '新 Bridge 仅登记这台 Mac，每次接管都需要你本人确认。不勾选则安装只读版本。',
@@ -943,14 +937,11 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '请在这台 Mac 安装或修复 Bridge 时勾选现场操纵。',
     '請在這台 Mac 安裝或修復 Bridge 時勾選現場操縱。',
   ],
-  'Install Bridge 0.3.2 with on-site controls enabled for this Mac.': [
-    '要在本机操纵，请安装 Bridge 0.3.2 并勾选允许这台 Mac 申请现场操纵。',
-    '要在本機操縱，請安裝 Bridge 0.3.2 並勾選允許這台 Mac 申請現場操縱。',
+  'Install Bridge 0.4.6 with on-site controls enabled for this Mac.': [
+    '要在本机操纵，请安装 Bridge 0.4.6 并勾选允许这台 Mac 申请现场操纵。',
+    '要在本機操縱，請安裝 Bridge 0.4.6 並勾選允許這台 Mac 申請現場操縱。',
   ],
-  'Approve this duck on the paired Mac.': [
-    '请在已配对的 Mac 上授权接管这只鸭子。',
-    '請在已配對的 Mac 上授權接管這隻鴨子。',
-  ],
+  'Confirm control on this device.': ['请在本机确认接管这只鸭子。', '請在本機確認接管這隻鴨子。'],
   'Use the Control tab to authorize one session on this Mac.': [
     '在「控制」页授权本次现场操纵。',
     '在「控制」頁授權本次現場操縱。',
@@ -984,17 +975,17 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Session authorized': ['本次已授权', '本次已授權'],
   'Awaiting authorization': ['等待授权', '等候授權'],
   'Walking policy disabled': ['步行策略已关闭', '步行策略已關閉'],
-  'Bridge 0.2.0 limits walking and turning to 25%. Upgrade to 0.3.2 for full range and idle release.': [
-    'Bridge 0.2.0 只支持 25% 行程。升级至 0.3.2 后，行走和转向恢复原装全行程，空闲 2 分钟释放。',
-    'Bridge 0.2.0 只支援 25% 行程。升級至 0.3.2 後，行走和轉向恢復原裝全行程，閒置 2 分鐘釋放。',
+  'Bridge 0.2.0 limits walking and turning to 25%. Upgrade to 0.4.6 for full range and idle release.': [
+    'Bridge 0.2.0 只支持 25% 行程。升级至 0.4.6 后，行走和转向恢复原装全行程，空闲 2 分钟释放。',
+    'Bridge 0.2.0 只支援 25% 行程。升級至 0.4.6 後，行走和轉向恢復原裝全行程，閒置 2 分鐘釋放。',
   ],
-  'Upgrade to Bridge 0.3.2 to fix sit/stand and add left kicks.': [
-    '升级 Bridge 至 0.3.2 以修复起坐并支持左脚踢。',
-    '升級 Bridge 至 0.3.2 以修復起坐並支援左腳踢。',
+  'Upgrade to Bridge 0.4.6 to fix sit/stand and add left kicks.': [
+    '升级 Bridge 至 0.4.6 以修复起坐并支持左脚踢。',
+    '升級 Bridge 至 0.4.6 以修復起坐並支援左腳踢。',
   ],
-  'Upgrade to Bridge 0.3.2 to see voltage and servo temperature when protection ends control.': [
-    '升级 Bridge 至 0.3.2，查看触发保护时的电压和舵机温度。',
-    '升級 Bridge 至 0.3.2，查看觸發保護時的電壓和伺服馬達溫度。',
+  'Upgrade to Bridge 0.4.6 to see voltage and servo temperature when protection ends control.': [
+    '升级 Bridge 至 0.4.6，查看触发保护时的电压和舵机温度。',
+    '升級 Bridge 至 0.4.6，查看觸發保護時的電壓和伺服馬達溫度。',
   ],
   'Keep this pairing and restart Bridge for live joint feedback, camera preview and V377 controls. Walking and turning use the full range. Take control separately.':
     [
@@ -1097,9 +1088,33 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '当前中控或固件版本不支持现场操纵。',
     '目前中控或韌體版本不支援現場操縱。',
   ],
+  'No recent motion sample. Control was not requested.': [
+    '没有收到足够新的运动反馈，未申请接管。',
+    '沒有收到足夠新的運動回饋，未申請接管。',
+  ],
+  'Motion feedback is missing or incomplete. Check the original console.': [
+    '运动反馈缺失或不完整，请检查原装中控。',
+    '運動回饋缺失或不完整，請檢查原裝中控。',
+  ],
+  'The original console is outside motion control mode.': [
+    '原装中控未处于运动控制阶段。',
+    '原裝中控未處於運動控制階段。',
+  ],
+  'Motion feedback is stale. A sample no older than one second is required.': [
+    '运动反馈已过期，需要 1 秒内的有效采样。',
+    '運動回饋已過期，需要 1 秒內的有效取樣。',
+  ],
+  'The original console did not confirm all 15 servos online.': [
+    '原装中控未确认 15 个舵机全部在线。',
+    '原裝中控未確認 15 個伺服馬達全部在線。',
+  ],
+  'The original console did not confirm body IMU readiness.': [
+    '原装中控未确认机身 IMU 就绪。',
+    '原裝中控未確認機身 IMU 就緒。',
+  ],
   'Current motion feedback, 15 servos and IMU required.': [
-    '需要实时的运动状态、15 个在线舵机和就绪的 IMU。',
-    '需要即時的運動狀態、15 個在線伺服器和就緒的 IMU。',
+    '运动反馈过期或不完整，或未确认 15 个舵机全部在线、机身 IMU 就绪。此版本的 Bridge 未区分具体原因。',
+    '運動回饋過期或不完整，或未確認 15 個伺服馬達全部在線、機身 IMU 就緒。此版本的 Bridge 未區分具體原因。',
   ],
   'Check servo temperature and voltage on site.': [
     '请在现场检查舵机温度和电压。',
@@ -1290,10 +1305,6 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '結束本次會話並從清單中移除這隻 Microduck。Bridge 會保留在裝置上。',
   ],
   'Confirm removal': ['确认移除', '確認移除'],
-  'This duck is not paired here. Request a fresh invitation.': [
-    '本机尚未配对这只 Microduck。请申请新的邀请。',
-    '本機尚未配對這隻 Microduck。請申請新的邀請。',
-  ],
   Tools: ['工具', '工具'],
   Gamepad: ['手柄', '手把'],
   Nod: ['点头', '點頭'],
@@ -1308,9 +1319,9 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '鸭子已离线。请确认供电和局域网连接，然后点上方的「重试」。',
     '鴨子已離線。請確認供電和區域網路連線，然後點按上方的「重試」。',
   ],
-  'On-site control requires a paired Mac on authenticated LAN.': [
-    '现场操纵需要使用已配对的 Mac，通过已认证的局域网连接。',
-    '現場操控需使用已配對的 Mac，透過已認證的區域網路連線。',
+  'On-site control requires a paired Mac or iPhone on authenticated LAN.': [
+    '现场操纵需要使用已配对的 Mac 或 iPhone，通过已认证的局域网连接。',
+    '現場操控需使用已配對的 Mac 或 iPhone，透過已認證的區域網路連線。',
   ],
   'Checking joystick mode…': ['正在检测摇杆模式…', '正在偵測搖桿模式…'],
   'Retry check': ['重试检测', '重試偵測'],
@@ -1542,6 +1553,11 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Frame age': ['画面时延', '畫面時延'],
   Connection: ['连接', '連線'],
   Path: ['路径', '路徑'],
+  'Control path': ['控制路径', '控制路徑'],
+  'Video path': ['视频路径', '影片路徑'],
+  'Control time on relay': ['控制中继时长占比', '控制中繼時長佔比'],
+  'Off · last path {path}': ['已关闭 · 上次为{path}', '已關閉 · 上次為{path}'],
+  'Video off': ['视频未开启', '影片未開啟'],
   Link: ['链路', '鏈路'],
   'Round trip': ['往返时延', '往返時延'],
   Session: ['会话', '會話'],
@@ -1767,7 +1783,7 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '請求已被拒絕或過期。請讓管理端重試。',
   ],
   'Simulated invitation': ['模拟邀请', '模擬邀請'],
-  'Single-duck invitation': ['单只 Microduck 邀请', '單隻 Microduck 邀請'],
+  'This duck is not paired here.': ['本机尚未配对这只 Microduck。', '本機尚未配對這隻 Microduck。'],
   'Open the link shared by the manager or enter the eight-digit code for one duck.': [
     '打开管理端分享的链接，或输入这只 Microduck 的八位配对码。',
     '開啟管理端分享的連結，或輸入這隻 Microduck 的八位配對碼。',
@@ -2003,6 +2019,9 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
   'Link interrupted': ['连接中断', '連線中斷'],
   'Check network': ['请检查网络', '請檢查網路'],
   'Checking direct path': ['正在检查直连', '正在檢查直連'],
+  'Trying secure relay': ['正在尝试加密中继', '正在嘗試加密中繼'],
+  'Bridge answer timed out': ['等待鸭端连接应答超时', '等待鴨端連線回應逾時'],
+  'WebRTC data channel timed out': ['鸭端已应答，数据通道连接超时', '鴨端已回應，資料通道連線逾時'],
   'Direct and relay failed': ['直连与中继均失败', '直連與中繼均失敗'],
   'Peer unavailable · relay not configured': ['对端不可用 · 未配置中继', '對端不可用 · 未配置中繼'],
   'Telemetry unavailable': ['遥测不可用', '遙測不可用'],
@@ -2388,4 +2407,108 @@ export const messages: Readonly<Record<string, readonly [string, string]>> = {
     '尚未確認 {names} 已退出。請到現場檢查。',
   ],
   '{names} left the chorus.': ['{names} 已退出合唱。', '{names} 已退出合唱。'],
+  'Pair with a code': ['使用配对码', '使用配對碼'],
+  'Pair a device': ['配对设备', '配對裝置'],
+  'Control this duck independently after pairing.': [
+    '配对成功后，本机即可独立操控。',
+    '配對成功後，本機即可獨立操控。',
+  ],
+  'Connect to the duck on the same Wi-Fi to generate a pairing code.': [
+    '请先通过同一局域网连接鸭子，再生成配对码。',
+    '請先透過同一區域網路連線鴨子，再產生配對碼。',
+  ],
+  'Upgrade to Bridge 0.4.6 to pair a Mac or iPhone.': [
+    '请先升级到 Bridge 0.4.6，再配对 Mac 或 iPhone。',
+    '請先升級至 Bridge 0.4.6，再配對 Mac 或 iPhone。',
+  ],
+  'This Bridge can pair an iPhone. Upgrade to 0.4.6 to pair either device.': [
+    '当前版本可配对 iPhone。升级到 Bridge 0.4.6 后，Mac 和 iPhone 都能发码和配对。',
+    '目前版本可配對 iPhone。升級至 Bridge 0.4.6 後，Mac 和 iPhone 都能發碼和配對。',
+  ],
+  'Pair on the same Wi-Fi. A paired device can control this duck and pair other devices. Each code works once for five minutes.':
+    [
+      '请在同一局域网配对。配对后可操控这只鸭子，也能为其他设备发码。配对码 5 分钟内有效，仅限一次，请勿转发。',
+      '請在同一區域網路配對。配對後可操控這隻鴨子，也能為其他裝置發碼。配對碼 5 分鐘內有效，僅限一次，請勿轉發。',
+    ],
+  'Paired controller': ['已配对，可操控', '已配對，可操控'],
+  'On-site · iOS': ['现场 · iOS', '現場 · iOS'],
+  'Connect to the same Wi-Fi and select your duck.': [
+    '请连接同一 Wi-Fi，选择要配对的鸭子。',
+    '請連線同一 Wi-Fi，選擇要配對的鴨子。',
+  ],
+  'Searching…': ['正在搜索…', '搜尋中…'],
+  'No nearby ducks. Allow Local Network access and try again.': [
+    '没有找到附近的鸭子。请允许访问本地网络后重试。',
+    '找不到附近的鴨子。請允許存取區域網路後再試。',
+  ],
+  'Match the duck ID and certificate fingerprint with the code issuer before continuing.': [
+    '输入配对码前，请核对发码端显示的鸭子短 ID 和证书指纹。',
+    '輸入配對碼前，請核對發碼端顯示的鴨子短 ID 和憑證指紋。',
+  ],
+  'Fingerprint matches · pair': ['指纹一致，开始配对', '指紋一致，開始配對'],
+  'Pairing failed. Check the code, network and Bridge version.': [
+    '配对失败，请检查配对码、网络和 Bridge 版本。',
+    '配對失敗，請檢查配對碼、網路和 Bridge 版本。',
+  ],
+  'Confirm revocation': ['确认撤销', '確認撤銷'],
+  'Check the connection and try again.': ['请检查连接后重试。', '請檢查連線後再試。'],
+  'On-site only · authorize each session': ['现场操控 · 逐次授权', '現場操控 · 逐次授權'],
+  'To control this duck, choose Add duck and pair with a code.': [
+    '要操控这只鸭子，请在「添加鸭子」中选择「使用配对码」。',
+    '要操控這隻鴨子，請在「新增鴨子」中選擇「使用配對碼」。',
+  ],
+  'Preflight passed. This Mac is not enrolled yet. Continue and confirm to save the enrollment.': [
+    '预检已通过，这台 Mac 尚未登记。请在下一步确认登记，直接关闭窗口不会保存。',
+    '預檢已通過，這台 Mac 尚未登記。請在下一步確認登記，直接關閉視窗不會儲存。',
+  ],
+  'Upgrade to Bridge 0.4.6 to restrict control to the authenticated LAN.': [
+    '升级至 Bridge 0.4.6，仅允许通过已认证的局域网操控。',
+    '升級至 Bridge 0.4.6，僅允許透過已驗證的區域網路操控。',
+  ],
+  'Upgrade to Bridge 0.4.6 for Mac and iPhone pairing.': [
+    '升级至 Bridge 0.4.6，Mac 和 iPhone 都能发码和配对。',
+    '升級至 Bridge 0.4.6，Mac 和 iPhone 都能發碼和配對。',
+  ],
+  'Confirm on this iOS device.': [
+    '请在这台 iOS 设备上确认本次接管。',
+    '請在這台 iOS 裝置上確認本次接管。',
+  ],
+  'Upgrade to Bridge 0.4.6 for independent iOS control.': [
+    '升级至 Bridge 0.4.6，支持 iOS 独立操控。',
+    '升級至 Bridge 0.4.6，支援 iOS 獨立操控。',
+  ],
+  'App locked or backgrounded during verification. Take control again.': [
+    '验证时锁屏或切到了后台，请重新接管。',
+    '驗證時鎖定畫面或切換至背景，請重新接管。',
+  ],
+  'The control window did not reactivate after verification.': [
+    '身份验证已通过，但控制窗口未恢复。请重新打开控制页。',
+    '身分驗證已通過，但控制視窗未恢復。請重新開啟控制頁。',
+  ],
+  'The control dialog was interrupted. Take control again.': [
+    '接管确认框被打断，请重新接管。',
+    '接管確認框被中斷，請重新接管。',
+  ],
+  'Return to the app and try taking control again.': [
+    '请回到 App 后重新接管。',
+    '請回到 App 後重新接管。',
+  ],
+  'Cannot show the control dialog. Close other dialogs and try again.': [
+    '接管确认框未能显示。请关闭其他弹窗后重试。',
+    '接管確認框未能顯示。請關閉其他彈窗後重試。',
+  ],
+  'Control confirmation timed out. Try again.': ['接管确认超时，请重试。', '接管確認逾時，請重試。'],
+  'Control confirmation cancelled.': ['已取消接管。', '已取消接管。'],
+  'Owner verification did not complete. Try Face ID or your passcode again.': [
+    '机主验证未完成，请重试面容 ID 或锁屏密码。',
+    '機主驗證未完成，請重試 Face ID 或鎖定畫面密碼。',
+  ],
+  'iOS authorization cancelled or expired.': ['iOS 授权已取消或过期。', 'iOS 授權已取消或過期。'],
+  'Pair again with a new pairing code.': ['请使用新配对码重新配对。', '請使用新配對碼重新配對。'],
+  'Local control ended. Authorize again on site.': [
+    '本次操控已结束，请在现场重新授权。',
+    '本次操控已結束，請在現場重新授權。',
+  ],
+  'Another session is driving.': ['另一台设备正在操控。', '另一台裝置正在操控。'],
+  'Control session ended': ['操控会话结束', '操控工作階段結束'],
 }

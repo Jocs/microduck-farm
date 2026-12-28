@@ -1,9 +1,3 @@
-import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
-import { Label } from '@/components/ui/Label'
-import { useTranslation } from '../i18n'
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   ArrowRight,
   Check,
@@ -15,20 +9,30 @@ import {
   UserRoundCheck,
   Users,
 } from 'lucide-react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+import { Label } from '@/components/ui/Label'
 import { shortId } from '../../core/protocol'
 import {
   type Access,
   api,
   type Invitation,
   isIOS,
+  isMacWindow,
   isNative,
   isStorageDenied,
   retryStorage,
+  standaloneSimulator,
   type Ticket,
   unit,
 } from '../api'
-import { Dialog, Portrait } from '../ui'
 import type { Farm } from '../farm'
+import { useTranslation } from '../i18n'
+import { Dialog, Portrait } from '../ui'
+import { PairingCode } from './DevicePair'
+
 type Close = () => void
 export function StorageRetry({ retry, compact }: { retry: () => Promise<void>; compact?: boolean }) {
   const tr = useTranslation()
@@ -106,7 +110,7 @@ export function PairIn({
     lock(true)
     fail('')
     try {
-      set(await api<Invitation>(demo, 'peek', { value }))
+      set(await api<Invitation>(demo, 'peek', { value, ...(!demo ? { simulator: '1' } : {}) }))
     } catch (e) {
       fail((e as Error).message)
     } finally {
@@ -116,7 +120,7 @@ export function PairIn({
   async function complete(info: Invitation) {
     // Native replies can arrive after Cancel or a switch to another farm.
     if (!form.current) return
-    await farm.addGrant(info)
+    await farm.addDemoGrant(info)
     if (form.current) done()
   }
   const finishWaiting = useEffectEvent(complete)
@@ -130,7 +134,12 @@ export function PairIn({
     lock(true)
     fail('')
     try {
-      const r = await api<Invitation>(demo, 'claim', { value, label: name, attempt })
+      const r = await api<Invitation>(demo, 'claim', {
+        value,
+        label: name,
+        attempt,
+        ...(!demo ? { simulator: '1' } : {}),
+      })
       if (r.approved) await complete(r)
       else {
         set(r)
@@ -178,6 +187,7 @@ export function PairIn({
       clearTimeout(timeout)
     }
   }, [waiting, preview, demo, paused])
+  if (!demo && !standaloneSimulator()) return null
   return (
     <form
       ref={form}
@@ -189,7 +199,7 @@ export function PairIn({
     >
       <div className="eyebrow">
         <Link size={16} />
-        {tr(demo ? 'Simulated invitation' : 'Single-duck invitation')}
+        {tr('Simulated invitation')}
       </div>
       {!preview ? (
         <>
@@ -287,13 +297,24 @@ export function Devices({ farm, desktop = false }: { farm: Farm; desktop?: boole
   const [confirm, ask] = useState<string>()
   const [revoked, note] = useState('')
   const [copy, copied] = useState(false)
-  const ready = p.link !== 'local' && p.level !== 'guest'
+  const apple = !farm.demo && (isIOS() || isMacWindow())
+  const pairing = apple && (
+    <PairingCode
+      key={p.id + farm.sid + JSON.stringify(farm.duck?.pairedDevices ?? farm.duck?.phonePaired)}
+      farm={farm}
+    />
+  )
+  const ready = p.link !== 'local' && p.level !== 'guest' && p.level !== 'operator'
   const paused = farm.info(p.id).storagePaused
   const pairingRevision = farm.pairingRevision
   const load = useCallback(async () => {
     if (!ready || farm.info(p.id).storagePaused) return
     try {
-      update(await unit(farm.demo, p.id, 'terminals'))
+      const result = await unit<Access>(farm.demo, p.id, 'terminals')
+      // Existing guest access can still be revoked. Ignore old approval requests.
+      update(
+        farm.demo ? result : { pending: null, terminals: result.terminals.filter((t) => !t.manager) },
+      )
       syncFail('')
     } catch (e) {
       if (isStorageDenied(e)) farm.pauseStorage(p.id)
@@ -307,7 +328,7 @@ export function Devices({ farm, desktop = false }: { farm: Farm; desktop?: boole
     const poll = async () => {
       // A system permission prompt can outlive the normal refresh interval.
       await load()
-      if (active) timer = window.setTimeout(poll, 7000)
+      if (active && farm.demo) timer = window.setTimeout(poll, 7000)
     }
     void poll()
     return () => {
@@ -316,6 +337,7 @@ export function Devices({ farm, desktop = false }: { farm: Farm; desktop?: boole
     }
   }, [ready, paused, farm, pairingRevision, load])
   const perform = async (op: 'issue' | 'confirm' | 'deny' | 'revoke', id?: string) => {
+    if (!farm.demo && op !== 'revoke') return
     lock(true)
     fail('')
     note('')
@@ -353,129 +375,131 @@ export function Devices({ farm, desktop = false }: { farm: Farm; desktop?: boole
     }
   }
   const link = ticket
-    ? (isNative() ? 'https://microduckfarm.dev' : location.origin) +
-      '/app/add#' +
-      (farm.demo ? 'sandbox' : 'ticket') +
-      '=' +
-      ticket.ticket
+    ? (isNative() ? 'https://microduckfarm.dev' : location.origin) + '/app/add#sandbox=' + ticket.ticket
     : ''
   if (paused) return <StorageRetry retry={() => farm.resumeStorage(p.id)} />
+  if (!farm.demo && !apple && !data?.terminals.length && !revoked && !error) return null
   if (p.level === 'guest')
     return (
       <div className="callout">
         <ShieldCheck />
         {tr(
-          isIOS() && !farm.demo
-            ? 'Guests can view this duck. Only its manager can invite another terminal.'
+          !farm.demo
+            ? 'To control this duck, choose Add duck and pair with a code.'
             : 'This terminal can view this duck and request control. Only its manager can invite another terminal.',
         )}
       </div>
     )
   return (
     <section className="block stack device-sharing">
-      <h3>
-        <Users />
-        {tr('Connect another device')}
-      </h3>
-      {desktop ? (
-        <ol className="pair-steps">
-          <li>
-            <strong>{tr('Share a single invitation')}</strong>
-            <p>
-              {tr('The link and code for {name} share one use and expire in five minutes.', {
-                name: p.name + ' #' + shortId(p.id),
-              })}
-            </p>
-          </li>
-          <li>
-            <strong>{tr('Verify the terminal')}</strong>
-            <p>{tr('Match the terminal ID on both devices before you approve the request.')}</p>
-          </li>
-          <li>
-            <strong>{tr('Manage access')}</strong>
-            <p>
-              {tr('Taking back control leaves access in place. Revoke the terminal below to end access.')}
-            </p>
-          </li>
-        </ol>
-      ) : (
-        <>
-          <p>
-            {tr('One invitation for')} {p.name} <code>#{shortId(p.id)}</code>
-            {tr('. Review the new terminal before approval.')}
-          </p>
-          <p>
-            {tr(
-              'The link and code share one use and expire in five minutes. An approved device keeps access until you revoke it here, even if you take back the controls.',
-            )}
-          </p>
-        </>
-      )}
+      {pairing}
       {farm.demo && (
-        <p className="sandbox-note">{tr('Simulated native manager · sandbox access only')}</p>
-      )}
-      {!data?.pending && (
-        <Button
-          variant="primary"
-          disabled={busy || !!farm.chorusTargets.length || farm.stoppingChorus || farm.owns}
-          onClick={() => void perform('issue')}
-        >
-          {tr(ticket ? 'Generate new code' : 'Generate pairing code')}
-          <Link />
-        </Button>
-      )}
-      {(farm.owns || !!farm.chorusTargets.length || farm.stoppingChorus) && (
-        <small>{tr('Release control and end the chorus before sharing.')}</small>
-      )}
-      {ticket && !data?.pending && (
-        <div className="invitation-code">
-          <div>
-            <output aria-label={tr('Pairing code')}>{ticket.code}</output>
-            <Countdown expires={ticket.expires} />
-          </div>
-          <Button
-            size="sm"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(link)
-                copied(true)
-              } catch {
-                fail('Clipboard blocked. Use the short code instead.')
-              }
-            }}
-          >
-            <ClipboardCopy />
-            {tr(copy ? 'Copied' : 'Copy link')}
-          </Button>
-        </div>
-      )}
-      {data?.pending ? (
-        <div className="request stack" role="status">
-          <strong>
-            <UserRoundCheck /> {data.pending.label} {tr('wants access')}
-          </strong>
-          <span>
-            {tr('Check terminal #')}
-            {data.pending.claim.slice(-4)} · <Countdown expires={data.pending.expires} />
-          </span>
-          <div className="row">
+        <>
+          <h3>
+            <Users />
+            {tr('Connect another device')}
+          </h3>
+          {desktop ? (
+            <ol className="pair-steps">
+              <li>
+                <strong>{tr('Share a single invitation')}</strong>
+                <p>
+                  {tr('The link and code for {name} share one use and expire in five minutes.', {
+                    name: p.name + ' #' + shortId(p.id),
+                  })}
+                </p>
+              </li>
+              <li>
+                <strong>{tr('Verify the terminal')}</strong>
+                <p>{tr('Match the terminal ID on both devices before you approve the request.')}</p>
+              </li>
+              <li>
+                <strong>{tr('Manage access')}</strong>
+                <p>
+                  {tr(
+                    'Taking back control leaves access in place. Revoke the terminal below to end access.',
+                  )}
+                </p>
+              </li>
+            </ol>
+          ) : (
+            <>
+              <p>
+                {tr('One invitation for')} {p.name} <code>#{shortId(p.id)}</code>
+                {tr('. Review the new terminal before approval.')}
+              </p>
+              <p>
+                {tr(
+                  'The link and code share one use and expire in five minutes. An approved device keeps access until you revoke it here, even if you take back the controls.',
+                )}
+              </p>
+            </>
+          )}
+          <p className="sandbox-note">{tr('Simulated native manager · sandbox access only')}</p>
+          {!data?.pending && (
             <Button
               variant="primary"
-              disabled={busy}
-              onClick={() => void perform('confirm', data.pending?.claim)}
+              disabled={busy || !!farm.chorusTargets.length || farm.stoppingChorus || farm.owns}
+              onClick={() => void perform('issue')}
             >
-              <Check />
-              {tr('Approve')}
+              {tr(ticket ? 'Generate new code' : 'Generate pairing code')}
+              <Link />
             </Button>
-            <Button disabled={busy} onClick={() => void perform('deny', data.pending?.claim)}>
-              {tr('Decline')}
-            </Button>
-          </div>
-        </div>
-      ) : (
-        pending && !ticket && <p role="status">{tr(pending)}</p>
+          )}
+          {(farm.owns || !!farm.chorusTargets.length || farm.stoppingChorus) && (
+            <small>{tr('Release control and end the chorus before sharing.')}</small>
+          )}
+          {ticket && !data?.pending && (
+            <div className="invitation-code">
+              <div>
+                <output aria-label={tr('Pairing code')}>{ticket.code}</output>
+                <Countdown expires={ticket.expires} />
+              </div>
+              <Button
+                size="sm"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(link)
+                    copied(true)
+                  } catch {
+                    fail('Clipboard blocked. Use the short code instead.')
+                  }
+                }}
+              >
+                <ClipboardCopy />
+                {tr(copy ? 'Copied' : 'Copy link')}
+              </Button>
+            </div>
+          )}
+          {data?.pending ? (
+            <div className="request stack" role="status">
+              <strong>
+                <UserRoundCheck /> {data.pending.label} {tr('wants access')}
+              </strong>
+              <span>
+                {tr('Check terminal #')}
+                {data.pending.claim.slice(-4)} · <Countdown expires={data.pending.expires} />
+              </span>
+              <div className="row">
+                <Button
+                  variant="primary"
+                  disabled={busy}
+                  onClick={() => void perform('confirm', data.pending?.claim)}
+                >
+                  <Check />
+                  {tr('Approve')}
+                </Button>
+                <Button disabled={busy} onClick={() => void perform('deny', data.pending?.claim)}>
+                  {tr('Decline')}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            pending && !ticket && <p role="status">{tr(pending)}</p>
+          )}
+        </>
       )}
-      {(data || (desktop && p.link === 'local')) && (
+      {(farm.demo ? data || (desktop && p.link === 'local') : !!data?.terminals.length) && (
         <div className="device-terminals">
           <h4>
             {desktop && <ShieldCheck />}
@@ -509,7 +533,7 @@ export function Devices({ farm, desktop = false }: { farm: Farm; desktop?: boole
         </div>
       )}
       {revoked && <p role="status">{tr(revoked)}</p>}
-      {syncError && !error && (
+      {farm.demo && syncError && !error && (
         <p className="error" role="alert">
           {tr(syncError)}
         </p>

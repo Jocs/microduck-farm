@@ -30,13 +30,6 @@ async function fixture(page: Page, failure: Failure) {
       localStorage.setItem('farm.devices.1', JSON.stringify({ profiles, current: profiles[0]?.id || '' }))
       let locked = true
       const calls: string[] = []
-      const invitation = {
-        id: pip.id,
-        name: 'Pip',
-        skin: 'pip',
-        online: true,
-        expires: Date.now() + 300_000,
-      }
       const invoke = async (
         op: string,
         args: { id?: string; path?: string; demo?: boolean; op?: string; confirmed?: boolean },
@@ -72,9 +65,8 @@ async function fixture(page: Page, failure: Failure) {
           return { available: true, session: 'pip' }
         }
         if (op === 'retry_storage' || op === 'forget' || op === 'local_close') return
-        if (name === 'terminals') return { terminals: [] }
-        if (name === 'peek' || name === 'claim') return invitation
-        if (name === 'status') return { ...invitation, approved: true }
+        if (name === 'terminals')
+          return { terminals: [{ id: 'legacy', label: 'Visitor', manager: false, online: false }] }
         throw Error('Unexpected request in storage fixture')
       }
       Object.assign(window, {
@@ -155,24 +147,16 @@ test('blocked terminal refresh stays paused across tabs without closing the live
   await click(page, retry)
   await expect(page.getByRole('heading', { name: 'Authorized terminals' })).toBeVisible()
   await page.clock.fastForward(8_000)
-  await expect.poll(calls).toEqual(['local_open', 'terminals', 'retry_storage', 'terminals', 'terminals'])
+  await expect.poll(calls).toEqual(['local_open', 'terminals', 'retry_storage', 'terminals'])
 })
 
-test('waiting for approval pauses on denial and resumes without repeating the invitation claim', async ({
-  page,
-}) => {
+test('retired invitation cannot make a storage request', async ({ page }) => {
   const calls = await fixture(page, 'status')
-  const form = dialog(page)
-  await form.getByRole('textbox', { name: 'Pairing code' }).fill('00000000')
-  await click(form, 'Check invitation')
-  await click(form, 'Request access')
-  await expect(buttons(form, retry)).toBeVisible()
-  await page.clock.fastForward(15_000)
-  expect(await calls()).toEqual(['peek', 'claim', 'status'])
-  await click(form, retry)
-  await expect(form).toBeHidden()
-  await expect(page.locator('.desktop-identity')).toContainText('Online')
-  expect(await calls()).toEqual(['peek', 'claim', 'status', 'retry_storage', 'status', 'local_open'])
+  await page.goto('/app?route=/app/add#ticket=' + 'a'.repeat(64))
+  await expect(dialog(page)).toContainText('Connect nearby')
+  await expect(buttons(page, 'Check invitation')).toHaveCount(0)
+  await page.clock.fastForward(15000)
+  expect(await calls()).toEqual([])
 })
 
 test('failed removal keeps the profile and requires another confirmation for the same duck', async ({

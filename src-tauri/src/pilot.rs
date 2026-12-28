@@ -9,8 +9,14 @@ use std::{
 use tauri::AppHandle;
 use zeroize::Zeroizing;
 
-const KEY: &str = "local-pilot-v1";
-const DENIED: &str = "Mac authorization cancelled or expired.";
+pub(crate) const KEY: &str = "local-pilot-v1";
+#[cfg(target_os = "ios")]
+pub(crate) const DENIED: &str = "iOS authorization cancelled or expired.";
+#[cfg(target_os = "macos")]
+pub(crate) const DENIED: &str = "Mac authorization cancelled or expired.";
+#[cfg(target_os = "ios")]
+const MISSING: &str = "Pair again with a new pairing code.";
+#[cfg(target_os = "macos")]
 const MISSING: &str = "Enable on-site controls when installing Bridge from this Mac.";
 const DOMAIN: &[u8] = b"microduck-farm/local-pilot/v1\n";
 
@@ -54,12 +60,45 @@ impl Scope {
 const RECHECK: Duration = Duration::from_secs(5 * 60);
 
 unsafe extern "C" {
+    #[cfg(target_os = "ios")]
+    fn farm_bind_pilot_view(view: *mut std::ffi::c_void);
+    #[cfg(target_os = "ios")]
+    fn farm_watch_ios(notify: extern "C" fn(bool), changed: extern "C" fn());
+    #[cfg(target_os = "ios")]
+    fn farm_foreground() -> bool;
+    #[cfg(target_os = "macos")]
     fn farm_watch_pilot(session_event: extern "C" fn(u8, bool));
     fn farm_pilot_epoch() -> u64;
-    fn farm_confirm_pilot(short_id: *const c_char, scope: i32, quick: i32) -> i32;
+    pub(crate) fn farm_confirm_pilot(short_id: *const c_char, scope: i32, quick: i32) -> i32;
 }
 
-fn key(app: &AppHandle, create: bool) -> Result<SigningKey, String> {
+// Only explicit confirmation returns 1. Distinguish presentation errors from cancellation.
+pub(crate) fn prompt_result(result: i32) -> Result<(), String> {
+    match result {
+        1 => Ok(()),
+        #[cfg(target_os = "ios")]
+        -1 => Err("Return to the app and try taking control again.".into()),
+        #[cfg(target_os = "ios")]
+        -2 => Err("Cannot show the control dialog. Close other dialogs and try again.".into()),
+        #[cfg(target_os = "ios")]
+        -3 => Err("Control confirmation timed out. Try again.".into()),
+        #[cfg(target_os = "ios")]
+        -4 => Err("Control confirmation cancelled.".into()),
+        #[cfg(target_os = "ios")]
+        -5 => {
+            Err("Owner verification did not complete. Try Face ID or your passcode again.".into())
+        }
+        #[cfg(target_os = "ios")]
+        -6 => Err("App locked or backgrounded during verification. Take control again.".into()),
+        #[cfg(target_os = "ios")]
+        -7 => Err("The control window did not reactivate after verification.".into()),
+        #[cfg(target_os = "ios")]
+        -8 => Err("The control dialog was interrupted. Take control again.".into()),
+        _ => Err(DENIED.into()),
+    }
+}
+
+pub(crate) fn key(app: &AppHandle, create: bool) -> Result<SigningKey, String> {
     let mut seed = Zeroizing::new([0u8; 32]);
     if let Some(secret) = vault::read(app, KEY)? {
         let secret = Zeroizing::new(secret);
@@ -90,12 +129,45 @@ pub struct Verification {
     pub until: Instant,
 }
 
+#[cfg(target_os = "ios")]
+pub fn observe_ios(app: AppHandle) {
+    static APP: std::sync::OnceLock<AppHandle> = std::sync::OnceLock::new();
+    extern "C" fn changed() {
+        if let Some(view) = APP.get().and_then(|a| a.get_webview_window("main")) {
+            let _ = view.eval("window.dispatchEvent(new Event('farm-path-change'))");
+        }
+    }
+    extern "C" fn notify(active: bool) {
+        use tauri::Manager;
+        if let Some(view) = APP.get().and_then(|a| a.get_webview_window("main")) {
+            let _ = view.eval(if active {
+                "window.dispatchEvent(new Event('farm-resume'))"
+            } else {
+                "window.dispatchEvent(new Event('farm-suspend'))"
+            });
+        }
+    }
+    use tauri::Manager;
+    if let Some(main) = app.get_webview_window("main") {
+        // Tauri runs this callback on the UI thread. UIKit keeps a weak
+        // reference, so closing the WebView disables the presenter.
+        let _ = main.with_webview(|view| unsafe { farm_bind_pilot_view(view.inner()) });
+    }
+    // SAFETY: installed once during setup. The callback lives for the process.
+    if APP.set(app).is_ok() {
+        unsafe { farm_watch_ios(notify, changed) }
+    }
+}
+#[cfg(target_os = "macos")]
 pub fn observe() {
-    // SAFETY: called once on the main thread during application setup.
     unsafe { farm_watch_pilot(vault::session::event) }
 }
 
-fn epoch() -> u64 {
+#[cfg(target_os = "ios")]
+pub fn foreground() -> bool {
+    unsafe { farm_foreground() }
+}
+pub(crate) fn epoch() -> u64 {
     // SAFETY: a process-local atomic generation. No pointers cross the ABI.
     unsafe { farm_pilot_epoch() }
 }
@@ -121,10 +193,26 @@ pub struct Gate {
     // Remember only the lock/sleep generation for ongoing input. The private
     // key and the five-minute recheck window can expire mid-session.
     signed_epoch: Option<u64>,
+    #[cfg(target_os = "ios")]
+    owner_check: Option<(u64, Instant)>,
 }
 
 impl Gate {
+    #[cfg(target_os = "ios")]
+    pub fn verified_owner(&mut self) {
+        self.owner_check = Some((epoch(), Instant::now()));
+    }
+    #[cfg(target_os = "ios")]
+    pub fn take_owner_check(&mut self) -> bool {
+        self.owner_check.take().is_some_and(|(e, t)| {
+            e == epoch() && foreground() && t.elapsed() < Duration::from_secs(5)
+        })
+    }
     pub fn clear(&mut self) {
+        #[cfg(target_os = "ios")]
+        {
+            self.owner_check = None;
+        }
         self.recent = None;
         self.permit = None;
         self.signed_epoch = None;
@@ -137,10 +225,7 @@ impl Gate {
         generation: u64,
         body: &[u8],
     ) -> Result<(String, Verification, u64), String> {
-        let permit = self
-            .permit
-            .take()
-            .ok_or("Approve this duck on the paired Mac.")?;
+        let permit = self.permit.take().ok_or(DENIED)?;
         let verified = permit.verified.clone();
         let proof = permit.sign(session, generation, body)?;
         self.signed_epoch = Some(verified.epoch);
@@ -150,6 +235,10 @@ impl Gate {
     pub fn check_input(&self, op: &str) -> Result<(), String> {
         // The Bridge still verifies the lease, sequence and generation.
         // A lock must never prevent a release or stop from reaching it.
+        #[cfg(target_os = "ios")]
+        if !matches!(op, "stop" | "release") && !foreground() {
+            return Err(DENIED.into());
+        }
         if matches!(op, "walk" | "drive" | "action" | "pulse") && self.signed_epoch != Some(epoch())
         {
             return Err(DENIED.into());
@@ -261,11 +350,12 @@ impl Permit {
         // SAFETY: the six validated hex digits live until the call returns.
         // Neither the dialog text nor its decision comes from the WebView.
         let valid = tokio::task::spawn_blocking(move || unsafe {
-            farm_confirm_pilot(short.as_ptr(), scope as i32, i32::from(quick)) == 1
+            farm_confirm_pilot(short.as_ptr(), scope as i32, i32::from(quick))
         })
         .await
         .map_err(|_| DENIED)?;
-        if !valid || !verified.current() {
+        prompt_result(valid)?;
+        if !verified.current() {
             return Err(DENIED.into());
         }
         if !quick {

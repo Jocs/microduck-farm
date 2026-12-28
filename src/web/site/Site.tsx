@@ -338,7 +338,7 @@ export function Home() {
                   </a>
                 </Button>
                 <Button asChild variant="dark">
-                  <a href="/app/add">
+                  <a href="/app/add?demo=1">
                     <Link2 /> {tr('Have an invite?')}
                   </a>
                 </Button>

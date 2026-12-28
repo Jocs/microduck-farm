@@ -8,7 +8,18 @@ async function fixture(
   old = false,
   onsiteMac = true,
   fallback = false,
-  previous?: '0.2.0' | '0.2.1' | '0.3.0' | '0.3.1',
+  previous?:
+    | '0.2.0'
+    | '0.2.1'
+    | '0.3.0'
+    | '0.3.1'
+    | '0.3.2'
+    | '0.4.0'
+    | '0.4.1'
+    | '0.4.2'
+    | '0.4.3'
+    | '0.4.4'
+    | '0.4.5',
 ) {
   const id = 'a'.repeat(32)
   const duck: Duck = {
@@ -58,8 +69,8 @@ async function fixture(
         macClient: true,
         macPilotAvailable: true,
         active: true,
-        bridge: upgrade ? d.bridge : '0.3.2',
-        target: '0.3.2',
+        bridge: upgrade ? d.bridge : '0.4.6',
+        target: '0.4.6',
         app: '1.0.377',
         firmware: '65d6914-feetech-ft6-control.141',
         owner: 'Unknown owner',
@@ -407,7 +418,7 @@ test('paired Mac finds Bridge maintenance on fallback and retries LAN before off
   await dialog.getByRole('checkbox', { name: /Trust this verified/ }).check()
   await dialog.getByLabel('SSH password').fill('fixture-ssh')
   await dialog.getByRole('button', { name: 'Run preflight' }).click()
-  const review = dialog.getByRole('button', { name: 'Review enrollment' })
+  const review = dialog.getByRole('button', { name: 'Continue to enrollment confirmation' })
   await expect(review).toBeDisabled()
   await expect(dialog.getByRole('alert')).toContainText('Mac enrollment unavailable')
   await expect(
@@ -429,7 +440,19 @@ test('paired Mac finds Bridge maintenance on fallback and retries LAN before off
   await expect(page.locator('html')).not.toHaveAttribute('data-intent', 'unexpected')
 })
 
-for (const previous of ['0.2.0', '0.2.1', '0.3.0', '0.3.1'] as const) {
+for (const previous of [
+  '0.2.0',
+  '0.2.1',
+  '0.3.0',
+  '0.3.1',
+  '0.3.2',
+  '0.4.0',
+  '0.4.1',
+  '0.4.2',
+  '0.4.3',
+  '0.4.4',
+  '0.4.5',
+] as const) {
   test(
     'an enrolled Mac upgrades ' + previous + ' from Control without binding again or taking control',
     async ({ page }) => {
@@ -452,7 +475,14 @@ for (const previous of ['0.2.0', '0.2.1', '0.3.0', '0.3.1'] as const) {
       const reason = {
         '0.2.0': '25%',
         '0.2.1': 'live joint feedback',
-        '0.3.0': 'Upgrade to Bridge 0.3.2 to fix sit/stand and add left kicks.',
+        '0.3.0': 'Upgrade to Bridge 0.4.6 to fix sit/stand and add left kicks.',
+        '0.3.2': 'independent iOS control',
+        '0.4.0': 'Mac and iPhone pairing',
+        '0.4.1': 'restrict control to the authenticated LAN',
+        '0.4.2': 'restrict control to the authenticated LAN',
+        '0.4.3': 'restrict control to the authenticated LAN',
+        '0.4.4': 'restrict control to the authenticated LAN',
+        '0.4.5': 'restrict control to the authenticated LAN',
         '0.3.1': 'voltage and servo temperature when protection ends control',
       }
       await expect(page.locator('.control-access')).toContainText(reason[previous])
@@ -475,7 +505,7 @@ for (const previous of ['0.2.0', '0.2.1', '0.3.0', '0.3.1'] as const) {
       await dialog.getByRole('checkbox', { name: /Trust this verified/ }).check()
       await dialog.getByLabel('SSH password').fill('fixture-ssh')
       await dialog.getByRole('button', { name: 'Run preflight' }).click()
-      await expect(dialog).toContainText(previous + ' → 0.3.2')
+      await expect(dialog).toContainText(previous + ' → 0.4.6')
       const proceed = dialog.getByRole('button', { name: 'Upgrade Bridge', exact: true })
       await expect(proceed).toBeDisabled()
       await expect(
@@ -488,7 +518,7 @@ for (const previous of ['0.2.0', '0.2.1', '0.3.0', '0.3.1'] as const) {
       await dialog.getByRole('checkbox', { name: /I am on site/ }).check()
       await dialog.getByLabel('sudo password on the duck').fill('fixture-sudo')
       await proceed.click()
-      await expect(dialog).toContainText('Bridge 0.3.2')
+      await expect(dialog).toContainText('Bridge 0.4.6')
       await expect(dialog).toContainText('Enrollment confirmed by Bridge.')
       await dialog.getByRole('button', { name: 'Back to Control' }).click()
       await expect(upgrade).toHaveCount(0)

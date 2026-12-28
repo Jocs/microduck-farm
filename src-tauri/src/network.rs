@@ -13,7 +13,9 @@ use std::{
 };
 use tauri::{AppHandle, State};
 use zeroize::Zeroizing;
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+pub mod pairing;
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 mod webpad;
 
 const CLOUD: &str = "https://microduckfarm.dev";
@@ -34,9 +36,9 @@ struct Link {
     id: String,
     session: String,
     auth: std::sync::Arc<Zeroizing<String>>,
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
     gate: std::sync::Arc<Mutex<crate::pilot::Gate>>,
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
     webpad: Arc<webpad::Check>,
 }
 impl Link {
@@ -64,9 +66,9 @@ impl Link {
             id: id.into(),
             session: String::new(),
             auth: std::sync::Arc::new(Zeroizing::new(access.credential.clone())),
-            #[cfg(target_os = "macos")]
+            #[cfg(any(target_os = "macos", target_os = "ios"))]
             gate: Default::default(),
-            #[cfg(target_os = "macos")]
+            #[cfg(any(target_os = "macos", target_os = "ios"))]
             webpad: Default::default(),
         })
     }
@@ -105,12 +107,12 @@ impl Link {
         // upstream webpad or sends it a session, credential or command.
         let mac = cfg!(target_os = "macos");
         json!({
-            "available": true, "session": self.session, "onsiteMac": mac,
+            "available": true, "session": self.session, "onsiteMac": mac, "iosPilot":cfg!(target_os="ios"),
             "consoleUrl": mac.then(|| self.console_url())
         })
     }
     async fn close(self) {
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         if let Ok(mut gate) = self.gate.lock() {
             gate.clear();
         }
@@ -154,13 +156,13 @@ impl Links {
     }
     fn lock_session(&self, id: &str, session: &str) -> Result<()> {
         let link = self.for_session(id, session)?;
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         link.gate.lock().map_err(|_| LOST)?.clear();
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(not(any(target_os = "macos", target_os = "ios")))]
         let _ = link;
         Ok(())
     }
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
     fn current_gate<'a>(
         &self,
         link: &'a Link,
@@ -172,11 +174,11 @@ impl Links {
         }
         let gate = link.gate.lock().map_err(|_| LOST)?;
         if gate.revision != revision {
-            return Err("Mac authorization cancelled or expired.".into());
+            return Err(crate::pilot::DENIED.into());
         }
         Ok(gate)
     }
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
     fn check_webpad_session(&self, link: &Link, revision: u64) -> Result<()> {
         if self.current_gate(link, revision)?.permit.is_some() {
             return Err(LOST.into());
@@ -248,9 +250,24 @@ async fn bounded(mut response: reqwest::Response) -> Result<Value> {
 pub async fn local_open(app: AppHandle, links: State<'_, Links>, id: String) -> Result<Value> {
     // This describes the client, even when the only available path is WebRTC.
     // A live pinned Link is still required for every local operation.
-    let unavailable = json!({"available":false,"onsiteMac":cfg!(target_os = "macos")});
+
     let key = slot(false, &id)?;
     let _opening = links.open_lock(&id)?.lock_owned().await;
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    let (key, mut access) = pairing::preferred(&app, &id, key).await?;
+    let unavailable = json!({"available":false,"onsiteMac":cfg!(target_os = "macos"),"phonePaired":key.starts_with("phone-")});
+    #[cfg(target_os = "ios")]
+    {
+        unsafe extern "C" {
+            fn farm_cellular_path() -> bool;
+        }
+        // A cellular-only path cannot reach a nearby Bonjour host. Skip
+        // both discovery passes and go straight to authenticated signaling.
+        if unsafe { farm_cellular_path() } {
+            return Ok(unavailable);
+        }
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
     let mut access = Access::load(&app, &key).await?;
     if access.root.is_empty() || crate::allow_local(&app, false).is_err() {
         return Ok(unavailable);
@@ -258,6 +275,22 @@ pub async fn local_open(app: AppHandle, links: State<'_, Links>, id: String) -> 
     let mut link = None;
     if let Some(ip) = access.ip {
         link = Link::start(ip, &id, &access).await.ok()
+    }
+    #[cfg(target_os = "ios")]
+    if link.is_none()
+        && let Ok(rows) = pairing::discover().await
+    {
+        for row in rows
+            .into_iter()
+            .filter(|r| r.id == id && r.root == access.root)
+        {
+            if let Ok(found) = Link::start(row.ip, &id, &access).await {
+                access.ip = Some(row.ip);
+                access.clone().refresh(&app, &key).await?;
+                link = Some(found);
+                break;
+            }
+        }
     }
     if link.is_none()
         && let Ok(hosts) = discovery::scan(&app, Some(id.clone())).await
@@ -309,7 +342,9 @@ pub async fn local_status(links: State<'_, Links>, id: String, session: String) 
         .quick(&id, &link.session, &packet["duck"])
         .is_some();
     if let Some(d) = packet["duck"].as_object_mut() {
-        if !cfg!(target_os = "macos") {
+        if !cfg!(target_os = "macos")
+            && !(cfg!(target_os = "ios") && d.get("pilot").is_some_and(|p| p["ios"] == true))
+        {
             d.remove("pilot");
         } else if let Some(p) = d.get_mut("pilot").and_then(Value::as_object_mut) {
             p.remove("fingerprint");
@@ -323,7 +358,7 @@ pub async fn local_status(links: State<'_, Links>, id: String, session: String) 
 // An empty input mode on a freshly booted V377 is ambiguous. Allow only
 // inspection of an otherwise idle pad. Never treat it as a drive mode or
 // relax the independent approval and input checks.
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 fn idle_webpad_status(d: &Value, id: &str, elapsed: Duration) -> bool {
     let pilot = &d["pilot"];
     let m = &d["motionReport"];
@@ -353,6 +388,7 @@ fn idle_webpad_status(d: &Value, id: &str, elapsed: Duration) -> bool {
             .as_f64()
             .is_some_and(|v| (7.0..=8.5).contains(&v))
         && d["hottest"].as_f64().is_some_and(|t| t < 60.0)
+        && (!cfg!(target_os = "ios") || pilot["ios"] == true)
         && pilot["enrolled"] == true
         && pilot["input"] == ""
         && pilot["pending"] == ""
@@ -366,20 +402,24 @@ fn idle_webpad_status(d: &Value, id: &str, elapsed: Duration) -> bool {
         && m["policyEnabled"] == false
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 fn check_webpad_link(
     window: &tauri::Window,
     links: &Links,
     link: &Link,
     revision: u64,
 ) -> Result<()> {
-    if window.label() != "main" || !window.is_focused().unwrap_or(false) {
+    #[cfg(target_os = "ios")]
+    let focused = crate::pilot::foreground();
+    #[cfg(target_os = "macos")]
+    let focused = window.is_focused().unwrap_or(false);
+    if window.label() != "main" || !focused {
         return Err(INVALID.into());
     }
     links.check_webpad_session(link, revision)
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 async fn idle_webpad_link(
     window: &tauri::Window,
     links: &Links,
@@ -399,7 +439,7 @@ async fn idle_webpad_link(
     Ok((link, revision))
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 #[tauri::command]
 pub async fn local_prepare_webpad(
     window: tauri::Window,
@@ -410,7 +450,7 @@ pub async fn local_prepare_webpad(
     webpad::prepare(&window, &links, &id, &session).await
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 #[tauri::command]
 pub fn local_cancel_webpad(links: State<'_, Links>, id: String, session: String) -> Result<()> {
     links.for_session(&id, &session)?.webpad.cancel();
@@ -443,7 +483,7 @@ pub async fn local_open_console(
 pub fn local_lock(links: State<'_, Links>, id: String, session: String) -> Result<()> {
     links.lock_session(&id, &session)
 }
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 #[derive(Default, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ApprovalOptions {
@@ -454,7 +494,7 @@ pub struct ApprovalOptions {
     left_kick: bool,
     quick: bool,
 }
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 impl ApprovalOptions {
     fn scope_for(&self, duck: &Value) -> Option<crate::pilot::Scope> {
         use crate::pilot::Scope;
@@ -463,7 +503,7 @@ impl ApprovalOptions {
     }
 }
 #[tauri::command]
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 pub async fn local_authorize(
     app: AppHandle,
     window: tauri::WebviewWindow,
@@ -479,7 +519,12 @@ pub async fn local_authorize(
     // Capture the revision before awaiting the Bridge. A switch or cancel
     // during that read must invalidate the request before any native prompt.
     let start_revision = link.gate.lock().map_err(|_| LOST)?.revision;
-    let approved_window = || window.label() == "main" && window.is_focused().unwrap_or(false);
+    let approved_window = || {
+        #[cfg(target_os = "ios")]
+        return window.label() == "main" && crate::pilot::foreground();
+        #[cfg(target_os = "macos")]
+        return window.label() == "main" && window.is_focused().unwrap_or(false);
+    };
     if !approved_window() {
         return Err(INVALID.into());
     }
@@ -496,16 +541,23 @@ pub async fn local_authorize(
         return Err(CHECK_FEEDBACK.into());
     }
     let scope = request.scope_for(d).ok_or(CHECK_FEEDBACK)?;
+    #[cfg(target_os = "ios")]
+    if d["pilot"]["ios"] != true
+        || scope != crate::pilot::Scope::GamepadLeftKick
+        || request.quick
+        || !links
+            .current_gate(&link, start_revision)?
+            .take_owner_check()
+    {
+        return Err(INVALID.into());
+    }
     if !approved_window() {
-        return Err("Mac authorization cancelled or expired.".into());
+        return Err(crate::pilot::DENIED.into());
     }
     let (revision, recent) = {
         let mut gate = links.current_gate(&link, start_revision)?;
         let recent = if request.quick {
-            Some(
-                gate.quick(&id, &session, d)
-                    .ok_or("Mac authorization cancelled or expired.")?,
-            )
+            Some(gate.quick(&id, &session, d).ok_or(crate::pilot::DENIED)?)
         } else {
             gate.clear();
             None
@@ -532,7 +584,7 @@ pub async fn local_authorize(
         tokio::time::sleep(Duration::from_millis(30)).await;
     }
     if !approved_window() {
-        return Err("Mac authorization cancelled or expired.".into());
+        return Err(crate::pilot::DENIED.into());
     }
     links.current_gate(&link, revision)?.permit = Some(permit);
     let pending = std::sync::Arc::downgrade(&link.gate);
@@ -547,7 +599,7 @@ pub async fn local_authorize(
     Ok(())
 }
 #[tauri::command]
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", target_os = "ios")))]
 pub async fn local_authorize() -> Result<()> {
     Err("Mac required.".into())
 }
@@ -565,7 +617,7 @@ pub async fn local_intent(links: State<'_, Links>, id: String, command: Value) -
     {
         return Err(INVALID.into());
     }
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
     if command["op"] == "claim" {
         let payload = serde_json::to_vec(&command).map_err(|_| INVALID)?;
         let (proof, verified, revision) = link.gate.lock().map_err(|_| LOST)?.sign_claim(
@@ -573,7 +625,10 @@ pub async fn local_intent(links: State<'_, Links>, id: String, command: Value) -
             command["gen"].as_u64().ok_or(INVALID)?,
             &payload,
         )?;
+        #[cfg(target_os = "ios")]
+        let _ = (verified, revision);
         let result = link.submit("intent", &command, Some(proof)).await?;
+        #[cfg(target_os = "macos")]
         if result["receipt"]["stage"] == "executed" {
             let mut gate = link.gate.lock().map_err(|_| LOST)?;
             if gate.revision == revision {
@@ -592,12 +647,12 @@ pub async fn local_intent(links: State<'_, Links>, id: String, command: Value) -
         }
         return Ok(result);
     }
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
     link.gate
         .lock()
         .map_err(|_| LOST)?
         .check_input(command["op"].as_str().ok_or(INVALID)?)?;
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
     if command["op"] == "claim" {
         return Err(INVALID.into());
     }
@@ -611,10 +666,12 @@ pub async fn forget(app: AppHandle, links: State<'_, Links>, id: String, demo: b
     }
     let _opening = links.open_lock(&id)?.lock_owned().await;
     links.drop_link(&id, None).await;
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    Access::delete(&app, &format!("phone-{id}")).await?;
     Access::delete(&app, &key).await
 }
 fn route(path: &str, demo: bool) -> Result<Option<(&str, &str)>> {
-    if matches!(path, "claim" | "peek") || demo && path == "register" {
+    if demo && matches!(path, "claim" | "peek" | "register") {
         return Ok(None);
     }
     let parts: Vec<_> = path.split('/').collect();
@@ -623,16 +680,8 @@ fn route(path: &str, demo: bool) -> Result<Option<(&str, &str)>> {
         && valid_id(parts[1])
         && (matches!(
             parts[2],
-            "issue"
-                | "status"
-                | "confirm"
-                | "deny"
-                | "revoke"
-                | "terminals"
-                | "socket-ticket"
-                | "remove"
-                | "turn"
-        ) || demo && parts[2] == "wipe")
+            "status" | "revoke" | "terminals" | "socket-ticket" | "remove" | "turn"
+        ) || demo && matches!(parts[2], "issue" | "confirm" | "deny" | "wipe"))
     {
         return Ok(Some((parts[1], parts[2])));
     }
@@ -673,11 +722,30 @@ pub async fn service(
         .header("X-Farm-Native", "1")
         .json(&data);
     let mut access = None;
-    if let Some((id, _)) = scope {
+    if let Some((id, _op)) = scope {
         let key = slot(demo, id)?;
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
+        let (key, auth) = if !demo && matches!(_op, "turn" | "socket-ticket" | "status") {
+            pairing::preferred(&app, id, key).await?
+        } else {
+            let auth = Access::load(&app, &key).await?;
+            (key, auth)
+        };
+        #[cfg(not(any(target_os = "macos", target_os = "ios")))]
         let auth = Access::load(&app, &key).await?;
-        req = req.bearer_auth(&auth.credential);
-        access = Some(auth)
+        if key.starts_with("phone-") {
+            use sha2::{Digest, Sha256};
+            let token = Zeroizing::new(hex::encode(
+                Sha256::new()
+                    .chain_update(b"farm/ios/signaling/v1:")
+                    .chain_update(auth.credential.as_bytes())
+                    .finalize(),
+            ));
+            req = req.bearer_auth(token.as_str());
+        } else {
+            req = req.bearer_auth(&auth.credential);
+            access = Some(auth)
+        }
     }
     let res = req.send().await.map_err(|_| OFFLINE)?;
     let status = res.status();
@@ -794,7 +862,10 @@ mod tests {
             "pilot": {"enrolled": true, "pending": "", "input": "",
                 "blocked": "Release other inputs and select walking mode in the original console."}
         });
-        for version in ["0.2.0", "0.2.1", "0.3.0", "0.3.1", "0.3.2"] {
+        for version in [
+            "0.2.0", "0.2.1", "0.3.0", "0.3.1", "0.3.2", "0.4.0", "0.4.1", "0.4.2", "0.4.3",
+            "0.4.4", "0.4.5", "0.4.6",
+        ] {
             d["bridge"] = json!(version);
             assert!(idle_webpad_status(&d, id, Duration::from_millis(100)));
         }
@@ -1033,6 +1104,8 @@ mod tests {
                 &serde_json::to_vec(&original).unwrap(),
             )
             .unwrap();
+        #[cfg(target_os = "ios")]
+        let _ = (verified, revision);
         let result = link.submit("intent", &original, Some(proof)).await.unwrap();
         assert_eq!(result["receipt"]["stage"], "executed");
         let s = link.request("state", &json!({})).await.unwrap();
@@ -1057,6 +1130,8 @@ mod tests {
                 &serde_json::to_vec(&pad).unwrap(),
             )
             .unwrap();
+        #[cfg(target_os = "ios")]
+        let _ = (verified, revision);
         let result = link.submit("intent", &pad, Some(proof)).await.unwrap();
         assert_eq!(result["receipt"]["stage"], "executed");
         let s = link.request("state", &json!({})).await.unwrap();
@@ -1099,7 +1174,26 @@ mod tests {
         ] {
             assert!(route(&format!("d/{id}/{op}"), false).is_err())
         }
-        assert!(route(&format!("d/{id}/issue"), false).is_ok());
+        for path in [
+            "peek".into(),
+            "claim".into(),
+            format!("d/{id}/issue"),
+            format!("d/{id}/confirm"),
+            format!("d/{id}/deny"),
+        ] {
+            assert!(route(&path, false).is_err());
+            assert!(route(&path, true).is_ok());
+        }
+        for op in [
+            "status",
+            "terminals",
+            "revoke",
+            "socket-ticket",
+            "turn",
+            "remove",
+        ] {
+            assert!(route(&format!("d/{id}/{op}"), false).is_ok());
+        }
         assert_ne!(slot(false, id).unwrap(), slot(true, id).unwrap());
     }
     #[tokio::test]
@@ -1196,4 +1290,28 @@ mod tests {
         child.stdin.take();
         assert!(child.wait().unwrap().success());
     }
+}
+
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+#[tauri::command]
+pub async fn pairing_code(
+    links: State<'_, Links>,
+    id: String,
+    session: String,
+    revoke: Option<String>,
+    legacy: bool,
+) -> Result<Value> {
+    let link = links.for_session(&id, &session)?;
+    let path = match (legacy, revoke.as_deref()) {
+        (true, Some("ios")) => "revoke-ios",
+        (true, None) => "issue-ios",
+        (false, None) => "issue-device",
+        (false, Some(v)) if v.len() == 12 && v.bytes().all(|x| x.is_ascii_hexdigit()) => {
+            "revoke-device"
+        }
+        _ => return Err(INVALID.into()),
+    };
+    let result = link.request(path, &json!({"id":revoke})).await?;
+    links.for_session(&id, &session)?;
+    Ok(result)
 }

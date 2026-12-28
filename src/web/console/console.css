@@ -3215,3 +3215,26 @@ body:has(dialog[open]) {
   right: 50%;
   transform: translateX(50%);
 }
+
+.device-pairing .terminal {
+  justify-content: space-between;
+}
+.device-pairing code {
+  overflow-wrap: anywhere;
+}
+.device-pairing + h3 {
+  border-top: 1px solid var(--edge-color, #d9d9da);
+  padding-top: 16px;
+}
+.desktop .hardware .ios-sticks {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+}
+.desktop .hardware .ios-sticks .stick {
+  width: clamp(80px, 10vw, 148px);
+}
+.desktop .hardware .ios-sticks .switch {
+  flex-direction: column;
+}

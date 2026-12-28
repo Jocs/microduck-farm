@@ -1,11 +1,15 @@
-import { LinkStats } from '../core/connection'
+import { LinkStats, selectedPath } from '../core/connection'
 import { type Command, type Notice, type Profile, valid } from '../core/protocol'
-import { APIError, base, isIOS, isNative, isStorageDenied, native, unit } from './api'
+import { APIError, base, isIOS, isMacWindow, isNative, isStorageDenied, native, unit } from './api'
 import { BridgeVideo, gatherOffer, type VideoSignal } from './bridge-video'
+import { readRemoteState, RemoteDiagnostics } from './remote-state'
 
 export type PathInfo = {
   state: string
   route: string
+  videoRoute?: string
+  lastVideoRoute?: string
+  iosPilot?: boolean
   onsiteMac?: boolean
   storagePaused?: 'request' | 'connection'
   /** Local Mac UI only. Never read an address from a duck status or save it in the profile. */
@@ -48,6 +52,14 @@ export function lanPollDelay(age: number) {
   return age > 0 && age < 1000 ? Math.max(150, 720 - age) : 720
 }
 
+// A full LAN snapshot includes all 15 joints. While idle, target 15 Hz
+// instead of repeatedly asking ZERO for the same summary at 20 Hz.
+// Keep the fast path for driving and when a sample is nearing expiry.
+export function feedbackPollDelay(occupied: boolean, age: number, elapsed: number) {
+  const idle = !occupied && age >= 0 && age + elapsed < 500
+  return Math.max(5, (idle ? 65 : 50) - elapsed)
+}
+
 /** Browser tokens stay in scoped HttpOnly cookies. Native authentication stays in Rust. */
 export class Transport {
   private ws?: WebSocket
@@ -63,8 +75,14 @@ export class Transport {
   private negotiation = 0
   private authenticated = 0
   private received = 0
+  private phonePaired = false
+  private retryViaRelay = false
+  private passive = true
+  private waitingForState = false
   private lanSession = ''
   private sendingFrame = ''
+  private axes = new Set<string>()
+  private lastAxisAt = -Infinity
   private wantsVideo = false
   private bridgeVideo?: BridgeVideo
   private iceServers: RTCIceServer[] = []
@@ -91,6 +109,8 @@ export class Transport {
       if (isNative() && !this.demo) {
         const packet = await native<
           ({ available: true; session: string; consoleUrl?: string | null } | { available: false }) & {
+            phonePaired?: boolean
+            iosPilot?: boolean
             onsiteMac?: boolean
           }
         >('local_open', { id }).catch((error) => {
@@ -103,13 +123,20 @@ export class Transport {
             void native('local_close', { id, session: packet.session }).catch(() => undefined)
           return
         }
+        this.phonePaired = (isIOS() || isMacWindow()) && packet?.phonePaired === true
+        this.info.iosPilot = isIOS() && packet?.iosPilot === true && packet.available
         this.info.onsiteMac = !isIOS() && packet?.onsiteMac === true
         if (packet?.available) {
           this.authenticated = i
           this.retries = 0
           this.lanSession = packet.session
           this.info.route = 'Authenticated LAN'
-          if (this.info.onsiteMac && this.profile.level === 'native' && packet.consoleUrl)
+          this.info.failure = ''
+          if (
+            this.info.onsiteMac &&
+            (this.profile.level === 'native' || this.profile.level === 'operator') &&
+            packet.consoleUrl
+          )
             this.info.consoleUrl = packet.consoleUrl
           this.update('Connected')
           this.notify({ type: 'connected', session: packet.session })
@@ -124,7 +151,11 @@ export class Transport {
               this.timeoutTimer = window.setTimeout(
                 () => void poll(),
                 notice.type === 'state' && notice.duck.feedback && !document.hidden
-                  ? Math.max(5, 50 - (performance.now() - started))
+                  ? feedbackPollDelay(
+                      !!(notice.duck.owner || notice.duck.requester || notice.duck.pilot?.pending),
+                      age + (notice.duck.motionReport?.sourceAgeMs ?? Infinity),
+                      performance.now() - started,
+                    )
                   : piloting
                     ? notice.duck.owner
                       ? 85
@@ -141,6 +172,7 @@ export class Transport {
         }
       }
       if (this.info.storagePaused) return this.retry()
+
       const ticket = isNative() ? await unit<{ key: string }>(this.demo, id, 'socket-ticket') : null
       if (this.closed || this.incarnation !== i) return
       const suffix = base(this.demo) + 'd/' + id + '/ws'
@@ -152,6 +184,8 @@ export class Transport {
         if (this.incarnation !== i || e.data === 'pong') return
         const m = JSON.parse(e.data)
         if (m.type === 'revoked') {
+          if (this.phonePaired && this.profile.level !== 'operator')
+            return this.retry('Control session ended')
           this.notify(m)
           this.close()
           return
@@ -161,6 +195,13 @@ export class Transport {
           this.stopMedia()
           this.info.failure = 'Duck offline'
           this.update('Duck offline')
+          // A live signaling socket need not send another event when
+          // Wi-Fi returns. Periodically check for the pinned LAN peer.
+          if (isIOS() && !this.demo) {
+            this.timeoutTimer = window.setTimeout(() => {
+              if (i === this.incarnation) this.retry('Duck offline')
+            }, 12000)
+          }
           this.notify(m)
           return
         }
@@ -176,6 +217,12 @@ export class Transport {
         }
         if (m.type === 'rtc') {
           const pc = this.pc
+          if (pc && !pc.remoteDescription && this.dc?.readyState !== 'open') {
+            clearTimeout(this.timeoutTimer)
+            this.timeoutTimer = window.setTimeout(() => {
+              if (this.pc === pc) this.retry('WebRTC data channel timed out')
+            }, 15000)
+          }
           void pc?.setRemoteDescription(m.sdp).catch(() => {
             if (pc === this.pc) this.retry('Peer rejected video')
           })
@@ -198,6 +245,8 @@ export class Transport {
       ws.onclose = (e) => {
         if (i !== this.incarnation || this.closed) return
         if (e.code === 4003) {
+          if (this.phonePaired && this.profile.level !== 'operator')
+            return this.retry('Control session ended')
           this.notify({ type: 'revoked' })
           this.close()
         } else this.retry('Link interrupted')
@@ -207,6 +256,7 @@ export class Transport {
       }
     } catch (e) {
       if (this.incarnation !== i) return
+      if (this.phonePaired || this.profile.level === 'operator') return this.retry('Check network', e)
       if (e instanceof Error && /revoked|authorization missing|unknown duck/i.test(e.message)) {
         this.notify({ type: 'revoked' })
         this.close()
@@ -219,6 +269,7 @@ export class Transport {
     } catch (e) {
       if (isStorageDenied(e) && i >= this.authenticated) return this.retry('Check network', e)
       if (
+        !this.phonePaired &&
         e instanceof APIError &&
         [403, 404].includes(e.status) &&
         // A newer successful connection supersedes earlier status failures.
@@ -238,9 +289,24 @@ export class Transport {
       'turn',
     )
     if (attempt !== this.negotiation || this.closed) return
-    this.iceServers = config.iceServers
-    const pc = new RTCPeerConnection({ iceServers: config.iceServers })
+    const tls = config.iceServers.flatMap((server) => {
+      const urls = [server.urls].flat().filter((url) => /^turns:.*:443\?transport=tcp$/.test(url))
+      return urls.length ? [{ ...server, urls }] : []
+    })
+    const fallback = this.retryViaRelay && config.relay && tls.length > 0
+    this.iceServers = fallback ? tls : config.iceServers
+    if (fallback) this.update('Trying secure relay')
+    const pc = new RTCPeerConnection({
+      iceServers: this.iceServers,
+      iceTransportPolicy: fallback ? 'relay' : 'all',
+    })
     this.pc = pc
+    // Alternate only after a failed attempt. Never replay a grant or input.
+    this.retryViaRelay = !fallback && config.relay && tls.length > 0
+    clearTimeout(this.timeoutTimer)
+    this.timeoutTimer = window.setTimeout(() => {
+      if (pc === this.pc) this.retry('Bridge answer timed out')
+    }, 15000)
     if (this.wantsVideo) pc.addTransceiver('video', { direction: 'recvonly' })
     const dc = pc.createDataChannel('farm.v1')
     this.dc = dc
@@ -253,33 +319,90 @@ export class Transport {
     dc.onopen = () => {
       if (pc !== this.pc) return
       clearTimeout(this.timeoutTimer)
-      this.retries = 0
+      // An open channel may still stall before the first full snapshot.
+      // Keep the alternate route available until a manual/network restart.
       this.received = performance.now()
-      this.update('Connected')
+      this.update('Waiting for telemetry')
       this.statsTimer = window.setInterval(() => void this.stats(pc), 1000)
     }
-    dc.onmessage = (e) => {
+    dc.onclose = () => {
+      if (pc === this.pc) this.retry('Link interrupted')
+    }
+    let latest = -1
+    const receive = (notice: Notice | VideoSignal) => {
       if (pc !== this.pc) return
-      const notice: Notice | VideoSignal = JSON.parse(e.data)
       if (notice.type === 'camera') {
         this.bridgeVideo?.answer(notice)
         return
       }
-      if (notice.type === 'state') this.received = performance.now()
+      if (notice.type === 'state') {
+        // Both streams can briefly overlap at startup. A late packet must
+        // neither roll back the UI nor refresh the telemetry watchdog.
+        if (notice.duck.now <= latest) return
+        latest = notice.duck.now
+        this.retries = 0
+        this.waitingForState = false
+        if (notice.duck.owner || notice.duck.requester) this.passive = false
+        if (this.info.state === 'Waiting for telemetry') {
+          this.info.failure = ''
+          this.update('Connected')
+        }
+        this.received = performance.now()
+        // Older Bridges may advertise a remote permit. Only the pinned LAN
+        // session may supply hardware pilot state to this client.
+        if (!notice.duck.simulated) delete notice.duck.pilot
+      }
       this.notify(notice)
+    }
+    dc.onmessage = (e) => receive(JSON.parse(e.data))
+    if (isNative() && this.profile.link === 'bridge' && typeof DecompressionStream === 'function') {
+      const diagnostics = new RemoteDiagnostics()
+      const status = pc.createDataChannel('farm.state.gzip.v1', {
+        ordered: false,
+        maxRetransmits: 1,
+        protocol: 'farm.split.v1',
+      })
+      status.binaryType = 'arraybuffer'
+      let decoding = 0
+      status.onmessage = (e) => {
+        if (pc !== this.pc || dc.readyState !== 'open' || decoding >= 3) return
+        decoding++
+        void readRemoteState(e.data, this.profile.id, diagnostics)
+          .then((notice) => {
+            if (status.readyState === 'open') receive(notice)
+          })
+          .catch(() => status.close())
+          .finally(() => decoding--)
+      }
     }
     pc.onconnectionstatechange = () => {
       if (pc === this.pc && ['disconnected', 'failed', 'closed'].includes(pc.connectionState))
         this.retry(config.relay ? 'Direct and relay failed' : 'Peer unavailable · relay not configured')
     }
     await gatherOffer(pc)
-    if (pc === this.pc && this.ws?.readyState === 1)
+    if (pc === this.pc && this.ws?.readyState === 1) {
+      // Waiting for the Bridge's own TURN allocation starts after our
+      // complete offer has left the phone, not while gathering it.
+      clearTimeout(this.timeoutTimer)
+      this.timeoutTimer = window.setTimeout(() => {
+        if (pc === this.pc) this.retry('Bridge answer timed out')
+      }, 15000)
       this.ws.send(JSON.stringify({ type: 'rtc', sdp: pc.localDescription }))
+    }
   }
   private async stats(pc: RTCPeerConnection) {
     if (pc !== this.pc) return
-    if (performance.now() - this.received > 3700) {
-      this.retry('Telemetry unavailable')
+    const gap = performance.now() - this.received
+    if (gap > 3700) {
+      // Discard stale readings immediately. Only an idle viewer may keep
+      // the transport while waiting for a fresh state after a network stall.
+      if (!this.passive || this.info.videoRoute || this.dc?.readyState !== 'open' || gap > 12000) {
+        this.retry('Telemetry unavailable')
+      } else if (!this.waitingForState) {
+        this.waitingForState = true
+        this.update('Waiting for telemetry')
+        this.notify({ type: 'offline' })
+      }
       return
     }
     const report = await pc.getStats().catch(() => null)
@@ -289,31 +412,18 @@ export class Transport {
       this.metrics.disconnect()
       return
     }
-    let selected: string | undefined
-    let fallback: string | undefined
-    let bytes = 0
-    report.forEach((r) => {
-      if (r.type === 'transport' && r.selectedCandidatePairId) selected = r.selectedCandidatePairId
-      if (r.type === 'candidate-pair' && r.state === 'succeeded' && r.nominated) fallback = r.id
-    })
-    const pair = report.get(selected || fallback || '')
-    const a = report.get(pair?.localCandidateId)?.candidateType
-    const b = report.get(pair?.remoteCandidateId)?.candidateType
-    const relay = a === 'relay' || b === 'relay'
-    if (!pair || (!relay && (!a || !b))) {
+    const path = selectedPath(report)
+    if (!path) {
       this.metrics.disconnect()
       this.info.route = 'ICE path unknown'
       this.info.delay = null
-      this.info.bitrate = 0
+      if (!this.bridgeVideo) this.info.bitrate = 0
       return
     }
-    this.info.route = relay
-      ? 'TURN relay'
-      : a === 'host' && b === 'host'
-        ? 'Direct · host pair'
-        : 'Direct · ICE'
-    this.info.delay =
-      pair.currentRoundTripTime == null ? null : Math.round(pair.currentRoundTripTime * 1000)
+    const { route, delay, relay } = path
+    this.info.route = route
+    this.info.delay = delay
+    let bytes = 0
     report.forEach((r) => {
       if (r.type === 'inbound-rtp' && (r.kind === 'video' || r.mediaType === 'video')) {
         this.info.frameRate = this.wantsVideo ? r.framesPerSecond || 0 : 0
@@ -363,11 +473,19 @@ export class Transport {
     }
     if (this.info.route === 'Authenticated LAN') {
       const i = this.incarnation
-      // Do not queue a trail of nonzero stick positions behind a slow LAN
-      // request. A neutral or stop can always overtake an outstanding frame.
+      // Send only freshly sampled axes. One slow acknowledgement must not
+      // consume the 205 ms watchdog. Bound concurrency, never queue/replay
+      // old stick positions, and always let neutral/stop pass immediately.
       const frame = c.op === 'drive' && Object.values(c.data).some(Boolean)
-      if (this.sendingFrame && (frame || c.op === 'pulse')) return true
-      if (frame) this.sendingFrame = c.id
+      const axis = frame && (!c.data.value || c.data.value === 'head')
+      if ((this.sendingFrame || this.axes.size) && (c.op === 'pulse' || (frame && !axis))) return true
+      if (axis) {
+        const now = performance.now()
+        if (this.sendingFrame || this.axes.size >= 2 || now - this.lastAxisAt < 35) return true
+        this.axes.add(c.id)
+        this.lastAxisAt = now
+      } else if (frame) this.sendingFrame = c.id
+      else if (c.op === 'drive') this.lastAxisAt = -Infinity
       void native<Notice>('local_intent', { id: this.profile.id, command: c })
         .then((notice) => {
           if (i === this.incarnation) this.notify(notice)
@@ -376,11 +494,19 @@ export class Transport {
           if (i === this.incarnation) this.retry('Local connection unavailable')
         })
         .finally(() => {
+          this.axes.delete(c.id)
           if (this.sendingFrame === c.id) this.sendingFrame = ''
         })
       return true
     }
     if (this.dc?.readyState === 'open') {
+      if (
+        this.profile.link === 'bridge' &&
+        (this.phonePaired || this.profile.level === 'operator' || this.profile.level === 'native')
+      )
+        return false
+      if (this.waitingForState && c.op !== 'stop' && c.op !== 'release') return false
+      this.passive = false
       if (this.dc.bufferedAmount > 8192 && c.op !== 'stop' && c.op !== 'release') {
         this.update('Network congested · release controls')
         return false
@@ -391,9 +517,16 @@ export class Transport {
     return false
   }
   private stopMedia() {
+    this.passive = true
+    this.waitingForState = false
+    this.axes.clear()
+    this.lastAxisAt = -Infinity
+    this.sendingFrame = ''
     ++this.negotiation
     this.bridgeVideo?.close()
     this.bridgeVideo = undefined
+    delete this.info.videoRoute
+    delete this.info.lastVideoRoute
     this.iceServers = []
     clearInterval(this.statsTimer)
     const pc = this.pc
@@ -414,6 +547,8 @@ export class Transport {
   private teardown() {
     ++this.incarnation
     delete this.info.consoleUrl
+    delete this.info.iosPilot
+    delete this.info.onsiteMac
     delete this.info.webpadBoot
     clearTimeout(this.timeoutTimer)
     clearTimeout(this.retryTimer)
@@ -428,6 +563,13 @@ export class Transport {
     }
     this.ws?.close()
     this.ws = undefined
+  }
+  restart() {
+    if (this.closed || this.info.storagePaused) return
+    this.retries = 0
+    this.retryViaRelay = false
+    this.info.failure = ''
+    this.retry()
   }
   retry(reason = 'Reconnecting', error?: unknown) {
     if (this.closed) return

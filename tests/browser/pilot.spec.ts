@@ -10,6 +10,7 @@ async function onsite(
   gamepad = false,
   leftKick = false,
   trip?: SupplyTrip,
+  ios = false,
 ) {
   await page.context().route(/:8091\//, (route) => route.abort())
   await page.route('**/api/**', (route) => route.abort())
@@ -21,7 +22,17 @@ async function onsite(
     firmware: '65d6914-feetech-ft6-control.141',
     simulated: false,
     reportedJoints: 15,
-    bridge: trip ? '0.3.2' : leftKick ? '0.3.1' : gamepad ? '0.3.0' : original ? '0.2.1' : '0.2.0',
+    bridge: ios
+      ? '0.4.0'
+      : trip
+        ? '0.3.2'
+        : leftKick
+          ? '0.3.1'
+          : gamepad
+            ? '0.3.0'
+            : original
+              ? '0.2.1'
+              : '0.2.0',
     walk: false,
     home: false,
     ready: false,
@@ -32,6 +43,7 @@ async function onsite(
     volts: 7.3,
     pilot: {
       enrolled: true,
+      ios,
       originalDrive: original,
       gamepad,
       leftKick,
@@ -52,15 +64,22 @@ async function onsite(
     },
   }
   for (const joint of d.joints) joint.actual = null
-  const fixture = { duck: d, trip }
-  await page.addInitScript(({ duck, trip }) => {
+  const fixture = { duck: d, trip, ios }
+  await page.addInitScript(({ duck, trip, ios }) => {
     localStorage.setItem('farm.language', 'zh-Hans')
     localStorage.setItem(
       'farm.devices.1',
       JSON.stringify({
         current: duck.id,
         profiles: [
-          { id: duck.id, name: 'Pip', skin: 'pip', level: 'native', link: 'bridge', lastSeen: 1 },
+          {
+            id: duck.id,
+            name: 'Pip',
+            skin: 'pip',
+            level: ios ? 'operator' : 'native',
+            link: 'bridge',
+            lastSeen: 1,
+          },
         ],
       }),
     )
@@ -73,7 +92,7 @@ async function onsite(
     let authorized = false
     let revision = 0
     Object.assign(window, {
-      __FARM_MACOS__: true,
+      ...(ios ? { __FARM_IOS__: true, __FARM_MOBILE__: true } : { __FARM_MACOS__: true }),
       __TAURI_INTERNALS__: {
         transformCallback: () => 1,
         invoke: async (
@@ -90,9 +109,11 @@ async function onsite(
             return {
               available: true,
               session: sid,
-              onsiteMac: true,
+              onsiteMac: !ios,
+              iosPilot: ios,
               consoleUrl: 'http://192.168.223.208:8091/',
             }
+          if (op === 'phone_verify') return add('verify')
           if (op === 'local_close') return
           if (op === 'local_lock') {
             if (args.id !== duck.id || args.session !== sid) throw new Error('wrong lock scope')
@@ -194,7 +215,15 @@ async function onsite(
             }
             return structuredClone({
               type: 'state',
-              duck: { ...duck, now, sampled: now - (stale ? 1200 : 0) },
+              duck: {
+                ...duck,
+                now,
+                sampled: now - (stale ? 1200 : 0),
+                motionReport: {
+                  ...m,
+                  sourceAgeMs: Number(document.documentElement.dataset.sourceAge || m.sourceAgeMs),
+                },
+              },
             })
           }
           if (op === 'local_authorize') {
@@ -325,7 +354,7 @@ async function onsite(
             m.input = 'drive'
             p.remainingMs = 0
             p.released = !document.documentElement.dataset.unknown
-            p.quickConfirm = p.originalDrive && p.released
+            p.quickConfirm = !ios && p.originalDrive && p.released
             p.notice = p.released
               ? 'Farm input released. Verify the duck on site.'
               : 'Input release unconfirmed. Check the duck on site.'
@@ -1194,4 +1223,67 @@ test('v4 gamepad scopes the left kick and sends one play-dead edge through a com
   await expect(page.getByRole('button', { name: '释放控制' })).toBeVisible()
   await page.keyboard.press('Escape')
   await calls(page, /center stop$/)
+})
+
+test('iOS waits for fresh motion feedback after approval and never reuses a timed-out approval', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await onsite(page, true, true, true, undefined, true)
+  await page.evaluate(() => {
+    document.documentElement.dataset.sourceAge = '550'
+  })
+  // The stub polls every 220 ms. This sample is valid for preview but too
+  // old to start the independent pad checks.
+  await page.waitForTimeout(350)
+  await approve(page)
+  await calls(page, /^verify authorize$/)
+  await expect(page.locator('html')).toHaveAttribute('data-locked-revision', '1')
+  await expect(page.getByText('没有收到足够新的运动反馈，未申请接管。')).toBeVisible()
+  await approve(page)
+  await calls(page, /^verify authorize verify authorize$/)
+  await page.evaluate(() => {
+    delete document.documentElement.dataset.sourceAge
+  })
+  await calls(page, /^verify authorize verify authorize claim$/)
+  await page.getByRole('button', { name: '释放控制', exact: true }).click()
+  await calls(page, /claim release$/)
+})
+
+test('paired iOS uses the virtual pad with per-session approval and drops control on suspension', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await onsite(page, true, true, true, undefined, true)
+  await expect(page.locator('.ios .pilot-pad')).toBeVisible()
+  await expect(page.locator('.ios-readonly')).toHaveCount(0)
+  await approve(page)
+  await calls(page, /verify authorize claim/)
+  await expect(page.locator('.ios-header .stop')).toBeVisible()
+  await shot(page, 'ios-phone')
+  await page.locator('.pilot-key.start').click()
+  await calls(page, /home/)
+  await expect(page.locator('.pilot-state dd').first()).toHaveText('已回位')
+  await page.locator('.pilot-key.start').click()
+  await calls(page, /walk/)
+  await page.evaluate(() => window.dispatchEvent(new Event('farm-suspend')))
+  await calls(page, /stop/)
+  await page.evaluate(() => window.dispatchEvent(new Event('farm-resume')))
+  await approve(page)
+  await calls(page, /stop.*verify authorize claim/)
+  await page.setViewportSize({ width: 844, height: 390 })
+  await calls(page, /release/)
+  await shot(page, 'ios-landscape')
+})
+
+test('iOS connection details distinguish the control path from a closed camera', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await onsite(page, true, true, true, undefined, true)
+  await page.getByRole('tab', { name: '健康', exact: true }).click()
+  await page.locator('.ios-health').getByRole('button', { name: /^连接/ }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('控制路径', { exact: true })).toBeVisible()
+  await expect(dialog.getByText('已认证的局域网', { exact: true })).toBeVisible()
+  await expect(dialog.getByText('视频路径', { exact: true })).toBeVisible()
+  await expect(dialog.getByText('视频未开启', { exact: true })).toBeVisible()
 })

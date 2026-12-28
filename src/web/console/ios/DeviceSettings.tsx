@@ -1,14 +1,14 @@
+import { Cpu, Gamepad2, Pencil, RotateCcw, Trash2, Users, Wrench } from 'lucide-react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Label } from '@/components/ui/Label'
-import { Cpu, Gamepad2, Pencil, RotateCcw, Trash2, Users, Wrench } from 'lucide-react'
-import { useState } from 'react'
 import { shortId } from '../../../core/protocol'
 import type { Farm } from '../../farm'
 import { useLanguage, useTranslation } from '../../i18n'
 import { Dialog, Portrait } from '../../ui'
 import type { Switch } from '../Cockpit'
-import { Readings } from '../Health'
+import { Readings, videoPath } from '../Health'
 import { Devices } from '../Pair'
 import { Detail, DetailRow } from './Detail'
 
@@ -68,7 +68,13 @@ export function DeviceSettings({ farm, open }: { farm: Farm; open: Switch }) {
   const p = farm.activeProfile
   const d = farm.duck
   const [edit, rename] = useState(false)
-  const role = tr(p.level === 'guest' ? 'Guest' : 'Manager')
+  const role = tr(
+    farm.localPilot() || p.level === 'operator'
+      ? 'Paired controller'
+      : p.level === 'guest'
+        ? 'Guest'
+        : 'Manager',
+  )
   return (
     <div className="ios-columns ios-settings">
       <div>
@@ -79,7 +85,8 @@ export function DeviceSettings({ farm, open }: { farm: Farm; open: Switch }) {
           <div>
             <h2>{p.name}</h2>
             <small>
-              #{shortId(p.id)} · {role} · {tr(farm.demo ? 'Simulated' : 'Read only')}
+              #{shortId(p.id)} · {role} ·{' '}
+              {tr(farm.demo ? 'Simulated' : farm.localPilot() ? 'On-site · iOS' : 'Read only')}
             </small>
           </div>
         </div>
@@ -104,8 +111,16 @@ export function DeviceSettings({ farm, open }: { farm: Farm; open: Switch }) {
                 ['Device app', d?.app || '—'],
                 ['Bridge', d?.bridge || '—'],
                 ['Policy', d?.model || 'Model unknown'],
-                ['Path', farm.info().route],
-                ['Control', farm.demo ? 'Simulation only. No real movement.' : 'Hardware · read only'],
+                ['Control path', farm.info().route],
+                ...(!farm.demo ? [['Video path', videoPath(farm, tr)] as [string, string]] : []),
+                [
+                  'Control',
+                  farm.demo
+                    ? 'Simulation only. No real movement.'
+                    : farm.localPilot()
+                      ? 'On-site · iOS'
+                      : 'Hardware · read only',
+                ],
               ]}
             />
             {d?.availability && <Readings entries={Object.entries(d.availability)} />}
@@ -118,7 +133,11 @@ export function DeviceSettings({ farm, open }: { farm: Farm; open: Switch }) {
               <Button onClick={() => farm.retry()}>{tr('Retry connection')}</Button>
             )}
           </Detail>
-          <Detail icon={<Users />} title={tr('Pairing & access')} value={role}>
+          <Detail
+            icon={<Users />}
+            title={tr(farm.demo ? 'Pairing & access' : 'Pair a device')}
+            value={role}
+          >
             <Devices farm={farm} />
           </Detail>
         </div>

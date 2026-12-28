@@ -101,7 +101,11 @@ export function Summary({ farm, age, open }: { farm: Farm; age: number; open?: (
             [Zap, 'Servo bus voltage', healthy ? voltage(d.volts) : '—'],
             [Thermometer, 'Peak servo temp', healthy ? decimal(d.hottest, ' °C') : '—'],
             [Activity, 'Control loop', healthy ? decimal(d.hz, ' Hz') : '—'],
-            [Cpu, 'ZERO temp', d.online && age <= 1000 ? decimal(d.cpuTemp, ' °C') : '—'],
+            [
+              Cpu,
+              'ZERO temp',
+              sampleAge(d, d.diagnosticsAt ?? d.sampled, age) <= 1000 ? decimal(d.cpuTemp, ' °C') : '—',
+            ],
             [Radio, 'Joint feedback', showJoints ? signals.length + '/15' : '—'],
             [Wifi, 'Joint sample age', showJoints && signals.length ? seen(feedbackAge) : '—'],
           ] as const
@@ -435,6 +439,16 @@ function Readout({
   )
 }
 
+export function videoPath(farm: Farm, tr: Translate) {
+  const info = farm.info()
+  if (info.videoRoute) return tr(info.videoRoute)
+  // Leaving Control closes the camera on iOS. Keep only the last measured
+  // route on this connection and explicitly distinguish it from live video.
+  if (info.lastVideoRoute) return tr('Off · last path {path}', { path: tr(info.lastVideoRoute) })
+  if (info.cameraError) return tr(info.cameraError)
+  return tr('Video off')
+}
+
 export function Readings({ entries }: { entries: Array<[string, React.ReactNode]> }) {
   const tr = useTranslation()
   return (
@@ -484,6 +498,7 @@ export function Health({
   const [filtered, filter] = useState(false)
   const age = farm.age()
   const stale = age > 1000 || !d.online
+  const diagnosticsExpired = sampleAge(d, d.diagnosticsAt ?? d.sampled, age) > 1000
   const summaryExpired = !d.simulated && stale
   const known = d.joints.some((j) => measured(d, j, age))
   const report = readMotion(d, age)
@@ -505,11 +520,15 @@ export function Health({
   const tof = !summaryExpired && d.tof?.length && d.tof.every(Number.isFinite) ? d.tof : null
   const imuAge = tiltAge(d, age)
   const volts = d.joints.flatMap((j) =>
-    j.volt != null && sampleAge(d, j.at, age) <= 1000 ? [j.volt] : [],
+    j.volt != null && sampleAge(d, j.diagnosticsAt ?? j.at, age) <= 1000 ? [j.volt] : [],
   )
   const hasCurrent = d.joints.some((j) => j.currentMa != null)
   const hasSpeed = d.joints.some((j) => j.rpm != null)
-  const allRows = d.joints.map((j) => {
+  const allRows = d.joints.map((sample) => {
+    const j =
+      sample.diagnosticsAt != null && sampleAge(d, sample.diagnosticsAt, age) > 1000
+        ? { ...sample, temp: null, volt: null, currentMa: null, rpm: null }
+        : sample
     const delay = sampleAge(d, j.at, age)
     const expired = delay > 1000 || (stale && !d.feedback)
     const status = !d.online
@@ -655,9 +674,9 @@ export function Health({
             ['Motion service', serviceStatus],
             ['Policy', summaryExpired ? 'Unknown' : d.model || 'Unknown'],
             ...motion,
-            ['Uptime', summaryExpired ? '—' : metric(d.uptime, ' s')],
-            ['CPU', stale ? '—' : decimal(d.cpu, '%')],
-            ['ZERO temp', stale ? '—' : decimal(d.cpuTemp, ' °C')],
+            ['Uptime', diagnosticsExpired ? '—' : metric(d.uptime, ' s')],
+            ['CPU', diagnosticsExpired ? '—' : decimal(d.cpu, '%')],
+            ['ZERO temp', diagnosticsExpired ? '—' : decimal(d.cpuTemp, ' °C')],
             ['Control loop', stale ? '—' : decimal(d.hz, ' Hz')],
             ['Lowest servo voltage', volts.length ? voltage(Math.min(...volts)) : '—'],
             [
@@ -668,7 +687,11 @@ export function Health({
             ],
           ]}
         />
-        {showMotion && !report && <small>{tr('No current reading from a supported console.')}</small>}
+        {showMotion && (desktop || !report) && (
+          <small className="motion-readback-note">
+            {!report && tr('No current reading from a supported console.')}
+          </small>
+        )}
       </Readout>
       <Readout
         desktop={desktop}
@@ -762,12 +785,13 @@ export function Health({
       >
         <Readings
           entries={[
-            ['Path', info.route],
+            ['Control path', info.route],
+            ...(!d.simulated ? [['Video path', videoPath(farm, tr)] as [string, string]] : []),
             ['Link', info.state],
             ['Round trip', metric(info.delay, ' ms')],
             ['Session', Math.round((Date.now() - info.since) / 1000) + ' s'],
             ['Video', info.bitrate + ' kbps'],
-            ['Time on relay', metric(info.relayPercent, ' %')],
+            ['Control time on relay', metric(info.relayPercent, ' %')],
             ['Last failure', info.failure || 'None'],
             ['Out of order', d.simulated ? d.missed : 'Unknown'],
             ['Sample age', seen(age)],

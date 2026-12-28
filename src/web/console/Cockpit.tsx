@@ -19,6 +19,7 @@ import {
   Unplug,
   Volume2,
 } from 'lucide-react'
+import { native } from '../api'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { blocker } from '../../core/device'
@@ -126,6 +127,7 @@ export function Cockpit({
   const [main, setMain] = useState(d.simulated && !desktop ? 'camera' : 'pose')
   const [head, turnHead] = useState(d.simulated)
   const [authorizing, setAuthorizing] = useState(false)
+  const checkingOwner = useRef(false)
   const approval = useRef<AbortController | null>(null)
   const [granted, setGranted] = useState<{ session: string; generation: number }>()
   const [wide, expand] = useState(false)
@@ -254,15 +256,18 @@ export function Cockpit({
     // The native prompt can briefly take focus. Leaving this control surface
     // or suspending the app must invalidate any approval still in flight.
     const cancel = () => approval.current?.abort()
+    const pause = () => {
+      if (!checkingOwner.current) cancel()
+    }
     const hidden = () => {
       if (document.hidden) cancel()
     }
-    window.addEventListener('farm-suspend', cancel)
+    window.addEventListener('farm-suspend', pause)
     window.addEventListener('pagehide', cancel)
     document.addEventListener('visibilitychange', hidden)
     return () => {
       cancel()
-      window.removeEventListener('farm-suspend', cancel)
+      window.removeEventListener('farm-suspend', pause)
       window.removeEventListener('pagehide', cancel)
       document.removeEventListener('visibilitychange', hidden)
     }
@@ -315,6 +320,15 @@ export function Cockpit({
     approval.current = request
     setAuthorizing(true)
     try {
+      if (pilot && ios) {
+        checkingOwner.current = true
+        try {
+          await native('phone_verify', { id, session })
+        } finally {
+          checkingOwner.current = false
+        }
+        if (request.signal.aborted || farm.current !== id || farm.sid !== session) return
+      }
       const r = pilot
         ? await farm.authorizePilot(request.signal, quick)
         : await farm.send(guest ? 'request' : 'claim', { confirm: true })
@@ -331,6 +345,7 @@ export function Cockpit({
     } catch (e) {
       if (!request.signal.aborted) fail(e instanceof Error ? e.message : String(e))
     } finally {
+      checkingOwner.current = false
       approval.current = null
       setAuthorizing(false)
     }
@@ -338,7 +353,13 @@ export function Cockpit({
   const approvalText =
     pilot && !farm.owns && !stopLocked
       ? authorizing
-        ? tr(quick ? 'Waiting for Mac confirmation…' : 'Waiting for Mac approval…')
+        ? tr(
+            ios
+              ? 'Confirm on this iOS device.'
+              : quick
+                ? 'Waiting for Mac confirmation…'
+                : 'Waiting for Mac approval…',
+          )
         : awaitingOwner
           ? tr('Waiting for feedback')
           : tr(error)
@@ -448,7 +469,7 @@ export function Cockpit({
           <button
             title={tr(watching ? 'Close camera' : 'Open camera')}
             onClick={() => {
-              if (desktop && !watching) setMain('camera')
+              if ((desktop || ios) && !watching) setMain('camera')
               farm.camera(!watching)
             }}
           >
@@ -611,7 +632,7 @@ export function Cockpit({
             </Button>
           </div>
         )}
-        {!d.simulated && !farm.owns && <ControlAccess farm={farm} upgrade={open} />}
+        {!ios && !d.simulated && !farm.owns && <ControlAccess farm={farm} upgrade={open} />}
         {ios ? (
           <>
             <div className="ios-monitor">{monitor}</div>
@@ -657,7 +678,7 @@ export function Cockpit({
       </div>
       <aside className="instruments">
         {!ios && <Summary farm={farm} age={age} open={toHealth} />}
-        {!desktop && <QuickLinks farm={farm} panel={open} />}
+        {!desktop && !pilot && <QuickLinks farm={farm} panel={open} />}
       </aside>
       {!pilot && modal === 'take' && (
         <Dialog

@@ -6,6 +6,7 @@ use std::net::Ipv4Addr;
 use tauri::AppHandle;
 use zeroize::{Zeroize, Zeroizing};
 const SERVICE: &str = "dev.microduckfarm.app.v1";
+pub(crate) const MISSING_ACCESS: &str = "Authorization missing or revoked. Add this duck again.";
 const DENIED: &str = "Secure storage unavailable. Unlock this device and check app permissions.";
 #[derive(Clone, Default, Deserialize, Serialize)]
 pub struct Access {
@@ -39,9 +40,7 @@ impl Access {
         store(app, key, Some(&s))
     }
     fn load_record(app: &AppHandle, key: &str) -> Result<Self, String> {
-        let value = Zeroizing::new(
-            read(app, key)?.ok_or("Authorization missing or revoked. Add this duck again.")?,
-        );
+        let value = Zeroizing::new(read(app, key)?.ok_or(MISSING_ACCESS)?);
         serde_json::from_str(&value).map_err(|_| DENIED.into())
     }
     pub async fn load(app: &AppHandle, key: &str) -> Result<Self, String> {
@@ -73,7 +72,12 @@ impl Access {
 pub fn retry_storage(id: String, demo: bool) -> Result<(), String> {
     let key = slot(demo, &id)?;
     #[cfg(target_os = "macos")]
-    session::retry(&key)?;
+    {
+        session::retry(&key)?;
+        if !demo {
+            session::retry(&format!("phone-{id}"))?;
+        }
+    }
     #[cfg(not(target_os = "macos"))]
     let _ = key;
     Ok(())
@@ -91,6 +95,22 @@ pub fn read(_: &AppHandle, key: &str) -> Result<Option<String>, String> {
 pub fn store(_: &AppHandle, key: &str, value: Option<&str>) -> Result<(), String> {
     use security_framework::passwords::*;
     let result = match value {
+        // The operator identity and its LAN token must never migrate to a
+        // different phone. Updating an existing entry preserves its ACL.
+        #[cfg(target_os = "ios")]
+        Some(value)
+            if (key == crate::pilot::KEY || key.starts_with("phone-"))
+                && matches!(get_generic_password(SERVICE, key), Err(e) if e.code()==-25300) =>
+        {
+            use security_framework::access_control::{ProtectionMode, SecAccessControl};
+            let mut options = PasswordOptions::new_generic_password(SERVICE, key);
+            let protection = ProtectionMode::AccessibleWhenUnlockedThisDeviceOnly;
+            options.set_access_control(
+                SecAccessControl::create_with_protection(Some(protection), 0)
+                    .map_err(|_| DENIED)?,
+            );
+            set_generic_password_options(value.as_bytes(), options)
+        }
         Some(value) => set_generic_password(SERVICE, key, value.as_bytes()),
         None => delete_generic_password(SERVICE, key),
     };

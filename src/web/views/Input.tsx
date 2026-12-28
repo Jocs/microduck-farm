@@ -87,38 +87,43 @@ export function useDrive(farm: Farm, head: boolean, game = false, enabled = true
     } else if (!timer.current) {
       const started = performance.now()
       let confirmed = 0
-      timer.current = window.setInterval(() => {
-        // V377 play-dead needs zero-speed updates during the handoff to Walk.
-        // Neither a held frame nor a delayed timer can start a new button edge.
-        if (button === 'play_dead') {
-          const active = farm.duck?.pilot?.input === 'play_dead'
-          if (confirmed && !active) return clear()
-          if (!confirmed && active) confirmed = performance.now()
-        }
-        if (
-          (button === 'play_dead' &&
-            (confirmed ? performance.now() - confirmed >= 5200 : performance.now() - started >= 1100)) ||
-          (button === 'power_hold' && performance.now() - started >= 2600)
-        )
-          return clear()
-        if (
-          farm.owns &&
-          farm.duck?.online &&
-          !document.hidden &&
-          !farm.blocked.size &&
-          (!onsite ||
-            (farm.localPilot() &&
-              (button === 'power_hold'
-                ? farm.duck.motionReport?.policyEnabled === false
-                : farm.duck.motionReport?.homed &&
-                  (button === 'call' || farm.duck.motionReport.policyEnabled))))
-        )
-          void farm.send(
-            'drive',
-            button && button !== 'call' ? { ...current.current, enable: false } : current.current,
+      timer.current = window.setInterval(
+        () => {
+          // V377 play-dead needs zero-speed updates during the handoff to Walk.
+          // Neither a held frame nor a delayed timer can start a new button edge.
+          if (button === 'play_dead') {
+            const active = farm.duck?.pilot?.input === 'play_dead'
+            if (confirmed && !active) return clear()
+            if (!confirmed && active) confirmed = performance.now()
+          }
+          if (
+            (button === 'play_dead' &&
+              (confirmed
+                ? performance.now() - confirmed >= 5200
+                : performance.now() - started >= 1100)) ||
+            (button === 'power_hold' && performance.now() - started >= 2600)
           )
-        else clear()
-      }, driveIntervalMs)
+            return clear()
+          if (
+            farm.owns &&
+            farm.duck?.online &&
+            !document.hidden &&
+            !farm.blocked.size &&
+            (!onsite ||
+              (farm.localPilot() &&
+                (button === 'power_hold'
+                  ? farm.duck.motionReport?.policyEnabled === false
+                  : farm.duck.motionReport?.homed &&
+                    (button === 'call' || farm.duck.motionReport.policyEnabled))))
+          )
+            void farm.send(
+              'drive',
+              button && button !== 'call' ? { ...current.current, enable: false } : current.current,
+            )
+          else clear()
+        },
+        onsite && !button ? 50 : driveIntervalMs,
+      )
     }
   }
   const duck = farm.current

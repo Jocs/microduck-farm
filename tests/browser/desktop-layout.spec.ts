@@ -94,12 +94,10 @@ async function desktop(page: Page, demo = false, sharing?: Access) {
             data.forgotten = args.id
             return
           }
-          if (op === 'service' && sharing && args.path === 'd/' + ducks[0].id + '/issue')
-            return { code: '0'.repeat(8), ticket: '0'.repeat(64), expires: Date.now() + 300_000 }
           if (op === 'service' && args.path?.endsWith('/terminals'))
             return {
               terminals: sharing?.terminals ?? [],
-              pending: data.claimed ? sharing?.pending : null,
+              pending: sharing?.pending ?? null,
             }
           data.unexpected = op
           throw Error('Unsupported in the read-only desktop fixture')
@@ -204,7 +202,8 @@ test('desktop farm removes the requested ID, keeps stale volts hidden and return
   await expect(page.getByRole('heading', { name: 'Meet your first duck.' })).toBeVisible()
   await desktopShot(page, 'empty')
   await click(page.locator('.desktop-main'), 'Add a duck')
-  await expect(dialog(page).getByRole('textbox', { name: 'Pairing code' })).toBeVisible()
+  await expect(dialog(page)).toContainText('Connect nearby')
+  await expect(dialog(page)).not.toContainText(/invitation|view-only/i)
   await page.keyboard.press('Escape')
   await expect(page.locator('html')).not.toHaveAttribute('data-unexpected')
 })
@@ -351,7 +350,7 @@ test('desktop demo can add a local duck and restore the previous live view witho
   await expect(buttons(page, '释放控制')).toHaveCount(0)
 })
 
-test('macOS sharing keeps pairing, approval and long terminal lists usable while resizing', async ({
+test('macOS keeps only revocation of legacy guests and ignores stale approval requests', async ({
   page,
 }) => {
   await page.route('**/api/**', (route) => route.abort())
@@ -378,61 +377,42 @@ test('macOS sharing keeps pairing, approval and long terminal lists usable while
   await name.fill(draft)
   const list = page.locator('.device-terminals')
   const rows = list.locator('.terminal')
-  await expect(rows).toHaveCount(terminals.length)
-  await click(page, 'Generate pairing code')
-  const code = page.locator('.invitation-code output')
-  await expect(code).toHaveText(/^\d{8}$/)
+  await expect(rows).toHaveCount(terminals.length - 1)
+  await expect(page.locator('.device-sharing')).not.toContainText(
+    /view-only|invite|approval|NorthGardenObservationPost01/i,
+  )
+  await expect(page.locator('.invitation-code, .device-sharing .request')).toHaveCount(0)
+  await expect(buttons(page, 'Create view-only link')).toHaveCount(0)
+  await expect(buttons(page, 'Approve')).toHaveCount(0)
   const toggle = page.locator('.console.desktop.mac .desktop-toggle')
-  for (const stage of ['code', 'approval']) {
-    if (stage === 'approval') {
-      // Deliver a request through the normal terminal poll, without sharing a link.
-      await page.evaluate(() => {
-        document.documentElement.dataset.claimed = 'true'
-      })
-      await page.clock.fastForward(8_000)
-      await expect(page.locator('.device-sharing .request')).toContainText(label)
-      await expect(code).toHaveCount(0)
-    }
-    const card = page.locator(stage === 'code' ? '.invitation-code' : '.device-sharing .request')
-    for (const [width, height, folded] of [
-      [1728, 1080, false],
-      [1728, 1080, true],
-      [1024, 768, true],
-      [350, 360, true],
-    ] as const) {
-      await page.setViewportSize({ width, height })
-      if (width === 1728 && folded) await toggle.click()
-      await expect(toggle).toHaveAttribute('aria-expanded', String(!folded))
-      await expect(name).toHaveValue(draft)
-      await list.evaluate((el) => {
-        el.scrollTop = 0
-      })
-      const top = await page.locator('.sticky-head').evaluate((el) => el.getBoundingClientRect().bottom)
-      await card.evaluate((el, top) => {
-        el.scrollIntoView({ block: 'center' })
-        window.scrollBy(0, -top / 2)
-      }, top)
-      await expect(card).toBeInViewport({ ratio: 0.99 })
-      expect(await card.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(top)
-      for (const label of stage === 'code' ? ['Copy link'] : ['Approve', 'Decline'])
-        await buttons(card, label).click({ trial: true })
-      await pageSize(page)
-      const panels = page.locator(
-        '.settings-grid, .device-sharing, .invitation-code, .request, .device-terminals',
-      )
-      expect(
-        await panels.evaluateAll((els) =>
-          els.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.className),
-        ),
-      ).toEqual([])
-      await desktopShot(page, 'share-' + stage + '-' + width + (folded ? '-folded' : ''))
-      const revoke = buttons(rows.last(), 'Revoke')
-      await revoke.evaluate((el) => el.scrollIntoView({ block: 'center' }))
-      await expect(revoke).toBeInViewport({ ratio: 0.99 })
-      await revoke.click({ trial: true })
-      expect(await list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
-      if (width === 1728 && folded) await toggle.click()
-    }
+  for (const [width, height, folded] of [
+    [1728, 1080, false],
+    [1728, 1080, true],
+    [1024, 768, true],
+    [350, 360, true],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    if (width === 1728 && folded) await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-expanded', String(!folded))
+    await expect(name).toHaveValue(draft)
+    await list.evaluate((el) => {
+      el.scrollTop = 0
+    })
+    await pageSize(page)
+    const panels = page.locator(
+      '.settings-grid, .device-sharing, .invitation-code, .request, .device-terminals',
+    )
+    expect(
+      await panels.evaluateAll((els) =>
+        els.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.className),
+      ),
+    ).toEqual([])
+    const revoke = buttons(rows.last(), 'Revoke')
+    await revoke.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await expect(revoke).toBeInViewport({ ratio: 0.99 })
+    await revoke.click({ trial: true })
+    expect(await list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+    if (width === 1728 && folded) await toggle.click()
   }
   await expect(page.locator('html')).not.toHaveAttribute('data-unexpected')
 })
@@ -703,6 +683,7 @@ test('a duck offline before the first reading can be identified, renamed and rem
 test('Mac Health and Device settings use the available height and stack at narrow widths', async ({
   page,
 }) => {
+  await page.addInitScript(() => Object.assign(window, { __FARM_MACOS__: true }))
   await page.addInitScript(() => {
     Object.assign(window, { __FARM_MACOS__: true })
     localStorage.setItem('farm.language', 'zh-Hans')

@@ -8,7 +8,7 @@ import type { Switch } from '../Cockpit'
 import { Readings } from '../Health'
 import { ControlAccess, motionLabels } from '../MotionReadback'
 
-// A paired iOS view never mounts the drive hook, gamepad, claim or stop controls.
+// A view-only invitation never mounts the drive hook, gamepad, claim or stop controls.
 export function ReadOnly({ farm, open }: { farm: Farm; open: Switch }) {
   const tr = useTranslation()
   const d = farm.activeDuck
@@ -68,7 +68,11 @@ export function ReadOnly({ farm, open }: { farm: Farm; open: Switch }) {
           <LockKeyhole />
           <div>
             <strong>{tr('Hardware · read only')}</strong>
-            <p>{tr('Control requires a paired Mac on site. Use the original console to stop.')}</p>
+            <p>
+              {tr(
+                'To control this duck, choose Add duck and pair with a code.',
+              )}
+            </p>
           </div>
         </div>
         <ControlAccess farm={farm} upgrade={open} actionsOnly />

@@ -1,6 +1,6 @@
 mod discovery;
 mod network;
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 mod pilot;
 mod ssh;
 mod vault;
@@ -70,10 +70,25 @@ const CHECK_MAC: &str =
     "Preflight must confirm this Mac and a compatible device before enrollment.";
 const CHECK_TARGET: &str = "Check the paired duck on authenticated LAN before enrollment.";
 fn can_upgrade_enrolled(bridge: &Value) -> bool {
-    matches!(bridge.as_str(), Some("0.2.0" | "0.2.1" | "0.3.0" | "0.3.1"))
+    matches!(
+        bridge.as_str(),
+        Some(
+            "0.2.0"
+                | "0.2.1"
+                | "0.3.0"
+                | "0.3.1"
+                | "0.3.2"
+                | "0.4.0"
+                | "0.4.1"
+                | "0.4.2"
+                | "0.4.3"
+                | "0.4.4"
+                | "0.4.5"
+        )
+    )
 }
 fn enrollment_op(probe: &Value) -> Option<&'static str> {
-    if probe["active"] != true || probe["target"] != "0.3.2" {
+    if probe["active"] != true || probe["target"] != "0.4.6" {
         return None;
     }
     if can_upgrade_enrolled(&probe["bridge"]) {
@@ -466,7 +481,12 @@ pub fn run() {
     #[cfg(mobile)]
     let app = app.append_invoke_initialization_script("\nwindow.__FARM_MOBILE__ = true;\n");
     #[cfg(target_os = "ios")]
-    let app = app.append_invoke_initialization_script("\nwindow.__FARM_IOS__ = true;\n");
+    let app = app
+        .append_invoke_initialization_script("\nwindow.__FARM_IOS__ = true;\n")
+        .setup(|app| {
+            pilot::observe_ios(app.handle().clone());
+            Ok(())
+        });
     #[cfg(target_os = "macos")]
     let app = app
         .append_invoke_initialization_script("\nwindow.__FARM_MACOS__ = true;\n")
@@ -488,7 +508,7 @@ pub fn run() {
     // WKWebView and Android WebView can remain "visible" for a short trip to
     // the home screen. Forward the actual application lifecycle to the bundle.
     // These fixed events may revoke a lease, never grant or restore one.
-    #[cfg(mobile)]
+    #[cfg(target_os = "android")]
     let app = app.on_window_event(|window, event| {
         let js = match event {
             tauri::WindowEvent::Suspended => "window.dispatchEvent(new Event('farm-suspend'))",
@@ -515,10 +535,18 @@ pub fn run() {
         vault::retry_storage,
         network::service,
         network::forget,
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
+        network::pairing_code,
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
+        network::pairing::find_devices,
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
+        network::pairing::pair_device,
+        #[cfg(target_os = "ios")]
+        network::pairing::phone_verify,
         network::local_open,
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         network::local_prepare_webpad,
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         network::local_cancel_webpad,
         #[cfg(target_os = "macos")]
         network::local_open_console,
@@ -564,16 +592,23 @@ mod enrollment_tests {
     #[test]
     fn bound_maintenance_allows_only_the_probed_transition() {
         for (installed, target, active, expected) in [
-            ("0.2.0", "0.3.2", true, Some("upgrade")),
-            ("0.2.1", "0.3.2", true, Some("upgrade")),
-            ("0.3.0", "0.3.2", true, Some("upgrade")),
-            ("0.3.1", "0.3.2", true, Some("upgrade")),
-            ("0.3.2", "0.3.2", true, Some("repair")),
-            ("0.3.1", "0.3.2", false, None),
+            ("0.2.0", "0.4.6", true, Some("upgrade")),
+            ("0.2.1", "0.4.6", true, Some("upgrade")),
+            ("0.3.0", "0.4.6", true, Some("upgrade")),
+            ("0.3.1", "0.4.6", true, Some("upgrade")),
+            ("0.3.2", "0.4.6", true, Some("upgrade")),
+            ("0.4.0", "0.4.6", true, Some("upgrade")),
+            ("0.4.1", "0.4.6", true, Some("upgrade")),
+            ("0.4.2", "0.4.6", true, Some("upgrade")),
+            ("0.4.3", "0.4.6", true, Some("upgrade")),
+            ("0.4.4", "0.4.6", true, Some("upgrade")),
+            ("0.4.5", "0.4.6", true, Some("upgrade")),
+            ("0.4.6", "0.4.6", true, Some("repair")),
+            ("0.3.1", "0.4.6", false, None),
             ("0.3.1", "0.3.1", true, None),
-            ("0.3.3", "0.3.2", true, None),
+            ("0.3.3", "0.4.6", true, None),
             ("0.2.1", "0.2.0", true, None),
-            ("0.1.0", "0.3.2", true, None),
+            ("0.1.0", "0.4.6", true, None),
         ] {
             let probe = json!({"active":active,"target":target,"bridge":installed});
             assert_eq!(enrollment_op(&probe), expected);

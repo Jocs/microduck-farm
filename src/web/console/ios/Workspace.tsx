@@ -1,4 +1,3 @@
-import { Button } from '@/components/ui/Button'
 import {
   ChevronDown,
   FileText,
@@ -16,25 +15,26 @@ import {
   WifiOff,
 } from 'lucide-react'
 import {
+  type ReactNode,
   useCallback,
   useEffect,
   useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
-  type ReactNode,
 } from 'react'
+import { Button } from '@/components/ui/Button'
 import { shortId } from '../../../core/protocol'
 import type { Farm } from '../../farm'
 import { useLanguage, useTranslation } from '../../i18n'
 import { Feedback, Portrait, Stop } from '../../ui'
 import type { Panel } from '../Activities'
 import { Cockpit, type Switch } from '../Cockpit'
-import { tabs, type Tab } from '../Desktop'
+import { type Tab, tabs } from '../Desktop'
 import { Health, Logs } from '../Health'
 import { StorageRetry } from '../Pair'
 import { DeviceSettings } from './DeviceSettings'
-import { Drawer, connection } from './Drawer'
+import { connection, Drawer } from './Drawer'
 import type { IOSNavigation } from './navigation'
 import { ReadOnly } from './ReadOnly'
 import './ios.css'
@@ -90,7 +90,7 @@ function Welcome({ demo, open, switchMode }: { demo: boolean; open: Switch; swit
         {tr(
           demo
             ? 'Create a simulated duck'
-            : 'Use an invitation link, an eight-digit code or your local network.',
+            : 'Pair your Mac or iPhone with an eight-digit code on the same local network.',
         )}
       </p>
       <Button variant="primary" onClick={() => open('add')}>
@@ -119,13 +119,17 @@ function Waiting({ farm, show }: { farm: Farm; show: () => void }) {
   return (
     <div className="ios-waiting" role="status">
       <div>{offline ? <WifiOff /> : <Radio />}</div>
-      <h2>{offline ? tr('{name} is offline.', { name: p.name }) : tr(info.state)}</h2>
+      <h2>
+        {offline && (farm.demo || info.state === 'Duck offline')
+          ? tr('{name} is offline.', { name: p.name })
+          : tr(info.state)}
+      </h2>
       <p>
         {p.lastSeen
           ? tr('Last seen') + ' ' + new Date(p.lastSeen).toLocaleString(language)
           : tr('No recent feedback.')}
       </p>
-      {info.failure && <p>{tr(info.failure)}</p>}
+      {info.failure && info.failure !== info.state && <p>{tr(info.failure)}</p>}
       {!info.storagePaused && !(canRecover && d.fault) && (
         <Button variant="primary" onClick={() => (canRecover ? void farm.send('recover') : farm.retry())}>
           <RefreshCw />
@@ -169,7 +173,8 @@ export default function IOSWorkspace({
   const d = farm.duck
   const status = connection(farm, farm.current)
   const demo = farm.demo
-  const controlling = demo && (farm.owns || !!(farm.sid && d?.requester === farm.sid))
+  const pilot = farm.localPilot()
+  const controlling = (demo || pilot) && (farm.owns || !!(farm.sid && d?.requester === farm.sid))
   const singing = demo && !!farm.chorusTargets.length
   const menu = useRef<HTMLButtonElement>(null)
   const scroll = useRef<HTMLElement>(null)
@@ -179,7 +184,7 @@ export default function IOSWorkspace({
   const [exiting, exit] = useState(false)
   const show = useCallback(
     (visible: boolean) => {
-      if (visible && farm.demo) {
+      if (visible && (farm.demo || farm.localPilot())) {
         void farm.release()
         if (farm.chorusTargets.length) void farm.stopChorus()
       }
@@ -189,7 +194,7 @@ export default function IOSWorkspace({
   )
   const changeMode = async () => {
     if (exiting) return
-    if (demo) {
+    if (demo || pilot) {
       exit(true)
       await Promise.all([farm.release(), farm.stopChorus()])
       if (farm.blocked.size) {
@@ -235,7 +240,7 @@ export default function IOSWorkspace({
     if (modal === 'take') open('')
   })
   useEffect(() => {
-    if (!demo) return
+    if (!demo && !pilot) return
     if (waiting) return cancelConfirmation()
     const orientation = matchMedia('(orientation: landscape)')
     const release = () => {
@@ -250,7 +255,7 @@ export default function IOSWorkspace({
       window.removeEventListener('farm-suspend', cancelConfirmation)
       window.removeEventListener('offline', cancelConfirmation)
     }
-  }, [demo, farm, waiting])
+  }, [demo, farm, waiting, pilot])
   const choose = (next: Tab) => {
     if (next === tab) scroll.current?.scrollTo({ top: 0 })
     else navigate(next)
@@ -268,7 +273,7 @@ export default function IOSWorkspace({
       )
     if (!d?.online) return <Waiting farm={farm} show={() => show(true)} />
     if (tab === 'Health') return <Health farm={farm} upgrade={open} exportData={exportData} />
-    if (!demo || !d.simulated) return <ReadOnly farm={farm} open={open} />
+    if (!(demo && d.simulated) && !pilot) return <ReadOnly farm={farm} open={open} />
     return (
       <Cockpit
         farm={farm}
@@ -316,7 +321,13 @@ export default function IOSWorkspace({
           ) : (
             <strong>{title}</strong>
           )}
-          {demo ? (
+          {pilot ? (
+            farm.owns || farm.blocked.has(farm.current) ? (
+              <Stop farm={farm} />
+            ) : (
+              <span className="ios-policy">{tr('Paired controller')}</span>
+            )
+          ) : demo ? (
             singing ? (
               <Button
                 variant="stop"

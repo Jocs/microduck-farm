@@ -1,23 +1,24 @@
+import type { Page } from '@playwright/test'
 import {
-  test,
-  expect,
   buttons,
+  chorus,
   click,
   close,
   dialog,
-  read,
-  shot,
+  expect,
+  fault,
   pageSize,
-  zero,
+  read,
+  recover,
+  select,
+  shot,
   tab,
   take,
-  fault,
-  recover,
-  chorus,
+  test,
   visibleTarget,
-  select,
+  zero,
 } from './helpers'
-import type { Page } from '@playwright/test'
+
 const sizes = [
   [390, 844],
   [844, 390],
@@ -209,11 +210,9 @@ test('legal routes, fresh navigation, deep links, guides, FAQ and story panels',
     if (path === '/app/add') {
       await expect(dialog(page)).toHaveAccessibleName('Add a duck')
       await expect(page.locator('input[type=password]')).toHaveCount(0)
-      const code = dialog(page).getByRole('textbox', { name: 'Pairing code' })
-      await expect(code).toHaveCSS('text-align', 'center')
-      await expect(code).toHaveCSS('background-color', 'rgb(255, 255, 255)')
-      await expect(buttons(page, 'Check invitation')).toBeDisabled()
-      await click(page, 'Cancel')
+      await expect(dialog(page)).not.toContainText(/invitation|view-only/i)
+      await expect(dialog(page).getByRole('button', { name: /Install Duck Bridge/ })).toBeVisible()
+      await page.keyboard.press('Escape')
     } else if (path.includes('ducks/')) await expect(page.getByText(/not paired here/)).toBeVisible()
     else if (path === '/app/settings') await expect(dialog(page)).toHaveAccessibleName('Settings')
     else if (path === '/docs') await expect(page.locator('.docs-body section')).toHaveCount(7)

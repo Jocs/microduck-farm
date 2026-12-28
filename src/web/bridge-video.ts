@@ -1,3 +1,4 @@
+import { selectedPath } from '../core/connection'
 import type { PathInfo } from './transport'
 
 export type VideoSignal = {
@@ -40,6 +41,8 @@ export class BridgeVideo {
   open(iceServers: RTCIceServer[]) {
     // A manual retry can precede the old peer's disconnect event.
     if (this.pc) this.close()
+    this.info.videoRoute = 'Negotiating'
+    delete this.info.lastVideoRoute
     this.info.cameraError = undefined
     const revision = ++this.revision
     this.deadline = window.setTimeout(() => this.fail(revision, 'No video frames received'), 30000)
@@ -77,10 +80,14 @@ export class BridgeVideo {
     let bytes = 0
     let frames = 0
     let when = performance.now()
-    this.report = window.setInterval(async () => {
+    const sample = async () => {
       if (this.info.frameReceived) clearTimeout(this.deadline)
       const stats = await pc.getStats().catch(() => null)
-      if (!stats || pc !== this.pc) return
+      if (pc !== this.pc) return
+      const path = stats && selectedPath(stats)
+      this.info.videoRoute = path?.route ?? 'ICE path unknown'
+      if (path) this.info.lastVideoRoute = path.route
+      if (!stats) return
       stats.forEach((row) => {
         if (row.type !== 'inbound-rtp' || (row.kind || row.mediaType) !== 'video') return
         const now = performance.now()
@@ -93,7 +100,14 @@ export class BridgeVideo {
         when = now
         if (frames > 0) clearTimeout(this.deadline)
       })
-    }, 1000)
+    }
+    pc.onconnectionstatechange = () => {
+      if (pc !== this.pc) return
+      if (pc.connectionState === 'connected') void sample()
+      if (['failed', 'disconnected', 'closed'].includes(pc.connectionState)) this.fail(revision)
+    }
+    this.report = window.setInterval(sample, 1000)
+    if (pc.connectionState === 'connected') void sample()
   }
   private fail(revision: number, reason: PathInfo['cameraError'] = 'Video connection failed') {
     if (revision !== this.revision) return
@@ -101,6 +115,7 @@ export class BridgeVideo {
     this.info.cameraError = reason
   }
   close() {
+    delete this.info.videoRoute
     clearTimeout(this.deadline)
     clearInterval(this.report)
     // Only the current connection may suppress a duplicate SDP answer.

@@ -9,7 +9,7 @@ settings:
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     ENABLE_DEBUG_DYLIB: NO
     MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: 1
+    CURRENT_PROJECT_VERSION: 18
     DEVELOPMENT_TEAM: ""
     TARGETED_DEVICE_FAMILY: "1,2"
     RUST_LIBRARY_DIR: "$(PROJECT_DIR)/../target/aarch64-apple-ios-sim/debug"
@@ -25,7 +25,7 @@ targets:
         INFOPLIST_FILE: Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: NO
-        OTHER_LDFLAGS: "$(inherited) \"$(RUST_LIBRARY_DIR)/libfarm_native.a\" -liconv -lc++ -framework Security -framework WebKit -framework UIKit -framework UserNotifications -framework CoreData -framework CoreLocation -framework CoreText -framework CoreImage -framework CloudKit -framework QuartzCore -framework CoreGraphics -framework Foundation -framework Network"
+        OTHER_LDFLAGS: "$(inherited) \"$(RUST_LIBRARY_DIR)/libfarm_native.a\" -liconv -lc++ -framework Security -framework WebKit -framework UIKit -framework LocalAuthentication -framework UserNotifications -framework CoreData -framework CoreLocation -framework CoreText -framework CoreImage -framework CloudKit -framework QuartzCore -framework CoreGraphics -framework Foundation -framework Network"
   FarmTests:
     type: bundle.ui-testing
     platform: iOS

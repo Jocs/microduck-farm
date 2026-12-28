@@ -162,6 +162,7 @@ export type Receipt = {
   replyTo?: string
 }
 export type Joint = {
+  diagnosticsAt?: number
   id: number
   actual: number | null
   rpm?: number | null
@@ -201,6 +202,7 @@ export type VectorState = {
 }
 export type Chorus = { group: string; part: number; count: number; start: number; beat: number }
 export type Duck = {
+  diagnosticsAt?: number
   id: string
   skin: Skin
   simulated: boolean
@@ -215,7 +217,7 @@ export type Duck = {
   camera?: 'off' | 'opening' | 'on' | 'failed'
   fps: number | null
   hz: number | null
-  uptime: number
+  uptime: number | null
   cpu: number | null
   cpuTemp: number | null
   online: boolean
@@ -229,7 +231,11 @@ export type Duck = {
   walk: boolean
   home: boolean
   motionReport?: MotionReport | null
+  pairedDevices?: { id: string; platform: string; self: boolean }[]
+  phonePaired?: boolean
   pilot?: {
+    paired?: boolean
+    ios?: boolean
     enrolled: boolean
     originalDrive?: boolean
     gamepad?: boolean
@@ -294,7 +300,7 @@ export type Profile = {
   name: string
   skin: Skin
   lastSeen: number
-  level: 'owner' | 'guest' | 'native'
+  level: 'owner' | 'guest' | 'native' | 'operator'
   link: 'local' | 'sandbox' | 'bridge'
   /** Local display preference in clockwise degrees, never sent to the duck. */
   cameraRotation?: 0 | 90 | 180 | 270

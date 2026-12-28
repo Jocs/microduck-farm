@@ -6,7 +6,10 @@ import { buttons, click, close, dialog, expect, pageSize, read, tab, take, test,
 
 // Native read-only responses are in memory. Simulation uses the app's real
 // sandbox worker. No pairing, LAN discovery or hardware commands are needed.
-async function ios(page: Page, { paired = 0, route = '/app', language = 'en' as Language } = {}) {
+async function ios(
+  page: Page,
+  { paired = 0, route = '/app', language = 'en' as Language, mac = false, guest = false } = {},
+) {
   const ducks = Array.from({ length: Math.max(paired, 1) }, (_, i) => {
     const id = (i + 1).toString(16).padStart(32, '0')
     const skin: Skin = i === 0 ? 'pip' : i === 1 ? 'echo' : 'dot'
@@ -14,7 +17,14 @@ async function ios(page: Page, { paired = 0, route = '/app', language = 'en' as 
     d.simulated = false
     d.bridge = '0.3.2'
     // Even a desktop-shaped local reply must not offer Mac enrollment on iOS.
-    d.pilot = { enrolled: false, blocked: '', notice: '', pending: '', input: '', remainingMs: 0 }
+    d.pilot = {
+      enrolled: guest || !paired,
+      blocked: '',
+      notice: '',
+      pending: '',
+      input: '',
+      remainingMs: 0,
+    }
     d.volts = i === 0 ? 7.7 : 8.3
     d.logs = Array.from({ length: 30 }, (_, index) => ({
       time: 1000 + index,
@@ -25,7 +35,7 @@ async function ios(page: Page, { paired = 0, route = '/app', language = 'en' as 
     return d
   })
   await page.addInitScript(
-    ({ ducks, language, paired }) => {
+    ({ ducks, language, paired, mac, guest }) => {
       localStorage.setItem('farm.language', language)
       let registration = ''
       if (paired) {
@@ -33,27 +43,53 @@ async function ios(page: Page, { paired = 0, route = '/app', language = 'en' as 
           id,
           skin,
           name: i < 2 ? 'Same name' : 'Long nickname on this device',
-          level: 'native',
+          level: guest ? 'guest' : 'native',
           link: 'bridge',
           lastSeen: 1,
         }))
         localStorage.setItem('farm.devices.1', JSON.stringify({ profiles, current: profiles[0].id }))
       }
       Object.assign(window, {
-        __FARM_IOS__: true,
-        __FARM_MOBILE__: true,
+        ...(mac ? { __FARM_MACOS__: true } : { __FARM_IOS__: true, __FARM_MOBILE__: true }),
         __TAURI_INTERNALS__: {
           invoke: async (
             op: string,
             args: { id: string; path?: string; demo?: boolean; data?: { id?: string } },
           ) => {
             const data = document.documentElement.dataset
+            if (op === 'find_devices')
+              return [{ id: ducks[0].id, ip: '192.168.0.8', fingerprint: 'AA11BB22CC33DD44' }]
+            if (op === 'pair_device') {
+              if (args.id !== ducks[0].id || !('code' in args) || args.code !== '00000000')
+                throw Error('fixture')
+              data.paired = 'true'
+              return
+            }
+            if (op === 'pairing_code' && data.paired === 'true')
+              return { code: '11111111', fingerprint: 'AA11BB22CC33DD44', expires: Date.now() + 300000 }
             if (op === 'local_open')
-              return { available: true, session: 'fixture-' + args.id, onsiteMac: true }
+              return {
+                available: true,
+                session: 'fixture-' + args.id,
+                onsiteMac: true,
+                iosPilot: data.paired === 'true',
+              }
             if (op === 'local_close') return
             if (op === 'local_status') {
               const duck = ducks.find((d) => d.id === args.id)
               if (!duck) throw Error('Unknown fixture')
+              if (data.paired === 'true' && duck.pilot) {
+                duck.bridge = '0.4.1'
+                Object.assign(duck.pilot, {
+                  paired: true,
+                  ios: !mac,
+                  leftKick: true,
+                  gamepad: true,
+                  originalDrive: true,
+                  enrolled: true,
+                })
+                duck.pairedDevices = []
+              }
               if (data.revoked === duck.skin) return { type: 'revoked' }
               const now = performance.now() + 5000
               const sampled = now - (duck.skin === 'echo' ? 2300 : 0)
@@ -77,26 +113,6 @@ async function ios(page: Page, { paired = 0, route = '/app', language = 'en' as 
               data.sharing = 'closed'
               return {}
             }
-            if (
-              op === 'service' &&
-              ['peek', 'claim', 'd/' + ducks[0].id + '/status'].includes(args.path || '')
-            ) {
-              const deferred = args.path === 'claim' && data.holdClaim === 'true'
-              if (deferred) {
-                data.pending = 'true'
-                await new Promise((resolve) =>
-                  document.addEventListener('approve-claim', resolve, { once: true }),
-                )
-              }
-              return {
-                id: ducks[0].id,
-                skin: 'pip',
-                name: 'Meadow',
-                online: true,
-                expires: Date.now() + 60000,
-                approved: deferred || args.path?.endsWith('/status'),
-              }
-            }
             if (op === 'forget' && data.revoked) {
               data.forgotten = 'true'
               return
@@ -115,9 +131,10 @@ async function ios(page: Page, { paired = 0, route = '/app', language = 'en' as 
         },
       })
     },
-    { ducks, language, paired },
+    { ducks, language, paired, mac, guest },
   )
   await page.goto('/app?route=' + encodeURIComponent(route))
+  if (mac) return expect(page.locator('.console.mac')).toBeVisible()
   await expect(page.locator('.console.ios')).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', language)
   await expect(page.locator('.desktop-sidebar, .console-header, .sticky-head')).toHaveCount(0)
@@ -161,16 +178,42 @@ const layout = async (page: Page, width: number, height: number) => {
   await pageSize(page)
 }
 
-test('iOS empty farm, invitation picker, swipe, focus and sidebar destinations', async ({ page }) => {
+for (const mac of [false, true])
+  test(`${mac ? 'macOS' : 'iOS'} peer pairing opens Control and can issue the same code type`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(mac ? { width: 1280, height: 800 } : { width: 390, height: 844 })
+    await ios(page, { mac, route: '/app/add' })
+    await dialog(page)
+      .getByRole('button', { name: /Pair with a code/ })
+      .click()
+    await expect(dialog(page)).toContainText('AA11BB22CC33DD44')
+    await page.getByLabel('Pairing code').fill('000')
+    await expect(buttons(page, 'Fingerprint matches · pair')).toBeDisabled()
+    await page.getByLabel('Pairing code').fill('00000000')
+    await click(page, 'Fingerprint matches · pair')
+    await expect(page.locator('html')).toHaveAttribute('data-paired', 'true')
+    await expect(dialog(page)).toHaveCount(0)
+    const saved = await page.evaluate(() => localStorage.getItem('farm.devices.1') || '')
+    expect(JSON.parse(saved).profiles).toMatchObject([{ level: 'operator' }])
+    expect(saved).not.toContain('AA11BB22CC33DD44')
+    await expect(page.getByRole('tab', { selected: true })).toHaveText('Control')
+    await expect(page.locator('.pilot-pad')).toBeVisible()
+    if (!mac) await expect(page.locator('html')).not.toHaveAttribute('data-unexpected', /.+/)
+    await tab(page, 'Device settings')
+    if (!mac) await page.getByRole('button', { name: /Pair a device/ }).click()
+    await click(page, 'Generate pairing code')
+    await expect(page.locator('.invitation-code output')).toHaveText('11111111')
+    await expect(buttons(page, 'Create view-only link')).toHaveCount(0)
+  })
+
+test('iOS empty farm, pairing picker, swipe, focus and sidebar destinations', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 })
   await ios(page)
   await expect(page.getByRole('tab')).toHaveCount(0)
   await click(page, 'Add duck')
-  await dialog(page)
-    .getByRole('button', { name: /Use an invitation/ })
-    .click()
-  await expect(page.getByLabel('Pairing code')).toBeVisible()
-  await click(page, 'Cancel')
+  await expect(dialog(page)).not.toContainText(/invitation|view-only/i)
+  await expect(dialog(page).getByRole('button', { name: /Pair with a code/ })).toBeVisible()
   await expect(dialog(page).getByRole('button', { name: /Connect nearby/ })).toBeVisible()
   await close(page)
 
@@ -597,7 +640,8 @@ test('iOS invitation links are consumed only by the intended farm', async ({ pag
   await page.setViewportSize({ width: 375, height: 667 })
   await ios(page)
   await page.goto('/app?route=/app/add#ticket=' + 'a'.repeat(64))
-  await expect(dialog(page)).toContainText('Private link received')
+  await expect(dialog(page)).not.toContainText('Private link received')
+  await expect(dialog(page)).toContainText('Pair with a code')
   await expect(page).not.toHaveURL(/#ticket/)
   await close(page)
   await click(page, 'Add duck')
@@ -623,26 +667,13 @@ test('iOS invitation links are consumed only by the intended farm', async ({ pag
   await expect(buttons(page, 'Take control')).toBeVisible()
 })
 
-test('iOS ignores a late invitation reply after closing Add and switching farms', async ({ page }) => {
-  await ios(page, { route: '/app/add' })
-  await page.evaluate(() => {
-    document.documentElement.dataset.holdClaim = 'true'
-  })
-  await page.getByLabel('Pairing code').fill('00000000')
-  await click(page, 'Check invitation')
-  await click(page, 'Request access')
-  await expect(page.locator('html')).toHaveAttribute('data-pending', 'true')
-  await close(page)
-  await click(page, 'Try simulation')
-  await expect(buttons(page, 'Take control')).toBeVisible()
-  const simulation = page.url()
-  await page.evaluate(() => {
-    document.dispatchEvent(new Event('approve-claim'))
-  })
-  await expect(page).toHaveURL(simulation)
-  await click(page, 'Exit simulation')
-  await expect(buttons(page, 'Add duck')).toBeVisible()
-  await expect(page.getByRole('tab')).toHaveCount(0)
+test('macOS discards old hardware links without looking up an invitation', async ({ page }) => {
+  await ios(page, { mac: true })
+  await page.goto('/app?route=/app/add#ticket=' + 'b'.repeat(64))
+  await expect(page).not.toHaveURL(/#ticket/)
+  await expect(dialog(page)).toContainText('Pair with a code')
+  await expect(dialog(page)).not.toContainText(/invitation|view-only/i)
+  await expect(buttons(page, 'Request access')).toHaveCount(0)
 })
 
 test('iOS leaving a pending sandbox registration cannot reopen the old farm', async ({ page }) => {
@@ -666,22 +697,17 @@ test('iOS leaving a pending sandbox registration cannot reopen the old farm', as
   await expect(buttons(page, 'Take control')).toBeEnabled()
 })
 
-test('iOS invitation approval opens Health and revocation closes the current sheet', async ({ page }) => {
+test('iOS retains an existing guest without promoting it and closes the sheet on revocation', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 375, height: 667 })
-  await ios(page)
-  await click(page, 'Menu')
-  await click(page, 'Add duck')
-  await dialog(page)
-    .getByRole('button', { name: /Use an invitation/ })
-    .click()
-  await page.getByLabel('Pairing code').fill('00000000')
-  await click(page, 'Check invitation')
-  await expect(dialog(page)).toContainText('Meadow')
-  await click(page, 'Request access')
-  await expect(dialog(page)).toContainText('Waiting for approval')
-  await expect(page.getByRole('tab', { selected: true })).toHaveText('Health')
-  await expect(page.locator('.ios-selected')).toContainText('Meadow')
+  await ios(page, { paired: 1, guest: true })
   await expect(page.locator('.ios-summary')).toContainText('7.7')
+  // A stale desktop enrollment must not promote an invitation guest.
+  await tab(page, 'Control')
+  await expect(page.locator('.ios-readonly')).toContainText('Hardware · read only')
+  await expect(page.locator('.cockpit, .stick, .stop')).toHaveCount(0)
+  await expect(buttons(page, 'Take control')).toHaveCount(0)
   await tab(page, 'Device settings')
   await expect(page.locator('.ios-settings .ios-profile')).toContainText('Guest')
   await expect(buttons(page, 'Upgrade or manage Bridge')).toHaveCount(0)
