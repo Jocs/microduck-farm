@@ -5,6 +5,7 @@ node_modules/
 dist/
 target/
 artifacts/
+/output/
 build/
 .env*
 !.env.example
