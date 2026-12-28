@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-const Version = "0.3.2"
+const Version = "0.4.6"
 const Port = 47631
 const Endpoint = "https://microduckfarm.dev/api/v1/"
 

@@ -1,8 +1,9 @@
 import { DurableObject } from 'cloudflare:workers'
 import { Device } from '../core/device'
 import { type Skin, valid } from '../core/protocol'
-import { DAY, cookie, digest, error, hashOK, json, label, token, type Env } from './common'
+import { cookie, DAY, digest, type Env, error, hashOK, json, label, token } from './common'
 import type { Ticket } from './tickets'
+import { pairedIceServers } from './ice'
 
 type Grant = {
   native?: boolean
@@ -14,6 +15,7 @@ type Grant = {
 }
 type Pending = Grant & { nonce: string }
 type Auth = {
+  standalone?: boolean
   root?: string
   id: string
   name: string
@@ -21,6 +23,8 @@ type Auth = {
   demo: boolean
   owner: Grant
   bridge: string
+  phone?: Grant // Bridge 0.4.0 storage
+  controllers?: Grant[]
   guests: Grant[]
   pending: Pending | null
   nonce: string
@@ -29,7 +33,23 @@ type Auth = {
 }
 type Attachment = { sid: string; terminal: string; role: 'bridge' | 'manager' | 'guest'; until: number }
 type Form = Record<string, string>
-type RequestInfo = { proof: string; native: boolean; tls: boolean; guest: string; device: boolean }
+type RequestInfo = {
+  local: boolean
+  proof: string
+  native: boolean
+  tls: boolean
+  guest: string
+  device: boolean
+}
+const controllers = (d: Auth) => d.controllers ?? (d.phone ? [d.phone] : [])
+const controllerGrant = (key: string): Grant => ({
+  key,
+  native: true,
+  id: token().slice(0, 12),
+  manager: false,
+  label: 'Controller',
+  expires: Number.MAX_SAFE_INTEGER,
+})
 const manager = (key: string, demo: boolean): Grant => ({
   id: token().slice(0, 12),
   key,
@@ -89,6 +109,10 @@ export class DuckRoom extends DurableObject<Env> {
     const d = this.data
     if (!d || !key || d.expires <= Date.now()) return
     if ((d.demo || native) && d.owner.key === key) return d.owner
+    if (!d.demo && native) {
+      const paired = controllers(d).find((g) => g.key === key)
+      if (paired) return paired
+    }
     return d.guests.find((g) => g.expires > Date.now() && g.key === key)
   }
   private kick(terminal: string) {
@@ -132,8 +156,28 @@ export class DuckRoom extends DurableObject<Env> {
     if (this.data && this.data.expires <= Date.now()) this.wipe()
     if (!demo && (!auth.device || !hashOK(form.owner) || auth.proof.slice(0, 32) !== id))
       return error('Device identity required', 403)
+    const standalone = !demo && auth.local && this.env.STAGE === 'preview' && form.simulator === '1'
+    const raw = form.controllers ?? form.phone ?? ''
+    const keys = demo || !raw ? [] : [...new Set(raw.split(','))]
+    if (keys.length > 12 || keys.some((k) => !hashOK(k) || k === form.owner || k === auth.proof))
+      return error('Invalid controller registration')
     if (this.data) {
       if (demo || this.data.bridge !== auth.proof) return error('Identity is in use', 409)
+      if (standalone !== !!this.data.standalone) {
+        this.data.standalone = standalone
+        this.persist()
+      }
+      // Only the authenticated bridge publishes controller digests. Preserve
+      // socket identities across upgrades and close only removed terminals.
+      const previous = controllers(this.data)
+      if (previous.map((g) => g.key).join(',') !== keys.join(',')) {
+        for (const g of previous) if (!keys.includes(g.key)) this.kick(g.id)
+        this.data.controllers = keys.map(
+          (key) => previous.find((g) => g.key === key) ?? controllerGrant(key),
+        )
+        delete this.data.phone
+        this.persist()
+      }
       if (form.root && this.data.root !== form.root) {
         this.data.root = form.root
         this.persist()
@@ -154,11 +198,13 @@ export class DuckRoom extends DurableObject<Env> {
     this.data = {
       id,
       demo,
+      standalone,
       root: demo ? '' : form.root || '',
       name: label(form.name),
       skin,
       owner: manager(key, demo),
       bridge: demo ? '' : auth.proof,
+      controllers: keys.map(controllerGrant),
       guests: [],
       pending: null,
       nonce: '',
@@ -171,6 +217,7 @@ export class DuckRoom extends DurableObject<Env> {
     const d = this.data
     if (!d || d.id !== t.duck || d.expires <= Date.now() || t.expires <= Date.now())
       return error('Expired or used code', 410)
+    if (!d.demo && !(auth.local && d.standalone)) return error('Hardware invitations are disabled', 403)
     // The manager can approve while an HTTP reply is lost. Re-issue only
     // the same credential. The client then checks its actual grant via status.
     if (!preview && d.guests.some((g) => g.key === auth.guest && g.expires > Date.now()))
@@ -203,6 +250,9 @@ export class DuckRoom extends DurableObject<Env> {
   async operate(op: string, form: Form, auth: RequestInfo) {
     const d = this.data
     if (!d || d.expires <= Date.now()) return error('Unknown duck', 404)
+    const invitations = d.demo || (auth.local && d.standalone)
+    if (!invitations && ['issue', 'confirm', 'deny'].includes(op))
+      return error('Hardware invitations are disabled', 403)
     if (auth.device && d.bridge === auth.proof && !d.demo) {
       if (op === 'unregister') {
         this.wipe()
@@ -217,11 +267,16 @@ export class DuckRoom extends DurableObject<Env> {
               .map((g) => [g.key, Math.min(Date.now() + DAY, g.expires)]),
           ),
         })
-      if (op === 'turn') return this.credentials(d.id)
+      if (op === 'turn') return this.credentials(d)
     }
     const grant = this.access(auth.proof, auth.native)
     if (!grant) {
-      if (op === 'status' && d.pending?.key === auth.proof && d.pending.expires > Date.now())
+      if (
+        invitations &&
+        op === 'status' &&
+        d.pending?.key === auth.proof &&
+        d.pending.expires > Date.now()
+      )
         return json({ ...this.meta(), approved: false }, 202)
       return error('Authorization missing, expired or revoked', 403)
     }
@@ -233,7 +288,7 @@ export class DuckRoom extends DurableObject<Env> {
         terminal: grant.id,
         root: auth.native && !d.demo ? d.root : undefined,
       })
-    if (op === 'turn' && !d.demo) return this.credentials(d.id)
+    if (op === 'turn' && !d.demo) return this.credentials(d, grant)
     if (op === 'socket-ticket' && auth.native) {
       const key = token(),
         hash = await digest(key)
@@ -252,7 +307,7 @@ export class DuckRoom extends DurableObject<Env> {
       )
       return json({ key })
     }
-    if (op === 'remove' && !grant.manager) {
+    if (op === 'remove' && !controllers(d).includes(grant) && !grant.manager) {
       this.kick(grant.id)
       d.guests = d.guests.filter((g) => g.id !== grant.id)
       this.persist()
@@ -292,7 +347,7 @@ export class DuckRoom extends DurableObject<Env> {
     }
     if (op === 'terminals') {
       const pending =
-        d.pending && d.pending.expires > Date.now()
+        invitations && d.pending && d.pending.expires > Date.now()
           ? { claim: d.pending.id, label: d.pending.label, expires: d.pending.expires }
           : null
       return json({
@@ -342,9 +397,20 @@ export class DuckRoom extends DurableObject<Env> {
     }
     return error('Not found', 404)
   }
-  private async credentials(id: string) {
+  private async credentials(d: Auth, grant?: Grant) {
     const { TURN_KEY_ID, TURN_KEY_API_TOKEN, TURN_DEVICE_IDS } = this.env
-    if (!TURN_KEY_ID || !TURN_KEY_API_TOKEN || !TURN_DEVICE_IDS?.split(',').includes(id))
+    // Only issue relay credentials to a connected Bridge and its authenticated
+    // owner or paired terminals. Legacy guest sockets retain direct preview.
+    const allowed = TURN_DEVICE_IDS === 'paired' || TURN_DEVICE_IDS?.split(',').includes(d.id)
+    const members = [d.owner, ...controllers(d)]
+    if (
+      !allowed ||
+      !TURN_KEY_ID ||
+      !TURN_KEY_API_TOKEN ||
+      d.standalone ||
+      !this.sockets('bridge').length ||
+      !members.some((g) => (!grant || grant === g) && this.sockets(g.id).length)
+    )
       return json({ iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }], relay: false })
     const res = await fetch(
       'https://rtc.live.cloudflare.com/v1/turn/keys/' + TURN_KEY_ID + '/credentials/generate-ice-servers',
@@ -356,9 +422,14 @@ export class DuckRoom extends DurableObject<Env> {
       },
     )
     if (!res.ok) return error('Relay unavailable', 503)
-    const data = (await res.json()) as { iceServers: unknown }
-    const iceServers = Array.isArray(data.iceServers) ? data.iceServers : [data.iceServers]
-    if (!iceServers.some((s) => s?.urls && s?.username && s?.credential))
+    const data = (await res.json()) as { iceServers: RTCIceServer | RTCIceServer[] }
+    const servers = Array.isArray(data.iceServers) ? data.iceServers : [data.iceServers]
+    const iceServers = pairedIceServers(servers)
+    if (
+      !iceServers.some(
+        (s) => s?.username && s.credential && [s.urls].flat().some((url) => /^turns?:/.test(url)),
+      )
+    )
       return error('Relay unavailable', 503)
     return json({ iceServers, relay: true, ttl: 3600 })
   }
@@ -435,7 +506,9 @@ export class DuckRoom extends DurableObject<Env> {
     if (
       !d ||
       now >= a.until ||
-      (a.role !== 'bridge' && ![d.owner, ...d.guests].some((g) => g.id === a.terminal))
+      (a.role !== 'bridge' &&
+        !controllers(d).some((g) => g.id === a.terminal) &&
+        ![d.owner, ...d.guests].some((g) => g.id === a.terminal))
     ) {
       this.lost(ws)
       ws.close(4003, 'Revoked')
@@ -505,7 +578,16 @@ export class DuckRoom extends DurableObject<Env> {
         ws.send(JSON.stringify({ type: 'offline' }))
         return
       }
-      this.send({ type: 'rtc', from: a.sid, sdp: { type: 'offer', sdp: payload.sdp.sdp } }, 'bridge')
+      this.send(
+        {
+          type: 'rtc',
+          from: a.sid,
+          // Older Bridges treat a phone or owner tag as a remote control grant.
+          // A paired socket is authorized only to exchange read-only offers.
+          sdp: { type: 'offer', sdp: payload.sdp.sdp },
+        },
+        'bridge',
+      )
     }
   }
   private lost(ws: WebSocket) {

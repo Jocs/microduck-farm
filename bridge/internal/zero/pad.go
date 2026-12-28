@@ -20,7 +20,11 @@ const LegacyMaxStick = 0.25
 
 const (
 	BadVersion   = "This console or firmware is not supported for local driving."
-	BadTelemetry = "Current motion feedback, 15 servos and IMU required."
+	BadTelemetry = "Motion feedback is missing or incomplete. Check the original console."
+	BadPhase     = "The original console is outside motion control mode."
+	StaleMotion  = "Motion feedback is stale. A sample no older than one second is required."
+	BadServos    = "The original console did not confirm all 15 servos online."
+	BadIMU       = "The original console did not confirm body IMU readiness."
 	BadSupply    = "Check servo temperature and voltage on site."
 	BadInput     = "Release other inputs and select walking mode in the original console."
 	BadPosition  = "Wait for HOME and walking policy feedback."
@@ -72,12 +76,24 @@ func (s Snapshot) PilotBlock(ageMS int64, input string) string {
 	if s.Version != "1.0.377" || s.Firmware != PilotFirmware {
 		return BadVersion
 	}
-	m := s.MotionAt(ageMS)
-	if m == nil || s.Problem != "" || s.Mode != "motion" || s.Phase != "control" ||
-		m.Homed == nil || m.Policy == nil || s.Current == nil || *s.Current != 15 ||
-		s.Total == nil || *s.Total != 15 || s.IMU == nil || !*s.IMU ||
-		s.Age == nil || *s.Age+float64(ageMS) > 1000 {
+	if s.Problem != "" || !s.Online || s.Age == nil || ageMS < 0 {
 		return BadTelemetry
+	}
+	if s.Mode != "motion" || s.Phase != "control" {
+		return BadPhase
+	}
+	if !s.Fresh || *s.Age+float64(ageMS) > 1000 || s.Motion != nil && s.Motion.SourceAgeMS+float64(ageMS) > 1000 {
+		return StaleMotion
+	}
+	m := s.MotionAt(ageMS)
+	if m == nil || m.Homed == nil || m.Policy == nil {
+		return BadTelemetry
+	}
+	if s.Current == nil || *s.Current != 15 || s.Total == nil || *s.Total != 15 {
+		return BadServos
+	}
+	if s.IMU == nil || !*s.IMU {
+		return BadIMU
 	}
 	if s.SupplyFault() != nil {
 		return BadSupply

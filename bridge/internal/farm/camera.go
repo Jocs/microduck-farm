@@ -102,7 +102,7 @@ func (s *State) camera(sid, key string, raw []byte, grants *Grants, servers []we
 					s.mu.Lock()
 					valid := s.sessions[sid] == session && time.Now().Before(session.expires)
 					s.mu.Unlock()
-					if !valid || !grants.allowed(key) {
+					if !valid || !(grants.allowed(key) || s.pairedAccess(key)) {
 						cancel()
 						return
 					}

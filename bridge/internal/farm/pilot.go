@@ -22,10 +22,10 @@ const controlLife = 2 * time.Minute
 const heartbeat = 850 * time.Millisecond
 const pendingLife = 4 * time.Second
 const (
-	needApproval  = "Approve this duck on the paired Mac."
+	needApproval  = "Confirm control on this device."
 	inputReleased = "Farm input released. Verify the duck on site."
 	idleReleased  = "Two minutes idle. Farm input released. Verify the duck on site."
-	ownerLost     = "Local control ended. Authorize again on the Mac."
+	ownerLost     = "Local control ended. Authorize again on site."
 	noFeedback    = "State change not confirmed. Check the original console."
 	notSupported  = "This input is unavailable for local hardware."
 	noActivePress = "No active button press to renew."
@@ -74,7 +74,8 @@ func (s *State) describePilot(d Object, sid, key string) {
 	if p == nil {
 		return
 	}
-	own := s.manager(key) && p.sid == sid && sid != ""
+	public := s.pilotPublic(key)
+	own := public != nil && p.sid == sid && sid != ""
 	if s.driving() {
 		d["owner"] = "occupied"
 		if own {
@@ -84,20 +85,29 @@ func (s *State) describePilot(d Object, sid, key string) {
 			d["external"] = ""
 		}
 	}
-	if !s.manager(key) {
+	if (s.manager(key) || s.pairedLocal(key)) && s.pairing.file != "" {
+		devices := []Object{}
+		for _, g := range s.pairing.grants {
+			devices = append(devices, Object{"id": g.id(), "platform": g.Platform, "self": g.matches(key)})
+		}
+		d["pairedDevices"] = devices
+		d["phonePaired"] = len(devices) > 0
+	}
+	if !s.manager(key) && public == nil {
 		return
 	}
 	block := s.latest.PilotBlock(time.Since(s.sampled).Milliseconds(), p.input)
 	if own {
 		block = s.pilotBlock()
 	}
-	if p.public == nil {
+	if public == nil {
 		block = "Enable on-site controls when installing Bridge from this Mac."
 	}
 	if s.driving() && !own {
-		block = "Another Mac session is driving."
+		block = "Another session is driving."
 	}
-	status := Object{"enrolled": p.public != nil, "blocked": block, "notice": p.notice, "released": p.released,
+	g := s.controller(key)
+	status := Object{"paired": g != nil, "ios": g != nil && g.Platform == "iOS", "enrolled": public != nil, "blocked": block, "notice": p.notice, "released": p.released,
 		"originalDrive": !s.driving() || p.originalDrive,
 		"pending":       p.pending, "input": p.input, "remainingMs": max(int64(0), time.Until(p.until).Milliseconds())}
 	status["gamepad"] = !s.driving() || p.gamepad
@@ -119,9 +129,10 @@ func (s *State) describePilot(d Object, sid, key string) {
 	if own {
 		status["completed"] = p.completed
 	}
-	if p.public != nil {
-		status["fingerprint"] = sum(p.public)
-		d["availability"].(map[string]string)["Motion"] = "On-site Mac only · authorize each session"
+	if public != nil {
+		status["fingerprint"] = sum(public)
+		d["availability"].(map[string]string)["Motion"] = "On-site only · authorize each session"
+
 	}
 }
 
@@ -328,7 +339,7 @@ func padOrder(c command) (guard.Order, bool) {
 	return o, true
 }
 
-func (s *State) handlePilot(c command, raw []byte, proof string) (string, string) {
+func (s *State) handlePilot(c command, raw []byte, proof string, public ed25519.PublicKey) (string, string) {
 	p := s.pilot
 	if c.Op == "claim" {
 		sig, err := hex.DecodeString(proof)
@@ -343,12 +354,12 @@ func (s *State) handlePilot(c command, raw []byte, proof string) (string, string
 		} else if original {
 			domain = OriginalApprovalDomain
 		}
-		if err != nil || p.public == nil || c.Data["confirm"] != true || (!original && len(c.Data) != 1) ||
-			!ed25519.Verify(p.public, append([]byte(domain), raw...), sig) {
+		if err != nil || public == nil || c.Data["confirm"] != true || (!original && len(c.Data) != 1) ||
+			!ed25519.Verify(public, append([]byte(domain), raw...), sig) {
 			return "rejected", needApproval
 		}
 		if s.driving() {
-			return "rejected", "Another Mac session is driving."
+			return "rejected", "Another session is driving."
 		}
 		if why := s.latest.PilotBlock(time.Since(s.sampled).Milliseconds(), ""); why != "" {
 			return "rejected", why
@@ -360,6 +371,17 @@ func (s *State) handlePilot(c command, raw []byte, proof string) (string, string
 				return "rejected", guard.Lost
 			}
 			return "rejected", r.Reason
+		}
+		// Prepare can wait on the original console while the state lock
+		// prevents new samples from being published. Never announce a driver
+		// if feedback aged out during that round trip.
+		if why := s.latest.PilotBlock(time.Since(s.sampled).Milliseconds(), ""); why != "" {
+			if !p.monitor.Do(guard.Order{Op: "stop", Lease: lease}).OK {
+				s.clearPilot(zero.BadStop, nil)
+				return "unknown", zero.BadStop
+			}
+			s.log("warning", why)
+			return "rejected", why
 		}
 		p.sid, p.lease, p.notice = c.Session, lease, ""
 		p.trip = nil

@@ -329,6 +329,23 @@ func (i Installer) Apply(op string, src io.Reader, expected string) (string, err
 		if e != nil {
 			return "", e
 		}
+		// Mobile upgrades cannot enrol or replace the Mac's key. Copy it
+		// from the verified active slot while holding the installer lock.
+		if i.PilotKey == "preserve" {
+			if old == "" || missing || i.verify(old) != nil {
+				return "", errors.New("cannot verify current enrollment")
+			}
+			unit, err := os.ReadFile(i.path(Base + "/" + old + "/" + second))
+			if err != nil {
+				return "", err
+			}
+			i.PilotKey = ""
+			for line := range strings.Lines(string(unit)) {
+				if public, ok := strings.CutPrefix(strings.TrimSpace(line), "Environment=FARM_PILOT_KEY="); ok {
+					i.PilotKey = public
+				}
+			}
+		}
 		if e = i.stage(next, b, expected); e != nil {
 			return "", e
 		}

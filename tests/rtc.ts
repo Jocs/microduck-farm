@@ -205,7 +205,7 @@ async function device(name: string) {
         await fetch('/api/v1/claim', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ value: code, label: 'RTC test' }),
+          body: JSON.stringify({ value: code, label: 'RTC test', simulator: '1' }),
         })
       ).status,
     code,

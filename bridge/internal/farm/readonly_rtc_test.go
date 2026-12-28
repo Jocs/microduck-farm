@@ -51,9 +51,10 @@ func TestReadOnlyConsoleOverWebRTC(t *testing.T) {
 	defer server.Close()
 	cloud := NewCloud(id)
 	cloud.api = server.URL + "/"
-	state := NewState(id.ID())
+	state := newHarness(t).State
+	state.id = id.ID()
 	done := make(chan error, 1)
-	go func() { done <- cloud.online(ctx, state, NewGrants(id)) }()
+	go func() { done <- cloud.online(ctx, state, NewGrants(id), "") }()
 	defer func() {
 		cancel()
 		<-done
@@ -96,7 +97,7 @@ func TestReadOnlyConsoleOverWebRTC(t *testing.T) {
 		t.Fatal("offer timed out")
 	}
 	const sid = "synthetic-mobile-session"
-	check(wsjson.Write(ctx, ws, Object{"type": "rtc", "from": sid, "sdp": pc.LocalDescription()}))
+	check(wsjson.Write(ctx, ws, Object{"type": "rtc", "phone": "owner", "from": sid, "sdp": pc.LocalDescription()}))
 	var answer struct {
 		To  string
 		SDP webrtc.SessionDescription
@@ -142,7 +143,7 @@ func TestReadOnlyConsoleOverWebRTC(t *testing.T) {
 	})
 	d := receive("state")["duck"].(Object)
 	report, ok := d["motionReport"].(Object)
-	if !ok || report["homed"] != true || report["policyEnabled"] != false || d["ready"] != false || d["owner"] != "" {
+	if d["pilot"] != nil || !ok || report["homed"] != true || report["policyEnabled"] != false || d["ready"] != false || d["owner"] != "" {
 		t.Fatal("invalid remote readback")
 	}
 	for i, op := range []string{"claim", "drive", "stop"} {

@@ -39,7 +39,7 @@ try {
   await click(manager, 'Generate code')
   const value = await manager.locator('output').innerText()
   assert.ok(/^\d{8}$/.test(value))
-  await controller.goto(origin + '/app/add')
+  await controller.goto(origin + '/app/add?simulator=1')
   await controller.getByRole('textbox', { name: 'Pairing code' }).fill(value)
   await click(controller, 'Check invitation')
   await click(controller, 'Request access')

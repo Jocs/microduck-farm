@@ -32,7 +32,7 @@ import (
 func main() {
 	if len(os.Args) != 2 && (len(os.Args) != 3 || !strings.HasPrefix(os.Args[2], "--pilot=") ||
 		(os.Args[1] != "install" && os.Args[1] != "upgrade" && os.Args[1] != "repair")) {
-		fmt.Fprintln(os.Stderr, "Choose probe, status, serve, watch, install, upgrade, repair, rollback, recover, bind or uninstall")
+		fmt.Fprintln(os.Stderr, "Choose issue-device, issue-ios, revoke-ios, probe, status, serve, watch, install, upgrade, repair, rollback, recover, bind or uninstall")
 		os.Exit(2)
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -72,6 +72,16 @@ func run(ctx context.Context, op, public string) error {
 	syscall.Umask(022)
 	manager := install.Installer{Systemctl: install.Systemctl, Check: healthy, Unregister: func(id farm.Identity) error { return farm.NewCloud(id).Unregister(ctx) }}
 	manager.PilotKey = public
+	if op == "issue-device" || op == "issue-ios" || op == "revoke-ios" {
+		if !isTerminal() {
+			return errors.New("use a private interactive terminal")
+		}
+		id, err := install.ReadIdentity(install.Identity)
+		if err != nil {
+			return errors.New("check installation")
+		}
+		return pairingCode(id, op)
+	}
 	if op == "bind" {
 		if isTerminal() {
 			return errors.New("binding requires an encrypted noninteractive session")
@@ -143,24 +153,58 @@ func probe(ctx context.Context) error {
 		"supported":       sysd >= 247 && runtime.GOARCH == "arm64" && runtime.GOOS == "linux" && mb > 64,
 	})
 }
-func healthy(id farm.Identity) error {
+func localClient(id farm.Identity) (*http.Client, error) {
 	roots := x509.NewCertPool()
 	if !roots.AppendCertsFromPEM([]byte(id.Root)) {
-		return errors.New("invalid root")
+		return nil, errors.New("invalid root")
 	}
 	client := &http.Client{Timeout: 1100 * time.Millisecond, Transport: &http.Transport{TLSClientConfig: &tls.Config{RootCAs: roots, ServerName: id.Name(), MinVersion: tls.VersionTLS13}}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	defer client.CloseIdleConnections()
-	post := func(path, sid string, out any) bool {
-		r, _ := http.NewRequest("POST", fmt.Sprintf("https://127.0.0.1:%d/%s", farm.Port, path), bytes.NewBufferString("{}"))
-		r.Header.Set("Authorization", "Bearer "+id.Admin)
-		r.Header.Set("X-Farm-Session", sid)
-		resp, err := client.Do(r)
-		if err != nil {
-			return false
-		}
-		defer resp.Body.Close()
-		return resp.StatusCode == 200 && json.NewDecoder(io.LimitReader(resp.Body, 65536)).Decode(out) == nil
+	return client, nil
+}
+func pairingCode(id farm.Identity, op string) error {
+	client, err := localClient(id)
+	if err != nil {
+		return err
 	}
+	defer client.CloseIdleConnections()
+	var hello struct{ ID, Session string }
+	if !postLocal(client, id, "open", "", &hello) || hello.ID != id.ID() {
+		return errors.New("Bridge unavailable")
+	}
+	defer postLocal(client, id, "close", hello.Session, &farm.Object{})
+	var result struct {
+		Code, Fingerprint string
+		Revoked           bool
+	}
+	if !postLocal(client, id, op, hello.Session, &result) {
+		return errors.New("check Bridge version, current session and existing device pairings")
+	}
+	if result.Revoked {
+		fmt.Println("iOS pairing revoked")
+		return nil
+	}
+	fmt.Printf("Microduck #%s  SHA-256 %s  pairing code %s (5 min, single use)\n", strings.ToUpper(id.ID()[26:]), result.Fingerprint, result.Code)
+	return nil
+}
+func postLocal(client *http.Client, id farm.Identity, path, sid string, out any) bool {
+
+	r, _ := http.NewRequest("POST", fmt.Sprintf("https://127.0.0.1:%d/%s", farm.Port, path), bytes.NewBufferString("{}"))
+	r.Header.Set("Authorization", "Bearer "+id.Admin)
+	r.Header.Set("X-Farm-Session", sid)
+	resp, err := client.Do(r)
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	return resp.StatusCode == 200 && json.NewDecoder(io.LimitReader(resp.Body, 65536)).Decode(out) == nil
+}
+func healthy(id farm.Identity) error {
+	client, err := localClient(id)
+	if err != nil {
+		return err
+	}
+	defer client.CloseIdleConnections()
+	post := func(path, sid string, out any) bool { return postLocal(client, id, path, sid, out) }
 	for tries := 0; tries < 14; tries++ {
 		var hello struct{ ID, Session string }
 		if post("open", "", &hello) && hello.ID == id.ID() {
@@ -214,6 +258,7 @@ func serve(ctx context.Context) error {
 	defer stop()
 	state := farm.NewState(id.ID())
 	state.ConfigurePilot(guard.NewLink(conn), farm.Hash(id.Admin), os.Getenv("FARM_PILOT_KEY"))
+	state.EnablePairing(os.Getenv("STATE_DIRECTORY"))
 	go state.WatchFeedback(child, install.FeedbackSocket)
 	defer state.ShutdownPilot()
 	go func() {
@@ -250,7 +295,15 @@ func serve(ctx context.Context) error {
 	}()
 	go farm.NewCloud(id).Serve(child, state, grants)
 	host := "MicroDuck-" + strings.ToUpper(id.ID()[26:])
-	if service, e := zeroconf.Register(host, "_duckfarm._tcp", "local.", farm.Port, []string{"id=" + id.ID(), "protocol=1"}, nil); e == nil {
+	// Only public CA material is advertised. The operator checks its fingerprint
+	// against the trusted code issuer before sending a pairing code.
+	txt := []string{"id=" + id.ID(), "protocol=1"}
+	for i, root := 0, id.Root; len(root) > 0; i++ {
+		n := min(200, len(root))
+		txt = append(txt, fmt.Sprintf("ca%d=%s", i, root[:n]))
+		root = root[n:]
+	}
+	if service, e := zeroconf.Register(host, "_duckfarm._tcp", "local.", farm.Port, txt, nil); e == nil {
 		defer service.Shutdown()
 	}
 	return farm.Listen(child, ln, server)

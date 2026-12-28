@@ -40,7 +40,11 @@ func LAN(id Identity, state *State, grants *Grants) (*http.Server, error) {
 		addr := net.ParseIP(ip)
 		auth := r.Header.Get("Authorization")
 		key := Hash(strings.TrimPrefix(auth, "Bearer "))
-		if r.Method != "POST" || r.TLS == nil || r.Header.Get("Origin") != "" || r.URL.RawQuery != "" || !(addr.IsPrivate() || addr.IsLoopback() || addr.IsLinkLocalUnicast()) || len(auth) != 71 || !strings.HasPrefix(auth, "Bearer ") || !grants.allowed(key) {
+		if r.Method != "POST" || r.TLS == nil || r.Header.Get("Origin") != "" || r.URL.RawQuery != "" || !(addr.IsPrivate() || addr.IsLoopback() || addr.IsLinkLocalUnicast()) {
+			http.Error(w, "Not authorized", 403)
+			return
+		}
+		if r.URL.Path != "/pair-ios" && r.URL.Path != "/pair-device" && (len(auth) != 71 || !strings.HasPrefix(auth, "Bearer ") || !(grants.allowed(key) || state.pairedAccess(key))) {
 			http.Error(w, "Not authorized", 403)
 			return
 		}
@@ -56,6 +60,20 @@ func LAN(id Identity, state *State, grants *Grants) (*http.Server, error) {
 		}
 		var result Object
 		switch r.URL.Path {
+		case "/pair-ios", "/pair-device":
+			result, err = state.pairDevice(body)
+		case "/revoke-device":
+			var target struct{ ID string }
+			if json.Unmarshal(body, &target) != nil || len(target.ID) != 12 {
+				err = pairingDenied
+			} else {
+				result, err = state.managePairing(sid, key, "revoke:"+target.ID)
+			}
+		case "/issue-ios", "/revoke-ios", "/issue-device":
+			result, err = state.managePairing(sid, key, strings.TrimSuffix(r.URL.Path[1:], "-ios"))
+			if err == nil && strings.HasPrefix(r.URL.Path, "/issue-") {
+				result["fingerprint"] = strings.ToUpper(Hash(id.Root)[:16])
+			}
 		case "/open":
 			sid = Random()[:24]
 			if !state.Open(sid, key) {
@@ -87,6 +105,10 @@ func LAN(id Identity, state *State, grants *Grants) (*http.Server, error) {
 			result = Object{"closed": true}
 		default:
 			http.Error(w, "Not found", 404)
+			return
+		}
+		if err != nil {
+			http.Error(w, "Local pairing unavailable", 403)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")

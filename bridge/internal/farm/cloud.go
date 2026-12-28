@@ -60,8 +60,9 @@ func (c *Cloud) post(ctx context.Context, op string, value Object, result any) e
 func (c *Cloud) Unregister(ctx context.Context) error {
 	return c.post(ctx, "unregister", Object{}, nil)
 }
-func (c *Cloud) Register(ctx context.Context) error {
-	return c.post(ctx, "register", Object{"id": c.id.ID(), "owner": Hash(c.id.Admin), "skin": "pip", "name": "MicroDuck", "root": c.id.Root}, nil)
+func (c *Cloud) Register(ctx context.Context) error { return c.registerControllers(ctx, "") }
+func (c *Cloud) registerControllers(ctx context.Context, controllers string) error {
+	return c.post(ctx, "register", Object{"id": c.id.ID(), "owner": Hash(c.id.Admin), "skin": "pip", "name": "MicroDuck", "root": c.id.Root, "controllers": controllers}, nil)
 }
 
 type signal struct {
@@ -74,8 +75,9 @@ type signal struct {
 func (c *Cloud) Serve(ctx context.Context, state *State, grants *Grants) {
 	for delay := time.Second; ctx.Err() == nil; {
 		start := time.Now()
-		if c.Register(ctx) == nil {
-			_ = c.online(ctx, state, grants)
+		controllers := state.controllerDigests()
+		if c.registerControllers(ctx, controllers) == nil {
+			_ = c.online(ctx, state, grants, controllers)
 		}
 		if time.Since(start) > 45*time.Second {
 			delay = time.Second
@@ -88,7 +90,7 @@ func (c *Cloud) Serve(ctx context.Context, state *State, grants *Grants) {
 		delay = min(delay*2, time.Minute)
 	}
 }
-func (c *Cloud) online(parent context.Context, state *State, grants *Grants) error {
+func (c *Cloud) online(parent context.Context, state *State, grants *Grants, controllers string) error {
 	ctx, cancel := context.WithCancel(parent)
 	defer cancel()
 	url := "ws" + strings.TrimPrefix(c.api, "http") + "d/" + c.id.ID() + "/ws"
@@ -126,6 +128,8 @@ func (c *Cloud) online(parent context.Context, state *State, grants *Grants) err
 	renew <- true
 	go func() {
 		every := time.NewTicker(2 * time.Minute)
+		refresh := time.NewTicker(2 * time.Second)
+		defer refresh.Stop()
 		defer every.Stop()
 		for {
 			select {
@@ -133,6 +137,11 @@ func (c *Cloud) online(parent context.Context, state *State, grants *Grants) err
 				return
 			case <-renew:
 			case <-every.C:
+			case <-refresh.C:
+				if next := state.controllerDigests(); next != controllers && c.registerControllers(ctx, next) == nil {
+					controllers = next
+				}
+				continue
 			}
 			var v struct{ Guests map[string]int64 }
 			if c.post(ctx, "leases", Object{}, &v) == nil {

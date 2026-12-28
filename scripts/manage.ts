@@ -141,7 +141,7 @@ const server = createServer(async (req, res) => {
         id.slice(-6).toUpperCase() +
         '</h1><p>This page manages one virtual device. Generate a private code, enter it in the local console and refresh here to approve the request.</p><a target="_blank" rel="noreferrer" href="' +
         origin +
-        '/app/add">Add in console ↗</a><a href="/">Refresh</a>' +
+        '/app/add?simulator=1">Add in console ↗</a><a href="/">Refresh</a>' +
         (pending ? '' : form('issue', invitation ? 'Replace code' : 'Generate code')) +
         invite +
         approve +

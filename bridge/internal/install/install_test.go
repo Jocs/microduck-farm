@@ -174,3 +174,20 @@ func TestRobotSocketPermissionStaysInMonitor(t *testing.T) {
 		}
 	}
 }
+
+func TestMobileUpgradePreservesMacEnrollment(t *testing.T) {
+	i, _ := fixture(t)
+	pub := strings.Repeat("ab", 32)
+	i.PilotKey = pub
+	b := []byte("isolated fixture")
+	for _, op := range []string{"install", "upgrade", "repair"} {
+		if _, err := i.Apply(op, bytes.NewReader(b), digest(b)); err != nil {
+			t.Fatal(err)
+		}
+		unit, err := os.ReadFile(i.path(Base + "/" + i.current() + "/" + second))
+		if err != nil || !strings.Contains(string(unit), "Environment=FARM_PILOT_KEY="+pub+"\n") {
+			t.Fatal(op)
+		}
+		i.PilotKey = "preserve"
+	}
+}

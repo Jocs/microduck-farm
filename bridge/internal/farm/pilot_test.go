@@ -80,6 +80,57 @@ func (h *padHarness) send(op string, data Object, stage string) Object {
 }
 func (h *padHarness) claim() { h.t.Helper(); h.send("claim", Object{"confirm": true}, "executed") }
 
+type delayedClaim struct{ h *padHarness }
+
+func (m delayedClaim) Do(o guard.Order) guard.Reply {
+	if o.Op == "claim" {
+		// Advance only the sample's age while the monitor prepares the pad.
+		m.h.sampled = time.Now().Add(-980 * time.Millisecond)
+	}
+	return m.h.virtualMonitor.Do(o)
+}
+
+func TestFeedbackExpiresDuringClaim(t *testing.T) {
+	for _, failedStop := range []bool{false, true} {
+		h := newHarness(t)
+		h.pilot.monitor = delayedClaim{h}
+		stage := "rejected"
+		if failedStop {
+			h.refuse, stage = "stop", "unknown"
+		}
+		r := h.send("claim", Object{"confirm": true}, stage)
+		if h.Driving() || len(h.orders) != 2 || h.orders[1].Op != "stop" || h.orders[1].Lease != h.orders[0].Lease {
+			t.Fatal("a stale claim must release its exact lease before publishing ownership")
+		}
+		if failedStop && r["reason"] != zero.BadStop {
+			t.Fatal("release failure must take priority", r)
+		}
+		if !failedStop && r["reason"] != zero.StaleMotion {
+			t.Fatal("missing expiry reason", r)
+		}
+	}
+}
+
+func TestPilotFeedbackCauses(t *testing.T) {
+	for reason, change := range map[string]func(*zero.Snapshot){
+		zero.BadPhase:     func(v *zero.Snapshot) { v.Phase = "idle"; v.Motion = nil },
+		zero.BadTelemetry: func(v *zero.Snapshot) { v.Motion.Policy = nil },
+		zero.StaleMotion:  func(v *zero.Snapshot) { v.Motion.SourceAgeMS = 1001 },
+		zero.BadServos:    func(v *zero.Snapshot) { v.Current = new(14) },
+		zero.BadIMU:       func(v *zero.Snapshot) { v.IMU = new(false) },
+	} {
+		h := newHarness(t)
+		h.claim()
+		v := sampleForPad(true, true)
+		change(&v)
+		h.Update(v)
+		h.Update(sampleForPad(true, true))
+		if h.Driving() || h.pilot.notice != reason || h.pilot.released {
+			t.Fatal("lost original lock reason", reason, h.pilot.notice)
+		}
+	}
+}
+
 func TestOnlySignedLocalSession(t *testing.T) {
 	h := newHarness(t)
 	_, other, _ := ed25519.GenerateKey(rand.Reader)

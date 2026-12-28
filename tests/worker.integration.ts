@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert'
-import { randomBytes, createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { test } from 'node:test'
 import { WebSocket } from 'ws'
 import { command, type Duck } from '../src/core/protocol'
@@ -36,6 +36,7 @@ function client(base = prefix, auth: Record<string, string> = {}) {
       ticket: string
       pending: { claim: string }
       manager: boolean
+      relay?: boolean
       terminal: string
     }
     assert.equal(res.status, expected, path + ' ' + (value.error || res.status))
@@ -164,6 +165,10 @@ test('real API rejects simulator controls, unauthorized admin, cross origin and 
   try {
     const native = client('/api/v1/', { Authorization: 'Bearer ' + manager, 'X-Farm-Native': '1' })
     await web.post(root + 'status', {}, 403)
+    for (const path of ['peek', 'claim', root + 'issue', root + 'confirm', root + 'deny']) {
+      await native.post(path, { value: '0'.repeat(64) }, 403)
+      await web.post(path, { value: '0'.repeat(64) }, 403)
+    }
     await native.post(root + 'terminals')
     await web.post(root + 'fault', { value: 'Fall' }, 404)
     await web.post(root + 'wipe', {}, 404)
@@ -191,6 +196,63 @@ test('real API rejects simulator controls, unauthorized admin, cross origin and 
     replacement.ws.close()
     await peer.wait('offline')
     peer.ws.close()
+  } finally {
+    await bridge.post(root + 'unregister')
+  }
+})
+
+test('paired iOS and macOS clients signal independently and cannot impersonate the original manager', async () => {
+  const key = randomBytes(32).toString('hex'),
+    owner = randomBytes(32).toString('hex'),
+    phone = randomBytes(32).toString('hex')
+  const hash = (v: string) => createHash('sha256').update(v).digest('hex')
+  const id = hash(key).slice(0, 32),
+    root = 'd/' + id + '/'
+  const bridge = client('/api/v1/', { Authorization: 'Bearer ' + key, 'X-Farm-Bridge': '1' })
+  const native = (v: string) => client('/api/v1/', { Authorization: 'Bearer ' + v, 'X-Farm-Native': '1' })
+  const manager = native(owner),
+    ios = native(phone)
+  const initial = { id, owner: hash(owner) }
+  await bridge.post('register', initial, 201)
+  try {
+    await ios.post(root + 'status', {}, 403)
+    await ios.post(root + 'turn', {}, 403)
+    await bridge.post('register', { ...initial, phone: hash(phone) })
+    assert.equal((await ios.post(root + 'turn')).relay, false)
+    await manager.post(root + 'terminals')
+    await ios.post(root + 'issue', {}, 403)
+    await ios.post(root + 'terminals', {}, 403)
+    await ios.post(root + 'remove', {}, 403)
+    const leases = await bridge.post(root + 'leases')
+    assert.deepEqual(leases, { guests: {} })
+    const radar = await bridge.connect(id),
+      peer = await ios.connect(id)
+    await peer.wait('available')
+    peer.ws.send(JSON.stringify({ type: 'rtc', sdp: { type: 'offer', sdp: 'v=0\r\n' } }))
+    const offer = await radar.wait('rtc')
+    assert.equal(offer.phone, undefined)
+    const original = await manager.connect(id)
+    await original.wait('available')
+    original.ws.send(JSON.stringify({ type: 'rtc', sdp: { type: 'offer', sdp: 'v=0\r\n' } }))
+    assert.equal((await radar.wait('rtc')).phone, undefined)
+    original.ws.close()
+    const macKey = randomBytes(32).toString('hex')
+    const mac = native(macKey)
+    await bridge.post('register', { ...initial, controllers: [hash(phone), hash(macKey)].join(',') })
+    const other = await mac.connect(id)
+    await other.wait('available')
+    other.ws.send(JSON.stringify({ type: 'rtc', phone: 'owner', sdp: { type: 'offer', sdp: 'v=0\r\n' } }))
+    assert.equal((await radar.wait('rtc')).phone, undefined)
+    await bridge.post('register', { ...initial, controllers: hash(macKey) })
+    await peer.wait('revoked')
+    await ios.post(root + 'turn', {}, 403)
+    await mac.post(root + 'status')
+    await mac.post(root + 'terminals', {}, 403)
+    await bridge.post('register', initial)
+    await other.wait('revoked')
+    await ios.post(root + 'status', {}, 403)
+    await manager.post(root + 'terminals')
+    radar.ws.close()
   } finally {
     await bridge.post(root + 'unregister')
   }

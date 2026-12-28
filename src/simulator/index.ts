@@ -167,7 +167,7 @@ async function connect() {
     const r = await fetch(api + 'register', {
       method: 'POST',
       headers,
-      body: JSON.stringify({ id, owner: hash(admin), skin, name }),
+      body: JSON.stringify({ id, owner: hash(admin), skin, name, simulator: '1' }),
       signal: AbortSignal.timeout(5000),
     })
     if (!r.ok) throw new Error('Register HTTP ' + r.status)

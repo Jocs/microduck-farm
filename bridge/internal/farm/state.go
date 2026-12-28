@@ -37,6 +37,7 @@ type State struct {
 	sampled    time.Time
 	events     []Object
 	pilot      *pilot
+	pairing    devicePairing
 	video      rtc.Camera
 	feedback   *zero.Feedback
 	lastView   time.Time
@@ -105,6 +106,9 @@ func (s *State) Open(sid, key string) bool {
 		}
 	}
 	if len(s.sessions) >= 32 {
+		return false
+	}
+	if s.sessions[sid] != nil {
 		return false
 	}
 	s.sessions[sid] = &session{key: key, expires: time.Now().Add(12 * time.Second), seen: map[string]Object{}}
@@ -226,8 +230,8 @@ func (s *State) intent(sid, key string, raw []byte, proof string) Object {
 	}
 	v.last = max(c.Seq, v.last)
 	var result Object
-	if s.manager(key) && s.pilot.public != nil {
-		stage, reason := s.handlePilot(c, raw, proof)
+	if public := s.pilotPublic(key); s.pilot != nil && public != nil {
+		stage, reason := s.handlePilot(c, raw, proof, public)
 		result = Object{"type": "receipt", "receipt": Object{"id": c.ID, "op": c.Op, "stage": stage, "reason": reason, "at": s.now()}}
 	} else {
 		result = reject(authorize(s.latest, c.Op, key != "").Error())

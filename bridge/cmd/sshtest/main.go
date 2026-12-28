@@ -20,6 +20,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -160,7 +161,7 @@ func (f *fixture) handle(ch ssh.Channel, command, user string) int {
 	if err != nil || len(b) < 20 || string(b[:4]) != "\x7fELF" || b[18] != 183 {
 		return 65
 	}
-	tpl := strings.NewReplacer("@IMAGE@", hash(b), "@ARCHIVE@", hash(archive), "@SIZE@", strconv.Itoa(f.size), "@PILOT@", "").Replace(f.template)
+	tpl := strings.NewReplacer("@IMAGE@", hash(b), "@ARCHIVE@", hash(archive), "@SIZE@", strconv.Itoa(f.size)).Replace(f.template)
 	op := ""
 	mode := "noninteractive"
 	if user == "sudo" || user == "sudo-denied" {
@@ -171,7 +172,11 @@ func (f *fixture) handle(ch ssh.Channel, command, user string) int {
 		if v == "probe" {
 			auth = "noninteractive"
 		}
-		if strings.NewReplacer("@OP@", v, "@AUTH@", auth).Replace(tpl) == command {
+		pilot := ""
+		if runtime.GOOS == "darwin" && v == "upgrade" {
+			pilot = "preserve"
+		}
+		if strings.NewReplacer("@OP@", v, "@AUTH@", auth, "@PILOT@", pilot).Replace(tpl) == command {
 			op = v
 			break
 		}

@@ -1,4 +1,5 @@
-import { cookie, digest, error, hashOK, idOK, json, token, type Env } from './common'
+import { cookie, digest, type Env, error, hashOK, idOK, json, token } from './common'
+
 export { DuckRoom } from './room'
 export { TicketDesk } from './tickets'
 
@@ -64,6 +65,10 @@ async function api(req: Request, env: Env, u: URL) {
       : req.method !== 'POST' || h.has('Upgrade')
   )
     return error('Invalid method', 405)
+  // The standalone simulator also uses the non-demo signaling protocol,
+  // but only in a loopback preview. The room verifies its registration.
+  if (!demo && !local && ['peek', 'claim', 'issue', 'confirm', 'deny'].includes(action))
+    return error('Hardware invitations are disabled. Pair in the app on the local network.', 403)
   let form: Record<string, string> = {}
   if (!socket) {
     if (!h.get('content-type')?.startsWith('application/json')) return error('JSON required', 415)
@@ -124,8 +129,10 @@ async function api(req: Request, env: Env, u: URL) {
       .find((v) => v.startsWith((tls ? '__Secure-' : '') + 'farm='))
       ?.split('=')[1] ||
     ''
-  const auth = { native, device, tls, proof: hashOK(raw) ? await digest(raw) : '', guest: '' }
+  const auth = { native, device, tls, local, proof: hashOK(raw) ? await digest(raw) : '', guest: '' }
   if (action === 'peek' || action === 'claim') {
+    if (!demo && (!local || form.simulator !== '1'))
+      return error('Hardware invitations are disabled', 403)
     if (!/^([0-9]{8}|[a-f0-9]{64})$/.test(form.value || '')) return error('Enter an eight-digit code')
     const preview = action === 'peek'
     // An in-memory retry key lets the same browser resume an interrupted
