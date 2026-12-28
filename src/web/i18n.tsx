@@ -142,11 +142,14 @@ export function LanguagePicker() {
     event.stopPropagation()
   }
   return (
-    <div className="language-picker" ref={picker}>
+    <div
+      className="language-picker tw:relative tw:self-center tw:text-[14px] tw:font-[750] tw:leading-[1.25] tw:whitespace-nowrap"
+      ref={picker}
+    >
       <button
         type="button"
         ref={trigger}
-        className="language-trigger"
+        className="language-trigger tw:inline-flex tw:items-center tw:justify-center tw:gap-[5px] tw:min-w-[32px] tw:min-h-[40px] tw:align-middle"
         aria-label={tr('Language') + ' · ' + languages[language]}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -163,12 +166,17 @@ export function LanguagePicker() {
         <ChevronDown size={14} aria-hidden="true" />
       </button>
       {open && (
-        <div className="language-menu" role="menu" aria-label={tr('Language')}>
+        <div
+          className="language-menu tw:absolute tw:z-[12] tw:bottom-[calc(100%+8px)] tw:right-0 tw:w-[178px] tw:p-[5px] tw:border-[3px] tw:border-solid tw:border-border tw:rounded-[7px] tw:bg-background tw:text-foreground tw:[box-shadow:4px_4px_var(--pink),6px_6px_var(--ink)]"
+          role="menu"
+          aria-label={tr('Language')}
+        >
           {choices.map((code, index) => (
             <button
               key={code}
               type="button"
               role="menuitemradio"
+              className="tw:flex tw:items-center tw:justify-between tw:py-0 tw:px-[12px] tw:min-h-[44px] tw:w-full tw:border-2 tw:border-solid tw:border-transparent tw:rounded-[3px] tw:text-[15px] tw:font-extrabold"
               aria-checked={language === code}
               lang={code}
               tabIndex={-1}

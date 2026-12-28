@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { ArrowUpCircle, RefreshCw } from 'lucide-react'
 import type { MotionReport } from '../../core/protocol'
 import { isNative } from '../api'
@@ -102,22 +103,24 @@ export function ControlAccess({ farm, upgrade, actionsOnly }: AccessProps) {
     <div className="control-access">
       <p>{tr(reason)}</p>
       {action === 'connect' && (
-        <button
-          className="button primary small"
+        <Button
+          variant="primary"
+          size="sm"
           disabled={!d.online || !!d.owner || !!farm.blocked.size}
           onClick={() => farm.retryLocal()}
         >
           <RefreshCw /> {tr('Retry LAN connection')}
-        </button>
+        </Button>
       )}
       {(action === 'upgrade' || action === 'enroll' || action === 'upgradeDrive') && (
-        <button
-          className="button primary small"
+        <Button
+          variant="primary"
+          size="sm"
           disabled={action !== 'upgrade' && (!d.online || !!d.owner || !!farm.blocked.size)}
           onClick={() => upgrade(action === 'upgrade' ? 'install' : 'enroll')}
         >
           <ArrowUpCircle /> {tr(action === 'enroll' ? 'Enroll this Mac' : 'Upgrade Bridge')}
-        </button>
+        </Button>
       )}
     </div>
   )

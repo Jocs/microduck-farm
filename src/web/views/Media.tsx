@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { Box, Camera, CameraOff, Focus, Minus, Plus, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { measured, tiltAge } from '../../core/feedback'
@@ -338,9 +339,9 @@ export function CameraView({
           {stale || !open || failed ? <CameraOff /> : <Camera />}
           <span>{status()}</span>
           {(!open || failed) && d.online && (d.simulated || d.camera) && (
-            <button className="button small primary" onClick={() => farm.camera(true)}>
+            <Button variant="primary" size="sm" onClick={() => farm.camera(true)}>
               {tr(open ? 'Retry camera' : 'Open camera')}
-            </button>
+            </Button>
           )}
         </div>
       )}

@@ -1,3 +1,7 @@
+import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+import { Label } from '@/components/ui/Label'
 import { useTranslation } from '../i18n'
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
@@ -34,9 +38,10 @@ export function StorageRetry({ retry, compact }: { retry: () => Promise<void>; c
   return (
     <div className={compact ? 'stack' : 'banner issue storage-retry'} role="alert">
       {!compact && <span>{tr('Secure storage paused. Unlock your device and retry when ready.')}</span>}
-      <button
+      <Button
         type="button"
-        className={compact ? 'text-button' : 'button small'}
+        variant={compact ? 'link' : 'default'}
+        size={compact ? 'default' : 'sm'}
         disabled={busy}
         onClick={async () => {
           setBusy(true)
@@ -51,7 +56,7 @@ export function StorageRetry({ retry, compact }: { retry: () => Promise<void>; c
         }}
       >
         {tr('Retry secure storage')}
-      </button>
+      </Button>
       {error && <span className="error">{tr(error)}</span>}
     </div>
   )
@@ -196,9 +201,9 @@ export function PairIn({
               {tr('Private link received. Previewing does not use the invitation.')}
             </div>
           ) : (
-            <label className="field">
+            <Label>
               {tr('Pairing code')}
-              <input
+              <Input
                 autoComplete="one-time-code"
                 name="code"
                 className="code-input"
@@ -209,11 +214,11 @@ export function PairIn({
                 required
                 placeholder="00000000"
               />
-            </label>
+            </Label>
           )}
-          <button className="button primary" disabled={busy || ![8, 64].includes(value.length)}>
+          <Button variant="primary" disabled={busy || ![8, 64].includes(value.length)}>
             {tr('Check invitation')} <ArrowRight />
-          </button>
+          </Button>
         </>
       ) : (
         <>
@@ -244,18 +249,18 @@ export function PairIn({
             </div>
           ) : (
             <>
-              <label className="field">
+              <Label>
                 {tr('Name this terminal')}
-                <input value={name} onChange={(e) => label(e.target.value)} maxLength={28} required />
-              </label>
-              <button className="button primary" disabled={busy || !name.trim()}>
+                <Input value={name} onChange={(e) => label(e.target.value)} maxLength={28} required />
+              </Label>
+              <Button variant="primary" disabled={busy || !name.trim()}>
                 {tr(
                   farm.profiles.some((p) => p.id === preview.id)
                     ? 'Open existing duck'
                     : 'Request access',
                 )}{' '}
                 <ArrowRight />
-              </button>
+              </Button>
             </>
           )}
         </>
@@ -265,9 +270,9 @@ export function PairIn({
           {tr(error)}
         </p>
       )}
-      <button className="text-button" type="button" onClick={back}>
+      <Button variant="link" type="button" onClick={back}>
         {tr('Cancel')}
-      </button>
+      </Button>
     </form>
   )
 }
@@ -412,14 +417,14 @@ export function Devices({ farm }: { farm: Farm }) {
         <p className="sandbox-note">{tr('Simulated native manager · sandbox access only')}</p>
       )}
       {!data?.pending && (
-        <button
-          className="button primary"
+        <Button
+          variant="primary"
           disabled={busy || !!farm.chorusTargets.length || farm.stoppingChorus || farm.owns}
           onClick={() => void perform('issue')}
         >
           {tr(ticket ? 'Generate new code' : 'Generate pairing code')}
           <Link />
-        </button>
+        </Button>
       )}
       {(farm.owns || !!farm.chorusTargets.length || farm.stoppingChorus) && (
         <small>{tr('Release control and end the chorus before sharing.')}</small>
@@ -430,8 +435,8 @@ export function Devices({ farm }: { farm: Farm }) {
             <output aria-label={tr('Pairing code')}>{ticket.code}</output>
             <Countdown expires={ticket.expires} />
           </div>
-          <button
-            className="button small"
+          <Button
+            size="sm"
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(link)
@@ -443,7 +448,7 @@ export function Devices({ farm }: { farm: Farm }) {
           >
             <ClipboardCopy />
             {tr(copy ? 'Copied' : 'Copy link')}
-          </button>
+          </Button>
         </div>
       )}
       {data?.pending ? (
@@ -456,21 +461,17 @@ export function Devices({ farm }: { farm: Farm }) {
             {data.pending.claim.slice(-4)} · <Countdown expires={data.pending.expires} />
           </span>
           <div className="row">
-            <button
-              className="button primary"
+            <Button
+              variant="primary"
               disabled={busy}
               onClick={() => void perform('confirm', data.pending?.claim)}
             >
               <Check />
               {tr('Approve')}
-            </button>
-            <button
-              className="button"
-              disabled={busy}
-              onClick={() => void perform('deny', data.pending?.claim)}
-            >
+            </Button>
+            <Button disabled={busy} onClick={() => void perform('deny', data.pending?.claim)}>
               {tr('Decline')}
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
@@ -485,7 +486,7 @@ export function Devices({ farm }: { farm: Farm }) {
           {desktop && p.link === 'local' && (
             <div className="terminal">
               <b>{tr('This terminal')}</b>
-              <span className="tag">{tr('Manager')}</span>
+              <Badge>{tr('Manager')}</Badge>
             </div>
           )}
           {desktop && data && !data.terminals.length && <small>{tr('No authorized terminals.')}</small>}
@@ -498,12 +499,12 @@ export function Devices({ farm }: { farm: Farm }) {
                 </small>
               </div>
               {t.manager ? (
-                <span className="tag">{tr('Manager')}</span>
+                <Badge>{tr('Manager')}</Badge>
               ) : (
-                <button className="text-button danger" onClick={() => ask(t.id)}>
+                <Button variant="link" className="danger" onClick={() => ask(t.id)}>
                   <Trash2 />
                   {tr('Revoke')}
-                </button>
+                </Button>
               )}
             </div>
           ))}
@@ -528,13 +529,9 @@ export function Devices({ farm }: { farm: Farm }) {
               name: p.name,
             })}
           </p>
-          <button
-            className="button danger-button"
-            disabled={busy}
-            onClick={() => void perform('revoke', confirm)}
-          >
+          <Button variant="destructive" disabled={busy} onClick={() => void perform('revoke', confirm)}>
             {tr('Revoke access')}
-          </button>
+          </Button>
         </Dialog>
       )}
     </section>

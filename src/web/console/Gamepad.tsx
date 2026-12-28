@@ -1,3 +1,6 @@
+import { Button, buttonVariants } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+import { Label } from '@/components/ui/Label'
 import {
   ChevronDown,
   ChevronLeft,
@@ -141,19 +144,19 @@ function ConfirmAction({
           )}
         </p>
       )}
-      <label className="checkbox">
-        <input
+      <Label checkbox>
+        <Input
           type="checkbox"
           checked={supported}
           disabled={held || sending}
           onChange={(e) => check(e.target.checked)}
         />
         {tr('I am beside')} {farm.selected?.name} {tr('and holding it securely.')}
-      </label>
+      </Label>
       {play ? (
-        <button
+        <Button
           type="button"
-          className="button danger-button"
+          variant="destructive"
           disabled={!enabled || !!d.pilot?.input}
           onClick={() => {
             close()
@@ -161,12 +164,12 @@ function ConfirmAction({
           }}
         >
           {tr('Confirm play dead')}
-        </button>
+        </Button>
       ) : (
         <>
-          <button
+          <Button
             type="button"
-            className="button danger-button"
+            variant="destructive"
             disabled={!enabled || held || !!d.pilot?.input}
             onClick={async () => {
               send(true)
@@ -175,9 +178,9 @@ function ConfirmAction({
             }}
           >
             {tr('Confirm torque off')}
-          </button>
+          </Button>
           <HoldButton
-            className="button danger-button power-hold"
+            className={buttonVariants({ variant: 'destructive', className: 'power-hold' })}
             label={tr('Hold 2 seconds to shut down ZERO')}
             disabled={!enabled}
             active={held}

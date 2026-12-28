@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/Input'
 import './onsite.css'
 import { ClipboardCopy, Clock3, ExternalLink, Gamepad2, Keyboard, RefreshCw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -177,7 +178,7 @@ function ConsoleAddress({ farm, url, retry }: { farm: Farm; url: string; retry: 
         <ExternalLink size={16} /> {tr('Open original console')}
       </button>
       <div className="pilot-url">
-        <input
+        <Input
           readOnly
           ref={address}
           aria-label={tr('Original web console address')}

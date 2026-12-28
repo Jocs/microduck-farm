@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Gamepad2, Music2, Volume2, VolumeX } from 'lucide-react'
 import { beatMs, loopBeats, noteAt } from '../../core/score'
@@ -71,10 +72,10 @@ function DuetPreview() {
   }
   return (
     <>
-      <button className="button" type="button" onClick={toggle}>
+      <Button type="button" onClick={toggle}>
         {playing ? <VolumeX /> : <Volume2 />}
         {tr(playing ? 'Stop listening' : 'Listen to the duet')}
-      </button>
+      </Button>
       {failed && <p role="alert">{tr('Audio unavailable. Check playback permissions and try again.')}</p>}
     </>
   )
@@ -101,9 +102,11 @@ export function Games() {
             </h3>
             <p>{tr(text)}</p>
             <div className="duet-actions">
-              <a className="button yellow mission chorus" href={'/app/demo?panel=' + duet}>
-                <Gamepad2 /> {tr('Play duet')} <ArrowUpRight />
-              </a>
+              <Button asChild variant="yellow" className="mission chorus">
+                <a href={'/app/demo?panel=' + duet}>
+                  <Gamepad2 /> {tr('Play duet')} <ArrowUpRight />
+                </a>
+              </Button>
               <DuetPreview />
             </div>
           </div>

@@ -84,7 +84,6 @@
 .callout,
 .checklist li,
 .eyebrow,
-.tag,
 .ready,
 .banner,
 .sandbox-note,
@@ -101,7 +100,6 @@
   justify-content: space-between;
 }
 .stack,
-.field,
 .sheet-body {
   display: flex;
   flex-direction: column;
@@ -131,28 +129,15 @@
 .block {
   padding: 22px;
 }
-.eyebrow,
-.tag {
+.eyebrow {
   font-size: 12px;
   font-weight: 850;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
-.tag {
-  font-size: 11px;
-  border: 1.5px solid var(--ink);
-  padding: 3px 7px;
-  background: var(--yellow);
-  border-radius: 4px;
-}
 .console .danger,
 .sheet .danger {
   color: #a01929;
-}
-.console .danger-button,
-.sheet .danger-button {
-  background: var(--red);
-  color: white;
 }
 .error {
   color: #a31926;
@@ -1196,45 +1181,6 @@ body:has(dialog[open]) {
 .sheet-body .error,
 .stack p.error {
   color: #ab1525;
-}
-.sheet .field,
-.console .field {
-  font-size: 14px;
-  font-weight: 800;
-  gap: 7px;
-}
-.sheet input,
-.sheet select,
-.console input,
-.console select,
-.console textarea {
-  border: 1.5px solid #65656b;
-  border-radius: 5px;
-  background: #fff;
-  padding: 10px 12px;
-  min-height: 42px;
-  font-size: 16px;
-  font-weight: 550;
-  min-width: 0;
-  max-width: 100%;
-}
-.sheet input[type="checkbox"],
-.console input[type="checkbox"] {
-  accent-color: var(--ink);
-  width: 19px;
-  min-height: 19px;
-  height: 19px;
-  flex: none;
-  cursor: pointer;
-  margin: 0;
-}
-.checkbox {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  font-size: 14px;
-  font-weight: 650;
-  cursor: pointer;
 }
 .sheet .code-input {
   letter-spacing: 0.29em;

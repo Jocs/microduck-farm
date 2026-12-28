@@ -1,3 +1,6 @@
+import { Button } from '@/components/ui/Button'
+import { Input, NativeSelect } from '@/components/ui/Input'
+import { Label } from '@/components/ui/Label'
 import {
   Activity,
   Camera,
@@ -87,9 +90,9 @@ export function Summary({ farm, age, open }: { farm: Farm; age: number; open?: (
           {tr('Health')}
         </h3>
         {open && (
-          <button className="icon" aria-label={tr('Health details')} onClick={open}>
+          <Button variant="icon" aria-label={tr('Health details')} onClick={open}>
             <ChevronRight />
-          </button>
+          </Button>
         )}
       </div>
       <dl className="numbers">
@@ -179,19 +182,19 @@ export function Diagnostic({ farm, close }: { farm: Farm; close: () => void }) {
         {data}
       </pre>
       <div className="row">
-        <button className="button primary" onClick={() => void action('download')}>
+        <Button variant="primary" onClick={() => void action('download')}>
           <Download />
           {tr('Save JSON')}
-        </button>
-        <button className="button" onClick={() => void action('copy')}>
+        </Button>
+        <Button onClick={() => void action('copy')}>
           <ClipboardCopy />
           {tr(copied ? 'Copied' : 'Copy')}
-        </button>
+        </Button>
         {navigator.canShare?.({ files: [new File([data], file, { type: 'application/json' })] }) && (
-          <button className="button" onClick={() => void action('share')}>
+          <Button onClick={() => void action('share')}>
             <Share2 />
             {tr('Share')}
-          </button>
+          </Button>
         )}
       </div>
       {saved && (
@@ -221,6 +224,7 @@ function eventRows(entries: Duck['logs'], tr: Translate) {
 type DetailProps = { farm: Farm; exportData: () => void; desktop?: boolean }
 
 export function Logs({ farm, exportData, desktop, memory }: DetailProps & { memory?: PageMemory }) {
+  const searchId = useId()
   const tr = useTranslation()
   const d = farm.activeDuck
   const language = useLanguage()
@@ -254,17 +258,18 @@ export function Logs({ farm, exportData, desktop, memory }: DetailProps & { memo
             <Activity />
             {farm.selected?.name} {tr('events')}
           </h3>
-          <button className="button small" onClick={exportData}>
+          <Button size="sm" onClick={exportData}>
             <FileJson />
             {tr('Export diagnostics')}
-          </button>
+          </Button>
         </div>
       )}
       <div className="row filters">
-        <label className="search">
+        <label htmlFor={searchId} className="search">
           <Search size={18} />
-          <input
+          <Input
             type="search"
+            id={searchId}
             placeholder={tr('Search events')}
             aria-label={tr('Search events')}
             value={q}
@@ -274,14 +279,18 @@ export function Logs({ farm, exportData, desktop, memory }: DetailProps & { memo
             }}
           />
         </label>
-        <select aria-label={tr('Log level')} value={level} onChange={(e) => filter(e.target.value)}>
+        <NativeSelect aria-label={tr('Log level')} value={level} onChange={(e) => filter(e.target.value)}>
           {['All levels', 'info', 'warning', 'error'].map((v) => (
             <option key={v} value={v}>
               {tr(v)}
             </option>
           ))}
-        </select>
-        <select aria-label={tr('Event source')} value={source} onChange={(e) => set(e.target.value)}>
+        </NativeSelect>
+        <NativeSelect
+          aria-label={tr('Event source')}
+          value={source}
+          onChange={(e) => set(e.target.value)}
+        >
           {['All sources', 'device', 'motion', 'sensor', 'camera', 'gamepad', 'bridge', 'network'].map(
             (v) => (
               <option key={v} value={v}>
@@ -289,9 +298,9 @@ export function Logs({ farm, exportData, desktop, memory }: DetailProps & { memo
               </option>
             ),
           )}
-        </select>
-        <button
-          className="button small"
+        </NativeSelect>
+        <Button
+          size="sm"
           aria-label={tr(frozen ? 'Resume' : 'Pause')}
           onClick={() => pause(frozen ? undefined : d.logs)}
         >
@@ -306,7 +315,7 @@ export function Logs({ farm, exportData, desktop, memory }: DetailProps & { memo
               {!memory && tr('Pause')}
             </>
           )}
-        </button>
+        </Button>
       </div>
       {memory && (
         <div className="ios-log-count">
@@ -554,10 +563,10 @@ export function Health({
           <Activity />
           {tr('15 joint signals')}
         </h3>
-        <label className="checkbox">
-          <input type="checkbox" checked={filtered} onChange={(e) => filter(e.target.checked)} />
+        <Label checkbox>
+          <Input type="checkbox" checked={filtered} onChange={(e) => filter(e.target.checked)} />
           {tr('Only issues')}
-        </label>
+        </Label>
       </div>
       <div className="joints">
         <div className="joint-pose" ref={view}>
@@ -807,10 +816,10 @@ export function Health({
                       : 'Only reported values are shown. Hardware movement stays locked.',
                 )}
               </p>
-              <button className="button small" onClick={exportData}>
+              <Button size="sm" onClick={exportData}>
                 <FileJson />
                 {tr('Export diagnostics')}
-              </button>
+              </Button>
             </>
           )}
         </div>

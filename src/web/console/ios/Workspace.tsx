@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import {
   ChevronDown,
   FileText,
@@ -92,14 +93,14 @@ function Welcome({ demo, open, switchMode }: { demo: boolean; open: Switch; swit
             : 'Use an invitation link, an eight-digit code or your local network.',
         )}
       </p>
-      <button className="button primary" onClick={() => open('add')}>
+      <Button variant="primary" onClick={() => open('add')}>
         <Plus />
         {tr(demo ? 'Add simulated duck' : 'Add duck')}
-      </button>
-      <button className="button" onClick={switchMode}>
+      </Button>
+      <Button onClick={switchMode}>
         {demo ? <LogOut /> : <Gamepad2 />}
         {tr(demo ? 'Exit simulation' : 'Try simulation')}
-      </button>
+      </Button>
       <small>
         {tr(demo ? 'Isolated simulator' : 'No account needed. Your list stays on this device.')}
       </small>
@@ -126,17 +127,12 @@ function Waiting({ farm, show }: { farm: Farm; show: () => void }) {
       </p>
       {info.failure && <p>{tr(info.failure)}</p>}
       {!info.storagePaused && !(canRecover && d.fault) && (
-        <button
-          className="button primary"
-          onClick={() => (canRecover ? void farm.send('recover') : farm.retry())}
-        >
+        <Button variant="primary" onClick={() => (canRecover ? void farm.send('recover') : farm.retry())}>
           <RefreshCw />
           {tr(canRecover ? 'Bring online' : 'Retry connection')}
-        </button>
+        </Button>
       )}
-      <button className="button" onClick={show}>
-        {tr('Switch duck')}
-      </button>
+      <Button onClick={show}>{tr('Switch duck')}</Button>
     </div>
   )
 }
@@ -288,16 +284,17 @@ export default function IOSWorkspace({
     <>
       <div className="ios-frame" inert={drawer} aria-hidden={drawer || undefined}>
         <header className="ios-header">
-          <button
+          <Button
             ref={menu}
             aria-label={tr('Menu')}
             aria-controls="ios-drawer"
             aria-expanded={drawer}
-            className="icon ios-menu"
+            variant="icon"
+            className="ios-menu"
             onClick={() => show(true)}
           >
             <Menu size={22} />
-          </button>
+          </Button>
           {p ? (
             <button
               className="ios-selected"
@@ -321,14 +318,14 @@ export default function IOSWorkspace({
           )}
           {demo ? (
             singing ? (
-              <button
-                className="stop"
+              <Button
+                variant="stop"
                 disabled={farm.stoppingChorus}
                 onClick={() => void farm.stopChorus()}
               >
                 <OctagonX />
                 {tr('Stop all')}
-              </button>
+              </Button>
             ) : d?.simulated && (controlling || d.mode || farm.blocked.has(farm.current)) ? (
               <Stop farm={farm} />
             ) : (

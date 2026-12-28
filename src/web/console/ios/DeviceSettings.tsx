@@ -1,3 +1,6 @@
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+import { Label } from '@/components/ui/Label'
 import { Cpu, Gamepad2, Pencil, RotateCcw, Trash2, Users, Wrench } from 'lucide-react'
 import { useState } from 'react'
 import { shortId } from '../../../core/protocol'
@@ -26,12 +29,12 @@ function Rename({ farm, close }: { farm: Farm; close: () => void }) {
           <strong>
             {p.name} · #{shortId(p.id)}
           </strong>
-          <button className="button primary" onClick={() => confirm(false)}>
+          <Button variant="primary" onClick={() => confirm(false)}>
             {tr('Keep editing')}
-          </button>
-          <button className="button danger-button" onClick={close}>
+          </Button>
+          <Button variant="destructive" onClick={close}>
             {tr('Discard changes')}
-          </button>
+          </Button>
         </>
       ) : (
         <form
@@ -43,16 +46,16 @@ function Rename({ farm, close }: { farm: Farm; close: () => void }) {
             close()
           }}
         >
-          <label className="field">
+          <Label>
             {tr('Duck name')}
-            <input required maxLength={28} value={name} onChange={(e) => edit(e.target.value)} />
-          </label>
+            <Input required maxLength={28} value={name} onChange={(e) => edit(e.target.value)} />
+          </Label>
           <small>
             {tr('On this terminal')} · #{shortId(p.id)}
           </small>
-          <button className="button primary" disabled={!name.trim()}>
+          <Button variant="primary" disabled={!name.trim()}>
             {tr('Save name')}
-          </button>
+          </Button>
         </form>
       )}
     </Dialog>
@@ -112,9 +115,7 @@ export function DeviceSettings({ farm, open }: { farm: Farm; open: Switch }) {
               </p>
             )}
             {!farm.info().storagePaused && !farm.demo && !d?.online && (
-              <button className="button" onClick={() => farm.retry()}>
-                {tr('Retry connection')}
-              </button>
+              <Button onClick={() => farm.retry()}>{tr('Retry connection')}</Button>
             )}
           </Detail>
           <Detail icon={<Users />} title={tr('Pairing & access')} value={role}>

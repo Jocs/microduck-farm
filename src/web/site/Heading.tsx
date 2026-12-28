@@ -1,5 +1,13 @@
 import { useLanguage, useTranslation } from '../i18n'
 
+export function Kicker({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="kicker tw:flex tw:items-center tw:uppercase tw:text-[14px] tw:font-black tw:tracking-[0.13em] tw:gap-[12px] tw:mb-[16px]">
+      {children}
+    </span>
+  )
+}
+
 export function Heading({
   number,
   label,
@@ -15,9 +23,9 @@ export function Heading({
   const language = useLanguage()
   return (
     <>
-      <span className="kicker">
+      <Kicker>
         <span className="num">{number}</span> {tr(label)}
-      </span>
+      </Kicker>
       <h2>
         {tr(title)}
         {language === 'en' && ' '}

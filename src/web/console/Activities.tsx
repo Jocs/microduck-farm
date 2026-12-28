@@ -1,3 +1,7 @@
+import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
+import { Input, NativeSelect } from '@/components/ui/Input'
+import { Label } from '@/components/ui/Label'
 import {
   AudioLines,
   Bluetooth,
@@ -240,17 +244,17 @@ export function Modes({ farm, close, preset }: Props & { preset?: Mission }) {
           {tr(issue)}
         </div>
       ) : (
-        <label className="checkbox">
-          <input type="checkbox" checked={confirm} onChange={(e) => check(e.target.checked)} />
+        <Label checkbox>
+          <Input type="checkbox" checked={confirm} onChange={(e) => check(e.target.checked)} />
           {tr('The simulated area is clear, level and supervised.')}
-        </label>
+        </Label>
       )}
-      <button className="button primary" disabled={busy || !!issue || !confirm} onClick={start}>
+      <Button variant="primary" disabled={busy || !!issue || !confirm} onClick={start}>
         {farm.owns
           ? tr('Start {mode}', { mode: tr(mode === 'Football' ? 'auto soccer' : mode) })
           : tr('Take control of {name}', { name: farm.selected?.name || '' })}
         <ChevronRight />
-      </button>
+      </Button>
       <Feedback farm={farm} />
     </Dialog>
   )
@@ -272,13 +276,9 @@ export function Playing({ farm }: { farm: Farm }) {
         <b role="status">
           {tr(d.mode === 'Football' ? 'Auto soccer' : d.mode)} · {tr(d.phase)}
         </b>
-        <button
-          className="button small"
-          disabled={!farm.owns}
-          onClick={() => void farm.send('mode', { value: 'Exit' })}
-        >
+        <Button size="sm" disabled={!farm.owns} onClick={() => void farm.send('mode', { value: 'Exit' })}>
           {tr('End activity')}
-        </button>
+        </Button>
       </div>
       {d.mode === 'Football' ? (
         <Pitch farm={farm} />
@@ -289,9 +289,9 @@ export function Playing({ farm }: { farm: Farm }) {
             {tr('. Move a stick to take over briefly.')}
           </p>
           {d.paused && (
-            <button className="button small" onClick={() => void farm.send('mode', { value: 'Resume' })}>
+            <Button size="sm" onClick={() => void farm.send('mode', { value: 'Resume' })}>
               {tr('Resume')}
-            </button>
+            </Button>
           )}
         </div>
       ) : (
@@ -345,20 +345,17 @@ export function Playing({ farm }: { farm: Farm }) {
               })}
             </p>
             <div className="row">
-              <button
-                className="button small"
-                onClick={() => void farm.send('target', { enable: !d.found })}
-              >
+              <Button size="sm" onClick={() => void farm.send('target', { enable: !d.found })}>
                 {tr(d.found ? 'Lose target' : 'Restore target')}
-              </button>
+              </Button>
               {d.mode === 'Person' && (
-                <button
-                  className="button small"
+                <Button
+                  size="sm"
                   disabled={!d.found || !d.walk || (!d.follow && d.phase !== 'Head only')}
                   onClick={() => (d.follow ? void farm.send('follow', { enable: false }) : check(true))}
                 >
                   {tr(d.follow ? 'Head only' : 'Follow on foot')}
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -371,15 +368,15 @@ export function Playing({ farm }: { farm: Farm }) {
               'Keep both feet and the ground in view. If the target is lost, walking stops. Confirm the same person before following again.',
             )}
           </p>
-          <button
-            className="button primary"
+          <Button
+            variant="primary"
             onClick={() => {
               void farm.send('follow', { enable: true, confirm: true })
               check(false)
             }}
           >
             {tr('Confirm following')}
-          </button>
+          </Button>
         </Dialog>
       )}
     </section>
@@ -400,28 +397,27 @@ export function Faults({ farm, close }: Props) {
           'Observe safeguards in a simulated device. Recovery returns to viewing. Real equipment is never affected.',
         )}
       </p>
-      <label className="field">
+      <Label>
         {tr('Fault scenario')}
-        <select value={value} onChange={(e) => select(e.target.value as Failure)}>
+        <NativeSelect value={value} onChange={(e) => select(e.target.value as Failure)}>
           {failures.map((v) => (
             <option key={v} value={v}>
               {tr(v)}
             </option>
           ))}
-        </select>
-      </label>
+        </NativeSelect>
+      </Label>
       <div className="row">
-        <button
-          className="button primary"
+        <Button
+          variant="primary"
           onClick={async () => {
             await farm.send('fault', { value })
             close()
           }}
         >
           {tr('Inject fault')}
-        </button>
-        <button
-          className="button"
+        </Button>
+        <Button
           onClick={async () => {
             await farm.send('restart')
             close()
@@ -429,18 +425,17 @@ export function Faults({ farm, close }: Props) {
         >
           <RefreshCw />
           {tr('Restart Bridge')}
-        </button>
+        </Button>
       </div>
       {d.fault && (
-        <button
-          className="button"
+        <Button
           onClick={async () => {
             await farm.send('recover')
             close()
           }}
         >
           {tr('Recover')} {tr(d.fault)}
-        </button>
+        </Button>
       )}
       <small>
         {tr(
@@ -459,19 +454,19 @@ export function Relax({ farm, close }: Props) {
         <TriangleAlert />
         {tr('Loss of support. Hold the duck securely and stop every activity before disabling torque.')}
       </div>
-      <label className="checkbox">
-        <input type="checkbox" checked={held} onChange={(e) => support(e.target.checked)} />
+      <Label checkbox>
+        <Input type="checkbox" checked={held} onChange={(e) => support(e.target.checked)} />
         {tr('I am beside')} {farm.selected?.name} {tr('and holding it securely.')}
-      </label>
-      <button
+      </Label>
+      <Button
         disabled={!held || !farm.demo}
-        className="button danger-button"
+        variant="destructive"
         onClick={async () => {
           if ((await farm.send('relax', { confirm: held })).stage === 'executed') close()
         }}
       >
         {tr('Confirm torque off')}
-      </button>
+      </Button>
       <Feedback farm={farm} />
     </Dialog>
   )
@@ -571,26 +566,28 @@ export function Chorus({ farm, close }: Props) {
       wide
       headerAction={
         performing ? (
-          <button
+          <Button
             key="stop"
             ref={stop}
-            className="button danger-button chorus-action"
+            variant="destructive"
+            className="chorus-action"
             disabled={stopping}
             onClick={end}
           >
             <OctagonX />
             {tr(stopping ? 'Stopping…' : 'Stop all')}
-          </button>
+          </Button>
         ) : (
-          <button
+          <Button
             key="start"
-            className="button primary chorus-action"
+            variant="primary"
+            className="chorus-action"
             disabled={!held || !ready || busy || !!farm.blocked.size}
             onClick={join}
           >
             <Music2 />
             {tr('Start chorus')}
-          </button>
+          </Button>
         )
       }
     >
@@ -615,8 +612,8 @@ export function Chorus({ farm, close }: Props) {
                   : tr('Waiting for partner')}
           </div>
         )}
-        <button
-          className="button small"
+        <Button
+          size="sm"
           aria-pressed={farm.allowAudio}
           disabled={!farm.demo}
           onClick={() => sound(farm, !farm.allowAudio)}
@@ -632,7 +629,7 @@ export function Chorus({ farm, close }: Props) {
               {tr('Enable sound')}
             </>
           )}
-        </button>
+        </Button>
       </div>
       {farm.audioIssue && (
         <p className="error" role="status">
@@ -646,12 +643,12 @@ export function Chorus({ farm, close }: Props) {
               'Choose two or three paired ducks in the same room. Nearby enabled ducks may also hear the broadcast. Check version, audio bank, Bluetooth and controller access.',
             )}
           </p>
-          <label className="checkbox">
-            <input type="checkbox" checked={held} onChange={(e) => hold(e.target.checked)} />
+          <Label checkbox>
+            <Input type="checkbox" checked={held} onChange={(e) => hold(e.target.checked)} />
             {tr(
               'I’m beside them. They are seated and supported. First preparation requires torque off and may restart the motion service.',
             )}
-          </label>
+          </Label>
         </>
       )}
       <div className="chorus-grid">
@@ -674,7 +671,7 @@ export function Chorus({ farm, close }: Props) {
             <div key={p.id} className={'member ' + ((performing ? member : checked) ? 'chosen' : '')}>
               <MemberName className="row member-name">
                 {!performing && (
-                  <input
+                  <Input
                     type="checkbox"
                     checked={checked}
                     disabled={!checked && (!!issue || chosen.length >= 3)}
@@ -706,27 +703,23 @@ export function Chorus({ farm, close }: Props) {
                 )}
               </b>
               {d.choir && member ? (
-                <button
-                  className="button small"
+                <Button
+                  size="sm"
                   disabled={farm.joiningChorus}
                   onClick={() => {
                     if (d.choir) void leave(d.id, d.choir.group)
                   }}
                 >
                   {tr('Leave chorus')}
-                </button>
+                </Button>
               ) : (
                 !performing &&
                 checked &&
                 !d.prepared &&
                 !issue && (
-                  <button
-                    className="button small"
-                    disabled={!held}
-                    onClick={() => void prepare(p.id, d.torque)}
-                  >
+                  <Button size="sm" disabled={!held} onClick={() => void prepare(p.id, d.torque)}>
                     {tr(d.torque ? 'Torque off' : 'Prepare')} {p.name}
-                  </button>
+                  </Button>
                 )
               )}
             </div>
@@ -820,10 +813,10 @@ export function Controller({ farm, close }: Props) {
         <strong>
           {p.name} · #{shortId(d.id)}
         </strong>
-        <span className="tag">
+        <Badge>
           {farm.demo ? tr('Simulated') + ' · ' : ''}
           {d.address ? tr('Saved') + ' · …' + d.address : tr('No saved controller')}
-        </span>
+        </Badge>
       </div>
       <div className="pad-guide">
         <PadDiagram fast={pad === 'Slow flash'} />
@@ -876,124 +869,106 @@ export function Controller({ farm, close }: Props) {
       ) : busy ? (
         <p>{tr('Stop driving and end the chorus before connecting a controller.')}</p>
       ) : pad === 'Ready' ? (
-        <button className="button" disabled={action} onClick={() => void padOp('disconnect')}>
+        <Button disabled={action} onClick={() => void padOp('disconnect')}>
           {tr('Disconnect gamepad')}
-        </button>
+        </Button>
       ) : pad === 'Saved' && !again ? (
         <div className="row">
-          <button className="button primary" onClick={() => void padOp('reconnect')}>
+          <Button variant="primary" onClick={() => void padOp('reconnect')}>
             {tr('Reconnect')}
-          </button>
-          <button className="button" onClick={() => setAgain(true)}>
-            {tr('Pair another')}
-          </button>
+          </Button>
+          <Button onClick={() => setAgain(true)}>{tr('Pair another')}</Button>
         </div>
       ) : (
         <>
-          <label className="checkbox">
-            <input type="checkbox" checked={held} onChange={(e) => hold(e.target.checked)} />
+          <Label checkbox>
+            <Input type="checkbox" checked={held} onChange={(e) => hold(e.target.checked)} />
             {tr('I’m beside the duck and holding it securely. Pairing requires torque off.')}
-          </label>
+          </Label>
           {d.torque ? (
-            <button
-              className="button danger-button"
+            <Button
+              variant="destructive"
               disabled={!held || action}
               onClick={() => void farm.send('relax', { confirm: true })}
             >
               <Hand />
               {tr('Confirm torque off')}
-            </button>
+            </Button>
           ) : (
             <div className="stack">
               <small>{tr('Verified · torque off')}</small>
               {(pad === 'None' || pad === 'Saved') && (
                 <div className="row">
-                  <button
-                    className="button primary"
+                  <Button
+                    variant="primary"
                     disabled={!held || action}
                     onClick={() => void padOp('Slow flash')}
                   >
                     {tr('Pair new gamepad')}
-                  </button>
-                  <button
-                    className="button"
-                    disabled={!held || action}
-                    onClick={() => void padOp('Fast flash')}
-                  >
+                  </Button>
+                  <Button disabled={!held || action} onClick={() => void padOp('Fast flash')}>
                     {tr('Already flashing fast')}
-                  </button>
+                  </Button>
                 </div>
               )}
               {pad === 'Slow flash' && (
-                <button
-                  className="button primary"
+                <Button
+                  variant="primary"
                   disabled={!held || action}
                   onClick={() => void padOp('Fast flash')}
                 >
                   {tr('Confirm fast flash')}
-                </button>
+                </Button>
               )}
               {pad === 'Fast flash' && (
                 <>
-                  <button
-                    className="button primary"
+                  <Button
+                    variant="primary"
                     disabled={!held || action}
                     onClick={() => void padOp('Found')}
                   >
                     <Search />
                     {tr('Scan on ZERO')}
-                  </button>
+                  </Button>
                   {d.fault === 'Scan timeout' && (
-                    <button className="text-button" onClick={() => void farm.send('recover')}>
+                    <Button variant="link" onClick={() => void farm.send('recover')}>
                       {tr('Check lamp and clear scan fault')}
-                    </button>
+                    </Button>
                   )}
                 </>
               )}
               {pad === 'Found' && (
                 <>
-                  <label className="field">
+                  <Label>
                     {tr('Nearby controllers')}
-                    <select value={choice} onChange={(e) => setChoice(Number(e.target.value))}>
+                    <NativeSelect value={choice} onChange={(e) => setChoice(Number(e.target.value))}>
                       <option value={1}>GameSir Nova 2 Lite · …2F:41</option>
                       <option value={2}>GameSir Nova 2 Lite · …4B:9A</option>
-                    </select>
-                  </label>
-                  <button
-                    className="button primary"
+                    </NativeSelect>
+                  </Label>
+                  <Button
+                    variant="primary"
                     disabled={!held || action}
                     onClick={() => void padOp('Bluetooth')}
                   >
                     {tr('Connect selected')}
-                  </button>
+                  </Button>
                 </>
               )}
               {pad === 'Bluetooth' && (
-                <button
-                  className="button primary"
-                  disabled={!held || action}
-                  onClick={() => void padOp('HID')}
-                >
+                <Button variant="primary" disabled={!held || action} onClick={() => void padOp('HID')}>
                   {tr('Check physical HID')}
-                </button>
+                </Button>
               )}
               {pad === 'HID' && (
-                <button
-                  className="button primary"
-                  disabled={!held || action}
-                  onClick={() => void padOp('Ready')}
-                >
+                <Button variant="primary" disabled={!held || action} onClick={() => void padOp('Ready')}>
                   {tr('Verify virtual input')}
-                </button>
+                </Button>
               )}
               {d.address && ['HID failure', 'Virtual input failure'].includes(d.fault) && (
-                <button
-                  className="button"
-                  disabled={!held || action}
-                  onClick={() => void padOp('repair')}
-                >
+                <Button disabled={!held || action} onClick={() => void padOp('repair')}>
                   {tr('Repair')} {tr(d.fault === 'HID failure' ? 'HID' : 'virtual input')}
-                </button>
+                </Button>
               )}
             </div>
           )}
@@ -1007,21 +982,22 @@ export function Controller({ farm, close }: Props) {
             {tr('Forget …')}
             {d.address}
             {tr('? This can interrupt Bluetooth services.')}
-            <button
-              className="button small danger-button"
+            <Button
+              variant="destructive"
+              size="sm"
               onClick={async () => {
                 await padOp('forget')
                 setForget(false)
               }}
             >
               {tr('Confirm forget')}
-            </button>
+            </Button>
           </div>
         ) : (
-          <button className="text-button" onClick={() => setForget(true)}>
+          <Button variant="link" onClick={() => setForget(true)}>
             {tr('Forget …')}
             {d.address}
-          </button>
+          </Button>
         ))}
       <Feedback farm={farm} />
       <small>

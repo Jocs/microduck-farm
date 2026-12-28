@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { useTranslation } from '../i18n'
 import { useState } from 'react'
 import { Goal, RotateCcw } from 'lucide-react'
@@ -86,8 +87,9 @@ export function Pitch({ farm }: { farm: Farm }) {
         {done && farm.owns ? (
           <div className="shoot-again">
             <Spot index={index} select={select} />
-            <button
-              className="button small primary"
+            <Button
+              variant="primary"
+              size="sm"
               onClick={async () => {
                 const result = await farm.send('mode', { value: 'Replay', confirm: true, ...spot(index) })
                 if (result.stage === 'executed') select((index + 1) % marks.length)
@@ -95,7 +97,7 @@ export function Pitch({ farm }: { farm: Farm }) {
             >
               <RotateCcw />
               {tr('Next shot')}
-            </button>
+            </Button>
           </div>
         ) : (
           <p>{tr('Yellow marks the duck. Watch the ball and the goal line.')}</p>

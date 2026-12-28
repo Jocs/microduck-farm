@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import {
   ArrowUpRight,
   BookOpen,
@@ -221,19 +222,14 @@ export function Drawer({ farm, shown, show, opener, select, open, switchMode, ca
                 : tr('{total} ducks · {online} online', { total: farm.profiles.length, online })}
             </small>
           </div>
-          <button
-            ref={close}
-            className="icon"
-            aria-label={tr('Close sidebar')}
-            onClick={() => show(false)}
-          >
+          <Button ref={close} variant="icon" aria-label={tr('Close sidebar')} onClick={() => show(false)}>
             <X />
-          </button>
+          </Button>
         </header>
-        <button className="button primary" onClick={() => open('add')}>
+        <Button variant="primary" onClick={() => open('add')}>
           <Plus />
           {tr(farm.demo ? 'Add simulated duck' : 'Add duck')}
-        </button>
+        </Button>
         <div className="ios-ducks">
           <h3>{tr('Duck list')}</h3>
           {farm.profiles.map((p) => {

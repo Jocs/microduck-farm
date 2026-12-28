@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { useTranslation } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Gamepad2, RefreshCw, ScanEye, WifiOff } from 'lucide-react'
@@ -74,10 +75,10 @@ function Bench({ farm }: { farm: Farm }) {
             {farm.owns ? (
               <Stop farm={farm} before={drive.clear} />
             ) : (
-              <button className="button primary small" disabled={!d.online} onClick={start}>
+              <Button variant="primary" size="sm" disabled={!d.online} onClick={start}>
                 <Gamepad2 />
                 {tr('Take control')}
-              </button>
+              </Button>
             )}
           </div>
           <div className="game-views" {...drive.bind}>
@@ -106,8 +107,8 @@ function Bench({ farm }: { farm: Farm }) {
               )}
             </p>
             <AimPad drive={drive} farm={farm} />
-            <button
-              className="text-button"
+            <Button
+              variant="link"
               disabled={!farm.owns}
               onClick={() => {
                 drive.clear()
@@ -117,16 +118,18 @@ function Bench({ farm }: { farm: Farm }) {
             >
               <RefreshCw />
               {tr('Retry')}
-            </button>
+            </Button>
           </div>
           {solved && farm.owns && other && (
             <div className="next-turn" ref={nextTurn}>
-              <a className="button yellow small" href="#share">
-                {tr('See how to take turns')} <ArrowRight />
-              </a>
-              <button className="text-button" onClick={() => select(other.id)}>
+              <Button asChild variant="yellow" size="sm">
+                <a href="#share">
+                  {tr('See how to take turns')} <ArrowRight />
+                </a>
+              </Button>
+              <Button variant="link" onClick={() => select(other.id)}>
                 {tr('Try {name}', { name: other.name })}
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -165,9 +168,11 @@ export function Demo() {
               )}
             </p>
           </div>
-          <a href="/app/demo" className="inline-link">
-            {tr('Full demo console')} <ArrowUpRight />
-          </a>
+          <Button asChild variant="inline">
+            <a href="/app/demo">
+              {tr('Full demo console')} <ArrowUpRight />
+            </a>
+          </Button>
         </div>
         {farm ? (
           <Bench farm={farm} />

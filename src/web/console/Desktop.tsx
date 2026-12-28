@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import {
   ArrowUpRight,
   BookOpen,
@@ -431,9 +432,9 @@ export function DesktopHeading({
   return (
     <>
       <div className="desktop-title" data-tauri-drag-region={isMacWindow() ? 'deep' : undefined}>
-        <button className="desktop-menu icon" aria-label={tr('Menu')} onClick={showMenu}>
+        <Button variant="icon" className="desktop-menu" aria-label={tr('Menu')} onClick={showMenu}>
           <Menu />
-        </button>
+        </Button>
         <h1>{tr(page)}</h1>
         {page === 'My farm' || !p ? (
           <>
@@ -441,10 +442,10 @@ export function DesktopHeading({
               {tr(farm.demo ? 'Simulated' : 'Paired here')} · {farm.profiles.length}
             </small>
             {!!p && (
-              <button className="button yellow small" onClick={() => open('add')}>
+              <Button variant="yellow" size="sm" onClick={() => open('add')}>
                 <Plus />
                 {tr('Add a duck')}
-              </button>
+              </Button>
             )}
           </>
         ) : (
@@ -464,10 +465,10 @@ export function DesktopHeading({
             <div className="desktop-actions">
               {page === 'Control' && <div id="desktop-control-actions" />}
               {d && (page === 'Health' || page === 'Logs') && (
-                <button className="button small" onClick={() => open('report')}>
+                <Button size="sm" onClick={() => open('report')}>
                   <FileJson />
                   {tr('Export diagnostics')}
-                </button>
+                </Button>
               )}
               {d && (page === 'Control' || farm.owns) && <Stop farm={farm} />}
             </div>

@@ -85,6 +85,14 @@ pnpm dev
 
 Open [Vite on port 5173](http://127.0.0.1:5173/) for live edits. It proxies API and WebSocket requests to the [local Worker on port 8787](http://127.0.0.1:8787/). Use the Worker to check prerendered routes, caching, and security headers.
 
+### Frontend
+
+The website and Tauri WebViews use React 19, strict TypeScript and Vite 8. The browser entry is [main.tsx](src/web/main.tsx). The [native entry](src/web/native.tsx) opens the console directly. Both use the [shadcn/ui components](src/web/components/ui/) and [Tailwind CSS 4 theme](src/web/base.css).
+
+Use the `@/` alias for `src/web/`. Tailwind utilities use the `tw:` prefix to avoid collisions with existing layout classes. Keep the shared reset in place of Preflight. The website and native shells keep their own responsive rules, artwork and platform overrides.
+
+The build scripts run directly on Node 22. Run `pnpm build:native` before compiling the macOS sandbox example. This generates the isolated WebView test script from [TypeScript](tests/native-sandbox.ts) outside the client bundle.
+
 ### Repository layout
 
 | Path | Purpose |

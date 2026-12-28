@@ -21,6 +21,13 @@ const entries: [name: string, parent?: string | null, license?: string][] = [
   ['react-dom'],
   ['scheduler', 'react-dom'],
   ['lucide-react'],
+  ['@radix-ui/react-slot'],
+  ['@radix-ui/react-compose-refs', '@radix-ui/react-slot'],
+  ['@radix-ui/utils', '@radix-ui/react-slot'],
+  ['class-variance-authority'],
+  ['clsx', null, 'license'],
+  ['tailwind-merge', null, 'LICENSE.md'],
+  ['tailwindcss'],
   ['@tauri-apps/api', null, 'LICENSE-MIT'],
   ['three'],
   ['meshoptimizer', '@types/three', 'LICENSE.md'],
@@ -43,6 +50,7 @@ for (const [name, parent, license = 'LICENSE'] of entries) {
 }
 parts.push(
   'Glow Sans SC Normal 0.93 (Chinese UI subsets)\n' + file('public/fonts/GlowSans-OFL.txt'),
+  'shadcn/ui (adapted components)\n' + file('scripts/licenses/shadcn-MIT.txt'),
   'GitHub Octicons (mark-github-16)\n' + file('scripts/licenses/Octicons-MIT.txt'),
 )
 const text = parts.join('\n\n' + '-'.repeat(72) + '\n\n') + '\n'

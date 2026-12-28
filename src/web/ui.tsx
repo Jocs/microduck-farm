@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { useTranslation } from './i18n'
 import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
 import { X, OctagonX, Check, TriangleAlert, LoaderCircle } from 'lucide-react'
@@ -82,9 +83,9 @@ export function Dialog({
       <header>
         <h2>{title}</h2>
         {headerAction}
-        <button className="icon" aria-label={tr('Close dialog')} onClick={close}>
+        <Button variant="icon" aria-label={tr('Close dialog')} onClick={close}>
           <X />
-        </button>
+        </Button>
       </header>
       <div className="sheet-body">{children}</div>
     </dialog>
@@ -94,8 +95,8 @@ export function Stop({ farm, before }: { farm: Farm; before?: () => void }) {
   const tr = useTranslation()
   const readOnly = farm.duck?.simulated === false && !farm.owns
   return (
-    <button
-      className="stop"
+    <Button
+      variant="stop"
       disabled={readOnly}
       title={tr(
         readOnly
@@ -111,7 +112,7 @@ export function Stop({ farm, before }: { farm: Farm; before?: () => void }) {
     >
       <OctagonX size={20} />
       {tr(readOnly ? 'Stop unavailable' : 'Stop')}
-    </button>
+    </Button>
   )
 }
 export function Feedback({ farm }: { farm: Farm }) {

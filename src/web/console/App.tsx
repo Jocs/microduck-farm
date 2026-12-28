@@ -1,3 +1,6 @@
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+import { Label } from '@/components/ui/Label'
 import {
   ArrowUpRight,
   BookOpen,
@@ -85,14 +88,16 @@ function Empty({ add, install, desktop }: { add: () => void; install: () => void
             )}
           </p>
           <div className="row">
-            <button className="button primary" onClick={add}>
+            <Button variant="primary" onClick={add}>
               <Plus />
               {tr('Add a duck')}
-            </button>
-            <a className="button" href={url('/app/demo')}>
-              <Gamepad2 />
-              {tr('Try the demo')}
-            </a>
+            </Button>
+            <Button asChild>
+              <a href={url('/app/demo')}>
+                <Gamepad2 />
+                {tr('Try the demo')}
+              </a>
+            </Button>
           </div>
           <small>{tr('No account needed. Your list stays on this device.')}</small>
         </div>
@@ -115,10 +120,10 @@ function Empty({ add, install, desktop }: { add: () => void; install: () => void
             )}
           </p>
         </div>
-        <button className="text-button" onClick={install}>
+        <Button variant="link" onClick={install}>
           {tr(isNative() ? 'Connect nearby' : 'Setup guide')}
           <ArrowUpRight />
-        </button>
+        </Button>
       </section>
     </div>
   )
@@ -180,9 +185,9 @@ function Roster({ farm, open, select }: { farm: Farm; open: Switch; select: (id:
         <h2>
           {tr('My farm')} <span>{farm.profiles.length}</span>
         </h2>
-        <button aria-label={tr('Add a duck')} className="icon" onClick={() => open('add')}>
+        <Button aria-label={tr('Add a duck')} variant="icon" onClick={() => open('add')}>
           <Plus />
-        </button>
+        </Button>
       </div>
       <div className="cards">
         {farm.profiles.map((p) => {
@@ -304,9 +309,9 @@ function Add({
             </span>
             <ChevronRight />
           </button>
-          <button className="text-button" onClick={demoInvite}>
+          <Button variant="link" onClick={demoInvite}>
             {tr('Use a demo code')}
-          </button>
+          </Button>
         </>
       ) : path === 'pick' ? (
         <>
@@ -336,16 +341,16 @@ function Add({
             done()
           }}
         >
-          <label className="field">
+          <Label>
             {tr('Duck name')}
-            <input
+            <Input
               required
               value={name}
               onChange={(e) => rename(e.target.value)}
               maxLength={28}
               placeholder={tr('e.g. Scout')}
             />
-          </label>
+          </Label>
           <div className="shells">
             {(['pip', 'echo', 'dot'] as const).map((v, i) => (
               <button type="button" key={v} aria-pressed={v === skin} onClick={() => color(v)}>
@@ -361,9 +366,9 @@ function Add({
                 : 'Starts in view mode. Other terminals will not see this duck.',
             )}
           </p>
-          <button className="button primary" disabled={!name.trim()}>
+          <Button variant="primary" disabled={!name.trim()}>
             {tr('Add to my farm')}
-          </button>
+          </Button>
         </form>
       ) : (
         <PairIn
@@ -385,9 +390,9 @@ function Add({
             </span>
             <ChevronRight />
           </button>
-          <a className="text-button" href={url('/app/add?demo=1')}>
-            {tr('Use a demo code')}
-          </a>
+          <Button asChild variant="link">
+            <a href={url('/app/add?demo=1')}>{tr('Use a demo code')}</a>
+          </Button>
         </div>
       )}
     </Dialog>
@@ -435,9 +440,9 @@ function DeviceSettings({ farm, panel }: { farm: Farm; panel: Switch }) {
               {tr('On this terminal')}
             </h3>
           )}
-          <label className="field">
+          <Label>
             {tr('Duck name')}
-            <input
+            <Input
               maxLength={28}
               value={name}
               onChange={(e) => {
@@ -446,10 +451,10 @@ function DeviceSettings({ farm, panel }: { farm: Farm; panel: Switch }) {
               }}
               required
             />
-          </label>
+          </Label>
           <div className="row between">
             {!desktop && <code>#{shortId(p.id)}</code>}
-            <button className="button small" disabled={!name.trim()}>
+            <Button size="sm" disabled={!name.trim()}>
               {saved ? (
                 <>
                   <Check />
@@ -458,7 +463,7 @@ function DeviceSettings({ farm, panel }: { farm: Farm; panel: Switch }) {
               ) : (
                 tr('Save name')
               )}
-            </button>
+            </Button>
           </div>
         </form>
         <section className="block stack device-hardware">
@@ -507,10 +512,10 @@ function DeviceSettings({ farm, panel }: { farm: Farm; panel: Switch }) {
                   {tr('Reported skills ·')} {d.skills.map((skill) => tr(skill)).join(', ')}
                 </small>
               )}
-              <button className="button small" onClick={() => panel('controller')}>
+              <Button size="sm" onClick={() => panel('controller')}>
                 <Gamepad2 />
                 {tr('Gamepad guide')}
-              </button>
+              </Button>
             </>
           ) : (
             <>
@@ -523,16 +528,16 @@ function DeviceSettings({ farm, panel }: { farm: Farm; panel: Switch }) {
                 ]}
               />
               {!farm.info().storagePaused && (
-                <button className="button small" onClick={() => farm.retry()}>
+                <Button size="sm" onClick={() => farm.retry()}>
                   {tr('Retry connection')}
-                </button>
+                </Button>
               )}
             </>
           )}
           {p.level === 'native' && isNative() && (
-            <button className="button small" onClick={() => panel('install')}>
+            <Button size="sm" onClick={() => panel('install')}>
               {tr('Upgrade or manage Bridge')}
-            </button>
+            </Button>
           )}
         </section>
       </div>
@@ -547,10 +552,10 @@ function DeviceSettings({ farm, panel }: { farm: Farm; panel: Switch }) {
                 : 'End this terminal’s session. Other terminals and calibration are unaffected.',
             )}
           </p>
-          <button className="text-button danger" onClick={() => panel('remove')}>
+          <Button variant="link" className="danger" onClick={() => panel('remove')}>
             <Trash2 />
             {tr('Remove duck')}
-          </button>
+          </Button>
         </section>
       </div>
     </div>
@@ -780,8 +785,8 @@ function Console({
   const notice = f.alert && (
     <div className="banner notice" role="status">
       {tr(f.alert)}
-      <button
-        className="icon"
+      <Button
+        variant="icon"
         aria-label={tr('Dismiss')}
         onClick={() => {
           f.alert = ''
@@ -789,7 +794,7 @@ function Console({
         }}
       >
         <X />
-      </button>
+      </Button>
     </div>
   )
   const warnings = (
@@ -823,18 +828,14 @@ function Console({
             f.profiles
               .filter((profile) => f.blocked.has(profile.id))
               .map((profile) => (
-                <button
-                  key={profile.id}
-                  className="text-button"
-                  onClick={() => select(profile.id, 'Control')}
-                >
+                <Button key={profile.id} variant="link" onClick={() => select(profile.id, 'Control')}>
                   {profile.name} #{shortId(profile.id)}
-                </button>
+                </Button>
               ))}
           {!overview && f.canConfirmStop() && (
-            <button type="button" className="button small" onClick={() => f.confirmStopObservation()}>
+            <Button type="button" size="sm" onClick={() => f.confirmStopObservation()}>
               {tr('I have confirmed the duck is stationary on site')}
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -845,10 +846,10 @@ function Console({
             <b>{tr(d.fault)}</b> · {tr(fixText(d.fault), { name: p.name })}
           </div>
           {p.level === 'owner' && (!ios || (f.demo && d.simulated)) && (
-            <button className="button small" onClick={() => void f.send('recover')}>
+            <Button size="sm" onClick={() => void f.send('recover')}>
               <RefreshCw />
               {tr('Recover')}
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -969,10 +970,10 @@ function Console({
               ) : farm.demo ? (
                 <div className="empty-farm stack">
                   <h2>{tr('No ducks in the demo.')}</h2>
-                  <button className="button primary" onClick={() => open('add')}>
+                  <Button variant="primary" onClick={() => open('add')}>
                     <Plus />
                     {tr('Add a simulated duck')}
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <Empty desktop add={() => open('add')} install={install} />
@@ -992,13 +993,13 @@ function Console({
                       ? tr('Last seen') + ' ' + new Date(p.lastSeen).toLocaleString(language)
                       : tr('No recent feedback.')}
                     {farm.demo && p.level === 'owner' ? (
-                      <button className="button small" onClick={() => void f.send('recover')}>
+                      <Button size="sm" onClick={() => void f.send('recover')}>
                         {tr('Bring online')}
-                      </button>
+                      </Button>
                     ) : (
-                      <button className="button small" onClick={() => f.retry()}>
+                      <Button size="sm" onClick={() => f.retry()}>
                         {tr('Retry')}
-                      </button>
+                      </Button>
                     )}
                   </div>
                 )}
@@ -1038,20 +1039,18 @@ function Console({
                   </p>
                 )}
                 {p.level === 'native' && isNative() && (
-                  <button className="button small" onClick={install}>
+                  <Button size="sm" onClick={install}>
                     {tr('Upgrade or manage Bridge')}
-                  </button>
+                  </Button>
                 )}
                 {tab === 'Device settings' && <Devices key={p.id} farm={farm} />}
                 <div className="row">
                   {!f.info().storagePaused && (
-                    <button className="button" onClick={() => f.retry()}>
-                      {tr('Retry connection')}
-                    </button>
+                    <Button onClick={() => f.retry()}>{tr('Retry connection')}</Button>
                   )}
-                  <button className="text-button danger" onClick={() => open('remove')}>
+                  <Button variant="link" className="danger" onClick={() => open('remove')}>
                     {tr('Remove from this device')}
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
@@ -1066,30 +1065,30 @@ function Console({
         <Dialog title={tr('My farm') + ' · ' + all} close={() => list(false)}>
           <div className="row sheet-links">
             {tabs.map((v) => (
-              <button
+              <Button
                 key={v}
-                className="button small"
+                size="sm"
                 onClick={() => {
                   change(v)
                   list(false)
                 }}
               >
                 {tr(v)}
-              </button>
+              </Button>
             ))}
-            <button
-              className="button small"
+            <Button
+              size="sm"
               onClick={() => {
                 list(false)
                 open('settings')
               }}
             >
               {tr('Settings')}
-            </button>
+            </Button>
             {farm.demo && (
-              <a className="button small" href={url('/app')}>
-                {tr('Exit demo')}
-              </a>
+              <Button asChild size="sm">
+                <a href={url('/app')}>{tr('Exit demo')}</a>
+              </Button>
             )}
           </div>
           {roster}
@@ -1139,8 +1138,8 @@ function Console({
               'Stop simulated activities, close sandbox invitations and restore Pip, Echo and Dot. Your real list stays unchanged.',
             )}
           </p>
-          <button
-            className="button primary"
+          <Button
+            variant="primary"
             onClick={async () => {
               try {
                 await farm.reset()
@@ -1152,7 +1151,7 @@ function Console({
             }}
           >
             {tr('Restore demo')}
-          </button>
+          </Button>
           {error && <p role="alert">{tr(error)}</p>}
         </Dialog>
       )}
@@ -1166,8 +1165,8 @@ function Console({
                 : 'End this session and clear this duck from your list. This does not uninstall the Bridge.',
             )}
           </p>
-          <button
-            className="button danger-button"
+          <Button
+            variant="destructive"
             disabled={removing}
             onClick={async () => {
               setRemoving(true)
@@ -1185,7 +1184,7 @@ function Console({
             }}
           >
             {tr('Confirm removal')}
-          </button>
+          </Button>
           {error && <p role="alert">{tr(error)}</p>}
         </Dialog>
       )}

@@ -1,3 +1,6 @@
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+import { Label } from '@/components/ui/Label'
 import { Channel } from '@tauri-apps/api/core'
 import {
   ArrowRight,
@@ -332,8 +335,8 @@ export default function Install({
           }}
         >
           <div className="callout pilot-enrollment">
-            <label className="checkbox">
-              <input
+            <Label checkbox>
+              <Input
                 type="checkbox"
                 checked={macPilot}
                 disabled={busy}
@@ -343,7 +346,7 @@ export default function Install({
                 }}
               />
               {tr('Enable on-site controls from this Mac')}
-            </label>
+            </Label>
             <small>
               {tr(
                 upgradeDrive
@@ -357,18 +360,18 @@ export default function Install({
               'Support the duck, turn off walking and disconnect the physical gamepad. Leave the original controls idle and check the duck ID above.',
             )}
           </p>
-          <label className="checkbox">
-            <input
+          <Label checkbox>
+            <Input
               type="checkbox"
               checked={guide}
               disabled={!macPilot || busy}
               onChange={(e) => ready(e.target.checked)}
             />
             {tr('I am next to the duck and have finished these checks.')}
-          </label>
-          <label className="field">
+          </Label>
+          <Label>
             {tr('SSH username')}
-            <input
+            <Input
               required
               maxLength={32}
               autoCapitalize="none"
@@ -379,13 +382,13 @@ export default function Install({
               onChange={(e) => edit(e.target.value)}
             />
             <small>{tr('Farm uses the paired duck’s authenticated LAN address.')}</small>
-          </label>
-          <button
-            className="button primary"
+          </Label>
+          <Button
+            variant="primary"
             disabled={!macPilot || !guide || busy || !address.trim() || target.id !== farm.current}
           >
             {tr('Check identity')} <ArrowRight />
-          </button>
+          </Button>
         </form>
       )}
       {stage === 'nearby' && !enrollment && (
@@ -402,12 +405,11 @@ export default function Install({
               'Finish flashing, join Wi-Fi and verify servo calibration and IMU readings in the original console. Keep the duck supported and still.',
             )}
           </p>
-          <label className="checkbox">
-            <input type="checkbox" checked={guide} onChange={(e) => ready(e.target.checked)} />
+          <Label checkbox>
+            <Input type="checkbox" checked={guide} onChange={(e) => ready(e.target.checked)} />
             {tr('I am next to the duck and have finished these checks.')}
-          </label>
-          <button
-            className="button"
+          </Label>
+          <Button
             disabled={busy || !guide}
             onClick={() =>
               void run('discovery', async () => {
@@ -418,7 +420,7 @@ export default function Install({
           >
             <Radio />
             {tr(nearby ? 'Search again' : 'Find nearby ducks')}
-          </button>
+          </Button>
           {nearby?.map((d) => (
             <button disabled={busy} className="option" key={d.ip} onClick={() => edit(d.ip)}>
               <Cpu />
@@ -445,9 +447,9 @@ export default function Install({
               void check()
             }}
           >
-            <label className="field">
+            <Label>
               {tr('SSH user and local IP')}
-              <input
+              <Input
                 value={address}
                 required
                 autoCapitalize="none"
@@ -456,7 +458,7 @@ export default function Install({
                 onChange={(e) => edit(e.target.value)}
                 placeholder="radxa@192.168.1.42"
               />
-            </label>
+            </Label>
             <details>
               <summary>{tr('How do I find the IP?')}</summary>
               <div className="callout">
@@ -473,17 +475,17 @@ export default function Install({
                 )}
               </small>
             </details>
-            <button className="button primary" disabled={!guide || busy || !address.trim()}>
+            <Button variant="primary" disabled={!guide || busy || !address.trim()}>
               {tr('Check identity')} <ArrowRight />
-            </button>
+            </Button>
           </form>
-          <button
-            className="text-button"
+          <Button
+            variant="link"
             disabled={busy}
             onClick={() => void native('system_settings').catch((e) => fail(e.message))}
           >
             {tr('Open network permission settings')}
-          </button>
+          </Button>
         </div>
       )}
       {stage === 'trust' && host && (
@@ -508,8 +510,8 @@ export default function Install({
                   'Host changed. This address may have been reused or the duck reflashed. Stop and verify it on site.',
                 )}
               </p>
-              <label className="checkbox">
-                <input
+              <Label checkbox>
+                <Input
                   type="checkbox"
                   checked={changed}
                   disabled={busy}
@@ -519,13 +521,13 @@ export default function Install({
                   }}
                 />
                 {tr('I checked the new host key independently. Replace the saved key.')}
-              </label>
+              </Label>
             </>
           )}
           {(!host.changed || changed) && (
             <>
-              <label className="checkbox">
-                <input
+              <Label checkbox>
+                <Input
                   type="checkbox"
                   checked={confirmed}
                   disabled={busy}
@@ -539,10 +541,10 @@ export default function Install({
                     ? 'Recognized host. Continue with this duck.'
                     : 'Trust this verified host on this device.',
                 )}
-              </label>
-              <label className="field">
+              </Label>
+              <Label>
                 {tr('SSH password')}
-                <input
+                <Input
                   ref={password}
                   required
                   disabled={!confirmed || busy}
@@ -553,16 +555,16 @@ export default function Install({
                   autoComplete="off"
                   maxLength={512}
                 />
-              </label>
+              </Label>
               <small>
                 {tr(
                   'Used for this local SSH session only. A temporary read-only probe is transferred, verified and removed. No service is installed yet.',
                 )}
               </small>
-              <button className="button primary" disabled={!confirmed || busy}>
+              <Button variant="primary" disabled={!confirmed || busy}>
                 <ShieldCheck />
                 {tr('Run preflight')}
-              </button>
+              </Button>
             </>
           )}
         </form>
@@ -659,20 +661,20 @@ export default function Install({
                   ? ['repair', ...(probe.previous ? ['rollback'] : []), 'uninstall']
                   : ['install']
             ).map((v, i) => (
-              <button
-                className={'button ' + (i === 0 ? 'primary' : v === 'uninstall' ? 'danger-button' : '')}
+              <Button
+                variant={i === 0 ? 'primary' : v === 'uninstall' ? 'destructive' : 'default'}
                 key={v}
                 disabled={!!block || busy}
                 onClick={() => chooseOp(v as Op)}
               >
                 {tr(enrollment && enrollOp !== 'upgrade' ? 'Review enrollment' : actions[v as Op][0])}
-              </button>
+              </Button>
             ))}
           </div>
-          <button className="text-button" disabled={busy} onClick={() => void refresh()}>
+          <Button variant="link" disabled={busy} onClick={() => void refresh()}>
             <RefreshCw />
             {tr('Check again')}
-          </button>
+          </Button>
         </div>
       )}
       {stage === 'confirm' && (
@@ -701,8 +703,8 @@ export default function Install({
             (probe?.macClient || probe?.macPilotAvailable) &&
             ['install', 'upgrade', 'repair'].includes(op) && (
               <div className="callout pilot-enrollment">
-                <label className="checkbox">
-                  <input
+                <Label checkbox>
+                  <Input
                     type="checkbox"
                     checked={macPilot}
                     disabled={busy || !probe.macPilotAvailable}
@@ -713,7 +715,7 @@ export default function Install({
                     }}
                   />
                   {tr('Enable on-site controls from this Mac')}
-                </label>
+                </Label>
                 <small>
                   {tr(
                     probe.macPilotAvailable
@@ -731,8 +733,8 @@ export default function Install({
               )}
             </p>
           )}
-          <label className="checkbox">
-            <input
+          <Label checkbox>
+            <Input
               type="checkbox"
               disabled={busy}
               checked={confirmed}
@@ -742,12 +744,12 @@ export default function Install({
               }}
             />
             {tr('I am on site, the duck is supported and I authorize this operation.')}
-          </label>
+          </Label>
           {needsSudo && (
             <>
-              <label className="field">
+              <Label>
                 {tr('sudo password on the duck')}
-                <input
+                <Input
                   ref={sudoPassword}
                   type="password"
                   placeholder={tr(
@@ -762,7 +764,7 @@ export default function Install({
                   maxLength={512}
                   disabled={!confirmed || busy}
                 />
-              </label>
+              </Label>
               <small>
                 {tr(
                   'Use the sudo password for your SSH account. It is sent over SSH for this operation only and is not saved.',
@@ -770,16 +772,16 @@ export default function Install({
               </small>
             </>
           )}
-          <button
+          <Button
             type="submit"
             disabled={!confirmed || busy || !!block}
-            className={'button ' + (op === 'uninstall' ? 'danger-button' : 'primary')}
+            variant={op === 'uninstall' ? 'destructive' : 'primary'}
           >
             {tr(enrollment && op !== 'upgrade' ? 'Confirm Mac enrollment' : actions[op][0])}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="text-button"
+            variant="link"
             disabled={busy}
             onClick={() => {
               if (sudoPassword.current) sudoPassword.current.value = ''
@@ -787,7 +789,7 @@ export default function Install({
             }}
           >
             {tr('Return to preflight')}
-          </button>
+          </Button>
         </form>
       )}
       {stage === 'name' && (
@@ -813,19 +815,19 @@ export default function Install({
             {tr('Verified duck #')}
             {shortId(id)} {tr('· manager credential stored securely.')}
           </div>
-          <label className="field">
+          <Label>
             {tr('Name on this device')}
-            <input
+            <Input
               value={name}
               required
               maxLength={28}
               placeholder={tr('e.g. Pip')}
               onChange={(e) => label(e.target.value)}
             />
-          </label>
-          <button className="button primary" disabled={!name.trim() || busy}>
+          </Label>
+          <Button variant="primary" disabled={!name.trim() || busy}>
             {tr('Open read-only health')}
-          </button>
+          </Button>
         </form>
       )}
       {stage === 'updated' && probe && (
@@ -847,9 +849,9 @@ export default function Install({
                   : 'Existing pairings are preserved. Return to the duck and check the read-only status.',
             )}
           </p>
-          <button className="button primary" disabled={busy} onClick={close}>
+          <Button variant="primary" disabled={busy} onClick={close}>
             {tr(enrollment ? 'Back to Control' : 'Done')}
-          </button>
+          </Button>
         </div>
       )}
       {stage === 'complete' && (
@@ -877,8 +879,8 @@ export default function Install({
         </p>
       )}
       {!busy && stage !== 'nearby' && stage !== 'name' && stage !== 'updated' && (
-        <button
-          className="text-button"
+        <Button
+          variant="link"
           onClick={() => {
             if (stage === 'complete') {
               close()
@@ -897,7 +899,7 @@ export default function Install({
                 ? 'Restart enrollment'
                 : 'Reconnect or change address',
           )}
-        </button>
+        </Button>
       )}
     </Dialog>
   )

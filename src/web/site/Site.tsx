@@ -1,6 +1,8 @@
+import { Button } from '@/components/ui/Button'
 import { LanguagePicker, useLanguage, useTranslation } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, ChevronDown, CircleDot, Gamepad2, Menu, X, Link2 } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { Brand, brand } from '../ui'
 import { route, isNative } from '../api'
 import { description, faq, features, guides, lead, nav, strap } from './copy'
@@ -8,13 +10,13 @@ import { Demo } from './Demo'
 import { Workbench, Ticker, useMotion } from './Workbench'
 import { Start } from './Connect'
 import { Share } from './Share'
-import { Heading } from './Heading'
+import { Heading, Kicker } from './Heading'
 import { Games } from './Games'
 
 function GitHubLink() {
   return (
     <a
-      className="github-link"
+      className="github-link tw:inline-flex tw:items-center tw:gap-[5px] tw:whitespace-nowrap"
       aria-label="GitHub"
       href="https://github.com/Jocs/microduck-farm"
       target="_blank"
@@ -114,10 +116,17 @@ function Nav() {
     }
   }, [open])
   return (
-    <header className="site-nav">
-      <div className="nav-wrap">
+    <header className="site-nav tw:relative tw:z-[5] tw:text-white tw:bg-[#0a0a10]">
+      <div className="nav-wrap tw:flex tw:items-center tw:gap-[clamp(16px,2vw,32px)] tw:w-[min(92%,1440px)] tw:m-auto tw:min-h-[calc(var(--nav-height)-1px)]">
         <Brand />
-        <nav aria-label={tr('Main navigation')} id="main-nav" className={open ? 'shown' : ''}>
+        <nav
+          aria-label={tr('Main navigation')}
+          id="main-nav"
+          className={cn(
+            'tw:flex tw:ml-auto tw:gap-[clamp(20px,8vw_-_72px,53px)] tw:whitespace-nowrap tw:font-bold tw:text-[15px]',
+            open && 'shown',
+          )}
+        >
           {nav.map(([title, to]) => (
             <a href={to} key={title} onClick={() => set(false)}>
               {tr(title)}
@@ -125,19 +134,22 @@ function Nav() {
           ))}
         </nav>
         <GitHubLink />
-        <a className="button yellow small" href="/app">
-          {tr('Open console')} <ArrowUpRight />
-        </a>
-        <button
+        <Button asChild variant="yellow" size="sm">
+          <a href="/app">
+            {tr('Open console')} <ArrowUpRight />
+          </a>
+        </Button>
+        <Button
           ref={toggle}
-          className="nav-toggle icon"
+          variant="icon"
+          className="nav-toggle"
           aria-expanded={open}
           aria-controls="main-nav"
           aria-label={tr(open ? 'Close navigation' : 'Open navigation')}
           onClick={() => set(!open)}
         >
           {open ? <X /> : <Menu />}
-        </button>
+        </Button>
       </div>
     </header>
   )
@@ -145,12 +157,17 @@ function Nav() {
 function Footer() {
   const tr = useTranslation()
   return (
-    <footer className="footer">
+    <footer className="footer tw:bg-coal tw:text-white">
       <div className="wrap">
-        <div className="footer-main">
+        <div className="footer-main tw:grid tw:grid-cols-[max-content_minmax(0,1fr)_max-content_max-content] tw:items-center tw:gap-x-[24px] tw:gap-y-[14px] tw:py-[36px]">
           <Brand />
-          <p className="footer-note">{tr('Microduck Farm is an independent community project.')}</p>
-          <nav aria-label={tr('Footer')}>
+          <p className="footer-note tw:text-[#d1d0da] tw:text-[14px]">
+            {tr('Microduck Farm is an independent community project.')}
+          </p>
+          <nav
+            className="tw:flex tw:flex-wrap tw:gap-x-[18px] tw:gap-y-[12px] tw:font-bold tw:text-[15px]"
+            aria-label={tr('Footer')}
+          >
             <a href="/docs#privacy">{tr('Privacy')}</a>
             <a rel="license" href={isNative() ? 'https://microduckfarm.dev/notices.txt' : '/notices.txt'}>
               {tr('Licenses')}
@@ -178,11 +195,11 @@ function Hero() {
   const tr = useTranslation()
   const motion = useMotion()
   return (
-    <div className="hero">
+    <div className="hero tw:relative tw:isolate tw:flex tw:flex-col tw:pt-[var(--nav-height)] tw:min-h-[clamp(680px,max(84svh,49vw),1010px)] tw:bg-foreground tw:text-white">
       <Workbench playing={motion.playing} />
       <div className="hero-filter" />
-      <div className="wrap hero-inside">
-        <div className="hero-copy">
+      <div className="wrap hero-inside tw:relative tw:flex-1 tw:flex tw:items-center tw:pt-[38px] tw:pb-[80px]">
+        <div className="hero-copy tw:w-[54%] tw:ml-[1.2%]">
           <div className="hero-title">
             <h1 aria-label={brand}>
               Microduck{' '}
@@ -200,13 +217,17 @@ function Hero() {
                 <span key={clause}>{clause}</span>
               ))}
           </p>
-          <div className="cta">
-            <a className="button primary" href="/#demo">
-              <Gamepad2 size={26} /> {tr('Try the demo')}
-            </a>
-            <a className="button dark" href="/app">
-              {tr('Open console')} <ArrowUpRight />
-            </a>
+          <div className="cta tw:flex tw:items-center tw:gap-[22px]">
+            <Button asChild variant="primary">
+              <a href="/#demo">
+                <Gamepad2 size={26} /> {tr('Try the demo')}
+              </a>
+            </Button>
+            <Button asChild variant="dark">
+              <a href="/app">
+                {tr('Open console')} <ArrowUpRight />
+              </a>
+            </Button>
           </div>
           <p className="disclosure">
             <CircleDot size={16} />
@@ -236,10 +257,12 @@ function Questions() {
               {links.length > 0 && (
                 <div className="answer-links">
                   {links.map(([label, href, localizedLabel]) => (
-                    <a className="inline-link" href={href} key={href}>
-                      {tr(language !== 'en' && localizedLabel ? localizedLabel : label)}
-                      <ArrowUpRight />
-                    </a>
+                    <Button asChild variant="inline" key={href}>
+                      <a href={href}>
+                        {tr(language !== 'en' && localizedLabel ? localizedLabel : label)}
+                        <ArrowUpRight />
+                      </a>
+                    </Button>
                   ))}
                 </div>
               )}
@@ -254,7 +277,10 @@ export function Home() {
   const tr = useTranslation()
   return (
     <div className="website home">
-      <a className="skip" href="#demo">
+      <a
+        className="skip tw:fixed tw:z-[1000] tw:left-[16px] tw:top-[12px] tw:px-[18px] tw:py-[10px] tw:bg-white tw:text-black tw:font-bold tw:[transform:translateY(-180%)] tw:focus:transform-none"
+        href="#demo"
+      >
         {tr('Skip to demo')}
       </a>
       <Nav />
@@ -287,10 +313,12 @@ export function Home() {
                 <div>
                   <h3>{tr(title)}</h3>
                   <p>{tr(text)}</p>
-                  <a className="inline-link" href={href}>
-                    {tr(label)}
-                    <ArrowUpRight />
-                  </a>
+                  <Button asChild variant="inline">
+                    <a href={href}>
+                      {tr(label)}
+                      <ArrowUpRight />
+                    </a>
+                  </Button>
                 </div>
               </article>
             ))}
@@ -303,13 +331,17 @@ export function Home() {
           <div className="wrap">
             <div>
               <h2>{tr('Pip’s ready. Your turn.')}</h2>
-              <div className="cta">
-                <a className="button primary" href="/#demo">
-                  <Gamepad2 /> {tr('Try the demo')}
-                </a>
-                <a className="button dark" href="/app/add">
-                  <Link2 /> {tr('Have an invite?')}
-                </a>
+              <div className="cta tw:flex tw:items-center tw:gap-[22px]">
+                <Button asChild variant="primary">
+                  <a href="/#demo">
+                    <Gamepad2 /> {tr('Try the demo')}
+                  </a>
+                </Button>
+                <Button asChild variant="dark">
+                  <a href="/app/add">
+                    <Link2 /> {tr('Have an invite?')}
+                  </a>
+                </Button>
               </div>
             </div>
             <img src="/media/pip.webp" width="680" height="780" alt="" loading="lazy" />
@@ -328,7 +360,7 @@ export function Docs() {
       <main>
         <div className="docs-head rays">
           <div className="wrap">
-            <span className="kicker">{tr('Field guide · Simulated preview')}</span>
+            <Kicker>{tr('Field guide · Simulated preview')}</Kicker>
             <h1>
               Farm <span>{tr('docs.')}</span>
             </h1>
@@ -345,9 +377,11 @@ export function Docs() {
                 </a>
               ))}
             </nav>
-            <a className="button small primary" href="/app/demo">
-              {tr('Try the simulator')} <ArrowUpRight />
-            </a>
+            <Button asChild variant="primary" size="sm">
+              <a href="/app/demo">
+                {tr('Try the simulator')} <ArrowUpRight />
+              </a>
+            </Button>
             <GitHubLink />
           </aside>
           <div>
@@ -361,28 +395,32 @@ export function Docs() {
                   <p key={p}>{tr(p)}</p>
                 ))}
                 {id === 'install' && (
-                  <a
-                    className="inline-link"
-                    href="https://kissqy.github.io/Microduck-kissqy/build/start.html"
-                    rel="noreferrer"
-                  >
-                    {tr('Upstream setup guide')} <ArrowUpRight />
-                  </a>
+                  <Button asChild variant="inline">
+                    <a href="https://kissqy.github.io/Microduck-kissqy/build/start.html" rel="noreferrer">
+                      {tr('Upstream setup guide')} <ArrowUpRight />
+                    </a>
+                  </Button>
                 )}
                 {id === 'pair' && (
                   <div className="guide-links">
-                    <a className="inline-link" href="/app/add">
-                      {tr('Add one duck')} <ArrowRight />
-                    </a>
-                    <a className="inline-link" href="/app/demo">
-                      {tr('Open demo console')} <ArrowUpRight />
-                    </a>
+                    <Button asChild variant="inline">
+                      <a href="/app/add">
+                        {tr('Add one duck')} <ArrowRight />
+                      </a>
+                    </Button>
+                    <Button asChild variant="inline">
+                      <a href="/app/demo">
+                        {tr('Open demo console')} <ArrowUpRight />
+                      </a>
+                    </Button>
                   </div>
                 )}
                 {id === 'controls' && (
-                  <a className="inline-link" href="/app/demo?panel=controller">
-                    {tr('Try the gamepad handoff')} <ArrowUpRight />
-                  </a>
+                  <Button asChild variant="inline">
+                    <a href="/app/demo?panel=controller">
+                      {tr('Try the gamepad handoff')} <ArrowUpRight />
+                    </a>
+                  </Button>
                 )}
               </section>
             ))}

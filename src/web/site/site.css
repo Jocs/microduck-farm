@@ -16,41 +16,13 @@
   text-transform: uppercase;
   line-height: 1.04;
 }
-.site-nav {
-  position: relative;
-  z-index: 5;
-  color: white;
-  background: #0a0a10;
-}
 .home .site-nav {
   margin-bottom: calc(-1 * var(--nav-height));
   background: linear-gradient(to bottom, #050509f5, #08080cca);
   border-bottom: 1px solid #ffffff24;
 }
-.nav-wrap {
-  width: min(92%, 1440px);
-  margin: auto;
-  min-height: calc(var(--nav-height) - 1px);
-  display: flex;
-  align-items: center;
-  gap: clamp(16px, 2vw, 32px);
-}
-.nav-wrap nav {
-  display: flex;
-  margin-left: auto;
-  gap: clamp(20px, 8vw - 72px, 53px);
-  white-space: nowrap;
-  font-weight: 700;
-  font-size: 15px;
-}
 .nav-wrap .brand {
   flex: none;
-}
-.github-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
 }
 .github-link svg:last-child {
   margin-left: -3px;
@@ -73,16 +45,6 @@
 }
 .nav-toggle {
   display: none;
-}
-.hero {
-  padding-top: var(--nav-height);
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  background: var(--ink);
-  color: white;
-  min-height: clamp(680px, max(84svh, 49vw), 1010px);
 }
 .workbench,
 .hero .fallback-bench,
@@ -137,17 +99,6 @@
   background: repeating-linear-gradient(#0001 0 1px, transparent 1px 4px);
   opacity: 0.5;
 }
-.hero-inside {
-  position: relative;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  padding-block: 38px 80px;
-}
-.hero-copy {
-  width: 54%;
-  margin-left: 1.2%;
-}
 .hero-title {
   transform: rotate(-2.1deg);
   transform-origin: left bottom;
@@ -197,11 +148,6 @@
 }
 .lead:lang(zh) span {
   display: inline-block;
-}
-.cta {
-  display: flex;
-  gap: 22px;
-  align-items: center;
 }
 .cta .button,
 .start .button {
@@ -317,16 +263,6 @@
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
-.kicker {
-  display: flex;
-  align-items: center;
-  text-transform: uppercase;
-  font-size: 14px;
-  font-weight: 900;
-  letter-spacing: 0.13em;
-  gap: 12px;
-  margin-bottom: 16px;
-}
 .num,
 .shot-label {
   display: inline-block;
@@ -359,10 +295,6 @@
 }
 .demo-title > .inline-link {
   margin-bottom: 5px;
-}
-.inline-link {
-  font-size: 17px;
-  gap: 0.25em;
 }
 .inline-link svg {
   width: 1.12em;
@@ -478,6 +410,8 @@
 }
 .game-caption button {
   min-width: 142px;
+}
+.game-caption .stop {
   min-height: 42px;
 }
 .game-views {
@@ -649,30 +583,8 @@
 .questions p {
   margin: 0 0 20px;
 }
-.footer {
-  background: var(--coal);
-  color: white;
-}
 .footer-main .brand {
   justify-self: start;
-}
-.footer-main {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
-  align-items: center;
-  gap: 14px 24px;
-  padding-block: 36px;
-}
-.footer-note {
-  color: #d1d0da;
-  font-size: 14px;
-}
-.footer nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 18px;
-  font-weight: 700;
-  font-size: 15px;
 }
 @media (max-width: 900px) {
   .footer-main {
@@ -1394,7 +1306,7 @@
   .game-caption {
     padding: 5px 10px;
   }
-  .game-caption button {
+  .game-caption .stop {
     min-height: 34px;
   }
   .game-tools {
@@ -1433,7 +1345,7 @@
   .game-views {
     grid-template-columns: 1.28fr 1fr;
   }
-  .game-caption button {
+  .game-caption .stop {
     min-height: 32px;
   }
   .game-tools {

@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { ArrowRight, ArrowUpRight, Check, Eye, Gamepad2, Link2, MousePointer2 } from 'lucide-react'
 import { useTranslation } from '../i18n'
 import { handoff } from './copy'
@@ -152,18 +153,24 @@ export function Share() {
             <small>{tr('Open the invite in a private window to try the guest view.')}</small>
           </div>
           <div>
-            <a href="/app/demo" className="button primary">
-              {tr('Open demo console')} <ArrowUpRight />
-            </a>
+            <Button asChild variant="primary">
+              <a href="/app/demo">
+                {tr('Open demo console')} <ArrowUpRight />
+              </a>
+            </Button>
             <div className="guide-links">
-              <a href="/docs#pair" className="inline-link">
-                {tr('How invites work')}
-                <ArrowUpRight />
-              </a>
-              <a href="#faq-4" className="inline-link">
-                {tr('Sharing FAQ')}
-                <ArrowRight />
-              </a>
+              <Button asChild variant="inline">
+                <a href="/docs#pair">
+                  {tr('How invites work')}
+                  <ArrowUpRight />
+                </a>
+              </Button>
+              <Button asChild variant="inline">
+                <a href="#faq-4">
+                  {tr('Sharing FAQ')}
+                  <ArrowRight />
+                </a>
+              </Button>
             </div>
           </div>
         </div>

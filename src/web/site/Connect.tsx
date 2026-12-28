@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -51,10 +52,12 @@ function Compatibility() {
                 'Our first target is a calibrated kissqy R3 with a Radxa ZERO 3W, 15 Feetech HD1910 servos, standard feet, V377 and control.141. Other builds and original Pollen Robotics units are unverified.',
               )}
             </p>
-            <a className="inline-link" href="#faq-9">
-              {tr('Will Microduck Farm work with my robot?')}
-              <ArrowRight />
-            </a>
+            <Button asChild variant="inline">
+              <a href="#faq-9">
+                {tr('Will Microduck Farm work with my robot?')}
+                <ArrowRight />
+              </a>
+            </Button>
           </dd>
         </div>
         <div>
@@ -100,10 +103,12 @@ export function Start() {
                 <p>{tr(text)}</p>
                 <div>
                   {links.map(([label, href], j) => (
-                    <a className={j ? 'inline-link' : 'button'} key={href} href={href}>
-                      {tr(label)}
-                      {j ? <ArrowUpRight /> : <ArrowRight />}
-                    </a>
+                    <Button asChild variant={j ? 'inline' : 'default'} key={href}>
+                      <a href={href}>
+                        {tr(label)}
+                        {j ? <ArrowUpRight /> : <ArrowRight />}
+                      </a>
+                    </Button>
                   ))}
                 </div>
               </li>

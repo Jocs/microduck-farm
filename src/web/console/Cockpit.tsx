@@ -1,3 +1,6 @@
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+import { Label } from '@/components/ui/Label'
 import {
   ArrowLeftRight,
   Camera,
@@ -343,8 +346,8 @@ export function Cockpit({
   const control = (
     <div className="ownership">
       {farm.owns ? (
-        <button
-          className="button small"
+        <Button
+          size="sm"
           disabled={releasing}
           onClick={() => {
             drive.clear()
@@ -353,10 +356,11 @@ export function Cockpit({
         >
           <Hand />
           {tr('Release')}
-        </button>
+        </Button>
       ) : (
-        <button
-          className="button primary small"
+        <Button
+          variant="primary"
+          size="sm"
           title={blockText || approvalText || tr(issue)}
           aria-describedby={stopLocked ? 'stop-warning' : pilot ? 'pilot-tips' : undefined}
           disabled={
@@ -378,7 +382,7 @@ export function Cockpit({
         >
           <Gamepad2 />
           {tr(d.requester === farm.sid ? 'Requested' : guest ? 'Request control' : 'Take control')}
-        </button>
+        </Button>
       )}
     </div>
   )
@@ -514,9 +518,9 @@ export function Cockpit({
         <div className="handoff">
           <Music2 />
           {tr(d.phase)}
-          <button className="button small" onClick={() => panel('chorus')}>
+          <Button size="sm" onClick={() => panel('chorus')}>
             {tr('Chorus controls')}
-          </button>
+          </Button>
         </div>
       )}
       {ios && d.simulated && !auto && !fullPad && (
@@ -564,8 +568,8 @@ export function Cockpit({
                   : 'Ready to enable walking',
             )}
           </b>
-          <button
-            className="button small"
+          <Button
+            size="sm"
             disabled={!!d.action}
             onClick={() => {
               if (!d.home || !d.torque || d.sitting) void farm.send('action', { value: 'HOME' })
@@ -573,7 +577,7 @@ export function Cockpit({
             }}
           >
             {tr(!d.home || !d.torque || d.sitting ? 'Return HOME' : 'Enable walking')}
-          </button>
+          </Button>
         </div>
       )}
       {!pilot && !stopLocked && <Feedback farm={farm} />}
@@ -592,21 +596,19 @@ export function Cockpit({
               {tr('Terminal #')}
               {d.requester.slice(-4)} {tr('requests control')}
             </b>
-            <button
-              className="button small primary"
+            <Button
+              variant="primary"
+              size="sm"
               onClick={() => {
                 drive.clear()
                 void farm.send('handoff', { value: d.requester })
               }}
             >
               {tr('Stop & hand over')}
-            </button>
-            <button
-              className="text-button"
-              onClick={() => void farm.send('decline', { value: d.requester })}
-            >
+            </Button>
+            <Button variant="link" onClick={() => void farm.send('decline', { value: d.requester })}>
               {tr('Decline')}
-            </button>
+            </Button>
           </div>
         )}
         {!d.simulated && !farm.owns && <ControlAccess farm={farm} upgrade={open} />}
@@ -689,22 +691,22 @@ export function Cockpit({
                 : 'Use low speed. Release the controls to stop moving. Stop ends Farm activities without switching off torque.',
             )}
           </p>
-          <label className="checkbox">
-            <input
+          <Label checkbox>
+            <Input
               type="checkbox"
               checked={safe}
               disabled={authorizing}
               onChange={(e) => check(e.target.checked)}
             />
             {tr('The area is safe and I can see the duck.')}
-          </label>
-          <button
-            className="button primary"
+          </Label>
+          <Button
+            variant="primary"
             disabled={!safe || !!issue || stale || authorizing}
             onClick={() => void take()}
           >
             {tr(guest ? 'Send request' : 'Confirm control')}
-          </button>
+          </Button>
           {error && (
             <p className="error" role="alert">
               {tr(error)}

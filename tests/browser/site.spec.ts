@@ -52,8 +52,12 @@ test('poster to Pip, geometry target, center, retry, Echo, Dot, full console and
       exact: true,
     }),
   ).toBeVisible()
-  await page.locator('.hero').getByRole('link', { name: 'Try the demo', exact: true }).click()
+  const demoLink = page.locator('.hero').getByRole('link', { name: 'Try the demo', exact: true })
+  await expect(demoLink).toHaveCSS('background-color', 'rgb(255, 122, 47)')
+  await expect(demoLink).toHaveCSS('box-shadow', 'rgb(255, 47, 168) 5px 5px 0px 0px')
+  await demoLink.click()
   await expect(page).toHaveURL(/#demo$/)
+  await expect(buttons(page, 'Take control')).toHaveCSS('min-height', '40px')
   await expect(page.locator('.skin-pip')).toHaveAttribute('aria-pressed', 'true')
   await click(page, 'Take control')
   await expect(page.locator('.game-caption')).toContainText('You have control')
@@ -205,6 +209,10 @@ test('legal routes, fresh navigation, deep links, guides, FAQ and story panels',
     if (path === '/app/add') {
       await expect(dialog(page)).toHaveAccessibleName('Add a duck')
       await expect(page.locator('input[type=password]')).toHaveCount(0)
+      const code = dialog(page).getByRole('textbox', { name: 'Pairing code' })
+      await expect(code).toHaveCSS('text-align', 'center')
+      await expect(code).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+      await expect(buttons(page, 'Check invitation')).toBeDisabled()
       await click(page, 'Cancel')
     } else if (path.includes('ducks/')) await expect(page.getByText(/not paired here/)).toBeVisible()
     else if (path === '/app/settings') await expect(dialog(page)).toHaveAccessibleName('Settings')

@@ -5,7 +5,7 @@ root="$PWD"
 temp=$(mktemp -d /tmp/farm-build.XXXXXXXX)
 trap 'rm -rf "$temp"' EXIT
 mkdir -p docs/evidence
-cp package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.json vite.config.ts biome.json playwright.config.ts index.html wrangler.jsonc "$temp/"
+cp components.json package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.json vite.config.ts biome.json playwright.config.ts index.html wrangler.jsonc "$temp/"
 cp -R src tests scripts public art "$temp/"
 cd "$temp"
 pnpm install --frozen-lockfile
