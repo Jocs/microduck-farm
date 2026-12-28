@@ -200,6 +200,7 @@ async function connect() {
     if (!closing) setTimeout(connect, Math.min(8000, 400 * 2 ** iceRetry++))
   }
 }
+let pauseVideo = false
 let delayBuffer: Uint8ClampedArray[] | undefined
 let lastTick = clock(),
   maxGap = 0
@@ -212,7 +213,12 @@ const ticker = setInterval(() => {
   const d = sim.d
   frames++
   for (const id of active) send(id, { type: 'state', duck: { ...d, logs: d.logs.slice(-25) } })
-  if (d.viewers.length && d.fault !== 'Frozen video' && encoder.stdin.writableLength < 1100000) {
+  if (
+    !pauseVideo &&
+    d.viewers.length &&
+    d.fault !== 'Frozen video' &&
+    encoder.stdin.writableLength < 1100000
+  ) {
     drawFrame(c as unknown as CanvasRenderingContext2D, d, 480, 270)
     const stamp = (Date.now() % stampMod) | (stampMarker << 24)
     for (let i = 0; i < 32; i++) {
@@ -267,8 +273,12 @@ process.on('message', (m: { type: string; value?: Failure }) => {
   // resets interval counters or extends the control lease.
   if (m.type === 'snapshot') reportMetrics('snapshot')
   if (m.type === 'fault') inject(m.value)
+  if (m.type === 'pause-video') pauseVideo = true
   if (m.type === 'delay-video') delayBuffer = []
-  if (m.type === 'live-video') delayBuffer = undefined
+  if (m.type === 'live-video') {
+    pauseVideo = false
+    delayBuffer = undefined
+  }
   if (m.type === 'disconnect') ws?.terminate()
   if (m.type === 'close') void shutdown()
 })

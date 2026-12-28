@@ -194,7 +194,7 @@ function IncomingVideo({
         try {
           line.drawImage(v, 0, 4, stampWidth, 1, 0, 0, stampWidth, 1)
           const age = fixtureFrameAge(line.getImageData(0, 0, stampWidth, 1).data)
-          if (Number.isFinite(age)) at = now - age
+          if (Number.isFinite(age) && now - age >= info.videoResumedAt) at = now - age
         } catch {
           // Canvas access can be denied by a platform. An unreadable time is unsafe.
           at = 0

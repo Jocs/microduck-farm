@@ -481,6 +481,14 @@ export class Farm {
       const d = m.duck,
         old = this.ducks.get(id)
       if (d.id !== id || (old?.online && old.boot === d.boot && old.now > d.now)) return
+      // Telemetry can recover before video. Buffered frames from before
+      // the freeze must not enable a new simulated control session.
+      if (!this.demo && d.simulated && old?.fault === 'Frozen video' && d.fault !== 'Frozen video') {
+        const info = this.info(id)
+        info.videoResumedAt = performance.now()
+        info.videoAt = 0
+        info.frameReceived = 0
+      }
       const clock = this.clocks.get(id) ?? new DeviceClock()
       clock.observe(d)
       this.clocks.set(id, clock)

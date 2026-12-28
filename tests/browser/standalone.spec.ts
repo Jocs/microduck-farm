@@ -168,7 +168,16 @@ if (stage === 'local')
       await expectReleased()
       await expect(page.locator('.camera .stale')).toContainText('Frozen video')
       await page.keyboard.up('w')
+      // The fault can clear before the next frame is captured. An old frame
+      // still inside the normal age limit must not allow a new claim.
+      child.send({ type: 'pause-video' })
       child.send({ type: 'fault' })
+      await expect(page.locator('.camera .stale')).toContainText(
+        /Waiting for first frame|Frame age unknown/,
+      )
+      await expect(buttons(page, 'Take control')).toBeDisabled()
+      expect((await snapshot()).driving).toBe(false)
+      child.send({ type: 'live-video' })
       await expect(buttons(page, 'Take control')).toBeEnabled()
       expect((await snapshot()).driving).toBe(false)
       // Decode a continuously updating VP8 stream of buffered, older captures.

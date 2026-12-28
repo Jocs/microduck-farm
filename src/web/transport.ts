@@ -16,6 +16,7 @@ export type PathInfo = {
   cameraError?: 'Video connection failed' | 'No video frames received'
   frameReceived: number
   videoAt: number
+  videoResumedAt: number
   frameRate: number
   bitrate: number
   stream: MediaStream | null
@@ -30,6 +31,7 @@ export function pathInfo(local = false): PathInfo {
     delay: null,
     frameReceived: 0,
     videoAt: 0,
+    videoResumedAt: 0,
     frameRate: 0,
     bitrate: 0,
     stream: null,
