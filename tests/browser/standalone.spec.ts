@@ -1,5 +1,5 @@
-import { type ChildProcess, fork, spawn } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
+import { fork } from 'node:child_process'
+import { loopbackTurn } from './loopback-turn'
 import { once } from 'node:events'
 import { test, expect, click, buttons, tab, take, dialog, origin, stage, shot } from './helpers'
 
@@ -46,7 +46,7 @@ if (stage === 'local')
         child.send({ type: 'snapshot' })
       })
     const expectReleased = () => expect.poll(snapshot).toMatchObject({ driving: false, vel: { y: 0 } })
-    let relay: ChildProcess | undefined
+    let stopRelay: (() => Promise<void>) | undefined
     try {
       const { admin, id } = await new Promise<Init>((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error('No simulator handshake')), 15000)
@@ -81,37 +81,7 @@ if (stage === 'local')
       }
       // Chromium tests a direct path. WebKit on virtual Macs may have no usable
       // host candidates, so exercise a real loopback TURN server on that engine.
-      if (browserName === 'webkit') {
-        const credential = randomBytes(24).toString('hex')
-        const server = spawn('./artifacts/relay', [], { env: { LOCAL_RELAY_SECRET: credential } })
-        relay = server
-        const endpoint = await new Promise<string>((resolve, reject) => {
-          server.once('error', reject)
-          server.once('exit', () => reject(new Error('Local TURN server exited before startup')))
-          server.stdout.once('data', (data) => resolve(String(data).trim()))
-        })
-        expect(endpoint).toMatch(/^127\.0\.0\.1:\d+$/)
-        await page.addInitScript(
-          ({ endpoint, credential }) => {
-            window.RTCPeerConnection = class extends RTCPeerConnection {
-              constructor(config?: RTCConfiguration) {
-                // Keep the real, authenticated TURN request. Replace only the public
-                // STUN fallback at the browser's ICE boundary for this local test.
-                if (!config?.iceServers?.some((s) => s.urls === 'stun:stun.cloudflare.com:3478'))
-                  throw new Error('Expected the local Worker ICE configuration')
-                super({
-                  ...config,
-                  iceTransportPolicy: 'relay',
-                  iceServers: [
-                    { urls: 'turn:' + endpoint + '?transport=udp', username: 'test', credential },
-                  ],
-                })
-              }
-            }
-          },
-          { endpoint, credential },
-        )
-      }
+      if (browserName === 'webkit') stopRelay = await loopbackTurn(page, 'worker')
       await page.goto('/app/add')
       const { code } = await manager('issue')
       await dialog(page).getByRole('textbox', { name: 'Pairing code' }).fill(code)
@@ -131,7 +101,7 @@ if (stage === 'local')
         .toBe(1)
       await expect(page.locator('.health-head')).toContainText('Simulated telemetry', { timeout: 30000 })
       await expect(page.locator('.duck-title .status')).toHaveText('Simulated')
-      const path = relay ? 'TURN relay' : /Direct · (host pair|ICE)/
+      const path = stopRelay ? 'TURN relay' : /Direct · (host pair|ICE)/
       await expect(page.locator('.health')).toContainText(path)
       expect(await snapshot()).toMatchObject({ active: 1, peers: 0 })
       await expect(page.locator('video')).toHaveCount(0)
@@ -242,11 +212,7 @@ if (stage === 'local')
       await expect.poll(async () => (await snapshot()).active).toBe(0)
       await expect(page.locator('.duck-card')).toHaveCount(0)
     } finally {
-      if (relay?.pid && relay.exitCode === null && relay.signalCode === null) {
-        const done = once(relay, 'exit')
-        relay.kill()
-        await done
-      }
+      await stopRelay?.()
       if (child.exitCode === null && child.signalCode === null) {
         const done = once(child, 'exit')
         child.send({ type: 'close' })

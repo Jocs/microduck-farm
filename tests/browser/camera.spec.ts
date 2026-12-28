@@ -1,7 +1,20 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, test as base } from '@playwright/test'
 import { Device } from '../../src/core/device'
 import type { Duck } from '../../src/core/protocol'
 import type { VideoSignal } from '../../src/web/bridge-video'
+import { stage } from './helpers'
+import { loopbackTurn } from './loopback-turn'
+
+const test = base.extend({
+  page: async ({ page }, use) => {
+    const stop = stage === 'local' ? await loopbackTurn(page, 'camera') : undefined
+    try {
+      await use(page)
+    } finally {
+      await stop?.()
+    }
+  },
+})
 
 async function cameraFixture(page: Page) {
   const id = 'd'.repeat(32)
