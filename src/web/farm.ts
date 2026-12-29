@@ -25,6 +25,7 @@ import {
   type Ticket,
   unit,
 } from './api'
+import { CommandTracker, type Result } from './command-tracker'
 import { type PathInfo, pathInfo, Transport } from './transport'
 
 const storeKey = (demo: boolean) => (demo ? 'farm.sandbox.1' : 'farm.devices.1')
@@ -38,10 +39,9 @@ const newDuck = (skin: Skin): Profile => ({
   lastSeen: 0,
 })
 const templates = () => [newDuck('pip'), newDuck('echo'), newDuck('dot')]
-const silent = new Set<Operation>(['drive', 'pulse', 'aim', 'target', 'camera', 'sync'])
-type Result = { stage: Receipt['stage'] | 'requested'; reason: string; op: Operation; id: string }
+const continuous = new Set<Operation>(['drive', 'pulse', 'aim', 'target'])
+const silent = new Set<Operation>([...continuous, 'camera', 'sync'])
 type ChorusSession = { group: string; pending: Set<string>; members: Set<string> }
-type Callback = { fn: (r: Result) => void; timer: number; id: string; op: Operation }
 export class Farm {
   profiles: Profile[] = []
   current = ''
@@ -50,8 +50,7 @@ export class Farm {
   routes = new Map<string, PathInfo>()
   notices = new Map<string, Result>()
   blocked = new Set<string>()
-  private callbacks = new Map<string, Callback>()
-  private endings = new Map<string, { sid: string; boot: number; gen: number; result: Promise<Result> }>()
+  private commands = new CommandTracker()
   private connections = new Map<string, Transport>()
   private clocks = new Map<string, DeviceClock>()
   private local?: Worker
@@ -139,7 +138,7 @@ export class Farm {
   }
   get releasing() {
     const d = this.duck
-    return !!d && this.owns && !!this.ending(this.current, d)
+    return !!d && this.owns && !!this.commands.stopFor(d, this.sid)
   }
   localPilot(id = this.current) {
     const d = this.ducks.get(id)
@@ -436,12 +435,6 @@ export class Farm {
     for (const c of this.connections.values()) c.restart()
     this.visibility()
   }
-  private ending(id: string, d: Duck) {
-    const pending = this.endings.get(id)
-    if (!pending) return
-    if (pending.sid === this.sessions.get(id) && pending.boot === d.boot && pending.gen === d.gen)
-      return pending.result
-  }
   private wantsCamera(id: string) {
     return !this.suspended && !document.hidden && this.viewing.has(id) && !this.cameraStops.has(id)
   }
@@ -451,8 +444,8 @@ export class Farm {
     const sid = this.sessions.get(id)
     // Stopping increments the generation. Wait for the new state before
     // changing subscriptions, otherwise a late close uses the old generation.
-    if (!d.online || !sid || this.ending(id, d)) return
-    if ([...this.callbacks.values()].some((cb) => cb.id === id && cb.op === 'camera')) return
+    if (!d.online || !sid || this.commands.stopFor(d, sid)) return
+    if (this.commands.has(id, 'camera')) return
     const subscribed = d.viewers.includes(sid)
     const stop = this.cameraStops.get(id)
     // A cached sample before an in-flight subscribe cannot confirm its close.
@@ -473,12 +466,7 @@ export class Farm {
       if ((own || sid === d.requester) && (id !== this.controlTarget || id !== this.current)) {
         // A request can be granted while the pilot is leaving the cockpit.
         // Withdraw it or release the new lease, never renew a background driver.
-        if (
-          d.online &&
-          !this.blocked.has(id) &&
-          ![...this.callbacks.values()].some((cb) => cb.id === id && cb.op === 'release')
-        )
-          void this.release(id)
+        if (d.online && !this.blocked.has(id) && !this.commands.has(id, 'release')) void this.release(id)
         continue
       }
       const videoLive = hasLiveFrame(this.info(id).videoAt)
@@ -544,7 +532,7 @@ export class Farm {
       clock.observe(d)
       this.clocks.set(id, clock)
       this.ducks.set(id, d)
-      if (this.endings.has(id) && !this.ending(id, d)) this.endings.delete(id)
+      this.commands.observe(d, this.sessions.get(id))
       if (
         d.online &&
         (!old?.online || Date.now() - (this.profiles.find((x) => x.id === id)?.lastSeen || 0) > 15000)
@@ -613,37 +601,31 @@ export class Farm {
         return
       }
     }
-    if (m.type === 'receipt') {
-      if (this.localPilot(id) && m.receipt.stage === 'unknown') this.blocked.add(id)
-      if (['release', 'stop'].includes(m.receipt.op) && ['unknown', 'rejected'].includes(m.receipt.stage))
-        this.blocked.add(id)
-      const reply = m.receipt.replyTo || m.receipt.id
-      const cb = this.callbacks.get(reply)
-      if (cb && cb.id === id) {
-        clearTimeout(cb.timer)
-        this.callbacks.delete(reply)
-        cb.fn(m.receipt)
-        if (
-          (!silent.has(cb.op) || m.receipt.stage === 'rejected') &&
-          !(
-            this.blocked.has(id) &&
-            this.notices.get(id)?.stage === 'unknown' &&
-            m.receipt.stage !== 'unknown'
-          ) &&
-          !(m.receipt.stage === 'accepted' && this.ducks.get(id)?.pilot?.completed === reply) &&
-          (cb.op !== 'query' || this.notices.get(id)?.id === reply)
-        )
-          this.notices.set(id, m.receipt)
-      } else if (
-        m.receipt.stage === 'rejected' &&
-        !(m.receipt.op === 'drive' && m.receipt.reason === 'No active button press to renew.') &&
-        ['drive', 'aim', 'target'].includes(m.receipt.op) &&
-        this.ducks.get(id)?.owner === this.sessions.get(id)
-      ) {
-        this.notices.set(id, m.receipt)
-      }
-    }
+    if (m.type === 'receipt') this.receiveReceipt(id, m.receipt)
     this.emit()
+  }
+  private receiveReceipt(id: string, receipt: Receipt) {
+    const { stage, op } = receipt
+    if (this.localPilot(id) && stage === 'unknown') this.blocked.add(id)
+    if ((op === 'release' || op === 'stop') && (stage === 'unknown' || stage === 'rejected'))
+      this.blocked.add(id)
+
+    const request = this.commands.complete(id, receipt)
+    const duck = this.ducks.get(id)
+    if (!request) {
+      // Continuous input doesn't wait for replies. Surface rejections only to the driver.
+      if (stage !== 'rejected' || duck?.owner !== this.sessions.get(id)) return
+      if (op === 'drive' && receipt.reason === 'No active button press to renew.') return
+      if (op === 'drive' || op === 'aim' || op === 'target') this.notices.set(id, receipt)
+      return
+    }
+
+    if (silent.has(request.op) && stage !== 'rejected') return
+    const current = this.notices.get(id)
+    if (this.blocked.has(id) && current?.stage === 'unknown' && stage !== 'unknown') return
+    if (stage === 'accepted' && duck?.pilot?.completed === request.id) return
+    if (request.op === 'query' && current?.id !== request.id) return
+    this.notices.set(id, receipt)
   }
   send(op: Operation, data: Args = {}, id = this.current): Promise<Result> {
     const d = this.ducks.get(id),
@@ -656,22 +638,23 @@ export class Farm {
       }
       return Promise.resolve(r)
     }
-    if ((op === 'claim' || op === 'request' || op === 'join') && (this.suspended || document.hidden))
-      return reject('Return to the console before taking control.')
-    if ((op === 'claim' || op === 'request' || op === 'join') && (this.blocked.size || this.endingChorus))
-      return reject('Previous stop unconfirmed. Check on site.')
+    if (op === 'claim' || op === 'request' || op === 'join') {
+      if (this.suspended || document.hidden) return reject('Return to the console before taking control.')
+      if (this.blocked.size || this.endingChorus)
+        return reject('Previous stop unconfirmed. Check on site.')
+    }
     if (!d || !sid) {
       if (op === 'stop') this.blocked.add(id)
       return reject('No session. Stop unconfirmed. Check on site.', 'unknown')
     }
     const end = op === 'stop' || (op === 'release' && d.owner === sid)
     const onSite = this.localPilot(id)
-    const pending = this.ending(id, d)
+    const pending = this.commands.stopFor(d, sid)
     if (pending) {
       // WebKit can report blur, native suspension and pagehide for one event.
       // An observer's stop still gets through when a handoff is being cancelled.
       if (end) return pending
-      if (onSite || ['drive', 'pulse', 'aim', 'target'].includes(op)) return reject('Waiting for stop')
+      if (onSite || continuous.has(op)) return reject('Waiting for stop')
     }
     if (
       !this.demo &&
@@ -693,40 +676,24 @@ export class Farm {
       if (op === 'stop' || op === 'release') this.blocked.add(id)
       return reject('Connection lost. Check on site.', 'unknown')
     }
-    if (['drive', 'pulse', 'aim', 'target'].includes(op))
-      return Promise.resolve({ id: c.id, stage: 'requested', op, reason: 'Sent' })
+    if (continuous.has(op)) return Promise.resolve({ id: c.id, stage: 'requested', op, reason: 'Sent' })
     if (!silent.has(op))
       this.notices.set(id, { id: c.id, op, stage: 'requested', reason: 'Waiting for duck…' })
-    const result = new Promise<Result>((resolve) => {
-      const timer = window.setTimeout(
-        () => {
-          this.callbacks.delete(c.id)
-          const r: Result = {
-            id: c.id,
-            op,
-            stage: 'unknown',
-            reason: 'Result unknown. Check status before retrying.',
-          }
-          if (op === 'release' || op === 'stop') this.blocked.add(id)
-          if (!silent.has(op)) this.notices.set(id, r)
-          if (op === 'action' && !onSite) void this.send('query', { value: c.id }, id)
-          resolve(r)
-          this.emit()
-        },
-        onSite && op === 'claim' ? 3500 : 2000,
-      )
-      this.callbacks.set(c.id, { timer, fn: resolve, id, op })
+    const timeoutMs = onSite && op === 'claim' ? 3500 : 2000
+    const result = this.commands.wait(c, timeoutMs, (resolve) => {
+      const expired: Result = {
+        id: c.id,
+        op,
+        stage: 'unknown',
+        reason: 'Result unknown. Check status before retrying.',
+      }
+      if (op === 'release' || op === 'stop') this.blocked.add(id)
+      if (!silent.has(op)) this.notices.set(id, expired)
+      if (op === 'action' && !onSite) void this.send('query', { value: c.id }, id)
+      resolve(expired)
+      this.emit()
     })
-    if (end) {
-      const item = { sid, boot: d.boot, gen: d.gen, result }
-      this.endings.set(id, item)
-      void result.then((receipt) => {
-        // Receipt and state are separate events. A late blur must reuse the
-        // successful stop until telemetry advances the control generation.
-        // Failed or unconfirmed stops remain eligible for an explicit retry.
-        if (receipt.stage !== 'executed' && this.endings.get(id) === item) this.endings.delete(id)
-      })
-    }
+    if (end) this.commands.rememberStop(c, d.boot, result)
     this.emit()
     return result
   }
@@ -761,7 +728,7 @@ export class Farm {
     const sid = this.sessions.get(id)
     if (this.controlTarget === id) this.controlTarget = ''
     if (!d || !sid || (d.owner !== sid && d.requester !== sid)) return
-    if (d.simulated && d.owner === sid && !this.ending(id, d)) void this.send('drive', {}, id)
+    if (d.simulated && d.owner === sid && !this.commands.stopFor(d, sid)) void this.send('drive', {}, id)
     const result = await this.send('release', {}, id)
     if (result.stage !== 'executed') this.blocked.add(id)
   }
@@ -860,7 +827,7 @@ export class Farm {
     this.connections.get(id)?.close()
     this.connections.delete(id)
     this.sessions.delete(id)
-    this.endings.delete(id)
+    this.commands.forgetStop(id)
     this.clocks.delete(id)
     this.ducks.delete(id)
     this.routes.delete(id)
@@ -1034,10 +1001,8 @@ export class Farm {
     if (this.poseFrame) cancelAnimationFrame(this.poseFrame)
     this.poseFrame = 0
     for (const link of this.connections.values()) link.close()
-    for (const cb of this.callbacks.values()) clearTimeout(cb.timer)
-    this.endings.clear()
+    this.commands.clear()
     this.cameraStops.clear()
-    this.callbacks.clear()
     this.connections.clear()
   }
 }
