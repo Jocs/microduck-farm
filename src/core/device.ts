@@ -25,18 +25,10 @@ import {
 } from './protocol'
 import { angle, angles, DEG, lookDirection, lookJoints, obstacles, rangeGrid } from './geometry'
 import { beatMs, loopBeats, noteAt } from './score'
+import { blocker, externalOwner, interruptsActivity, limits, padSteps, setupBlock } from './readiness'
 
-export const limits = { manual: 215, session: 845, video: 500, stale: 1000, grace: 20 }
-export const padSteps: Pad[] = [
-  'None',
-  'Slow flash',
-  'Fast flash',
-  'Found',
-  'Bluetooth',
-  'HID',
-  'Ready',
-  'Saved',
-]
+export { blocker, choirBlock, limits, padSteps } from './readiness'
+
 function initial(id: string, skin: Skin, now: number): Duck {
   const online = skin !== 'dot'
   const pose = {
@@ -119,58 +111,9 @@ function initial(id: string, skin: Skin, now: number): Duck {
     lastExit: now,
   }
 }
-const disruptive = new Set<Failure>([
-  'Low voltage',
-  'High temperature',
-  'Fall',
-  'Lifted',
-  'Network loss',
-  'GameSir',
-  'Original console',
-  'AI control',
-  'Maintenance',
-  'Unknown owner',
-  'Bridge crash',
-  'Motion offline',
-  'Joint offline',
-  'Stale telemetry',
-  'Frozen video',
-  'Camera busy',
-])
-const external = new Set<Failure>([
-  'GameSir',
-  'Original console',
-  'AI control',
-  'Maintenance',
-  'Unknown owner',
-])
 const torqueOff = (d: Duck) =>
   !d.torque && jointIds.every((id) => d.joints.some((j) => j.id === id && j.torque === false))
 const moving = (d: Duck) => Object.values(d.vel).some((n) => n !== 0)
-export function blocker(d: Duck) {
-  if (!d.online) return 'Duck offline'
-  if (d.external) return d.external + ' has control'
-  if (d.fault && disruptive.has(d.fault)) return d.fault
-  if (!d.service) return 'Motion service unavailable'
-  if (!d.calibrated || !d.model) return 'Check calibration and model'
-  if (!d.imu || d.fall || d.lifted) return 'Check balance and IMU'
-  if (d.joints.some((j) => j.actual === null)) return 'Missing joint feedback'
-  if (d.now - d.sampled > limits.stale) return 'Stale telemetry'
-  if (d.choir) return 'Leave the chorus first'
-  return ''
-}
-export function choirBlock(d: Duck, preparing = false) {
-  return (
-    blocker(d) ||
-    (['Missing audio', 'BLE unavailable', 'Audio busy', 'Incompatible version'].includes(d.fault)
-      ? d.fault
-      : d.mode || d.owner || d.action
-        ? 'Stop driving first'
-        : !preparing && !d.prepared
-          ? 'Prepare first'
-          : '')
-  )
-}
 export class Device {
   d: Duck
   private sequences = new Map<string, number>()
@@ -295,17 +238,10 @@ export class Device {
     const d = this.d,
       old = d.fault
     if (fault === 'Packet disorder') d.missed++
-    if (
-      fault &&
-      (disruptive.has(fault) ||
-        (d.mode === 'Explore' && fault === 'Missing ToF') ||
-        (d.choir &&
-          ['BLE unavailable', 'Missing audio', 'Audio busy', 'Incompatible version'].includes(fault)))
-    )
-      this.stop('Protection · ' + fault)
+    if (fault && interruptsActivity(d, fault)) this.stop('Protection · ' + fault)
     if (fault === 'Bridge crash' || fault === 'Network loss' || fault === 'Motion offline') d.viewers = []
     d.fault = fault
-    d.external = fault && external.has(fault) ? fault : ''
+    d.external = externalOwner(fault)
     if (fault === 'GameSir') {
       d.pad = 'Ready'
       d.address ||= '2F:41'
@@ -475,9 +411,8 @@ export class Device {
     }
     if (op === 'relax' || op === 'prepare' || op === 'join') {
       if (!s.near || !a.confirm) return no('Confirm that you are beside this duck')
-      const problem = choirBlock(d, op !== 'join')
-      if (problem && !(op === 'relax' && !blocker(d) && !d.owner && !d.choir && !d.mode && !d.action))
-        return no(problem)
+      const problem = setupBlock(d, op)
+      if (problem) return no(problem)
       if (op === 'relax') {
         d.torque = false
         d.walk = false

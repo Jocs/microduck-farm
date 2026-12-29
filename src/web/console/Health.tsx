@@ -23,7 +23,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { measured, sampleAge, tiltAge } from '../../core/feedback'
-import { blocker } from '../../core/device'
+import { blocker } from '../../core/readiness'
 import {
   type Duck,
   diagnostics,

@@ -23,7 +23,7 @@ import {
   VolumeX,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { blocker, choirBlock, padSteps } from '../../core/device'
+import { blocker, choirBlock, padSteps } from '../../core/readiness'
 import { type Failure, failures, type Mode, modes, shortId } from '../../core/protocol'
 import { noteAt, tempo } from '../../core/score'
 import { isIOS } from '../api'

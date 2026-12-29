@@ -503,6 +503,33 @@ test('07/09 first-time setup requires torque feedback from every joint', () => {
   r.d.joints.push(missing)
   r.ok('prepare', { confirm: true })
 })
+test('09 chorus faults block setup and interrupt a performance but allow idle torque release', () => {
+  for (const value of ['Missing audio', 'BLE unavailable', 'Audio busy', 'Incompatible version']) {
+    const r = rig()
+    r.take()
+    r.ok('fault', { value })
+    const confirm = { confirm: true }
+    // When busy the fault remains the first reason reported, even for relax.
+    for (const op of ['relax', 'prepare', 'join'] as const) {
+      const receipt = r.send(op, confirm)
+      assert.equal(receipt.stage, 'rejected')
+      assert.equal(receipt.reason, value)
+    }
+    assert.equal(r.d.torque, true)
+    r.ok('release')
+    r.ok('relax', confirm)
+    assert.equal(r.d.torque, false)
+    assert.equal(r.send('prepare', confirm).reason, value)
+    assert.equal(r.send('join', confirm).reason, value)
+    r.ok('recover')
+    assert.equal(r.send('join', confirm).reason, 'Prepare first')
+    r.ok('prepare', confirm)
+    r.ok('join', { ...confirm, value: 'show', part: 1, start: 401 })
+    r.ok('fault', { value })
+    assert.equal(r.d.choir, null)
+    assert.equal(r.d.phase, 'Holding')
+  }
+})
 test('09 simulated BLE preparation, missing audio, split parts, shared beat, wait and leave', () => {
   const a = rig(),
     b = rig('Echo')

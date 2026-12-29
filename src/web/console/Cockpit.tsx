@@ -22,7 +22,7 @@ import {
 import { native } from '../api'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { blocker } from '../../core/device'
+import { blocker } from '../../core/readiness'
 import { hasLiveFrame } from '../../core/frame-age'
 import { actions, readMotion, shortId } from '../../core/protocol'
 import type { Farm } from '../farm'
