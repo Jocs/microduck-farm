@@ -6,9 +6,43 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"os"
+	"slices"
 	"testing"
 	"time"
 )
+
+func TestDeniedPairingChangesPreserveGrantsAndPendingCode(t *testing.T) {
+	phone := controllerGrant{Platform: "iOS", Public: Random(), Digest: Random()}
+	mac := controllerGrant{Platform: "macOS", Public: Random(), Digest: Random()}
+	for _, tc := range []struct {
+		name   string
+		grants []controllerGrant
+		op     string
+	}{
+		{"legacy revoke with only a Mac", []controllerGrant{mac}, "revoke"},
+		{"legacy revoke with multiple devices", []controllerGrant{phone, mac}, "revoke"},
+		{"legacy issue with an existing Mac", []controllerGrant{mac}, "issue"},
+		{"missing target", []controllerGrant{phone}, "revoke:"},
+		{"unknown target", []controllerGrant{phone}, "revoke:" + mac.id()},
+		{"unknown operation", []controllerGrant{phone}, "issue-other"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness(t)
+			h.EnablePairing(t.TempDir())
+			h.pairing.grants = slices.Clone(tc.grants)
+			pending, err := h.managePairing("mac", "admin", "issue-device")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := h.managePairing("mac", "admin", tc.op); err != pairingDenied {
+				t.Fatal("expected pairing denial")
+			}
+			if !slices.Equal(h.pairing.grants, tc.grants) || h.pairing.code != pending["code"] {
+				t.Fatal("denial changed pairing state")
+			}
+		})
+	}
+}
 
 func TestIndependentPhone(t *testing.T) {
 	h := newHarness(t)

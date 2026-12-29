@@ -132,26 +132,42 @@ func (s *State) managePairing(sid, key, op string) (Object, error) {
 	if p.file == "" || (!s.manager(key) && !s.pairedLocal(key)) || s.active(sid, key) == nil {
 		return nil, pairingDenied
 	}
-	if op == "revoke" || strings.HasPrefix(op, "revoke:") {
-		for i, g := range p.grants {
-			if op == "revoke" && (len(p.grants) != 1 || g.Platform != "iOS") || op != "revoke" && op != "revoke:"+g.id() || g.matches(key) {
-				continue
-			}
-			if s.driving() {
-				if v := s.sessions[s.pilot.sid]; v != nil && g.matches(v.key) {
-					s.endPilot("")
-				}
-			}
-			if err := p.save(slices.Delete(slices.Clone(p.grants), i, i+1)); err != nil {
-				return nil, err
-			}
-			return Object{"revoked": true}, nil
+	// The legacy issue/revoke endpoints only know about a single iPhone.
+	switch {
+	case op == "issue-device", op == "issue" && len(p.grants) == 0:
+		if s.driving() || len(p.grants) >= maxControllers {
+			return nil, pairingDenied
 		}
+		return p.issueCode()
+	case op == "revoke" && len(p.grants) == 1 && p.grants[0].Platform == "iOS":
+		return s.revokeController(key, p.grants[0].id())
+	case strings.HasPrefix(op, "revoke:"):
+		return s.revokeController(key, strings.TrimPrefix(op, "revoke:"))
+	default:
 		return nil, pairingDenied
 	}
-	if (op != "issue-device" && (op != "issue" || len(p.grants) > 0)) || s.driving() || len(p.grants) >= maxControllers {
+}
+
+func (s *State) revokeController(key, id string) (Object, error) {
+	p := &s.pairing
+	i := slices.IndexFunc(p.grants, func(g controllerGrant) bool {
+		return g.id() == id && !g.matches(key)
+	})
+	if i < 0 {
 		return nil, pairingDenied
 	}
+	if s.driving() {
+		if v := s.sessions[s.pilot.sid]; v != nil && p.grants[i].matches(v.key) {
+			s.endPilot("")
+		}
+	}
+	if err := p.save(slices.Delete(slices.Clone(p.grants), i, i+1)); err != nil {
+		return nil, err
+	}
+	return Object{"revoked": true}, nil
+}
+
+func (p *devicePairing) issueCode() (Object, error) {
 	n, err := rand.Int(rand.Reader, big.NewInt(100000000))
 	if err != nil {
 		return nil, err
