@@ -20,6 +20,7 @@ import { native } from '../api'
 import type { Farm } from '../farm'
 import { useTranslation } from '../i18n'
 import { Dialog } from '../ui'
+import { canUpgradeForEnrollment, enrollmentTarget } from './bridge-versions'
 
 type Close = () => void
 type Stage = 'nearby' | 'trust' | 'inspect' | 'confirm' | 'name' | 'complete' | 'updated'
@@ -71,20 +72,6 @@ const actions = {
   ],
 } as const
 type Op = keyof typeof actions
-const enrollmentTarget = '0.4.6'
-const upgradeVersions = [
-  '0.2.0',
-  '0.2.1',
-  '0.3.0',
-  '0.3.1',
-  '0.3.2',
-  '0.4.0',
-  '0.4.1',
-  '0.4.2',
-  '0.4.3',
-  '0.4.4',
-  '0.4.5',
-]
 const stages: Record<string, string> = {
   upload: 'Transferring the package',
   checking: 'Checking the archive and executable',
@@ -111,7 +98,7 @@ export default function Install({
   const [stage, step] = useState<Stage>('nearby')
   const [target] = useState(() => ({ id: farm.current, name: farm.selected?.name }))
   const [upgradeDrive] = useState(
-    () => enrollment && upgradeVersions.includes(farm.duck?.bridge ?? '') && farm.localPilot(),
+    () => enrollment && canUpgradeForEnrollment(farm.duck?.bridge ?? '') && farm.localPilot(),
   )
   const [address, edit] = useState(enrollment ? 'radxa' : '')
   const [host, setHost] = useState<Host>()
@@ -311,7 +298,7 @@ export default function Install({
     : tr(stages[progress] || '')
   const needsSudo = probe && !probe.privileged && probe.sudoAvailable
   const updateAvailable = probe?.active && probe.target && probe.target !== probe.bridge
-  const enrollOp = probe && upgradeVersions.includes(probe.bridge) ? 'upgrade' : 'repair'
+  const enrollOp = probe && canUpgradeForEnrollment(probe.bridge) ? 'upgrade' : 'repair'
   const enrollmentBlocked =
     enrollment &&
     (!probe?.macPilotAvailable ||

@@ -4,6 +4,7 @@ import type { MotionReport } from '../../core/protocol'
 import { isNative } from '../api'
 import type { Farm } from '../farm'
 import { useTranslation } from '../i18n'
+import { idleUpgradeReason } from './bridge-versions'
 
 const activities = {
   none: 'None',
@@ -47,7 +48,8 @@ export function controlAccess(farm: Farm) {
   const info = farm.info()
   const manager =
     isNative() && farm.activeProfile.level === 'native' && farm.activeProfile.link === 'bridge'
-  if (manager && info.onsiteMac && !d.online && !d.simulated)
+  const macManager = manager && !!info.onsiteMac
+  if (macManager && !d.online && !d.simulated)
     return {
       action: '',
       reason: 'Offline. Check power and the local network, then choose Retry above.',
@@ -60,13 +62,13 @@ export function controlAccess(farm: Farm) {
           ? 'Update Bridge to see HOME and walking policy on this duck.'
           : 'Install Bridge 0.4.6 with on-site controls enabled for this Mac.',
     }
-  if (manager && info.onsiteMac && info.route !== 'Authenticated LAN')
+  if (macManager && info.route !== 'Authenticated LAN')
     return {
       action: 'connect',
       reason:
         'This connection is view only. Connect to the duck over authenticated LAN to request control.',
     }
-  if (manager && info.onsiteMac && d.bridge === '0.2.0' && d.pilot?.enrolled === true)
+  if (macManager && d.bridge === '0.2.0' && d.pilot?.enrolled === true)
     return {
       action: 'upgradeDrive',
       reason:
@@ -77,30 +79,9 @@ export function controlAccess(farm: Farm) {
       action: info.onsiteMac && d.pilot?.enrolled ? 'upgradeDrive' : 'upgrade',
       reason: 'Upgrade Bridge for live joint feedback, 3D pose and head camera.',
     }
-  if (
-    manager &&
-    info.onsiteMac &&
-    ['0.4.1', '0.4.2', '0.4.3', '0.4.4', '0.4.5'].includes(d.bridge) &&
-    !d.owner &&
-    farm.localPilot()
-  )
-    return {
-      action: 'upgradeDrive',
-      reason: 'Upgrade to Bridge 0.4.6 to restrict control to the authenticated LAN.',
-    }
-  if (manager && info.onsiteMac && d.bridge === '0.4.0' && !d.owner && farm.localPilot())
-    return { action: 'upgradeDrive', reason: 'Upgrade to Bridge 0.4.6 for Mac and iPhone pairing.' }
-  if (manager && info.onsiteMac && d.bridge === '0.3.2' && !d.owner && farm.localPilot())
-    return { action: 'upgradeDrive', reason: 'Upgrade to Bridge 0.4.6 for independent iOS control.' }
-  if ((d.bridge === '0.3.0' || d.bridge === '0.3.1') && !d.owner && farm.localPilot())
-    return {
-      action: 'upgradeDrive',
-      reason:
-        d.bridge === '0.3.0'
-          ? 'Upgrade to Bridge 0.4.6 to fix sit/stand and add left kicks.'
-          : 'Upgrade to Bridge 0.4.6 to see voltage and servo temperature when protection ends control.',
-    }
-  if (manager && info.onsiteMac && d.pilot?.enrolled === false)
+  const reason = idleUpgradeReason(d.bridge, macManager)
+  if (reason && !d.owner && farm.localPilot()) return { action: 'upgradeDrive', reason }
+  if (macManager && d.pilot?.enrolled === false)
     return {
       action: 'enroll',
       reason: 'This duck is paired. Enroll this Mac to request on-site control.',
